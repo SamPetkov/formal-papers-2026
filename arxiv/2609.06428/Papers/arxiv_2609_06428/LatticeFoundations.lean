@@ -195,6 +195,7 @@ structure SupCat.{v} where
   of ::
   /-- The underlying complete lattice carrier. -/
   carrier : Type v
+  /-- The complete lattice structure on `carrier`. -/
   [str : CompleteLattice carrier]
 
 attribute [scoped instance] SupCat.str

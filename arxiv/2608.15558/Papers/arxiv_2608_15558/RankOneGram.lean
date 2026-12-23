@@ -195,7 +195,7 @@ theorem conjTranspose_colWeightedMatrix_mul_self_diag {𝕜 ι α : Type*} [RCLi
 /-- The Gram matrix `(colWeightedMatrix r u)ᴴ * colWeightedMatrix r u` is positive
 semidefinite. -/
 theorem posSemidef_conjTranspose_colWeightedMatrix_mul_self {𝕜 ι α : Type*} [RCLike 𝕜]
-    [Fintype ι] [Finite α] (r : α → ℝ) (u : α → EuclideanSpace 𝕜 ι) :
+    [Fintype ι] (r : α → ℝ) (u : α → EuclideanSpace 𝕜 ι) :
     ((colWeightedMatrix r u)ᴴ * colWeightedMatrix r u).PosSemidef :=
   Matrix.posSemidef_conjTranspose_mul_self _
 

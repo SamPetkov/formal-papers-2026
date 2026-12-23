@@ -35,46 +35,46 @@ For each support radius `w ≥ 1`:
 
 ## Main declarations
 
-* `Dynamics.Rule30.SuppInRadius`: predicate `supp x ⊆ Set.Icc (-w) w`.
-* `Dynamics.Rule30.zeroRadiusSet`, `Dynamics.Rule30.oneRadiusSet`,
-  `Dynamics.Rule30.nonzeroRadiusSet`: the sets `𝒮_w`, `𝒯_w`, and `𝒮_w ∪ 𝒯_w`.
-* `Dynamics.Rule30.leastOddGt`, `Dynamics.Rule30.leastEvenGt`: the least odd (resp. even) natural
+* `SuppInRadius`: predicate `supp x ⊆ Set.Icc (-w) w`.
+* `zeroRadiusSet`, `oneRadiusSet`,
+  `nonzeroRadiusSet`: the sets `𝒮_w`, `𝒯_w`, and `𝒮_w ∪ 𝒯_w`.
+* `leastOddGt`, `leastEvenGt`: the least odd (resp. even) natural
   number strictly greater than `w`, together with `leastOddGt_spec`, `leastEvenGt_spec`, and
   exact parity formulas.
-* `Dynamics.Rule30.constHorizon`, `Dynamics.Rule30.constPrefixLen`: the maximum matching index
+* `constHorizon`, `constPrefixLen`: the maximum matching index
   `H(x) = max {h | ∀ t ≤ h, Tr(x)_t = x 0}` and prefix length `H(x) + 1`, with exact
   characterizations on nonzero finite-support configurations.
-* `Dynamics.Rule30.zeroRightWordExt`, `Dynamics.Rule30.zeroHorizonExtremizer`,
-  `Dynamics.Rule30.oneRightWordExt`, `Dynamics.Rule30.oneHorizonExtremizer`: explicit
+* `zeroRightWordExt`, `zeroHorizonExtremizer`,
+  `oneRightWordExt`, `oneHorizonExtremizer`: explicit
   parametrizations of the `2^w - 1` zero-center extremizers and `2^w` one-center extremizers by
   positive right-half words `Fin w → Bool`.
-* `Dynamics.Rule30.sharp_zero_horizon`: Theorem `\ref{thm:horizon}`.
-* `Dynamics.Rule30.sharp_one_horizon`: Theorem `\ref{thm:onehorizon}`.
-* `Dynamics.Rule30.sharp_both_horizon`: Corollary `\ref{cor:bothhorizon}`.
-* `Dynamics.Rule30.appendix_table_values`: verified reproduction of the Appendix A numerical audit
+* `sharp_zero_horizon`: Theorem `\ref{thm:horizon}`.
+* `sharp_one_horizon`: Theorem `\ref{thm:onehorizon}`.
+* `sharp_both_horizon`: Corollary `\ref{cor:bothhorizon}`.
+* `appendix_table_values`: verified reproduction of the Appendix A numerical audit
   table for `w = 1, ..., 7`.
 
 ## Source correspondence
 
 Corresponds to `zero-tail-note.tex`, Section 4 and Appendix A:
 
-- Equation `\eqref{eq:horizon}` (lines 346–355): `Dynamics.Rule30.zeroRadiusSet`,
-  `Dynamics.Rule30.constHorizon`, `Dynamics.Rule30.constPrefixLen`,
-  `Dynamics.Rule30.constHorizon_spec`.
+- Equation `\eqref{eq:horizon}` (lines 346–355): `zeroRadiusSet`,
+  `constHorizon`, `constPrefixLen`,
+  `constHorizon_spec`.
 - Theorem `\label{thm:horizon}` (equation `\eqref{eq:sharp}`, lines 357–383):
-  `Dynamics.Rule30.constHorizon_le_of_mem_zeroRadiusSet`,
-  `Dynamics.Rule30.zeroHorizonExtremizer_mem_and_horizon`,
-  `Dynamics.Rule30.mem_zeroHorizonExtremizers_iff`,
-  `Dynamics.Rule30.sharp_zero_horizon`.
+  `constHorizon_le_of_mem_zeroRadiusSet`,
+  `zeroHorizonExtremizer_mem_and_horizon`,
+  `mem_zeroHorizonExtremizers_iff`,
+  `sharp_zero_horizon`.
 - Theorem `\label{thm:onehorizon}` (equation `\eqref{eq:sharpone}`, lines 390–413):
-  `Dynamics.Rule30.oneRadiusSet`, `Dynamics.Rule30.constHorizon_le_of_mem_oneRadiusSet`,
-  `Dynamics.Rule30.oneHorizonExtremizer_mem_and_horizon`,
-  `Dynamics.Rule30.mem_oneHorizonExtremizers_iff`,
-  `Dynamics.Rule30.sharp_one_horizon`.
+  `oneRadiusSet`, `constHorizon_le_of_mem_oneRadiusSet`,
+  `oneHorizonExtremizer_mem_and_horizon`,
+  `mem_oneHorizonExtremizers_iff`,
+  `sharp_one_horizon`.
 - Corollary `\label{cor:bothhorizon}` (lines 418–431):
-  `Dynamics.Rule30.sharp_both_horizon`.
+  `sharp_both_horizon`.
 - Appendix `\label{app:repro}` audit table for `w = 1, ..., 7` (lines 465–486):
-  `Dynamics.Rule30.appendix_table_values`.
+  `appendix_table_values`.
 
 ## Formalization Notes
 
@@ -83,7 +83,9 @@ None. See `README.md#formalization-notes`.
 
 @[expose] public section
 
-namespace Dynamics.Rule30
+namespace Papers.arxiv_2609_09431
+
+open Dynamics
 
 /-! ### Bounded-support sets and parity threshold depths -/
 
@@ -908,4 +910,4 @@ theorem appendix_table_values :
       (8, 127, 7, 128, 8, 127) := by
   simp [leastOddGt, leastEvenGt]
 
-end Dynamics.Rule30
+end Papers.arxiv_2609_09431

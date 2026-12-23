@@ -25,16 +25,16 @@ Section 5.
 
 ## Main declarations
 
-* `Dynamics.Rule30.rightSpaceTime`, `Dynamics.Rule30.leftSpaceTime`,
-  `Dynamics.Rule30.prescribedGrid`, `Dynamics.Rule30.prescribedTraceRow`: recursive space-time
+* `rightSpaceTime`, `leftSpaceTime`,
+  `prescribedGrid`, `prescribedTraceRow`: recursive space-time
   reconstruction of the unique configuration matching a prescribed trace `c : ℕ → Bool` and
   compatible right half `R : ℕ → Bool`.
-* `Dynamics.Rule30.existsUnique_of_prescribed_trace`: existence and uniqueness of a Rule 30
+* `existsUnique_of_prescribed_trace`: existence and uniqueness of a Rule 30
   configuration realizing any prescribed central trace `c` and compatible right half `R`.
-* `Dynamics.Rule30.exists_finite_radius_matching_trace`: for any radius `w` and prescribed trace
+* `exists_finite_radius_matching_trace`: for any radius `w` and prescribed trace
   `c` with `R 0 = c 0`, there is a configuration supported in `[-w, w]` whose central trace agrees
   with `c` for all `0 ≤ t ≤ w`.
-* `Dynamics.Rule30.periodTwo_horizon_ge`: Section 5 lower bound — for every `w ≥ 1`, there exists
+* `periodTwo_horizon_ge`: Section 5 lower bound — for every `w ≥ 1`, there exists
   a nonzero configuration `x` with `supp(x) ⊆ [-w, w]` whose central trace satisfies
   `Tr(x)_t = decide (t % 2 = 1)` for all `0 ≤ t ≤ w` (hence `Tr(x)_{t+2} = Tr(x)_t` for all
   `t + 2 ≤ w`), demonstrating that no constant-independent bounded horizon exists at period `2`.
@@ -44,10 +44,10 @@ Section 5.
 Corresponds to `zero-tail-note.tex`, Section 5 (lines 442–451):
 
 - Unique left-half realization of an arbitrary prescribed trace by left permutivity:
-  `Dynamics.Rule30.existsUnique_of_prescribed_trace`.
+  `existsUnique_of_prescribed_trace`.
 - Finite support radius `w` realization through time `w` and the period-`2` lower bound
-  `H(2, w) ≥ w`: `Dynamics.Rule30.exists_finite_radius_matching_trace`,
-  `Dynamics.Rule30.periodTwo_horizon_ge`.
+  `H(2, w) ≥ w`: `exists_finite_radius_matching_trace`,
+  `periodTwo_horizon_ge`.
 
 ## Formalization Notes
 
@@ -56,7 +56,9 @@ None. See `README.md#formalization-notes`.
 
 @[expose] public section
 
-namespace Dynamics.Rule30
+namespace Papers.arxiv_2609_09431
+
+open Dynamics
 
 /-! ### Exact space-time inversion for an arbitrary prescribed central trace -/
 
@@ -242,4 +244,4 @@ theorem periodTwo_horizon_ge {w : ℕ} (hw : 1 ≤ w) :
   have hmod : (t + 2) % 2 = t % 2 := by omega
   simp [c, hmod]
 
-end Dynamics.Rule30
+end Papers.arxiv_2609_09431

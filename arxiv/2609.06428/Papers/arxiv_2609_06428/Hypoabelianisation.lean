@@ -96,6 +96,7 @@ structure LAdjCat.{v₁, u₁} where
   of ::
   /-- The underlying category carrier. -/
   carrier : Type u₁
+  /-- The category structure on `carrier`. -/
   [instCategory : Category.{v₁} carrier]
   [instHasZeroObject : HasZeroObject carrier]
   [instHasFiniteColimits : HasFiniteColimits carrier]

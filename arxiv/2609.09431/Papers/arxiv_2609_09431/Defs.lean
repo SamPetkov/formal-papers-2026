@@ -20,22 +20,22 @@ forms), and Rule 90 contrast witnesses.
 
 ## Main declarations
 
-* `Dynamics.Rule30.localRule`, `Dynamics.Rule30.step`: the Rule 30 local rule
+* `localRule`, `step`: the Rule 30 local rule
   `(a, b, c) ↦ xor a (b || c)` and global map `radiusOneCA localRule` on `ℤ → Bool`.
-* `Dynamics.Rule30.trace`: the central trace `Tr(x)_t = (step^[t] x) 0` (definitionally
+* `trace`: the central trace `Tr(x)_t = (step^[t] x) 0` (definitionally
   `centralTrace step x`).
-* `Dynamics.Rule30.rightCoord`, `Dynamics.Rule30.leftCoord`: coordinate views `R_j = x j` and
+* `rightCoord`, `leftCoord`: coordinate views `R_j = x j` and
   `L_j = x (-j)` for `j : ℕ`.
-* `Dynamics.Rule30.supp`, `Dynamics.Rule30.IsFiniteSupport`, `Dynamics.Rule30.finiteConfigs`:
+* `supp`, `IsFiniteSupport`, `finiteConfigs`:
   support set `{i : ℤ | x i = true}`, finite-support predicate, and the set `ℱ` of finite-support
   configurations.
-* `Dynamics.Rule30.isLeftPermutive_localRule`: Rule 30 is left-permutive.
-* `Dynamics.Rule30.eq_on_Icc_neg_of_trace_eq_prefix`,
-  `Dynamics.Rule30.eq_of_eq_on_nonneg_of_trace_eq`: finite-prefix and full triangular uniqueness
+* `isLeftPermutive_localRule`: Rule 30 is left-permutive.
+* `eq_on_Icc_neg_of_trace_eq_prefix`,
+  `eq_of_eq_on_nonneg_of_trace_eq`: finite-prefix and full triangular uniqueness
   for Rule 30.
-* `Dynamics.Rule30.step_zeroConfig`, `Dynamics.Rule30.trace_zeroConfig`: invariance and zero trace
+* `step_zeroConfig`, `trace_zeroConfig`: invariance and zero trace
   of the identically false configuration.
-* `Dynamics.Rule30.rule90LocalRule`, `Dynamics.Rule30.rule90Step`: Rule 90 local rule and
+* `rule90LocalRule`, `rule90Step`: Rule 90 local rule and
   contrast example `δ_{-1} + δ_1` showing zero center trace under Rule 90 versus escape under
   Rule 30.
 
@@ -43,19 +43,19 @@ forms), and Rule 90 contrast witnesses.
 
 Corresponds to `zero-tail-note.tex`:
 
-- Equation `\eqref{eq:rule30}` (lines 80–86): `Dynamics.Rule30.localRule`,
-  `Dynamics.Rule30.step`, `Dynamics.Rule30.isLeftPermutive_localRule`.
-- Equation `\eqref{eq:notation}` and `\F` (lines 171–175): `Dynamics.Rule30.trace`,
-  `Dynamics.Rule30.rightCoord`, `Dynamics.Rule30.leftCoord`, `Dynamics.Rule30.supp`,
-  `Dynamics.Rule30.IsFiniteSupport`, `Dynamics.Rule30.finiteConfigs`.
-- Lemma `\label{lem:unique}` (lines 182–193): `Dynamics.Rule30.eq_of_eq_on_nonneg_of_trace_eq`,
-  `Dynamics.Rule30.eq_on_Ici_neg_of_trace_eq_prefix`,
-  `Dynamics.Rule30.eq_on_Icc_neg_of_trace_eq_prefix`.
+- Equation `\eqref{eq:rule30}` (lines 80–86): `localRule`,
+  `step`, `isLeftPermutive_localRule`.
+- Equation `\eqref{eq:notation}` and `\F` (lines 171–175): `trace`,
+  `rightCoord`, `leftCoord`, `supp`,
+  `IsFiniteSupport`, `finiteConfigs`.
+- Lemma `\label{lem:unique}` (lines 182–193): `eq_of_eq_on_nonneg_of_trace_eq`,
+  `eq_on_Ici_neg_of_trace_eq_prefix`,
+  `eq_on_Icc_neg_of_trace_eq_prefix`.
 - Figure `\label{fig:panels}`(b,c) and Section `\ref{sec:finite}` remark (lines 95–99, 139–147,
-  291–295): `Dynamics.Rule30.rule90LocalRule`, `Dynamics.Rule30.rule90Step`,
-  `Dynamics.Rule30.isLeftPermutive_rule90LocalRule`,
-  `Dynamics.Rule30.rule90_symmetricImpulse_trace_eq_false`,
-  `Dynamics.Rule30.rule30_symmetricImpulse_trace_escape`.
+  291–295): `rule90LocalRule`, `rule90Step`,
+  `isLeftPermutive_rule90LocalRule`,
+  `rule90_symmetricImpulse_trace_eq_false`,
+  `rule30_symmetricImpulse_trace_escape`.
 
 ## Formalization Notes
 
@@ -64,7 +64,9 @@ None. See `README.md#formalization-notes`.
 
 @[expose] public section
 
-namespace Dynamics.Rule30
+namespace Papers.arxiv_2609_09431
+
+open Dynamics
 
 /-! ### Rule 30 local rule, global map, trace, and support -/
 
@@ -408,4 +410,4 @@ theorem rule30_symmetricImpulse_trace_escape :
   · simp [trace_apply, Function.iterate_succ_apply', step_apply, symmetricImpulse_apply]
   · simp [trace_apply, Function.iterate_succ_apply', step_apply, symmetricImpulse_apply]
 
-end Dynamics.Rule30
+end Papers.arxiv_2609_09431

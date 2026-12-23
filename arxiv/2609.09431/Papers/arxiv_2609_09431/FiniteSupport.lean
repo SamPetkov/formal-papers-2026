@@ -21,20 +21,20 @@ constant.
 
 ## Main declarations
 
-* `Dynamics.Rule30.step_support_endpoints`: for any nonzero `x ∈ ℱ`, letting `a = min(supp x)` and
+* `step_support_endpoints`: for any nonzero `x ∈ ℱ`, letting `a = min(supp x)` and
   `b = max(supp x)`, one Rule 30 step places ones at `a - 1` and `b + 1`.
-* `Dynamics.Rule30.step_ne_zeroConfig_of_finite`: if `x ∈ ℱ` is nonzero, then `step x` is nonzero.
-* `Dynamics.Rule30.step_iterate_ne_zeroConfig_of_finite`: every forward iterate `step^[t] x` of a
+* `step_ne_zeroConfig_of_finite`: if `x ∈ ℱ` is nonzero, then `step x` is nonzero.
+* `step_iterate_ne_zeroConfig_of_finite`: every forward iterate `step^[t] x` of a
   nonzero finite-support configuration `x` is nonzero.
-* `Dynamics.Rule30.eq_zeroConfig_of_mem_finiteConfigs_of_trace_false`: every finite-support
+* `eq_zeroConfig_of_mem_finiteConfigs_of_trace_false`: every finite-support
   configuration with identically `false` central trace is `zeroConfig`.
-* `Dynamics.Rule30.preimage_zeroTrace_inter_finiteConfigs`:
+* `preimage_zeroTrace_inter_finiteConfigs`:
   `Tr⁻¹({fun _ ↦ false}) ∩ ℱ = {zeroConfig}` (first part of Corollary `\ref{cor:finite}`).
-* `Dynamics.Rule30.not_eventually_zero_column`: no column of the orbit of a nonzero `x ∈ ℱ` is
+* `not_eventually_zero_column`: no column of the orbit of a nonzero `x ∈ ℱ` is
   eventually `false` (second part of Corollary `\ref{cor:finite}`).
-* `Dynamics.Rule30.not_eventually_constant_column`: no column of the orbit of a nonzero `x ∈ ℱ` is
+* `not_eventually_constant_column`: no column of the orbit of a nonzero `x ∈ ℱ` is
   eventually constant (Corollary `\ref{cor:constant}`).
-* `Dynamics.Rule30.not_mem_finiteConfigs_of_trace_true`: independent proof from Theorem
+* `not_mem_finiteConfigs_of_trace_true`: independent proof from Theorem
   `\ref{thm:onefiber}` that no finite-support configuration has an identically `true` central
   trace.
 
@@ -43,12 +43,12 @@ constant.
 Corresponds to `zero-tail-note.tex`, Section 3:
 
 - Corollary `\label{cor:finite}` (lines 279–289):
-  `Dynamics.Rule30.step_support_endpoints`, `Dynamics.Rule30.step_iterate_ne_zeroConfig_of_finite`,
-  `Dynamics.Rule30.preimage_zeroTrace_inter_finiteConfigs`,
-  `Dynamics.Rule30.not_eventually_zero_column`.
+  `step_support_endpoints`, `step_iterate_ne_zeroConfig_of_finite`,
+  `preimage_zeroTrace_inter_finiteConfigs`,
+  `not_eventually_zero_column`.
 - Corollary `\label{cor:constant}` (lines 302–313):
-  `Dynamics.Rule30.not_eventually_constant_column`,
-  `Dynamics.Rule30.not_mem_finiteConfigs_of_trace_true`.
+  `not_eventually_constant_column`,
+  `not_mem_finiteConfigs_of_trace_true`.
 
 ## Formalization Notes
 
@@ -57,7 +57,9 @@ None. See `README.md#formalization-notes`.
 
 @[expose] public section
 
-namespace Dynamics.Rule30
+namespace Papers.arxiv_2609_09431
+
+open Dynamics
 
 /-! ### Support-endpoint expansion and non-extinction of finite orbits -/
 
@@ -245,4 +247,4 @@ theorem not_eventually_constant_column {x : ℤ → Bool} (hx : x ∈ finiteConf
       | true => simp [hl] at hct1
     exact not_eventually_zero_column hx hne (k - 1) T hleft_zero
 
-end Dynamics.Rule30
+end Papers.arxiv_2609_09431

@@ -60,7 +60,7 @@ This module formalizes Section 7 (`\label{S:Naturality}`) of Caviglia–Mesiti�
   `SnakeLadderMorphism.natIsoConnectingShort`,
   `SnakeLadderMorphism.reducedShortLadderMorphism`, `SnakeLadderMorphism.natIsoKerCorestrictEquiv`,
   `SnakeLadderMorphism.natIsoCokerRestrictEquiv`, `SnakeLadderMorphism.natIsoConnecting`,
-  `SnakeLadderMorphism.naturality_snake`, `SnakeLadderMorphism.natIsoConnecting_of_iso`
+  `SnakeLadderMorphism.naturality_snake`, `SnakeLadderMorphism.natIsoConnectingOfIso`
 
 ## Source correspondence
 
@@ -90,7 +90,7 @@ Compiled source: `snake.tex` (`arXiv:2609.06428v1`, Section 7).
   `SnakeLadderMorphism.natIsoKerCorestrictEquiv`, `SnakeLadderMorphism.natIsoCokerRestrictEquiv`,
   `SnakeLadderMorphism.natIsoConnecting`, `SnakeLadderMorphism.natIsoCokerC`,
   `SnakeLadderMorphism.natIsoCokerD`, `SnakeLadderMorphism.naturality_snake`,
-  `SnakeLadderMorphism.natIsoConnecting_of_iso`,
+  `SnakeLadderMorphism.natIsoConnectingOfIso`,
   `SnakeLadderMorphism.naturality_snake_locallyDiscrete`,
   `SnakeLadderMorphism.naturality_snake_locallyDiscrete_abelian`.
 
@@ -1130,7 +1130,7 @@ noncomputable def natIsoConnecting
 `dConn' ≅ L'.connecting ...` yields a naturality 2-isomorphism
 `dConn ≫ p.cokerMapX ≅ p.kerMapC ≫ dConn'` for any choices `dConn` and `dConn'` of the connecting
 1-morphisms. -/
-noncomputable def natIsoConnecting_of_iso
+noncomputable def natIsoConnectingOfIso
     (htop : IsTwoExactPair L.a L.b) (hb_epi : IsNormalTwoEpi L.b)
     (hc_mono : IsNormalTwoMono L.c) (hbot : IsTwoExactPair L.c L.d)
     (hf : IsNormal1Cell L.f) (hg : IsNormal1Cell L.g) (hh : IsNormal1Cell L.h)

@@ -31,20 +31,20 @@ under Wolfram's Rule 30 cellular automaton:
 
 ## Main declarations
 
-* `Dynamics.Rule30.prefixOr`: finite disjunction `⋁_{j=1}^{n} R j` of positive right coordinates.
-* `Dynamics.Rule30.zeroFiberLeft`: the forced left half for a right half `R` in prefix-OR form.
-* `Dynamics.Rule30.zeroFiberCompletion`: the unique zero-trace configuration extending a right
+* `prefixOr`: finite disjunction `⋁_{j=1}^{n} R j` of positive right coordinates.
+* `zeroFiberLeft`: the forced left half for a right half `R` in prefix-OR form.
+* `zeroFiberCompletion`: the unique zero-trace configuration extending a right
   half `R` with `R 0 = false`.
-* `Dynamics.Rule30.InZeroClass`: the invariant class `𝒞_m` (`m ≥ 1`) of rows with `x_0 = 0`,
+* `InZeroClass`: the invariant class `𝒞_m` (`m ≥ 1`) of rows with `x_0 = 0`,
   first positive right-hand one at `m`, and left half matching `\eqref{eq:pattern}`.
-* `Dynamics.Rule30.step_inZeroClass_pred`, `Dynamics.Rule30.step_inZeroClass_one`: the class
+* `step_inZeroClass_pred`, `step_inZeroClass_one`: the class
   invariance `F(𝒞_m) ⊆ 𝒞_{m-1}` (`m > 1`) and `F(𝒞_1) ⊆ 𝒞_1`.
-* `Dynamics.Rule30.zero_trace_fiber`: Theorem `\ref{thm:fiber}` — existence, uniqueness, leading-one
+* `zero_trace_fiber`: Theorem `\ref{thm:fiber}` — existence, uniqueness, leading-one
   pattern `\eqref{eq:pattern}`, zero right-half case, and prefix-OR formulas
   `\eqref{eq:odd}`–`\eqref{eq:even}`.
-* `Dynamics.Rule30.oneFiberLeft`, `Dynamics.Rule30.oneFiberCompletion`: the universal checkerboard
+* `oneFiberLeft`, `oneFiberCompletion`: the universal checkerboard
   left half `\eqref{eq:checker}` and its completion for a right half `R`.
-* `Dynamics.Rule30.one_trace_fiber`: Theorem `\ref{thm:onefiber}` — existence, uniqueness, and
+* `one_trace_fiber`: Theorem `\ref{thm:onefiber}` — existence, uniqueness, and
   universal checkerboard characterization of the all-one fiber.
 
 ## Source correspondence
@@ -52,17 +52,17 @@ under Wolfram's Rule 30 cellular automaton:
 Corresponds to `zero-tail-note.tex`, Section 2:
 
 - Equations `\eqref{eq:updates}`, `\eqref{eq:step}` (lines 223–236):
-  `Dynamics.Rule30.step_zero_eq_xor`, `Dynamics.Rule30.step_rightCoord`,
-  `Dynamics.Rule30.step_leftCoord`, `Dynamics.Rule30.step_inZeroClass_pred`,
-  `Dynamics.Rule30.step_inZeroClass_one`.
+  `step_zero_eq_xor`, `step_rightCoord`,
+  `step_leftCoord`, `step_inZeroClass_pred`,
+  `step_inZeroClass_one`.
 - Theorem `\label{thm:fiber}` (equations `\eqref{eq:pattern}`, `\eqref{eq:odd}`, `\eqref{eq:even}`,
-  lines 201–249): `Dynamics.Rule30.trace_zeroFiberCompletion`,
-  `Dynamics.Rule30.eq_zeroFiberCompletion_of_trace_false`,
-  `Dynamics.Rule30.zero_trace_fiber`.
+  lines 201–249): `trace_zeroFiberCompletion`,
+  `eq_zeroFiberCompletion_of_trace_false`,
+  `zero_trace_fiber`.
 - Theorem `\label{thm:onefiber}` (equation `\eqref{eq:checker}`, lines 254–270):
-  `Dynamics.Rule30.trace_oneFiberCompletion`,
-  `Dynamics.Rule30.eq_oneFiberCompletion_of_trace_true`,
-  `Dynamics.Rule30.one_trace_fiber`.
+  `trace_oneFiberCompletion`,
+  `eq_oneFiberCompletion_of_trace_true`,
+  `one_trace_fiber`.
 
 ## Formalization Notes
 
@@ -71,7 +71,9 @@ None. See `README.md#formalization-notes`.
 
 @[expose] public section
 
-namespace Dynamics.Rule30
+namespace Papers.arxiv_2609_09431
+
+open Dynamics
 
 /-! ### Coordinate update identities -/
 
@@ -677,4 +679,4 @@ theorem one_trace_fiber {R : ℕ → Bool} (hR0 : R 0 = true) :
   subst hxEq
   rw [leftCoord_oneFiberCompletion_of_pos R (by omega), oneFiberLeft_eq_true_iff]
 
-end Dynamics.Rule30
+end Papers.arxiv_2609_09431
