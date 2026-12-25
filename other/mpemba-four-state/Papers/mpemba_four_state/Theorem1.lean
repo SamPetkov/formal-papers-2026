@@ -9,7 +9,8 @@ Authors: Samuil Petkov
 /- Source paper attribution (adapted work):
 Samuil Petkov, "A four-state Markovian Mpemba effect in which every triplet test fails",
 Hexagon 2611.00660v1 (2026), https://hexagonmath.org/2611.00660v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
+Adapted from:
+https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
 -/
 
 public import Papers.mpemba_four_state.IntervalMatrix4
@@ -28,7 +29,7 @@ and non-monotonicity of `ℓ`) of the manuscript for every `U > 0`, `τ > 0`, an
   displayed `ε = 0` formula in symbolic `δ`), direct interval certification of strict sign
   changes of `f_ε` at all six shifted interval endpoints for all `ε ∈ [0, 10⁻⁶]`, yielding
   simplicity and ordering of all four eigenvalues with `μ_2 ∈ (-2.13661042001, -2.13660892000)`;
-- Certified Cramer/Schur construction of the slow left eigenvector `ℓ` (`ℓ_1 = 1`, 1-based `ℓ_2 = 1`),
+- Certified Cramer/Schur construction of the slow left eigenvector `ℓ` (`ℓ_1 = 1`),
   uniqueness up to scale, explicit right eigenvector `V_2` with `ℓᵀ V_2 = 1`, all 12-digit bounds
   on `b(β_h)`, `b(β_c)`, and `b(β_c) - b(β_h)`, and direct Mpemba ordering `|b(β_h)| < |b(β_c)|`;
 - **Remark 2**: `ℓ_0 < 0 < ℓ_3 < ℓ_2 < ℓ_1 = 1` (non-monotone in energy) and `b(β) > 0` for all
@@ -100,7 +101,7 @@ def thm1PowerWeights (t : ℝ) : Fin 4 → ℝ
 private lemma exp_neg_log_ratio_mul {U r : ℝ} (hU : U ≠ 0) (hr : 0 < r) (n : ℕ) :
     Real.exp (-(Real.log r / U) * ((n : ℝ) * U)) = r⁻¹ ^ n := by
   have harg : -(Real.log r / U) * ((n : ℝ) * U) = (n : ℝ) * (-Real.log r) := by
-    field_simp [hU] <;> ring
+    field_simp [hU]
   rw [harg, DInt.exp_nat_mul_eq, Real.exp_neg, Real.exp_log hr]
 
 theorem thm1_boltzmannWeight_eq_power {U β : ℝ} :
@@ -163,12 +164,14 @@ noncomputable def thm1Conductance (ε : ℝ) : Fin 4 → Fin 4 → ℝ
 
 theorem thm1Conductance_symm (ε : ℝ) (i j : Fin 4) :
     thm1Conductance ε i j = thm1Conductance ε j i := by
-  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;> rcases fin4_eq_cases j with rfl | rfl | rfl | rfl <;> rfl
+  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;>
+    rcases fin4_eq_cases j with rfl | rfl | rfl | rfl <;> rfl
 
 theorem thm1Conductance_pos {ε : ℝ} (hε : 0 ≤ ε) :
     ∀ i j : Fin 4, i ≠ j → 0 < thm1Conductance ε i j := by
   intro i j hij
-  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;> rcases fin4_eq_cases j with rfl | rfl | rfl | rfl
+  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;>
+    rcases fin4_eq_cases j with rfl | rfl | rfl | rfl
   all_goals first
     | exact absurd rfl hij
     | (simp only [thm1Conductance]; linarith)
@@ -203,36 +206,37 @@ noncomputable def thm1ScaledGenerator (ε : ℝ) : Fin 4 → Fin 4 → ℝ :=
 theorem thm1ScaledGenerator_eq_symbolic (ε : ℝ) :
     thm1ScaledGenerator ε = thm1SymbolicScaled ε thm1Delta := by
   funext i j
-  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;> rcases fin4_eq_cases j with rfl | rfl | rfl | rfl
+  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;>
+    rcases fin4_eq_cases j with rfl | rfl | rfl | rfl
   · simp only [thm1ScaledGenerator, reversibleGenerator, ite_true, div_one, sum_erase_fin4_0,
       thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (0 : Fin 4) ≠ 1),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (0 : Fin 4) ≠ 1),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (0 : Fin 4) ≠ 2),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (0 : Fin 4) ≠ 2),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (0 : Fin 4) ≠ 3),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (0 : Fin 4) ≠ 3),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (1 : Fin 4) ≠ 0),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (1 : Fin 4) ≠ 0),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
   · simp only [thm1ScaledGenerator, reversibleGenerator, ite_true, div_one, sum_erase_fin4_1,
       thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (1 : Fin 4) ≠ 2),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (1 : Fin 4) ≠ 2),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (1 : Fin 4) ≠ 3),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (1 : Fin 4) ≠ 3),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (2 : Fin 4) ≠ 0),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (2 : Fin 4) ≠ 0),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (2 : Fin 4) ≠ 1),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (2 : Fin 4) ≠ 1),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
   · simp only [thm1ScaledGenerator, reversibleGenerator, ite_true, div_one, sum_erase_fin4_2,
       thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (2 : Fin 4) ≠ 3),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (2 : Fin 4) ≠ 3),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (3 : Fin 4) ≠ 0),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (3 : Fin 4) ≠ 0),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (3 : Fin 4) ≠ 1),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (3 : Fin 4) ≠ 1),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
-  · simp only [thm1ScaledGenerator, reversibleGenerator, if_neg (by decide : (3 : Fin 4) ≠ 2),
+  · simp only [thm1ScaledGenerator, reversibleGenerator, ite_eq_right (by decide : (3 : Fin 4) ≠ 2),
       div_one, thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
   · simp only [thm1ScaledGenerator, reversibleGenerator, ite_true, div_one, sum_erase_fin4_3,
       thm1BathWeights, thm1Conductance, thm1SymbolicScaled]; ring
@@ -243,11 +247,13 @@ theorem thm1Generator_eq_div_tau {U τ ε : ℝ} (hU : 0 < U) (i j : Fin 4) :
   rw [thm1_boltzmannWeight_b hU]
   exact reversibleGenerator_scale thm1BathWeights (thm1Conductance ε) τ i j
 
-theorem thm1_generator_properties {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ) (hε : 0 ≤ ε) :
+theorem thm1_generator_properties {U τ ε : ℝ} (_hU : 0 < U) (hτ : 0 < τ) (hε : 0 ≤ ε) :
     IsColumnConservative (thm1Generator U τ ε) ∧
     HasPosOffDiag (thm1Generator U τ ε) ∧
-    SatisfiesDetailedBalance (thm1Generator U τ ε) (boltzmannWeight (thm1Energies U) (thm1BetaB U)) ∧
-    SatisfiesDetailedBalance (thm1Generator U τ ε) (thermalDist (thm1Energies U) (thm1BetaB U)) := by
+    SatisfiesDetailedBalance (thm1Generator U τ ε)
+      (boltzmannWeight (thm1Energies U) (thm1BetaB U)) ∧
+    SatisfiesDetailedBalance (thm1Generator U τ ε)
+      (thermalDist (thm1Energies U) (thm1BetaB U)) := by
   have hcons := reversibleGenerator_isColumnConservative
     (boltzmannWeight (thm1Energies U) (thm1BetaB U)) (thm1Conductance ε) τ
   have hpos := reversibleGenerator_hasPosOffDiag
@@ -279,7 +285,7 @@ theorem thm1_triplets_fail {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
       rw [tripletS_eq_ratio, hbw, hM 0 1, hM 0 2, hM 1 2]
       simp only [thm1BathWeights, thm1SymbolicScaled]
       have hk : (5 / 3 / τ + 51 / τ) / ((1 + ε) / τ * (1 + 1 / 2 / 1)) = 316 / (9 * (1 + ε)) := by
-        norm_num; field_simp [hτ0, h1ε] <;> ring
+        norm_num; field_simp [hτ0, h1ε]; ring
       rw [hk, lt_div_iff₀ (by linarith : (0 : ℝ) < 9 * (1 + ε))]
       linarith
     · unfold tripletResidual1
@@ -287,7 +293,7 @@ theorem thm1_triplets_fail {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
       simp only [thm1BathWeights, thm1SymbolicScaled]
       have hr : 5 / 3 / τ * (1 + 1 / 4 / (2 * 1)) - 51 / τ * (1 + 1 / 4 / (2 * (1 / 2))) -
           (1 + ε) / τ * (1 - 1 / 2 / 1) = (-499 / 8 - ε / 2) / τ := by
-        norm_num; field_simp [hτ0] <;> ring
+        norm_num; field_simp [hτ0]; ring
       rw [hr, div_lt_iff₀ hτ]
       linarith
   · -- Triplet 124 (0, 1, 3): κ = 7 / (3 (1 + ε)) > 1, r1 = -(δ + ε) / (2 τ) < 0
@@ -297,7 +303,7 @@ theorem thm1_triplets_fail {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
       rw [tripletS_eq_ratio, hbw, hM 0 1, hM 0 3, hM 1 3]
       simp only [thm1BathWeights, thm1SymbolicScaled]
       have hk : (2 / τ + 3 / 2 / τ) / ((1 + ε) / τ * (1 + 1 / 2 / 1)) = 7 / (3 * (1 + ε)) := by
-        norm_num; field_simp [hτ0, h1ε] <;> ring
+        norm_num; field_simp [hτ0, h1ε]; ring
       rw [hk, lt_div_iff₀ (by linarith : (0 : ℝ) < 3 * (1 + ε))]
       linarith
     · unfold tripletResidual1
@@ -305,7 +311,7 @@ theorem thm1_triplets_fail {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
       simp only [thm1BathWeights, thm1SymbolicScaled]
       have hr : 2 / τ * (1 + thm1Delta / (2 * 1)) - 3 / 2 / τ * (1 + thm1Delta / (2 * (1 / 2))) -
           (1 + ε) / τ * (1 - 1 / 2 / 1) = (-(thm1Delta + ε) / 2) / τ := by
-        norm_num; field_simp [hτ0] <;> ring
+        norm_num; field_simp [hτ0]; ring
       rw [hr, div_lt_iff₀ hτ]
       linarith
   · -- Triplet 134 (0, 2, 3): κ = 3 (11 + ε) / 25 > 1, r1 = (-δ/2 - (1/4 + δ/2) ε) / τ < 0
@@ -316,7 +322,7 @@ theorem thm1_triplets_fail {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
       simp only [thm1BathWeights, thm1SymbolicScaled]
       have hk : (2 / τ + (3 + ε) / 4 / τ) / (5 / 3 / τ * (1 + 1 / 4 / 1)) =
           3 * (11 + ε) / 25 := by
-        norm_num; field_simp [hτ0] <;> ring
+        norm_num; field_simp [hτ0]; ring
       rw [hk]
       linarith
     · unfold tripletResidual1
@@ -325,7 +331,7 @@ theorem thm1_triplets_fail {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
       have hr : 2 / τ * (1 + thm1Delta / (2 * 1)) -
           (3 + ε) / 4 / τ * (1 + thm1Delta / (2 * (1 / 4))) -
           5 / 3 / τ * (1 - 1 / 4 / 1) = (-thm1Delta / 2 - (1 / 4 + thm1Delta / 2) * ε) / τ := by
-        norm_num; field_simp [hτ0] <;> ring
+        norm_num; field_simp [hτ0]; ring
       rw [hr, div_lt_iff₀ hτ]
       nlinarith
   · -- Triplet 234 (1, 2, 3): κ = (9 + ε) / 306 < 1, r2 = (-ε / 4) / τ < 0
@@ -336,14 +342,14 @@ theorem thm1_triplets_fail {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
       simp only [thm1BathWeights, thm1SymbolicScaled]
       have hk : (3 / 2 / τ + (3 + ε) / 4 / τ) / (51 / τ * (1 + 1 / 4 / (1 / 2))) =
           (9 + ε) / 306 := by
-        norm_num; field_simp [hτ0] <;> ring
+        norm_num; field_simp [hτ0]; ring
       rw [hk]
       linarith
     · unfold tripletResidual2
       rw [tripletS_eq_ratio, hbw, hM 1 3, hM 2 3]
       simp only [thm1BathWeights, thm1SymbolicScaled]
       have hr : 3 / 2 / τ * (1 / 4 / (1 / 2)) - (3 + ε) / 4 / τ = (-ε / 4) / τ := by
-        norm_num; field_simp [hτ0] <;> ring
+        norm_num; field_simp [hτ0]; ring
       rw [hr, div_lt_iff₀ hτ]
       linarith
 
@@ -564,19 +570,24 @@ private def thm1MLit : DMat4 :=
                ⟨567137278201564105772291012386280352426, 567137278201564105772291012386280352427⟩
                ⟨680564733841876926926749214863536422912, 680564733841876926926749214863536422912⟩)
     (DVec4.of4 ⟨170141183460469231731687303715884105728, 170141353601652692200919035403187821613⟩
-               ⟨-9017483063687236202773230792537593690201, -9017482723404869281834767329162986258432⟩
-               ⟨17354400712967861636632104979020178784256, 17354400712967861636632104979020178784256⟩
+               ⟨-9017483063687236202773230792537593690201,
+                 -9017482723404869281834767329162986258432⟩
+               ⟨17354400712967861636632104979020178784256,
+                 17354400712967861636632104979020178784256⟩
                ⟨510423550381407695195061911147652317184, 510423550381407695195061911147652317184⟩)
     (DVec4.of4 ⟨141784319550391026443072753096570088106, 141784319550391026443072753096570088107⟩
                ⟨8677200356483930818316052489510089392128, 8677200356483930818316052489510089392128⟩
-               ⟨-17921537991169425742459736242074331865241, -17921537991169425742459736223627587791530⟩
+               ⟨-17921537991169425742459736242074331865241,
+                 -17921537991169425742459736223627587791530⟩
                ⟨255211775190703847597530955573826158592, 255211860261295577832146821417478016535⟩)
     (DVec4.of4 ⟨36893488147419103232, 36893488147419103232⟩
                ⟨55340232221128654848, 55340232221128654848⟩
                ⟨55340232221128654848, 55340250667872728558⟩
-               ⟨-1446200144484580199953957947428666756631, -1446200059413988469719342081585014898688⟩)
+               ⟨-1446200144484580199953957947428666756631,
+                 -1446200059413988469719342081585014898688⟩)
 
-private def thm1Mu2D : DInt := DInt.ofRatInterval (-213661042001) 100000000000 (-213660892000) 100000000000
+private def thm1Mu2D : DInt :=
+  DInt.ofRatInterval (-213661042001) 100000000000 (-213660892000) 100000000000
 
 private def thm1BLit : DMat4 :=
   DMat4.ofRows
@@ -585,12 +596,15 @@ private def thm1BLit : DMat4 :=
                ⟨141784319550391026443072753096570088106, 141784319550391026443072753096570088107⟩
                ⟨36893488147419103232, 36893488147419103232⟩)
     (DVec4.of4 ⟨340282366920938463463374607431768211456, 340282707203305384401838070806375643225⟩
-               ⟨-8290432723205246146966290512997379438232, -8290431872495926020950922469926227112736⟩
+               ⟨-8290432723205246146966290512997379438232,
+                 -8290431872495926020950922469926227112736⟩
                ⟨8677200356483930818316052489510089392128, 8677200356483930818316052489510089392128⟩
                ⟨55340232221128654848, 55340232221128654848⟩)
     (DVec4.of4 ⟨567137278201564105772291012386280352426, 567137278201564105772291012386280352427⟩
-               ⟨17354400712967861636632104979020178784256, 17354400712967861636632104979020178784256⟩
-               ⟨-17194487650687435686652795962534117613272, -17194487140260482481575891364390828645834⟩
+               ⟨17354400712967861636632104979020178784256,
+                 17354400712967861636632104979020178784256⟩
+               ⟨-17194487650687435686652795962534117613272,
+                 -17194487140260482481575891364390828645834⟩
                ⟨55340232221128654848, 55340250667872728558⟩)
     (DVec4.of4 ⟨680564733841876926926749214863536422912, 680564733841876926926749214863536422912⟩
                ⟨510423550381407695195061911147652317184, 510423550381407695195061911147652317184⟩
@@ -664,7 +678,8 @@ private theorem thm1MLit_mem {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1 / 100
     · exact thm1DeltaD_mem
   have hd : thm1CondD.Mem (thm1Conductance ε) := by
     intro i j
-    rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;> rcases fin4_eq_cases j with rfl | rfl | rfl | rfl <;>
+    rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;>
+      rcases fin4_eq_cases j with rfl | rfl | rfl | rfl <;>
       simp only [thm1CondD, DMat4.ofRows, DVec4.of4, thm1Conductance]
     all_goals first
       | (simpa only [Int.cast_zero] using DInt.mem_ofInt 0)
@@ -776,7 +791,7 @@ theorem theorem1_main {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
       charPoly4 (thm1Generator U τ ε) z = z * (z - μ2 / τ) * (z - μ3 / τ) * (z - μ4 / τ) := by
     intro z
     rw [hM_eq, charPoly4_div_scale _ τ z hτ0, hfac_sc (τ * z)]
-    field_simp [hτ0] <;> ring
+    field_simp [hτ0]
   have hchar_sc : charPoly4 (thm1ScaledGenerator ε) μ2 = 0 := by
     rw [hfac_sc μ2]; ring
   have hM_mem := thm1MLit_mem (le_of_lt hε0) hε1
@@ -812,9 +827,11 @@ theorem theorem1_main {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
     DVec4.mem_of_subset (DMat4.mem_cramer1 hB_mem hden_mem (by decide)) (by decide)
   have hph_mem := thm1PhLit_mem hU
   have hpc_mem := thm1PcLit_mem hU
-  have hbh_mem : (thm1EllLit.dot thm1PhLit).Mem (modeAmplitude (thm1Energies U) ell (thm1BetaH U)) :=
+  have hbh_mem :
+      (thm1EllLit.dot thm1PhLit).Mem (modeAmplitude (thm1Energies U) ell (thm1BetaH U)) :=
     DVec4.mem_dot hell_mem hph_mem
-  have hbc_mem : (thm1EllLit.dot thm1PcLit).Mem (modeAmplitude (thm1Energies U) ell (thm1BetaC U)) :=
+  have hbc_mem :
+      (thm1EllLit.dot thm1PcLit).Mem (modeAmplitude (thm1Energies U) ell (thm1BetaC U)) :=
     DVec4.mem_dot hell_mem hpc_mem
   have hgap_eq : modeAmplitude (thm1Energies U) ell (thm1BetaC U) -
       modeAmplitude (thm1Energies U) ell (thm1BetaH U) =
@@ -828,29 +845,41 @@ theorem theorem1_main {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
        modeAmplitude (thm1Energies U) ell (thm1BetaH U)) := by
     rw [hgap_eq]
     exact DVec4.mem_dot hell_mem (DVec4.mem_sub hpc_mem hph_mem)
-  have hbh_lo : (398692971890 : ℝ) / 1000000000000 ≤ modeAmplitude (thm1Energies U) ell (thm1BetaH U) := by
+  have hbh_lo : (398692971890 : ℝ) / 1000000000000 ≤
+      modeAmplitude (thm1Energies U) ell (thm1BetaH U) := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_geRat hbh_mem (by decide) (by decide : (thm1EllLit.dot thm1PhLit).geRat 398692971890 1000000000000 = true)
-  have hbh_hi : modeAmplitude (thm1Energies U) ell (thm1BetaH U) ≤ (398695686013 : ℝ) / 1000000000000 := by
+      DInt.mem_geRat hbh_mem (by decide)
+        (by decide : (thm1EllLit.dot thm1PhLit).geRat 398692971890 1000000000000 = true)
+  have hbh_hi : modeAmplitude (thm1Energies U) ell (thm1BetaH U) ≤
+      (398695686013 : ℝ) / 1000000000000 := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_leRat hbh_mem (by decide) (by decide : (thm1EllLit.dot thm1PhLit).leRat 398695686013 1000000000000 = true)
-  have hbc_lo : (398971230884 : ℝ) / 1000000000000 ≤ modeAmplitude (thm1Energies U) ell (thm1BetaC U) := by
+      DInt.mem_leRat hbh_mem (by decide)
+        (by decide : (thm1EllLit.dot thm1PhLit).leRat 398695686013 1000000000000 = true)
+  have hbc_lo : (398971230884 : ℝ) / 1000000000000 ≤
+      modeAmplitude (thm1Energies U) ell (thm1BetaC U) := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_geRat hbc_mem (by decide) (by decide : (thm1EllLit.dot thm1PcLit).geRat 398971230884 1000000000000 = true)
-  have hbc_hi : modeAmplitude (thm1Energies U) ell (thm1BetaC U) ≤ (398973922273 : ℝ) / 1000000000000 := by
+      DInt.mem_geRat hbc_mem (by decide)
+        (by decide : (thm1EllLit.dot thm1PcLit).geRat 398971230884 1000000000000 = true)
+  have hbc_hi : modeAmplitude (thm1Energies U) ell (thm1BetaC U) ≤
+      (398973922273 : ℝ) / 1000000000000 := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_leRat hbc_mem (by decide) (by decide : (thm1EllLit.dot thm1PcLit).leRat 398973922273 1000000000000 = true)
+      DInt.mem_leRat hbc_mem (by decide)
+        (by decide : (thm1EllLit.dot thm1PcLit).leRat 398973922273 1000000000000 = true)
   have hgap_lo : (278140493 : ℝ) / 1000000000000 ≤
-      modeAmplitude (thm1Energies U) ell (thm1BetaC U) - modeAmplitude (thm1Energies U) ell (thm1BetaH U) := by
+      modeAmplitude (thm1Energies U) ell (thm1BetaC U) -
+        modeAmplitude (thm1Energies U) ell (thm1BetaH U) := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using
       DInt.mem_geRat hgap_mem (by decide)
-        (by decide : (thm1EllLit.dot (thm1PcLit.sub thm1PhLit)).geRat 278140493 1000000000000 = true)
+        (by decide :
+          (thm1EllLit.dot (thm1PcLit.sub thm1PhLit)).geRat 278140493 1000000000000 = true)
   have hgap_hi :
-      modeAmplitude (thm1Energies U) ell (thm1BetaC U) - modeAmplitude (thm1Energies U) ell (thm1BetaH U) ≤
+      modeAmplitude (thm1Energies U) ell (thm1BetaC U) -
+        modeAmplitude (thm1Energies U) ell (thm1BetaH U) ≤
       (278354761 : ℝ) / 1000000000000 := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using
       DInt.mem_leRat hgap_mem (by decide)
-        (by decide : (thm1EllLit.dot (thm1PcLit.sub thm1PhLit)).leRat 278354761 1000000000000 = true)
+        (by decide :
+          (thm1EllLit.dot (thm1PcLit.sub thm1PhLit)).leRat 278354761 1000000000000 = true)
   have hbh_pos : 0 < modeAmplitude (thm1Energies U) ell (thm1BetaH U) := by linarith
   have hlt : modeAmplitude (thm1Energies U) ell (thm1BetaH U) <
       modeAmplitude (thm1Energies U) ell (thm1BetaC U) := by linarith
@@ -870,9 +899,9 @@ theorem theorem1_main {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl; intro i _
       rw [thm1Generator_eq_div_tau hU i j]
-      field_simp [hτ0] <;> ring
+      field_simp [hτ0]
     rw [hsum, hj]
-    field_simp [hτ0] <;> ring
+    field_simp [hτ0]
   obtain ⟨hc_ne, hscale⟩ := huniq_sc ell' hell'_sc
   exact directMpemba_of_scale (thm1Energies U) ell ell' (ell' 1)
     (thm1BetaH U) (thm1BetaC U) hc_ne hscale habs_lt
@@ -1001,5 +1030,7 @@ theorem remark2_sign_and_nonmonotone {U τ ε : ℝ} (hU : 0 < U) (hτ : 0 < τ)
   exact div_pos hN_pos hZ_pos
 
 end MpembaFourState
+
+end
 
 end Papers.mpemba_four_state

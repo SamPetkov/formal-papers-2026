@@ -9,7 +9,8 @@ Authors: Samuil Petkov
 /- Source paper attribution (adapted work):
 Samuil Petkov, "A four-state Markovian Mpemba effect in which every triplet test fails",
 Hexagon 2611.00660v1 (2026), https://hexagonmath.org/2611.00660v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
+Adapted from:
+https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
 -/
 
 public import Papers.mpemba_four_state.MarkovChain
@@ -81,7 +82,8 @@ theorem minor3_eq (A : Fin 4 → Fin 4 → ℝ) (r c : Fin 4) :
     minor3 A r c =
       det3 (A (skip4 r 0) (skip4 c 0)) (A (skip4 r 0) (skip4 c 1)) (A (skip4 r 0) (skip4 c 2))
            (A (skip4 r 1) (skip4 c 0)) (A (skip4 r 1) (skip4 c 1)) (A (skip4 r 1) (skip4 c 2))
-           (A (skip4 r 2) (skip4 c 0)) (A (skip4 r 2) (skip4 c 1)) (A (skip4 r 2) (skip4 c 2)) := rfl
+           (A (skip4 r 2) (skip4 c 0)) (A (skip4 r 2) (skip4 c 1))
+           (A (skip4 r 2) (skip4 c 2)) := rfl
 
 private lemma fin4_succ_0 : Fin.succ (0 : Fin 3) = (1 : Fin 4) := by decide
 private lemma fin4_succ_1 : Fin.succ (1 : Fin 3) = (2 : Fin 4) := by decide
@@ -103,18 +105,30 @@ private lemma fin4_val_1 : ((1 : Fin 4) : ℕ) = 1 := rfl
 private lemma fin4_val_2 : ((2 : Fin 4) : ℕ) = 2 := rfl
 private lemma fin4_val_3 : ((3 : Fin 4) : ℕ) = 3 := rfl
 
-private lemma if_fin4_01 (a b : ℝ) : (if (0 : Fin 4) = 1 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_02 (a b : ℝ) : (if (0 : Fin 4) = 2 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_03 (a b : ℝ) : (if (0 : Fin 4) = 3 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_10 (a b : ℝ) : (if (1 : Fin 4) = 0 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_12 (a b : ℝ) : (if (1 : Fin 4) = 2 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_13 (a b : ℝ) : (if (1 : Fin 4) = 3 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_20 (a b : ℝ) : (if (2 : Fin 4) = 0 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_21 (a b : ℝ) : (if (2 : Fin 4) = 1 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_23 (a b : ℝ) : (if (2 : Fin 4) = 3 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_30 (a b : ℝ) : (if (3 : Fin 4) = 0 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_31 (a b : ℝ) : (if (3 : Fin 4) = 1 then a else b) = b := if_neg (by decide)
-private lemma if_fin4_32 (a b : ℝ) : (if (3 : Fin 4) = 2 then a else b) = b := if_neg (by decide)
+private lemma if_fin4_01 (a b : ℝ) : (if (0 : Fin 4) = 1 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_02 (a b : ℝ) : (if (0 : Fin 4) = 2 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_03 (a b : ℝ) : (if (0 : Fin 4) = 3 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_10 (a b : ℝ) : (if (1 : Fin 4) = 0 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_12 (a b : ℝ) : (if (1 : Fin 4) = 2 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_13 (a b : ℝ) : (if (1 : Fin 4) = 3 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_20 (a b : ℝ) : (if (2 : Fin 4) = 0 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_21 (a b : ℝ) : (if (2 : Fin 4) = 1 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_23 (a b : ℝ) : (if (2 : Fin 4) = 3 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_30 (a b : ℝ) : (if (3 : Fin 4) = 0 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_31 (a b : ℝ) : (if (3 : Fin 4) = 1 then a else b) = b :=
+  ite_eq_right (by decide)
+private lemma if_fin4_32 (a b : ℝ) : (if (3 : Fin 4) = 2 then a else b) = b :=
+  ite_eq_right (by decide)
 
 /-- `det4` agrees identically with Mathlib's `Matrix.det` on `Matrix (Fin 4) (Fin 4) ℝ`. -/
 theorem det4_eq_matrix_det (A : Matrix (Fin 4) (Fin 4) ℝ) : det4 A = A.det := by
@@ -180,7 +194,7 @@ def charCubicC1 (M : Fin 4 → Fin 4 → ℝ) : ℝ :=
 def charCubicC0 (M : Fin 4 → Fin 4 → ℝ) : ℝ :=
   -(minor3 M 0 0 + minor3 M 1 1 + minor3 M 2 2 + minor3 M 3 3)
 
-/-- Monic cubic polynomial `f_M(z) = z^3 + c2 z^2 + c1 z + c0` with `det(z I - M) = z f_M(z) + det M`. -/
+/-- Monic cubic `f_M(z) = z^3 + c2 z^2 + c1 z + c0` with `det(z I - M) = z f_M(z) + det M`. -/
 def charCubic (M : Fin 4 → Fin 4 → ℝ) (z : ℝ) : ℝ :=
   z ^ 3 + charCubicC2 M * z ^ 2 + charCubicC1 M * z + charCubicC0 M
 
@@ -233,12 +247,13 @@ theorem charPoly4_div_scale (M : Fin 4 → Fin 4 → ℝ) (τ z : ℝ) (hτ : τ
     by_cases hij : i = j
     · subst hij
       simp only [ite_true]
-      field_simp [hτ] <;> ring
-    · simp only [if_neg hij]
-      field_simp [hτ] <;> ring
+      field_simp [hτ]
+    · simp only [ite_eq_right hij]
+      field_simp [hτ]
+      ring
   unfold charPoly4
   rw [hmat, det4_scale]
-  field_simp [hτ] <;> ring
+  field_simp [hτ]
 
 /-- Exact characterization of singular `4 × 4` matrices via right kernels. -/
 theorem det4_eq_zero_iff_exists_right_kernel (B : Matrix (Fin 4) (Fin 4) ℝ) :
@@ -271,7 +286,8 @@ private lemma charMatrix4_mul_vec_eq (M : Fin 4 → Fin 4 → ℝ) (lam : ℝ) (
        if_fin4_30, if_fin4_31, if_fin4_32]
      ring)
 
-private lemma charMatrix4_vec_mul_eq (M : Fin 4 → Fin 4 → ℝ) (lam : ℝ) (ell : Fin 4 → ℝ) (j : Fin 4) :
+private lemma charMatrix4_vec_mul_eq (M : Fin 4 → Fin 4 → ℝ) (lam : ℝ)
+    (ell : Fin 4 → ℝ) (j : Fin 4) :
     ∑ i : Fin 4, charMatrix4 M lam i j * ell i = lam * ell j - ∑ i : Fin 4, M i j * ell i := by
   rcases fin4_eq_cases j with rfl | rfl | rfl | rfl <;>
     (rw [Fin.sum_univ_four, Fin.sum_univ_four]
@@ -285,7 +301,7 @@ private lemma charMatrix4_vec_mul_eq (M : Fin 4 → Fin 4 → ℝ) (lam : ℝ) (
 theorem exists_rightEigenvector_iff_charPoly4 (M : Fin 4 → Fin 4 → ℝ) (lam : ℝ) :
     (∃ v : Fin 4 → ℝ, IsRightEigenvector M lam v) ↔ charPoly4 M lam = 0 := by
   unfold charPoly4 IsRightEigenvector
-  rw [det4_eq_zero_iff_exists_right_kernel]
+  rw [det4_eq_zero_iff_exists_right_kernel (charMatrix4 M lam)]
   constructor <;> rintro ⟨v, hv, h⟩ <;> refine ⟨v, hv, fun i => ?_⟩
   · rw [charMatrix4_mul_vec_eq, h i, sub_self]
   · have hi := h i
@@ -295,7 +311,7 @@ theorem exists_rightEigenvector_iff_charPoly4 (M : Fin 4 → Fin 4 → ℝ) (lam
 theorem exists_leftEigenvector_iff_charPoly4 (M : Fin 4 → Fin 4 → ℝ) (lam : ℝ) :
     (∃ ell : Fin 4 → ℝ, IsLeftEigenvector M lam ell) ↔ charPoly4 M lam = 0 := by
   unfold charPoly4 IsLeftEigenvector
-  rw [det4_eq_zero_iff_exists_left_kernel]
+  rw [det4_eq_zero_iff_exists_left_kernel (charMatrix4 M lam)]
   constructor <;> rintro ⟨ell, hell, h⟩ <;> refine ⟨ell, hell, fun j => ?_⟩
   · rw [charMatrix4_vec_mul_eq, h j, sub_self]
   · have hj := h j
@@ -507,11 +523,12 @@ theorem det4_leftEigenMatrix (M : Fin 4 → Fin 4 → ℝ) (μ : ℝ) :
     by_cases hij : i = j
     · subst hij; simp only [ite_true]; ring
     · have hji : j ≠ i := Ne.symm hij
-      simp only [if_neg hij, if_neg hji]; ring
+      simp only [ite_eq_right hij, ite_eq_right hji]; ring
   rw [hneg, det4_neg, det4_transpose]
   rfl
 
-private lemma leftEigenMatrix_row_sum (M : Fin 4 → Fin 4 → ℝ) (μ : ℝ) (ell : Fin 4 → ℝ) (i : Fin 4) :
+private lemma leftEigenMatrix_row_sum (M : Fin 4 → Fin 4 → ℝ) (μ : ℝ)
+    (ell : Fin 4 → ℝ) (i : Fin 4) :
     ∑ j : Fin 4, leftEigenMatrix M μ i j * ell j = (∑ j : Fin 4, M j i * ell j) - μ * ell i := by
   rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;>
     (rw [Fin.sum_univ_four, Fin.sum_univ_four]
@@ -627,14 +644,16 @@ theorem monic_cubic_factor_of_three_roots {c2 c1 c0 r1 r2 r3 : ℝ}
     have := hdiff r3; rw [hr3] at this; linarith
   have h12' : a * (r2 + r1) + b = 0 := by
     have hsub : (r2 - r1) * (a * (r2 + r1) + b) = 0 := by
-      have : (r2 - r1) * (a * (r2 + r1) + b) = (a * r2 ^ 2 + b * r2 + c) - (a * r1 ^ 2 + b * r1 + c) := by ring
+      have : (r2 - r1) * (a * (r2 + r1) + b) =
+          (a * r2 ^ 2 + b * r2 + c) - (a * r1 ^ 2 + b * r1 + c) := by ring
       rw [this, hq2, hq1, sub_self]
     rcases mul_eq_zero.1 hsub with h | h
     · exact absurd (sub_eq_zero.1 h).symm h12
     · exact h
   have h13' : a * (r3 + r1) + b = 0 := by
     have hsub : (r3 - r1) * (a * (r3 + r1) + b) = 0 := by
-      have : (r3 - r1) * (a * (r3 + r1) + b) = (a * r3 ^ 2 + b * r3 + c) - (a * r1 ^ 2 + b * r1 + c) := by ring
+      have : (r3 - r1) * (a * (r3 + r1) + b) =
+          (a * r3 ^ 2 + b * r3 + c) - (a * r1 ^ 2 + b * r1 + c) := by ring
       rw [this, hq3, hq1, sub_self]
     rcases mul_eq_zero.1 hsub with h | h
     · exact absurd (sub_eq_zero.1 h).symm h13
@@ -704,5 +723,7 @@ theorem four_state_spectrum_of_brackets (M : Fin 4 → Fin 4 → ℝ)
   · rintro (rfl | rfl | rfl | rfl) <;> ring
 
 end MpembaFourState
+
+end
 
 end Papers.mpemba_four_state

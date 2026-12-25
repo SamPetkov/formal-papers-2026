@@ -9,7 +9,8 @@ Authors: Samuil Petkov
 /- Source paper attribution (adapted work):
 Samuil Petkov, "A four-state Markovian Mpemba effect in which every triplet test fails",
 Hexagon 2611.00660v1 (2026), https://hexagonmath.org/2611.00660v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
+Adapted from:
+https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
 -/
 
 public import Papers.mpemba_four_state.Interval
@@ -179,17 +180,21 @@ theorem DMat4.mem_fromConductances {q : DVec4} {d : DMat4}
     rcases fin4_eq_cases i with rfl | rfl | rfl | rfl
     · rw [sum_erase_fin4_0]
       exact DInt.mem_neg (DInt.mem_add (DInt.mem_add
-        (DInt.mem_mul (hq 1) (hd 1 0)) (DInt.mem_mul (hq 2) (hd 2 0))) (DInt.mem_mul (hq 3) (hd 3 0)))
+        (DInt.mem_mul (hq 1) (hd 1 0)) (DInt.mem_mul (hq 2) (hd 2 0)))
+        (DInt.mem_mul (hq 3) (hd 3 0)))
     · rw [sum_erase_fin4_1]
       exact DInt.mem_neg (DInt.mem_add (DInt.mem_add
-        (DInt.mem_mul (hq 0) (hd 0 1)) (DInt.mem_mul (hq 2) (hd 2 1))) (DInt.mem_mul (hq 3) (hd 3 1)))
+        (DInt.mem_mul (hq 0) (hd 0 1)) (DInt.mem_mul (hq 2) (hd 2 1)))
+        (DInt.mem_mul (hq 3) (hd 3 1)))
     · rw [sum_erase_fin4_2]
       exact DInt.mem_neg (DInt.mem_add (DInt.mem_add
-        (DInt.mem_mul (hq 0) (hd 0 2)) (DInt.mem_mul (hq 1) (hd 1 2))) (DInt.mem_mul (hq 3) (hd 3 2)))
+        (DInt.mem_mul (hq 0) (hd 0 2)) (DInt.mem_mul (hq 1) (hd 1 2)))
+        (DInt.mem_mul (hq 3) (hd 3 2)))
     · rw [sum_erase_fin4_3]
       exact DInt.mem_neg (DInt.mem_add (DInt.mem_add
-        (DInt.mem_mul (hq 0) (hd 0 3)) (DInt.mem_mul (hq 1) (hd 1 3))) (DInt.mem_mul (hq 2) (hd 2 3)))
-  · simp only [DMat4.fromConductances, reversibleGenerator, if_neg hij, div_one]
+        (DInt.mem_mul (hq 0) (hd 0 3)) (DInt.mem_mul (hq 1) (hd 1 3)))
+        (DInt.mem_mul (hq 2) (hd 2 3)))
+  · simp only [DMat4.fromConductances, reversibleGenerator, ite_eq_right hij, div_one]
     exact DInt.mem_mul (hq i) (hd i j)
 
 /-- `3 × 3` minor in `DMat4`. -/
@@ -212,6 +217,7 @@ theorem DMat4.mem_minor3 {A : DMat4} {M : Fin 4 → Fin 4 → ℝ}
 def DMat4.charCubicC2 (A : DMat4) : DInt :=
   ((((A 0 0).add (A 1 1)).add (A 2 2)).add (A 3 3)).neg
 
+/-- Interval enclosure of the linear coefficient `c1` of the monic characteristic cubic. -/
 def DMat4.charCubicC1 (A : DMat4) : DInt :=
   let m01 := ((A 0 0).mul (A 1 1)).sub ((A 0 1).mul (A 1 0))
   let m02 := ((A 0 0).mul (A 2 2)).sub ((A 0 2).mul (A 2 0))
@@ -221,6 +227,7 @@ def DMat4.charCubicC1 (A : DMat4) : DInt :=
   let m23 := ((A 2 2).mul (A 3 3)).sub ((A 2 3).mul (A 3 2))
   ((((m01.add m02).add m03).add m12).add m13).add m23
 
+/-- Interval enclosure of the constant coefficient `c0` of the monic characteristic cubic. -/
 def DMat4.charCubicC0 (A : DMat4) : DInt :=
   ((((A.minor3 0 0).add (A.minor3 1 1)).add (A.minor3 2 2)).add (A.minor3 3 3)).neg
 
@@ -260,7 +267,7 @@ theorem DMat4.mem_leftEigen {A : DMat4} {M : Fin 4 → Fin 4 → ℝ} {μ : DInt
   · subst hij
     simp only [DMat4.leftEigen, leftEigenMatrix, ite_true]
     exact DInt.mem_sub (hA i i) hμ
-  · simp only [DMat4.leftEigen, leftEigenMatrix, if_neg hij, sub_zero]
+  · simp only [DMat4.leftEigen, leftEigenMatrix, ite_eq_right hij, sub_zero]
     exact hA j i
 
 /-- Interval enclosure of `cramerSolve0` given a pre-checkpointed denominator enclosure `den`. -/
@@ -334,16 +341,19 @@ def tripletKappaD (M : DMat4) (q : DVec4) (i j k : Fin 4) : DInt :=
   let s := (q j).div (q i)
   ((M i k).add (M j k)).div ((M i j).mul ((DInt.ofInt 1).add s))
 
+/-- Interval enclosure of the first AFG triplet residual `r1` for `(i, j, k)`. -/
 def tripletRes1D (M : DMat4) (q : DVec4) (i j k : Fin 4) : DInt :=
   let s := (q j).div (q i)
   let cpm := (DInt.ofInt 1).add ((q k).div ((DInt.ofInt 2).mul (q i)))
   let cp0 := (DInt.ofInt 1).add ((q k).div ((DInt.ofInt 2).mul (q j)))
   (((M i k).mul cpm).sub ((M j k).mul cp0)).sub ((M i j).mul ((DInt.ofInt 1).sub s))
 
+/-- Interval enclosure of the second AFG triplet residual `r2` for `(i, j, k)`. -/
 def tripletRes2D (M : DMat4) (q : DVec4) (i j k : Fin 4) : DInt :=
   let s := (q j).div (q i)
   ((M i k).mul s).sub (M j k)
 
+/-- Interval enclosure of the maximum transition rate inside triplet `(i, j, k)`. -/
 def tripletMaxRateD (M : DMat4) (i j k : Fin 4) : DInt :=
   DInt.max3 (M i j) (M i k) (M j k)
 
@@ -379,10 +389,12 @@ theorem mem_tripletRes1D {MD : DMat4} {qD : DVec4}
     simpa only [Int.cast_ofNat] using DInt.mem_mul (DInt.mem_ofInt 2) (hq j)
   have hcpm : ((DInt.ofInt 1).add ((qD k).div ((DInt.ofInt 2).mul (qD i)))).Mem
       (1 + boltzmannWeight E β_b k / (2 * boltzmannWeight E β_b i)) := by
-    simpa only [Int.cast_one] using DInt.mem_add (DInt.mem_ofInt 1) (DInt.mem_div_pos (hq k) h2i h2qi)
+    simpa only [Int.cast_one] using
+      DInt.mem_add (DInt.mem_ofInt 1) (DInt.mem_div_pos (hq k) h2i h2qi)
   have hcp0 : ((DInt.ofInt 1).add ((qD k).div ((DInt.ofInt 2).mul (qD j)))).Mem
       (1 + boltzmannWeight E β_b k / (2 * boltzmannWeight E β_b j)) := by
-    simpa only [Int.cast_one] using DInt.mem_add (DInt.mem_ofInt 1) (DInt.mem_div_pos (hq k) h2j h2qj)
+    simpa only [Int.cast_one] using
+      DInt.mem_add (DInt.mem_ofInt 1) (DInt.mem_div_pos (hq k) h2j h2qj)
   have h1s : ((DInt.ofInt 1).sub ((qD j).div (qD i))).Mem
       (1 - boltzmannWeight E β_b j / boltzmannWeight E β_b i) := by
     simpa only [Int.cast_one] using DInt.mem_sub (DInt.mem_ofInt 1) hs
@@ -424,7 +436,8 @@ theorem triplet_fails_branch1_of_check {MD : DMat4} {qD : DVec4}
     (mp : ℝ) / (mq : ℝ) ≤ tripletRelativeMargin M E β_b i j k := by
   simp only [checkTripletFail1, Bool.and_eq_true, and_assoc] at hchk
   rcases hchk with ⟨hqi, hkden, hd2i, hd2j, hsc, hkap, hr1, hmar⟩
-  have hkapM := mem_tripletKappaD (k := k) hM hq (DInt.lo_pos_of_isPos hqi) (DInt.lo_pos_of_isPos hkden)
+  have hkapM := mem_tripletKappaD (k := k) hM hq
+    (DInt.lo_pos_of_isPos hqi) (DInt.lo_pos_of_isPos hkden)
   have hr1M := mem_tripletRes1D (k := k) hM hq (DInt.lo_pos_of_isPos hqi)
     (DInt.lo_pos_of_isPos hd2i) (DInt.lo_pos_of_isPos hd2j)
   have hscM : (tripletMaxRateD MD i j k).Mem (max (M i j) (max (M i k) (M j k))) :=
@@ -437,7 +450,7 @@ theorem triplet_fails_branch1_of_check {MD : DMat4} {qD : DVec4}
       ((tripletRes1D MD qD i j k).neg.div (tripletMaxRateD MD i j k)).Mem
       (tripletRelativeMargin M E β_b i j k) := by
     unfold tripletRelativeMargin
-    rw [if_pos (le_of_lt hkap_gt)]
+    rw [ite_eq_left (le_of_lt hkap_gt)]
     exact DInt.mem_div_pos (DInt.mem_neg hr1M) hscM (DInt.lo_pos_of_isPos hsc)
   exact ⟨hkap_gt, hr1_lt, Or.inl ⟨hkap_gt, hr1_lt⟩, DInt.mem_geRat hmarM hmq hmar⟩
 
@@ -462,7 +475,8 @@ theorem triplet_fails_branch2_of_check {MD : DMat4} {qD : DVec4}
     (mp : ℝ) / (mq : ℝ) ≤ tripletRelativeMargin M E β_b i j k := by
   simp only [checkTripletFail2, Bool.and_eq_true, and_assoc] at hchk
   rcases hchk with ⟨hqi, hkden, hsc, hkap, hr2, hmar⟩
-  have hkapM := mem_tripletKappaD (k := k) hM hq (DInt.lo_pos_of_isPos hqi) (DInt.lo_pos_of_isPos hkden)
+  have hkapM := mem_tripletKappaD (k := k) hM hq
+    (DInt.lo_pos_of_isPos hqi) (DInt.lo_pos_of_isPos hkden)
   have hr2M := mem_tripletRes2D (j := j) (k := k) hM hq (DInt.lo_pos_of_isPos hqi)
   have hscM : (tripletMaxRateD MD i j k).Mem (max (M i j) (max (M i k) (M j k))) :=
     DInt.mem_max3 (hM i j) (hM i k) (hM j k)
@@ -474,10 +488,12 @@ theorem triplet_fails_branch2_of_check {MD : DMat4} {qD : DVec4}
       ((tripletRes2D MD qD i j k).neg.div (tripletMaxRateD MD i j k)).Mem
       (tripletRelativeMargin M E β_b i j k) := by
     unfold tripletRelativeMargin
-    rw [if_neg (not_le_of_gt hkap_lt)]
+    rw [ite_eq_right (not_le_of_gt hkap_lt)]
     exact DInt.mem_div_pos (DInt.mem_neg hr2M) hscM (DInt.lo_pos_of_isPos hsc)
   exact ⟨hkap_lt, hr2_lt, Or.inr ⟨hkap_lt, hr2_lt⟩, DInt.mem_geRat hmarM hmq hmar⟩
 
 end MpembaFourState
+
+end
 
 end Papers.mpemba_four_state

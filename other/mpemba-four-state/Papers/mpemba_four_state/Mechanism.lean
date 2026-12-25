@@ -9,7 +9,8 @@ Authors: Samuil Petkov
 /- Source paper attribution (adapted work):
 Samuil Petkov, "A four-state Markovian Mpemba effect in which every triplet test fails",
 Hexagon 2611.00660v1 (2026), https://hexagonmath.org/2611.00660v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
+Adapted from:
+https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
 -/
 
 public import Papers.mpemba_four_state.MarkovChain
@@ -82,7 +83,7 @@ private lemma modeAmplitude_diff_identity {N : ℕ} (hN : 0 < N)
       2 * (∑ i : Fin N, ell i * w1 i) * partitionFn E β2 -
       2 * (∑ i : Fin N, ell i * w2 i) * partitionFn E β1 := by
     rw [hnum1, hnum2]
-    field_simp [hZ1, hZ2] <;> ring
+    field_simp [hZ1, hZ2]
   have hT1 :
       ∑ i : Fin N, ∑ j : Fin N, w1 i * w2 j * ell i =
       (∑ i : Fin N, ell i * w1 i) * partitionFn E β2 := by
@@ -400,9 +401,9 @@ theorem lemma6_elimination_identity {N : ℕ}
       unfold effectiveRate
       change D * ((M j i + M j m * M m i / D) * (ell j - ell i)) =
         D * (M j i * (ell j - ell i)) + M m i * (M j m * (ell j - ell i))
-      field_simp [hD_ne] <;> ring
+      field_simp [hD_ne]
     have hrhs : D * (lam * (1 + M m i / D) * ell i) = lam * (D + M m i) * ell i := by
-      field_simp [hD_ne] <;> ring
+      field_simp [hD_ne]
     have hsi : ∑ j ∈ S, M j i * (ell j - ell i) = lam * ell i - M m i * (ell m - ell i) := by
       linarith [hrow_i]
     have hsm : ∑ j ∈ S, M j m * (ell j - ell i) = D * (ell m - ell i) + lam * ell i := by
@@ -435,5 +436,7 @@ theorem lemma6_elimination_detailed_balance {N : ℕ}
     _ = (M i j + M i m * M m j / (escapeRate M m + lam)) * q j := by ring
 
 end MpembaFourState
+
+end
 
 end Papers.mpemba_four_state

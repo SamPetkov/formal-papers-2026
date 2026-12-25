@@ -9,10 +9,11 @@ Authors: Samuil Petkov
 /- Source paper attribution (adapted work):
 Samuil Petkov, "A four-state Markovian Mpemba effect in which every triplet test fails",
 Hexagon 2611.00660v1 (2026), https://hexagonmath.org/2611.00660v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
+Adapted from:
+https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
 -/
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
@@ -32,7 +33,8 @@ This module formalizes the setting of Section 1 of the manuscript:
   equilibrium distribution `π(β)_i = exp(-β E_i) / Z(β)`;
 - continuous-time Markov generators `M` (rate `j → i` in entry `M i j`), column conservation,
   positivity of off-diagonal rates, detailed balance, and stationarity `M π(β_b) = 0`;
-- reversibility: constructing the normalized right eigenvector `V_2 = diag(π(β_b)) ℓ / (ℓᵀ diag(π(β_b)) ℓ)`
+- reversibility: constructing the normalized right eigenvector
+  `V_2 = diag(π(β_b)) ℓ / (ℓᵀ diag(π(β_b)) ℓ)`
   with `ℓᵀ V_2 = 1` from a left eigenvector `ℓ`, orthogonality `ℓᵀ π(β_b) = 0` for `λ ≠ 0`,
   and scale invariance of the direct Mpemba inequality `|b(β_h)| < |b(β_c)|`;
 - the triplet rate tests of Avitan, Factor, and Gelbwaser-Klimovsky (Eqs. (1)-(2) of the
@@ -149,7 +151,7 @@ theorem detailedBalance_thermalDist_of_weights {N : ℕ}
     _ = (M j i * boltzmannWeight E β_b i) / partitionFn E β_b := by rw [h]
     _ = M j i * (boltzmannWeight E β_b i / partitionFn E β_b) := by ring
 
-/-- Any left eigenvector for a nonzero eigenvalue `lam ≠ 0` is orthogonal to any stationary vector. -/
+/-- Any left eigenvector for `lam ≠ 0` is orthogonal to any stationary vector. -/
 theorem leftEigenvector_orthog_stationary {N : ℕ}
     (M : Fin N → Fin N → ℝ) (pi ell : Fin N → ℝ) (lam : ℝ)
     (hstat : ∀ i : Fin N, ∑ j : Fin N, M i j * pi j = 0)
@@ -264,7 +266,7 @@ theorem modeAmplitude_scale {N : ℕ} (E ell : Fin N → ℝ) (c β : ℝ) :
   intro i _
   ring
 
-/-- The direct Mpemba inequality `|b(β_h)| < |b(β_c)|` is invariant under nonzero rescaling of `ℓ`. -/
+/-- The direct Mpemba inequality `|b(β_h)| < |b(β_c)|` is invariant under scaling `ℓ`. -/
 theorem directMpemba_of_scale {N : ℕ} (E ell ell' : Fin N → ℝ) (c β_h β_c : ℝ)
     (hc : c ≠ 0) (hscale : ∀ i : Fin N, ell' i = c * ell i)
     (hmp : |modeAmplitude E ell β_h| < |modeAmplitude E ell β_c|) :
@@ -273,7 +275,7 @@ theorem directMpemba_of_scale {N : ℕ} (E ell ell' : Fin N → ℝ) (c β_h β_
   rw [heq, modeAmplitude_scale, modeAmplitude_scale, abs_mul, abs_mul]
   exact mul_lt_mul_of_pos_left hmp (abs_pos.2 hc)
 
-/-- Reversible generator constructed from weights `q`, symmetric conductances `d`, and time unit `τ`:
+/-- Reversible generator from weights `q`, symmetric conductances `d`, and time unit `τ`:
 `a_{ij} = q_i d_{ij} / τ` for `i ≠ j`, and `M_{jj} = -∑_{i ≠ j} a_{ij}`. -/
 noncomputable def reversibleGenerator {N : ℕ} (q : Fin N → ℝ) (d : Fin N → Fin N → ℝ) (τ : ℝ) :
     Fin N → Fin N → ℝ :=
@@ -295,7 +297,7 @@ theorem reversibleGenerator_isColumnConservative {N : ℕ}
       ∑ i ∈ Finset.univ.erase j, q i * d i j / τ := by
     apply Finset.sum_congr rfl
     intro i hi
-    exact if_neg (Finset.mem_erase.1 hi).1
+    exact ite_eq_right (Finset.mem_erase.1 hi).1
   rw [hsum]
   ring
 
@@ -306,7 +308,7 @@ theorem reversibleGenerator_hasPosOffDiag {N : ℕ}
     (hτ : 0 < τ) :
     HasPosOffDiag (reversibleGenerator q d τ) := by
   intro i j hij
-  simp only [reversibleGenerator, if_neg hij]
+  simp only [reversibleGenerator, ite_eq_right hij]
   exact div_pos (mul_pos (hq i) (hd i j hij)) hτ
 
 theorem reversibleGenerator_detailedBalance {N : ℕ}
@@ -317,7 +319,7 @@ theorem reversibleGenerator_detailedBalance {N : ℕ}
   by_cases hij : i = j
   · subst hij; rfl
   · have hji : j ≠ i := Ne.symm hij
-    simp only [reversibleGenerator, if_neg hij, if_neg hji, hd i j]
+    simp only [reversibleGenerator, ite_eq_right hij, ite_eq_right hji, hd i j]
     ring
 
 theorem reversibleGenerator_scale {N : ℕ}
@@ -328,7 +330,7 @@ theorem reversibleGenerator_scale {N : ℕ}
     simp only [reversibleGenerator, ite_true, div_one, neg_div]
     congr 1
     rw [Finset.sum_div]
-  · simp only [reversibleGenerator, if_neg hij, div_one]
+  · simp only [reversibleGenerator, ite_eq_right hij, div_one]
 
 /-! ### Triplet tests of Avitan, Factor, and Gelbwaser-Klimovsky (Section 1, Eqs. (1)-(2)) -/
 
@@ -425,5 +427,7 @@ theorem forall_fin4_triple {P : Fin 4 → Fin 4 → Fin 4 → Prop}
   · exact h123
 
 end MpembaFourState
+
+end
 
 end Papers.mpemba_four_state

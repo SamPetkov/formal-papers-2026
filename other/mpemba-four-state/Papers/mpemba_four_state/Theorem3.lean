@@ -9,7 +9,8 @@ Authors: Samuil Petkov
 /- Source paper attribution (adapted work):
 Samuil Petkov, "A four-state Markovian Mpemba effect in which every triplet test fails",
 Hexagon 2611.00660v1 (2026), https://hexagonmath.org/2611.00660v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
+Adapted from:
+https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
 -/
 
 public import Papers.mpemba_four_state.IntervalMatrix4
@@ -31,7 +32,8 @@ diagnostics for the robust witness (`paper/anc/robust_witness.json`):
   `λ_2, λ_3, λ_4`;
 - Unique slow left eigenvector `ℓ` normalized by `ℓ_0 = 1` (1-based `ℓ_1 = 1`), explicit right
   eigenvector `V_2` with `ℓᵀ V_2 = 1`, all 10-digit bounds on `ℓ_1, ℓ_2, ℓ_3`, `b(β_h)`,
-  `b(β_c)`, `|b(β_c)| - |b(β_h)|`, and relative gap `(|b(β_c)| - |b(β_h)|) / |b(β_h)| ∈ [0.0122123, 0.0122124]`;
+  `b(β_c)`, `|b(β_c)| - |b(β_h)|`, and relative gap
+  `(|b(β_c)| - |b(β_h)|) / |b(β_h)| ∈ [0.0122123, 0.0122124]`;
 - Certified Section 6 diagnostics (`theorem3_diagnostics`): ground escape rate
   `γ_1 ∈ [0.6959505683, 0.6959505684]`, `γ_1 + λ_2 ∈ [-0.5229491277, -0.5229491246] < 0`,
   and renormalized triplet `{2,3,4}` passing Eq. (2) with formal `κ < 1` and residual in
@@ -61,7 +63,9 @@ theorem thm3Energies_strictMono : StrictMono thm3Energies := by
 
 /-- Inverse temperatures of Theorem 3: `β_b = 3`, `β_h = 3/50`, `β_c = 1/6`. -/
 def thm3BetaB : ℝ := 3
+/-- Hot inverse temperature `β_h` for Theorem 3. -/
 noncomputable def thm3BetaH : ℝ := 3 / 50
+/-- Cold inverse temperature `β_c` for Theorem 3. -/
 noncomputable def thm3BetaC : ℝ := 1 / 6
 
 theorem thm3_beta_order : 0 < thm3BetaH ∧ thm3BetaH < thm3BetaC ∧ thm3BetaC < thm3BetaB := by
@@ -81,11 +85,13 @@ noncomputable def robustConductance : Fin 4 → Fin 4 → ℝ
 
 theorem robustConductance_symm (i j : Fin 4) :
     robustConductance i j = robustConductance j i := by
-  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;> rcases fin4_eq_cases j with rfl | rfl | rfl | rfl <;> rfl
+  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;>
+    rcases fin4_eq_cases j with rfl | rfl | rfl | rfl <;> rfl
 
 theorem robustConductance_pos : ∀ i j : Fin 4, i ≠ j → 0 < robustConductance i j := by
   intro i j hij
-  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;> rcases fin4_eq_cases j with rfl | rfl | rfl | rfl
+  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;>
+    rcases fin4_eq_cases j with rfl | rfl | rfl | rfl
   all_goals first
     | exact absurd rfl hij
     | (simp only [robustConductance]; norm_num)
@@ -93,14 +99,16 @@ theorem robustConductance_pos : ∀ i j : Fin 4, i ≠ j → 0 < robustConductan
 /-- Interval enclosure of `robustConductance`. -/
 def robustCondD : DMat4 :=
   DMat4.ofRows
-    (DVec4.of4 (DInt.ofInt 0) (DInt.ofRat 1646 100000) (DInt.ofRat 2504 1000) (DInt.ofRat 2648 1000))
+    (DVec4.of4 (DInt.ofInt 0) (DInt.ofRat 1646 100000)
+      (DInt.ofRat 2504 1000) (DInt.ofRat 2648 1000))
     (DVec4.of4 (DInt.ofRat 1646 100000) (DInt.ofInt 0) (DInt.ofRat 2912 100) (DInt.ofRat 2928 1000))
     (DVec4.of4 (DInt.ofRat 2504 1000) (DInt.ofRat 2912 100) (DInt.ofInt 0) (DInt.ofRat 3044 1000))
     (DVec4.of4 (DInt.ofRat 2648 1000) (DInt.ofRat 2928 1000) (DInt.ofRat 3044 1000) (DInt.ofInt 0))
 
 theorem robustCondD_mem : robustCondD.Mem robustConductance := by
   intro i j
-  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;> rcases fin4_eq_cases j with rfl | rfl | rfl | rfl <;>
+  rcases fin4_eq_cases i with rfl | rfl | rfl | rfl <;>
+    rcases fin4_eq_cases j with rfl | rfl | rfl | rfl <;>
     simp only [robustCondD, DMat4.ofRows, DVec4.of4, robustConductance]
   all_goals first
     | (simpa only [Int.cast_zero] using DInt.mem_ofInt 0)
@@ -194,17 +202,20 @@ private def thm3MLit : DMat4 :=
                ⟨852067046770029912512290017009147601485, 852067046770029912512290017009147601486⟩
                ⟨901067707606645051251015960479322223935, 901067707606645051251015960479322223936⟩)
     (DVec4.of4 ⟨5068037593018948859310119659592295365, 5068037593018948859310119659649181789⟩
-               ⟨-2700729378522190026347813646928594286990, -2700729378522190026347813646911024162312⟩
+               ⟨-2700729378522190026347813646928594286990,
+                 -2700729378522190026347813646911024162312⟩
                ⟨8966054356543851201890078036897183539777, 8966054356543851201890078036997823430898⟩
                ⟨901531839146991631838397956457244278999, 901531839146991631838397956467363564756⟩)
     (DVec4.of4 ⟨231751393442603615903565296274370811725, 231751393442603615903565296275881164773⟩
                ⟨2695128025977882306354561272967123816874, 2695128025977882306354561272984688305985⟩
-               ⟨-9818121720173477404655394035477115399900, -9818121720173477404655394035376469649945⟩
+               ⟨-9818121720173477404655394035477115399900,
+                 -9818121720173477404655394035376469649945⟩
                ⟨281729729089171488342832572627469948439, 281729729089171488342832572629306016602⟩)
     (DVec4.of4 ⟨275638702686133381339991106035148, 275638702686133381339991111131795⟩
                ⟨304784789072884645227905573440678, 304784789072884645227905579076244⟩
                ⟨316859596290253025981470138508683, 316859596290253025981470144367516⟩
-               ⟨-2084329275842808171432246489575991805294, -2084329275842808171432246489564036451373⟩)
+               ⟨-2084329275842808171432246489575991805294,
+                 -2084329275842808171432246489564036451373⟩)
 
 private def thm3C2Lit : DInt :=
   ⟨14840000081212800853331710927776599405868, 14840000081212800853331710927908342970541⟩
@@ -225,17 +236,20 @@ private def thm3BLit : DMat4 :=
                ⟨231751393442603615903565296274370811725, 231751393442603615903565296275881164773⟩
                ⟨275638702686133381339991106035148, 275638702686133381339991111131795⟩)
     (DVec4.of4 ⟨5601047759518647108607146038326904760, 5601047759518647108607146038326904761⟩
-               ⟨-2285959305948944777960414621186016495600, -2285959304928097677197599230778322548625⟩
+               ⟨-2285959305948944777960414621186016495600,
+                 -2285959304928097677197599230778322548625⟩
                ⟨2695128025977882306354561272967123816874, 2695128025977882306354561272984688305985⟩
                ⟨304784789072884645227905573440678, 304784789072884645227905579076244⟩)
     (DVec4.of4 ⟨852067046770029912512290017009147601485, 852067046770029912512290017009147601486⟩
                ⟨8966054356543851201890078036897183539777, 8966054356543851201890078036997823430898⟩
-               ⟨-9403351647600232156267995009734537608510, -9403351646579385055505179619243768036258⟩
+               ⟨-9403351647600232156267995009734537608510,
+                 -9403351646579385055505179619243768036258⟩
                ⟨316859596290253025981470138508683, 316859596290253025981470144367516⟩)
     (DVec4.of4 ⟨901067707606645051251015960479322223935, 901067707606645051251015960479322223936⟩
                ⟨901531839146991631838397956457244278999, 901531839146991631838397956467363564756⟩
                ⟨281729729089171488342832572627469948439, 281729729089171488342832572629306016602⟩
-               ⟨-1669559203269562923044847463833414013904, -1669559202248715822282032073431334837686⟩)
+               ⟨-1669559203269562923044847463833414013904,
+                 -1669559202248715822282032073431334837686⟩)
 
 private def thm3DenLit : DInt :=
   ⟨38483052607333569505493246313592576409289, 38483053181941719454906701606388323561486⟩
@@ -458,13 +472,17 @@ theorem theorem3_robust :
   have htrip : ∀ i j k : Fin 4, i < j → j < k →
       TripletFailsStrictly thm3Generator thm3Energies thm3BetaB i j k :=
     forall_fin4_triple ht012.2.2.1 ht013.2.2.1 ht023.2.2.1 ht123.2.2.1
-  have hmar012 : (10423 : ℝ) / 10000 ≤ tripletRelativeMargin thm3Generator thm3Energies thm3BetaB 0 1 2 := by
+  have hmar012 : (10423 : ℝ) / 10000 ≤
+      tripletRelativeMargin thm3Generator thm3Energies thm3BetaB 0 1 2 := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using ht012.2.2.2
-  have hmar013 : (11060 : ℝ) / 10000000 ≤ tripletRelativeMargin thm3Generator thm3Energies thm3BetaB 0 1 3 := by
+  have hmar013 : (11060 : ℝ) / 10000000 ≤
+      tripletRelativeMargin thm3Generator thm3Energies thm3BetaB 0 1 3 := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using ht013.2.2.2
-  have hmar023 : (10850 : ℝ) / 10000000 ≤ tripletRelativeMargin thm3Generator thm3Energies thm3BetaB 0 2 3 := by
+  have hmar023 : (10850 : ℝ) / 10000000 ≤
+      tripletRelativeMargin thm3Generator thm3Energies thm3BetaB 0 2 3 := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using ht023.2.2.2
-  have hmar123 : (11974 : ℝ) / 10000000 ≤ tripletRelativeMargin thm3Generator thm3Energies thm3BetaB 1 2 3 := by
+  have hmar123 : (11974 : ℝ) / 10000000 ≤
+      tripletRelativeMargin thm3Generator thm3Energies thm3BetaB 1 2 3 := by
     simpa only [Int.cast_ofNat, Nat.cast_ofNat] using ht123.2.2.2
   obtain ⟨lam2, lam3, lam4, hl2, hl3, hl4, _, hfac, _⟩ := thm3_spectrum
   have hchar : charPoly4 thm3Generator lam2 = 0 := by rw [hfac lam2]; ring
@@ -500,7 +518,8 @@ theorem theorem3_robust :
     DInt.mem_neg_of_isNeg hbh_mem (by decide)
   have hbc_neg : modeAmplitude thm3Energies ell thm3BetaC < 0 :=
     DInt.mem_neg_of_isNeg hbc_mem (by decide)
-  have hgap_eq : |modeAmplitude thm3Energies ell thm3BetaC| - |modeAmplitude thm3Energies ell thm3BetaH| =
+  have hgap_eq :
+      |modeAmplitude thm3Energies ell thm3BetaC| - |modeAmplitude thm3Energies ell thm3BetaH| =
       -(dot ell (fun i => thermalDist thm3Energies thm3BetaC i -
         thermalDist thm3Energies thm3BetaH i)) := by
     rw [abs_of_neg hbc_neg, abs_of_neg hbh_neg]
@@ -508,7 +527,8 @@ theorem theorem3_robust :
     rw [Fin.sum_univ_four, Fin.sum_univ_four, Fin.sum_univ_four]
     ring
   have hgap_mem : gapD.Mem
-      (|modeAmplitude thm3Energies ell thm3BetaC| - |modeAmplitude thm3Energies ell thm3BetaH|) := by
+      (|modeAmplitude thm3Energies ell thm3BetaC| -
+        |modeAmplitude thm3Energies ell thm3BetaH|) := by
     rw [hgap_eq]
     exact DInt.mem_neg (DVec4.mem_dot hell_mem (DVec4.mem_sub hpc_mem hph_mem))
   have habs_bh_mem : bhD.neg.Mem |modeAmplitude thm3Energies ell thm3BetaH| := by
@@ -520,22 +540,28 @@ theorem theorem3_robust :
     DInt.mem_div_pos hgap_mem habs_bh_mem (by decide)
   have hell1_lo : (-8801465839 : ℝ) / 10000000000 ≤ ell 1 := by
     simpa only [Int.cast_neg, Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_geRat (hell_mem 1) (by decide) (by decide : (thm3EllLit 1).geRat (-8801465839) 10000000000 = true)
+      DInt.mem_geRat (hell_mem 1) (by decide)
+        (by decide : (thm3EllLit 1).geRat (-8801465839) 10000000000 = true)
   have hell1_hi : ell 1 ≤ (-8801465701 : ℝ) / 10000000000 := by
     simpa only [Int.cast_neg, Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_leRat (hell_mem 1) (by decide) (by decide : (thm3EllLit 1).leRat (-8801465701) 10000000000 = true)
+      DInt.mem_leRat (hell_mem 1) (by decide)
+        (by decide : (thm3EllLit 1).leRat (-8801465701) 10000000000 = true)
   have hell2_lo : (-7486027690 : ℝ) / 10000000000 ≤ ell 2 := by
     simpa only [Int.cast_neg, Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_geRat (hell_mem 2) (by decide) (by decide : (thm3EllLit 2).geRat (-7486027690) 10000000000 = true)
+      DInt.mem_geRat (hell_mem 2) (by decide)
+        (by decide : (thm3EllLit 2).geRat (-7486027690) 10000000000 = true)
   have hell2_hi : ell 2 ≤ (-7486027569 : ℝ) / 10000000000 := by
     simpa only [Int.cast_neg, Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_leRat (hell_mem 2) (by decide) (by decide : (thm3EllLit 2).leRat (-7486027569) 10000000000 = true)
+      DInt.mem_leRat (hell_mem 2) (by decide)
+        (by decide : (thm3EllLit 2).leRat (-7486027569) 10000000000 = true)
   have hell3_lo : (-618822687 : ℝ) / 10000000000 ≤ ell 3 := by
     simpa only [Int.cast_neg, Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_geRat (hell_mem 3) (by decide) (by decide : (thm3EllLit 3).geRat (-618822687) 10000000000 = true)
+      DInt.mem_geRat (hell_mem 3) (by decide)
+        (by decide : (thm3EllLit 3).geRat (-618822687) 10000000000 = true)
   have hell3_hi : ell 3 ≤ (-618822652 : ℝ) / 10000000000 := by
     simpa only [Int.cast_neg, Int.cast_ofNat, Nat.cast_ofNat] using
-      DInt.mem_leRat (hell_mem 3) (by decide) (by decide : (thm3EllLit 3).leRat (-618822652) 10000000000 = true)
+      DInt.mem_leRat (hell_mem 3) (by decide)
+        (by decide : (thm3EllLit 3).leRat (-618822652) 10000000000 = true)
   have hbh_lo : (-1760225842 : ℝ) / 10000000000 ≤ modeAmplitude thm3Energies ell thm3BetaH := by
     simpa only [Int.cast_neg, Int.cast_ofNat, Nat.cast_ofNat] using
       DInt.mem_geRat hbh_mem (by decide) (by decide : bhD.geRat (-1760225842) 10000000000 = true)
@@ -576,13 +602,14 @@ theorem theorem3_robust :
     ⟨hbh_lo, hbh_hi⟩, ⟨hbc_lo, hbc_hi⟩, ⟨hgap_lo, hgap_hi⟩, ⟨hrel_lo, hrel_hi⟩, habs_lt, ?_⟩
   intro ell' hell'
   obtain ⟨hc_ne, hscale⟩ := huniq ell' hell'
-  exact directMpemba_of_scale thm3Energies ell ell' (ell' 0) thm3BetaH thm3BetaC hc_ne hscale habs_lt
+  exact directMpemba_of_scale thm3Energies ell ell' (ell' 0)
+    thm3BetaH thm3BetaC hc_ne hscale habs_lt
 
 /-- Certified Section 6 mechanism diagnostics for Theorem 3:
 - ground-level escape rate `γ_1 ∈ [0.6959505683, 0.6959505684]`;
 - `γ_1 + λ_2 ∈ [-0.5229491277, -0.5229491246] < 0` (so Lemma 6 applies with `γ_1 + λ_2 ≠ 0`);
 - with the `λ_2`-renormalized rates `ã_{ij} = effectiveRate M λ_2 0 i j`, the triplet `{2,3,4}`
-  (0-indexed `1, 2, 3`) has formal `κ < 1` and Eq. (2) residual in `[3.39436930, 3.39436933] > 0`. -/
+  (0-indexed `1, 2, 3`) has formal `κ < 1` and Eq. (2) residual in `[3.39436930, 3.39436933]`. -/
 theorem theorem3_diagnostics :
     ∃ lam2 : ℝ,
       ((-1218899696 : ℝ) / 1000000000 < lam2 ∧ lam2 < (-1218899693 : ℝ) / 1000000000) ∧
@@ -634,10 +661,12 @@ theorem theorem3_diagnostics :
       (effectiveRate thm3Generator lam2 0 1 2 * (1 + tripletS thm3Energies thm3BetaB 1 2)) :=
     DInt.mem_mul (hren_mem 1 2) h1sr_mem
   have hkr_mem : krD.Mem
-      (tripletKappa (fun i j => effectiveRate thm3Generator lam2 0 i j) thm3Energies thm3BetaB 1 2 3) :=
+      (tripletKappa (fun i j => effectiveRate thm3Generator lam2 0 i j)
+        thm3Energies thm3BetaB 1 2 3) :=
     DInt.mem_div_pos (DInt.mem_add (hren_mem 1 3) (hren_mem 2 3)) hkden_mem (by decide)
   have hr2r_mem : r2rD.Mem
-      (tripletResidual2 (fun i j => effectiveRate thm3Generator lam2 0 i j) thm3Energies thm3BetaB 1 2 3) :=
+      (tripletResidual2 (fun i j => effectiveRate thm3Generator lam2 0 i j)
+        thm3Energies thm3BetaB 1 2 3) :=
     DInt.mem_sub (DInt.mem_mul (hren_mem 1 3) hsr_mem) (hren_mem 2 3)
   refine ⟨lam2, hl2, hchar, ⟨?_, ?_⟩, ⟨?_, ?_⟩, ?_, ⟨?_, ?_⟩⟩
   · simpa only [Int.cast_ofNat, Nat.cast_ofNat] using
@@ -656,5 +685,7 @@ theorem theorem3_diagnostics :
       DInt.mem_leRat hr2r_mem (by decide) (by decide : r2rD.leRat 339436933 100000000 = true)
 
 end MpembaFourState
+
+end
 
 end Papers.mpemba_four_state

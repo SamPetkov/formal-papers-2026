@@ -7,7 +7,7 @@
 - **Source paper:** Samuil Petkov, *A four-state Markovian Mpemba effect in which every triplet test fails*, Hexagon `2611.00660v1` (2026), <https://hexagonmath.org/2611.00660v1>.
 - **Source license:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 - **Companion repository:** <https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d>.
-- **Port status:** Static-checked (`period_ci.py check-static` exit 0); Cloud Lean 4 `v4.37.0` `lake build` + `leanchecker` verification pending (originated on `v4.31.0`).
+- **Changes made in this port:** Converted to Lean 4 `v4.37.0` and the `PaperLib` module layout under `Papers.mpemba_four_state`, updated Mathlib `v4.37.0` API names and linter compliance, and excluded raw manuscripts and auxiliary scripts from Git.
 
 ## Main Results
 

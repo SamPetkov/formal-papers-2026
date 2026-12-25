@@ -9,10 +9,11 @@ Authors: Samuil Petkov
 /- Source paper attribution (adapted work):
 Samuil Petkov, "A four-state Markovian Mpemba effect in which every triplet test fails",
 Hexagon 2611.00660v1 (2026), https://hexagonmath.org/2611.00660v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
+Adapted from:
+https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d
 -/
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Tactic.FieldSimp
@@ -61,21 +62,23 @@ def edivUp (a b : ℤ) : ℤ := (a + b - 1) / b
 
 theorem edivDown_mul_le (a b : ℤ) (hb : 0 < b) : edivDown a b * b ≤ a := by
   unfold edivDown
-  have h1 := Int.ediv_add_emod a b
+  have h1 := Int.mul_ediv_add_emod a b
   have h2 : 0 ≤ a % b := Int.emod_nonneg a (ne_of_gt hb)
   have hmul : a / b * b = b * (a / b) := mul_comm _ _
   linarith
 
 theorem le_edivUp_mul (a b : ℤ) (hb : 0 < b) : a ≤ edivUp a b * b := by
   unfold edivUp
-  have h1 := Int.ediv_add_emod (a + b - 1) b
+  have h1 := Int.mul_ediv_add_emod (a + b - 1) b
   have h2 : (a + b - 1) % b < b := Int.emod_lt_of_pos (a + b - 1) hb
   have hmul : (a + b - 1) / b * b = b * ((a + b - 1) / b) := mul_comm _ _
   linarith
 
 /-- A closed real interval `[lo / 2^128, hi / 2^128]` represented by two integers. -/
 structure DInt where
+  /-- Scaled lower endpoint `lo` of `[lo / 2^128, hi / 2^128]`. -/
   lo : ℤ
+  /-- Scaled upper endpoint `hi` of `[lo / 2^128, hi / 2^128]`. -/
   hi : ℤ
   deriving DecidableEq, Repr
 
@@ -307,7 +310,7 @@ theorem mem_inv_pos {x : DInt} {r : ℝ} (hx : x.Mem r) (hpos : 0 < x.lo) :
     have hd_nonneg : (0 : ℤ) ≤ edivDown scaleSq x.hi := Int.ediv_nonneg hsq_nonneg (le_of_lt hhiZ)
     exact_mod_cast hd_nonneg
   have hinv_eq : inv x = ⟨edivDown scaleSq x.hi, edivUp scaleSq x.lo⟩ := by
-    simp only [inv, if_pos hpos]
+    simp only [inv, ite_eq_left hpos]
   rw [hinv_eq]
   constructor
   · change (edivDown scaleSq x.hi : ℝ) / (scaleInt : ℝ) ≤ r⁻¹
@@ -334,7 +337,8 @@ theorem mem_inv_neg {x : DInt} {r : ℝ} (hx : x.Mem r) (hneg : x.hi < 0) :
   have hinv_neg := mem_inv_pos hmem_neg hneg_pos
   have hmem_double := mem_neg hinv_neg
   have hinv_eq : inv x = neg (inv (neg x)) := by
-    simp only [inv, neg, if_neg hnotpos, if_pos hneg, if_pos hneg_pos']
+    unfold inv neg
+    rw [ite_eq_right hnotpos, ite_eq_left hneg, ite_eq_left hneg_pos']
   rw [hinv_eq]
   simpa only [inv_neg, neg_neg] using hmem_double
 
@@ -519,7 +523,7 @@ def taylorSumD (num z_den : ℕ) : ℕ → DInt
 def expErrD (num z_den n : ℕ) : DInt :=
   ofRat ((num : ℤ) ^ n * (n.succ : ℤ)) (z_den ^ n * n.factorial * n)
 
-/-- Rigorous `DInt` enclosure of `Real.exp (-num / z_den)` for `num ≤ z_den`, `0 < z_den`, `0 < n`. -/
+/-- Rigorous `DInt` enclosure of `Real.exp (-num / z_den)` for `num ≤ z_den` and `z_den, n > 0`. -/
 def expBase (num z_den n : ℕ) : DInt :=
   let s := taylorSumD num z_den n
   let e := expErrD num z_den n
@@ -603,7 +607,7 @@ theorem mem_exp_of_sqChain (num den n : ℕ) (base : DInt) (xs : List DInt)
     have hden0 : (den : ℝ) ≠ 0 := by exact_mod_cast Nat.ne_of_gt hden
     have h2k0 : ((2 : ℝ) ^ xs.length) ≠ 0 := pow_ne_zero _ (by norm_num)
     push_cast
-    field_simp [hden0, h2k0] <;> ring
+    field_simp [hden0, h2k0]
   rwa [hexp] at hfin
 
 /-- `3 × 3` determinant in `DInt` interval arithmetic. -/
@@ -624,7 +628,8 @@ theorem mem_det3
              (mem_mul hb (mem_sub (mem_mul hd hi) (mem_mul hf hg))))
     (mem_mul hc (mem_sub (mem_mul hd hh) (mem_mul he hg)))
 
-/-- Evaluation of monic cubic `z^3 + c2 * z^2 + c1 * z + c0` in Horner form `((z + c2) * z + c1) * z + c0`. -/
+/-- Evaluation of monic cubic `z^3 + c2 * z^2 + c1 * z + c0` in Horner form
+`((z + c2) * z + c1) * z + c0`. -/
 def evalMonicCubic (c2 c1 c0 z : DInt) : DInt :=
   add (mul (add (mul (add z c2) z) c1) z) c0
 
@@ -639,5 +644,7 @@ theorem mem_evalMonicCubic {c2 c1 c0 z : DInt} {rc2 rc1 rc0 rz : ℝ}
 end DInt
 
 end MpembaFourState
+
+end
 
 end Papers.mpemba_four_state
