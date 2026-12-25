@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "quantum-game-68"
+  description: "Lean 4 formalization of \"Perfect Play with 68 Copies of a Bound-Entangled Two-Qutrit State\" (Hexagon 2612.05293v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Perfect Play with 68 Copies of a Bound-Entangled Two-Qutrit State"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.05293v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.05293v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/quantum-game-68"
+    name: "quantum-game-68"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/quantum-game-68/tree/425d08dff9da6a3aaff4cac7e9e78503d89e564a"
+    note: "Companion Lean 4 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/lucashuff/dscdl-quantum"
+    name: "PPTGame"
+    relationship: "adapts"
+    url: "https://github.com/lucashuff/dscdl-quantum/releases/tag/PPTGame-v1.0.1"
+    note: "Upstream MIT-licensed BoundGame/PPTGame framework adapted by BoundGame, PPTCore, UPB444, and IcoGame."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Theorem 1 (68-copy weighted selection game and 68-copy support game), the 100-copy symmetric selection game, the 444-copy 5-cycle UPB construction, and the real-parameter five-vector Kantorovich sharpness calculation."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.quantum_game_68.IcoGame.selection_bound_entanglement_68"
+      file: "Papers/quantum_game_68/IcoGame.lean"
+      sorry_count: 0
+    - declaration: "Papers.quantum_game_68.IcoGame.formula_perfect_68"
+      file: "Papers/quantum_game_68/IcoGame.lean"
+      sorry_count: 0
+    - declaration: "Papers.quantum_game_68.IcoGame.support_bound_entanglement_68"
+      file: "Papers/quantum_game_68/IcoGame.lean"
+      sorry_count: 0
+    - declaration: "Papers.quantum_game_68.IcoGame.selection_bound_entanglement_100"
+      file: "Papers/quantum_game_68/IcoGame100.lean"
+      sorry_count: 0
+    - declaration: "Papers.quantum_game_68.UPB444.selection_bound_entanglement_444"
+      file: "Papers/quantum_game_68/UPB444.lean"
+      sorry_count: 0
+    - declaration: "Papers.quantum_game_68.UPBSharpness.upb_3x3_integer_thresholds"
+      file: "Papers/quantum_game_68/UPBSharpness.lean"
+      sorry_count: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published companion repository and verified with Lean 4 v4.37.0 and PaperLib CI gates."
