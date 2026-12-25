@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "rational-128-gon"
+  description: "Lean 4 formalization of an explicit rational 128-gon of diameter < 1 within 3.942892261996575e-44 of Reinhardt's perimeter bound 256 sin(pi/256) (Hexagon 2612.02975v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "A Rational 128-Gon Near Reinhardt's Perimeter Bound"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.02975v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.02975v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/rational-128-gon"
+    name: "rational-128-gon"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/rational-128-gon/tree/cefc7a6003db24ef96c36de44ccc2078009fed75"
+    note: "Author's companion Lean 4.31.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Complete unconditional formalization of the explicit rational 128-gon witness on the 10^-76 integer grid: strict diameter < 1 across all 8,128 vertex pairs, strict counterclockwise convexity, horizontal reflection symmetry, rational half-angle upper bound on 256 sin(pi/256), and perimeter gap < 3.942892261996575e-44."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.rational_128_gon.SmallPolygon.exists_polygon"
+      file: "Papers/rational_128_gon/Plane.lean"
+      sorry_count: 0
+    - declaration: "Papers.rational_128_gon.SmallPolygon.certified_vertices"
+      file: "Papers/rational_128_gon/Plane.lean"
+      sorry_count: 0
+    - declaration: "Papers.rational_128_gon.SmallPolygon.witness_gap"
+      file: "Papers/rational_128_gon/Gap.lean"
+      sorry_count: 0
+    - declaration: "Papers.rational_128_gon.SmallPolygon.upper_sine"
+      file: "Papers/rational_128_gon/Sine.lean"
+      sorry_count: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.31.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
