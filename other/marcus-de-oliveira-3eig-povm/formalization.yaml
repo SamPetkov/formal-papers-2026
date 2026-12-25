@@ -1,0 +1,73 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "marcus-de-oliveira-3eig-povm"
+  description: "Lean 4 formalization of the complete 3x3 three-outcome POVM minor polytope, the (r_1, r_2, r_3) x (N - 3, 1, 1, 1) complex normal Marcus-de Oliveira conjecture, and universal m-way projection-DPP dominance (Hexagon 2612.01995v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "The Complete 3 x 3 Three-Outcome POVM Minor Polytope, All (r_1, r_2, r_3) x (N - 3, 1, 1, 1) Complex Normal Marcus-de Oliveira Conjecture, and Universal m-Way Projection-DPP Dominance"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01995v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01995v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/marcus-de-oliveira-3eig-povm-lean"
+    name: "marcus-de-oliveira-3eig-povm-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/marcus-de-oliveira-3eig-povm-lean/tree/567b8a38ae443b364d07a65a067eb681b2d32572"
+    note: "Author's companion Lean 4.31.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Complete unconditional formalization of Theorems 1, 2, 3, 4, 5A, and 5B: kernel-checked pure-integer Fourier-Motzkin characterization of P_POVM(3, 3) (94 facets, 10 S_3 x S_3 orbits), analytic positivity of all 10 orbits (Theorem 5A), support-vanishing and complex normal Marcus-de Oliveira conjecture for (r_1, r_2, r_3) x (N - 3, 1, 1, 1) with eigenvalue-independent weights (Theorem 5B), exact POVM(k, 3) equivalence (Theorem 4), universal m-way cross-intersecting projection-DPP inequality (Theorem 1), 4-color sharpness obstruction (Theorem 2), and Schur-complement PSD minor dominance with 6D F01 facet (Theorem 3)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.marcus_de_oliveira_3eig_povm.DPPAndSharpness.mway_cross_intersecting_projection_dpp"
+      file: "Papers/marcus_de_oliveira_3eig_povm/ProjectionDPP.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_de_oliveira_3eig_povm.DPPAndSharpness.sharpness_four_distinct_eigenvalues"
+      file: "Papers/marcus_de_oliveira_3eig_povm/SharpnessFourEig.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_de_oliveira_3eig_povm.DPPAndSharpness.schur_complement_psd_minor_dominance"
+      file: "Papers/marcus_de_oliveira_3eig_povm/DPPAndSharpness.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_de_oliveira_3eig_povm.DPPAndSharpness.facet_F01_n6_222"
+      file: "Papers/marcus_de_oliveira_3eig_povm/DPPAndSharpness.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_de_oliveira_3eig_povm.MarcusDeOliveira3Eig.povm_k_3_iff_eigenvalue_independent_moc"
+      file: "Papers/marcus_de_oliveira_3eig_povm/MarcusDeOliveira3Eig.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_de_oliveira_3eig_povm.POVM3.povm3_poly_identity"
+      file: "Papers/marcus_de_oliveira_3eig_povm/OrbitProofs.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_de_oliveira_3eig_povm.MarcusDeOliveira3Eig.marcus_de_oliveira_normal_three_eig_N_minus_3"
+      file: "Papers/marcus_de_oliveira_3eig_povm/MarcusDeOliveira3Eig.lean"
+      sorry_count: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.31.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
