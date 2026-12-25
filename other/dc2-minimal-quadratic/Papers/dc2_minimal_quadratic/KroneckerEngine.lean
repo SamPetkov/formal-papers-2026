@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Papers.dc2_minimal_quadratic.WeylA2Core
@@ -17,7 +20,8 @@ public import Papers.dc2_minimal_quadratic.WeylA2Core
 /-!
 # Non-Surjectivity Core and Kronecker Verification Engine
 
-Sections 4-5 of `CanonicalWeylA2`: localized-involution non-surjectivity criterion, `BPoly`, `mvDeriv`, and Leibniz embedding.
+Sections 4-5 of `CanonicalWeylA2`: localized-involution non-surjectivity criterion, `BPoly`,
+`mvDeriv`, and Leibniz embedding.
 -/
 
 namespace Papers.dc2_minimal_quadratic
@@ -31,7 +35,7 @@ namespace DC2Minimal.PBW
 /-- **Canonical Statement of the Second Weyl Algebra Dixmier Conjecture `DC₂(K)`:**
     Every unital `K`-algebra endomorphism of the canonical second Weyl algebra `A₂(K)`
     is surjective (equivalently, an automorphism, since `A₂(K)` is simple in char 0). -/
-def DixmierConjecture2 (K : Type*) [Field K] [CharZero K] : Prop :=
+def DixmierConjecture2 (K : Type*) [Field K] : Prop :=
   ∀ φ : WeylA2 K →ₐ[K] WeylA2 K, Function.Surjective φ
 
 /-- Non-surjectivity criterion via a localized involution `τ` on `A₂(K)[x⁻¹]`. -/
@@ -70,7 +74,8 @@ theorem not_surjective_of_localized_involution
     In ANY division ring `D` (`Frac(A₂(K))`) over `K` into which `A₂(K)[x⁻¹]` embeds via `j` with
     `j X ≠ 0` and on which `τ` extends to a `K`-algebra homomorphism `τD : D →ₐ[K] D` with
     `τD (j X) = -j X`, the fixed-point locus `RingHom.eqLocus τD.toRingHom (RingHom.id D)` is a
-    division subring (closed under multiplicative inverses `⁻¹`), contains `j (embedInvX (range φ))`,
+    division subring (closed under multiplicative inverses `⁻¹`), contains
+    `j (embedInvX (range φ))`,
     and strictly excludes `j X`. -/
 theorem skewField_not_surjective_of_involution
     {K : Type*} [Field K] [CharZero K]
@@ -81,10 +86,14 @@ theorem skewField_not_surjective_of_involution
     (hjX : j WeylA2InvXParam.X ≠ 0)
     (hflipD : τD (j WeylA2InvXParam.X) = -(j WeylA2InvXParam.X))
     (hfix_gens :
-      τD (j (WeylA2Param.embedInvX (φ WeylA2Param.X))) = j (WeylA2Param.embedInvX (φ WeylA2Param.X)) ∧
-      τD (j (WeylA2Param.embedInvX (φ WeylA2Param.Q))) = j (WeylA2Param.embedInvX (φ WeylA2Param.Q)) ∧
-      τD (j (WeylA2Param.embedInvX (φ WeylA2Param.P))) = j (WeylA2Param.embedInvX (φ WeylA2Param.P)) ∧
-      τD (j (WeylA2Param.embedInvX (φ WeylA2Param.Z))) = j (WeylA2Param.embedInvX (φ WeylA2Param.Z))) :
+      τD (j (WeylA2Param.embedInvX (φ WeylA2Param.X))) =
+        j (WeylA2Param.embedInvX (φ WeylA2Param.X)) ∧
+      τD (j (WeylA2Param.embedInvX (φ WeylA2Param.Q))) =
+        j (WeylA2Param.embedInvX (φ WeylA2Param.Q)) ∧
+      τD (j (WeylA2Param.embedInvX (φ WeylA2Param.P))) =
+        j (WeylA2Param.embedInvX (φ WeylA2Param.P)) ∧
+      τD (j (WeylA2Param.embedInvX (φ WeylA2Param.Z))) =
+        j (WeylA2Param.embedInvX (φ WeylA2Param.Z))) :
     (∀ u ∈ RingHom.eqLocus τD.toRingHom (RingHom.id D),
       u⁻¹ ∈ RingHom.eqLocus τD.toRingHom (RingHom.id D)) ∧
     (∀ a : WeylA2 K,
@@ -137,7 +146,7 @@ theorem skewField_not_surjective_of_involution
 
 /-! ### Section 5: Kronecker Ring-Homomorphism Verification Engine (ZERO `native_decide`) -/
 
-/-- Structurally recursive integer exponentiation (kernel-reducible by `rfl` without threshold warnings). -/
+/-- Structurally recursive integer exponentiation (kernel-reducible by `rfl`). -/
 def intPowNat (b : ℤ) : ℕ → ℤ
   | 0 => 1
   | n + 1 => b * intPowNat b n
@@ -167,7 +176,8 @@ theorem poly_eq_zero_of_eval_eq_zero (f : Polynomial ℤ) (B : ℤ) (hB : 0 < B)
         simpa [c0, g, add_comm, mul_comm] using (Polynomial.X_mul_divX_add p).symm
       have hev' : c0 + B * g.eval B = 0 := by
         have := hev; rw [hp_eq] at this
-        simpa [Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X] using this
+        simpa [Polynomial.eval_add, Polynomial.eval_C, Polynomial.eval_mul, Polynomial.eval_X]
+          using this
       have hdvd : B ∣ c0 := ⟨-g.eval B, by linarith⟩
       have hc0_zero : c0 = 0 := by
         rcases hdvd with ⟨k, hk⟩
@@ -249,7 +259,8 @@ theorem mvPoly2_eq_zero_of_eval_eq_zero
       simp_rw [map_pow]
       have hprod : (m.prod fun k e => evalQ (MvPolynomial.X k) ^ e) =
           Polynomial.X ^ (m 0) * Polynomial.C (Bq ^ (m 1)) := by
-        rw [Finsupp.prod_of_support_subset m (Finset.subset_univ m.support) _ (fun _ _ => pow_zero _)]
+        rw [Finsupp.prod_of_support_subset m (Finset.subset_univ m.support) _
+          (fun _ _ => pow_zero _)]
         simp [Fin.prod_univ_two, evalQ, map_pow]
       have hC : evalQ (MvPolynomial.C (P.coeff m)) = Polynomial.C (P.coeff m) := by simp [evalQ]
       rw [hC, hprod, map_mul, mul_assoc, mul_comm (Polynomial.X ^ m 0), ← mul_assoc]
@@ -260,7 +271,8 @@ theorem mvPoly2_eq_zero_of_eval_eq_zero
     -- Match both sums over j ∈ range (Dq + 1)
     have hmatch :
         ∑ m ∈ P.support, (if i = m 0 then P.coeff m * Bq ^ m 1 else 0) =
-        ∑ j ∈ Finset.range (Dq + 1), P.coeff (Finsupp.single 0 i + Finsupp.single 1 j) * Bq ^ j := by
+        ∑ j ∈ Finset.range (Dq + 1),
+          P.coeff (Finsupp.single 0 i + Finsupp.single 1 j) * Bq ^ j := by
       have h1 : ∀ j ∈ Finset.range (Dq + 1),
           P.coeff (Finsupp.single 0 i + Finsupp.single 1 j) * Bq ^ j =
           ∑ m ∈ P.support,
@@ -349,7 +361,7 @@ theorem mvPoly2_eq_zero_of_eval_eq_zero
           rw [ite_eq_right hkj]
     · rw [← hQ_coeff i, hQ0, Polynomial.coeff_zero]
   ext m
-  rw [AddMonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+  rw [AddMonoidAlgebra.coeff_zero, zero_apply]
   by_cases hm : m ∈ P.support
   · have hj : m 1 ≤ Dq := hdeg_q m hm
     have hmeq : m = Finsupp.single 0 (m 0) + Finsupp.single 1 (m 1) := by
@@ -365,6 +377,7 @@ theorem mvPoly2_eq_zero_of_eval_eq_zero
 
 /-! #### `l1Norm` and `degQ` Algebra on `MvPolynomial (Fin 2) ℤ` -/
 
+/-- Definition `l1Norm` in the DC₂ minimal-quadratic construction. -/
 noncomputable def l1Norm (P : MvPolynomial (Fin 2) ℤ) : ℕ :=
   ∑ m ∈ P.support, (P.coeff m).natAbs
 
@@ -398,7 +411,7 @@ lemma l1Norm_add_le (P Q : MvPolynomial (Fin 2) ℤ) : l1Norm (P + Q) ≤ l1Norm
         Finset.sum_le_sum_of_subset hsub
     _ ≤ ∑ m ∈ P.support ∪ Q.support, ((P.coeff m).natAbs + (Q.coeff m).natAbs) := by
         refine Finset.sum_le_sum fun m _ => ?_
-        rw [AddMonoidAlgebra.coeff_add, Finsupp.add_apply]; exact Int.natAbs_add_le _ _
+        rw [AddMonoidAlgebra.coeff_add, add_apply]; exact Int.natAbs_add_le _ _
     _ = (∑ m ∈ P.support ∪ Q.support, (P.coeff m).natAbs) +
         (∑ m ∈ P.support ∪ Q.support, (Q.coeff m).natAbs) := Finset.sum_add_distrib
     _ = (∑ m ∈ P.support, (P.coeff m).natAbs) + (∑ m ∈ Q.support, (Q.coeff m).natAbs) := by
@@ -421,7 +434,7 @@ lemma l1Norm_C (c : ℤ) : l1Norm (MvPolynomial.C c) = c.natAbs := by
       rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_C, Finset.mem_singleton]
       split_ifs with hm
       · simp [hm, hc]
-      · simp [Ne.symm hm]
+      · simp [hm]
     rw [hs, Finset.sum_singleton, MvPolynomial.coeff_C]; simp
 
 lemma l1Norm_monomial (m : Fin 2 →₀ ℕ) (c : ℤ) :
@@ -435,7 +448,7 @@ lemma l1Norm_monomial (m : Fin 2 →₀ ℕ) (c : ℤ) :
       rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_monomial, Finset.mem_singleton]
       split_ifs with hmu
       · simp [hmu, hc]
-      · simp [Ne.symm hmu]
+      · simp [hmu]
     rw [hs, Finset.sum_singleton, MvPolynomial.coeff_monomial]; simp
 
 lemma l1Norm_C_mul (c : ℤ) (P : MvPolynomial (Fin 2) ℤ) :
@@ -470,7 +483,8 @@ lemma l1Norm_mul_le (P Q : MvPolynomial (Fin 2) ℤ) : l1Norm (P * Q) ≤ l1Norm
       ≤ ∑ m₁ ∈ P.support, l1Norm (MvPolynomial.monomial m₁ (P.coeff m₁) *
           ∑ m₂ ∈ Q.support, MvPolynomial.monomial m₂ (Q.coeff m₂)) := l1Norm_sum_le _ _
     _ ≤ ∑ m₁ ∈ P.support, ∑ m₂ ∈ Q.support,
-          l1Norm (MvPolynomial.monomial m₁ (P.coeff m₁) * MvPolynomial.monomial m₂ (Q.coeff m₂)) := by
+          l1Norm (MvPolynomial.monomial m₁ (P.coeff m₁) *
+            MvPolynomial.monomial m₂ (Q.coeff m₂)) := by
         refine Finset.sum_le_sum fun m₁ _ => ?_
         rw [Finset.mul_sum]; exact l1Norm_sum_le _ _
     _ = ∑ m₁ ∈ P.support, ∑ m₂ ∈ Q.support, (P.coeff m₁).natAbs * (Q.coeff m₂).natAbs := by
@@ -515,7 +529,8 @@ lemma degQ_mul_le {P Q : MvPolynomial (Fin 2) ℤ} {D₁ D₂ : ℕ}
   rcases Finset.mem_add.mp hmem with ⟨m₁, hm₁, m₂, hm₂, rfl⟩
   exact Nat.add_le_add (hP m₁ hm₁) (hQ m₂ hm₂)
 
-lemma degQ_C_le (c : ℤ) (D : ℕ) : ∀ m ∈ (MvPolynomial.C c : MvPolynomial (Fin 2) ℤ).support, m 1 ≤ D := by
+lemma degQ_C_le (c : ℤ) (D : ℕ) :
+    ∀ m ∈ (MvPolynomial.C c : MvPolynomial (Fin 2) ℤ).support, m 1 ≤ D := by
   intro m hm
   rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_C] at hm
   split_ifs at hm with h0
@@ -524,51 +539,65 @@ lemma degQ_C_le (c : ℤ) (D : ℕ) : ∀ m ∈ (MvPolynomial.C c : MvPolynomial
 
 /-! #### Computable Dense Bivariate Polynomials `BPoly` and Sound Bridges -/
 
+/-- Definition `UPoly` in the DC₂ minimal-quadratic construction. -/
 abbrev UPoly := List ℤ
+/-- Definition `BPoly` in the DC₂ minimal-quadratic construction. -/
 abbrev BPoly := List UPoly
 
+/-- Definition `upolyEval` in the DC₂ minimal-quadratic construction. -/
 def upolyEval (q : ℤ) : UPoly → ℤ
   | [] => 0
   | a :: as => a + q * upolyEval q as
 
+/-- Definition `bpolyEval` in the DC₂ minimal-quadratic construction. -/
 def bpolyEval (x q : ℤ) : BPoly → ℤ
   | [] => 0
   | row :: rows => upolyEval q row + x * bpolyEval x q rows
 
+/-- Definition `upolyDerivAux` in the DC₂ minimal-quadratic construction. -/
 def upolyDerivAux (k : ℕ) : UPoly → UPoly
   | [] => []
   | a :: as => ((k : ℤ) * a) :: upolyDerivAux (k + 1) as
 
+/-- Definition `upolyDeriv` in the DC₂ minimal-quadratic construction. -/
 def upolyDeriv : UPoly → UPoly
   | [] => []
   | _ :: as => upolyDerivAux 1 as
 
+/-- Definition `bpolyDxAux` in the DC₂ minimal-quadratic construction. -/
 def bpolyDxAux (k : ℕ) : BPoly → BPoly
   | [] => []
   | row :: rows => row.map (fun a => (k : ℤ) * a) :: bpolyDxAux (k + 1) rows
 
+/-- Definition `bpolyDx` in the DC₂ minimal-quadratic construction. -/
 def bpolyDx : BPoly → BPoly
   | [] => []
   | _ :: rows => bpolyDxAux 1 rows
 
+/-- Definition `bpolyDq` in the DC₂ minimal-quadratic construction. -/
 def bpolyDq (p : BPoly) : BPoly := p.map upolyDeriv
 
+/-- Definition `upolyL1` in the DC₂ minimal-quadratic construction. -/
 def upolyL1 : UPoly → ℕ
   | [] => 0
   | a :: as => a.natAbs + upolyL1 as
 
+/-- Definition `bpolyL1` in the DC₂ minimal-quadratic construction. -/
 def bpolyL1 : BPoly → ℕ
   | [] => 0
   | row :: rows => upolyL1 row + bpolyL1 rows
 
+/-- Definition `bpolyMaxQDeg` in the DC₂ minimal-quadratic construction. -/
 def bpolyMaxQDeg : BPoly → ℕ
   | [] => 0
   | row :: rows => max row.length (bpolyMaxQDeg rows)
 
+/-- Definition `upolyToMv` in the DC₂ minimal-quadratic construction. -/
 noncomputable def upolyToMv : UPoly → MvPolynomial (Fin 2) ℤ
   | [] => 0
   | a :: as => MvPolynomial.C a + MvPolynomial.X 1 * upolyToMv as
 
+/-- Definition `bpolyToMv` in the DC₂ minimal-quadratic construction. -/
 noncomputable def bpolyToMv : BPoly → MvPolynomial (Fin 2) ℤ
   | [] => 0
   | row :: rows => upolyToMv row + MvPolynomial.X 0 * bpolyToMv rows
@@ -587,6 +616,7 @@ lemma bpolyEval_eq_eval (x q : ℤ) :
 
 /-! #### Partial Derivatives `mvDeriv` on `MvPolynomial (Fin 2) ℤ` -/
 
+/-- Definition `mvDeriv` in the DC₂ minimal-quadratic construction. -/
 noncomputable def mvDeriv (i : Fin 2) (P : MvPolynomial (Fin 2) ℤ) : MvPolynomial (Fin 2) ℤ :=
   P.coeff.sum fun m c =>
     if m i = 0 then 0
@@ -624,11 +654,13 @@ lemma mvDeriv_C (i : Fin 2) (c : ℤ) : mvDeriv i (MvPolynomial.C c) = 0 := by
   rw [this, mvDeriv_monomial]; simp
 
 lemma mvDeriv_X_self (i : Fin 2) : mvDeriv i (MvPolynomial.X i) = 1 := by
-  have : (MvPolynomial.X i : MvPolynomial (Fin 2) ℤ) = MvPolynomial.monomial (Finsupp.single i 1) 1 := rfl
+  have : (MvPolynomial.X i : MvPolynomial (Fin 2) ℤ) =
+      MvPolynomial.monomial (Finsupp.single i 1) 1 := rfl
   rw [this, mvDeriv_monomial]; simp [MvPolynomial.monomial_zero']
 
 lemma mvDeriv_X_of_ne {i j : Fin 2} (h : j ≠ i) : mvDeriv i (MvPolynomial.X j) = 0 := by
-  have : (MvPolynomial.X j : MvPolynomial (Fin 2) ℤ) = MvPolynomial.monomial (Finsupp.single j 1) 1 := rfl
+  have : (MvPolynomial.X j : MvPolynomial (Fin 2) ℤ) =
+      MvPolynomial.monomial (Finsupp.single j 1) 1 := rfl
   rw [this, mvDeriv_monomial]; simp [h]
 
 lemma mvDeriv_mul (i : Fin 2) (P Q : MvPolynomial (Fin 2) ℤ) :
@@ -642,34 +674,35 @@ lemma mvDeriv_mul (i : Fin 2) (P Q : MvPolynomial (Fin 2) ℤ) :
     by_cases h1 : m₁ i = 0 <;> by_cases h2 : m₂ i = 0
     · simp [h1, h2]
     · have hsub : m₁ + m₂ - Finsupp.single i 1 = m₁ + (m₂ - Finsupp.single i 1) := by
-        ext k; simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_apply]
+        ext k; simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_apply]
         split_ifs with hk
         · subst hk; omega
         · omega
       simp only [h1, h2, ↓reduceIte, zero_mul, zero_add, MvPolynomial.monomial_mul_monomial, hsub,
-                 Finsupp.add_apply]
+                 add_apply]
       congr 1; ring
     · have hsub : m₁ + m₂ - Finsupp.single i 1 = (m₁ - Finsupp.single i 1) + m₂ := by
-        ext k; simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_apply]
+        ext k; simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_apply]
         split_ifs with hk
         · subst hk; omega
         · omega
       simp only [h1, h2, ↓reduceIte, mul_zero, add_zero, MvPolynomial.monomial_mul_monomial, hsub,
-                 Finsupp.add_apply]
+                 add_apply]
       congr 1; ring
     · have h12 : m₁ i + m₂ i ≠ 0 := by omega
       have hsub1 : m₁ + m₂ - Finsupp.single i 1 = (m₁ - Finsupp.single i 1) + m₂ := by
-        ext k; simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_apply]
+        ext k; simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_apply]
         split_ifs with hk
         · subst hk; omega
         · omega
       have hsub2 : m₁ + m₂ - Finsupp.single i 1 = m₁ + (m₂ - Finsupp.single i 1) := by
-        ext k; simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_apply]
+        ext k; simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_apply]
         split_ifs with hk
         · subst hk; omega
         · omega
-      simp only [h1, h2, ↓reduceIte, MvPolynomial.monomial_mul_monomial, ← hsub1, ← hsub2, ← map_add,
-                 Finsupp.add_apply, h12, Nat.cast_add]
+      simp only [h1, h2, ↓reduceIte, MvPolynomial.monomial_mul_monomial, ← hsub1, ← hsub2,
+        ← map_add,
+                 add_apply, h12, Nat.cast_add]
       congr 1; ring
   conv_lhs => rw [MvPolynomial.as_sum P, MvPolynomial.as_sum Q]
   conv_rhs => rw [MvPolynomial.as_sum P, MvPolynomial.as_sum Q]
@@ -763,7 +796,8 @@ lemma l1Norm_upolyToMv_le : ∀ u : UPoly, l1Norm (upolyToMv u) ≤ upolyL1 u
   | a :: as => by
       simp only [upolyToMv, upolyL1]
       calc l1Norm (MvPolynomial.C a + MvPolynomial.X 1 * upolyToMv as)
-          ≤ l1Norm (MvPolynomial.C a) + l1Norm (MvPolynomial.X 1 * upolyToMv as) := l1Norm_add_le _ _
+          ≤ l1Norm (MvPolynomial.C a) + l1Norm (MvPolynomial.X 1 * upolyToMv as) :=
+            l1Norm_add_le _ _
         _ ≤ a.natAbs + l1Norm (MvPolynomial.X 1) * l1Norm (upolyToMv as) := by
             rw [l1Norm_C]; exact Nat.add_le_add_left (l1Norm_mul_le _ _) _
         _ ≤ a.natAbs + upolyL1 as := by
@@ -793,7 +827,7 @@ lemma degQ_upolyToMv_le : ∀ u : UPoly, ∀ m ∈ (upolyToMv u).support, m 1 �
               {Finsupp.single 1 1} := by
             ext u; simp [MvPolynomial.mem_support_iff, MvPolynomial.coeff_X, eq_comm]
           rw [this, Finset.mem_singleton] at hm₁; exact hm₁
-        rw [hm1]; simp only [Finsupp.add_apply, Finsupp.single_eq_same, List.length_cons]
+        rw [hm1]; simp only [add_apply, Finsupp.single_eq_same, List.length_cons]
         have := degQ_upolyToMv_le as m₂ hm₂
         omega
 
@@ -811,11 +845,12 @@ lemma degQ_bpolyToMv_le : ∀ p : BPoly, ∀ m ∈ (bpolyToMv p).support, m 1 �
               {Finsupp.single 0 1} := by
             ext u; simp [MvPolynomial.mem_support_iff, MvPolynomial.coeff_X, eq_comm]
           rw [this, Finset.mem_singleton] at hm₁; exact hm₁
-        rw [hm1]; simp only [Finsupp.add_apply, Finsupp.single_apply, Fin.reduceEq, ↓reduceIte, zero_add]
+        rw [hm1]; simp only [add_apply, Finsupp.single_apply, Fin.reduceEq, ↓reduceIte, zero_add]
         exact (degQ_bpolyToMv_le rows m₂ hm₂).trans (le_max_right _ _)
 
 /-! #### Embedding `MvPolynomial (Fin 2) ℤ →+* WeylA2Param ℤ ħ` & Leibniz Rules -/
 
+/-- Definition `mvToWeyl` in the DC₂ minimal-quadratic construction. -/
 noncomputable def mvToWeyl (ħ : ℤ) : MvPolynomial (Fin 2) ℤ →+* WeylA2Param ℤ ħ where
   toFun P := P.coeff.sum fun m c => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ c
   map_zero' := by simp [AddMonoidAlgebra.coeff_zero]
@@ -857,10 +892,11 @@ noncomputable def mvToWeyl (ħ : ℤ) : MvPolynomial (Fin 2) ℤ →+* WeylA2Par
     refine Finset.sum_congr rfl fun m₂ _ => ?_
     rw [hmon, MvPolynomial.sum_monomial_eq (by simp), MvPolynomial.sum_monomial_eq (by simp)]
 
-@[simp] lemma mvToWeyl_C (ħ : ℤ) (c : ℤ) :
+lemma mvToWeyl_C (ħ : ℤ) (c : ℤ) :
     mvToWeyl ħ (MvPolynomial.C c) = algebraMap ℤ (WeylA2Param ℤ ħ) c := by
   have : (MvPolynomial.C c : MvPolynomial (Fin 2) ℤ) = MvPolynomial.monomial 0 c := rfl
-  change (MvPolynomial.monomial 0 c).coeff.sum (fun m r => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ r) = _
+  change (MvPolynomial.monomial 0 c).coeff.sum
+    (fun m r => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ r) = _
   rw [MvPolynomial.sum_monomial_eq (by simp)]; rfl
 
 @[simp] lemma mvToWeyl_X0 (ħ : ℤ) : mvToWeyl ħ (MvPolynomial.X 0) = WeylA2Param.X := by
@@ -930,5 +966,7 @@ lemma Z_mul_mvToWeyl (ħ : ℤ) (f : MvPolynomial (Fin 2) ℤ) :
       abel
 
 end DC2Minimal.PBW
+
+end
 
 end Papers.dc2_minimal_quadratic

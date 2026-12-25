@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Papers.dc2_minimal_quadratic.WeylInvXBase
@@ -34,10 +37,15 @@ section GeneratorsAndUniversalProperty
 
 variable {R : Type*} [CommRing R] {ħ : R}
 
+/-- Definition `X` in the DC₂ minimal-quadratic construction. -/
 def X : WeylA2InvXParam R ħ := single ⟨1, 0, 0, 0⟩ 1
+/-- Definition `Xinv` in the DC₂ minimal-quadratic construction. -/
 def Xinv : WeylA2InvXParam R ħ := single ⟨-1, 0, 0, 0⟩ 1
+/-- Definition `Q` in the DC₂ minimal-quadratic construction. -/
 def Q : WeylA2InvXParam R ħ := single ⟨0, 1, 0, 0⟩ 1
+/-- Definition `P` in the DC₂ minimal-quadratic construction. -/
 def P : WeylA2InvXParam R ħ := single ⟨0, 0, 1, 0⟩ 1
+/-- Definition `Z` in the DC₂ minimal-quadratic construction. -/
 def Z : WeylA2InvXParam R ħ := single ⟨0, 0, 0, 1⟩ 1
 
 lemma X_mul_Xinv : (X : WeylA2InvXParam R ħ) * Xinv = 1 := by
@@ -325,7 +333,8 @@ lemma pow_P_mul_zpow_X {A : Type*} [Ring A] [Algebra R A]
         simpa [zpowWithInv_neg_one, sub_eq_add_neg] using this
       have h3 : zpowWithInv X' Xinv' (-(n : ℤ)) * (algebraMap R A ħ * (Xinv' * Xinv')) =
           algebraMap R A ħ * zpowWithInv X' Xinv' (-(n : ℤ) - 1 - 1) := by
-        rw [← mul_assoc, ← Algebra.commutes, mul_assoc, ← mul_assoc (zpowWithInv X' Xinv' _), ← h1, h2]
+        rw [← mul_assoc, ← Algebra.commutes, mul_assoc, ← mul_assoc (zpowWithInv X' Xinv' _),
+          ← h1, h2]
       rw [h3, mul_assoc _ (zpowWithInv X' Xinv' _), h2]
       have h5 : algebraMap R A ((((-(n : ℤ) - 1) : ℤ) : R) * ħ) =
           algebraMap R A (((-(n : ℤ) : ℤ) : R) * ħ) - algebraMap R A ħ := by
@@ -514,7 +523,8 @@ lemma pow_Z_mul_pow_Q {A : Type*} [Ring A] [Algebra R A]
           algebraMap R A (((((d.choose l + d.choose (l + 1) : ℕ) : ℤ) *
               fallingFact (b : ℤ) (l + 1) : ℤ) : R) * ħ ^ (l + 1)) =
           algebraMap R A (((d.choose l : ℤ) * fallingFact (b : ℤ) (l + 1) : ℤ) * ħ ^ (l + 1)) +
-          algebraMap R A (((d.choose (l + 1) : ℤ) * fallingFact (b : ℤ) (l + 1) : ℤ) * ħ ^ (l + 1)) := by
+          algebraMap R A
+            (((d.choose (l + 1) : ℤ) * fallingFact (b : ℤ) (l + 1) : ℤ) * ħ ^ (l + 1)) := by
         rw [← map_add]; congr 1; push_cast; ring
       rw [hadd, add_mul, add_mul]
     rw [hsplit]
@@ -654,7 +664,8 @@ noncomputable def liftWeylA2InvXParam {A : Type*} [Ring A] [Algebra R A]
           (algebraMap R A cl * Q' ^ (m₂.bq - l) * Z' ^ (m₁.dz - l)) * P' ^ m₂.cp * Z' ^ m₂.dz
         = algebraMap R A ck * algebraMap R A cl *
           (zpowWithInv X' Xinv' m₁.ax * (Q' ^ m₁.bq * zpowWithInv X' Xinv' (m₂.ax - (k : ℤ))) *
-            (P' ^ (m₁.cp - k) * Q' ^ (m₂.bq - l)) * (Z' ^ (m₁.dz - l) * P' ^ m₂.cp) * Z' ^ m₂.dz) := by
+            (P' ^ (m₁.cp - k) * Q' ^ (m₂.bq - l)) *
+              (Z' ^ (m₁.dz - l) * P' ^ m₂.cp) * Z' ^ m₂.dz) := by
           have hc1 : ∀ t : A, t * algebraMap R A ck = algebraMap R A ck * t :=
             fun t => (Algebra.commutes _ _).symm
           have hc2 : ∀ t : A, t * algebraMap R A cl = algebraMap R A cl * t :=
@@ -666,7 +677,8 @@ noncomputable def liftWeylA2InvXParam {A : Type*} [Ring A] [Algebra R A]
           simp only [mul_assoc, hpull]
       _ = algebraMap R A ck * algebraMap R A cl *
           (zpowWithInv X' Xinv' m₁.ax * (zpowWithInv X' Xinv' (m₂.ax - (k : ℤ)) * Q' ^ m₁.bq) *
-            (Q' ^ (m₂.bq - l) * P' ^ (m₁.cp - k)) * (P' ^ m₂.cp * Z' ^ (m₁.dz - l)) * Z' ^ m₂.dz) := by
+            (Q' ^ (m₂.bq - l) * P' ^ (m₁.cp - k)) *
+              (P' ^ m₂.cp * Z' ^ (m₁.dz - l)) * Z' ^ m₂.dz) := by
           rw [hQ_X, hP_Q', hZ_P']
       _ = _ := by simp only [mul_assoc]
   exact
@@ -754,5 +766,7 @@ end
 end WeylA2InvXParam
 
 end DC2Minimal.PBW
+
+end
 
 end Papers.dc2_minimal_quadratic

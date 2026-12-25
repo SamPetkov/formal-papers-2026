@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Papers.dc2_minimal_quadratic.Spec
@@ -38,6 +41,7 @@ open DC2Minimal
 
 /-! ### Section 1: Canonical `AlgEquiv` for `WeylA2Param` -/
 
+/-- Definition `toPBW` in the DC₂ minimal-quadratic construction. -/
 noncomputable def toPBW (R : Type u) [CommRing R] (ħ : R) :
     WeylA2Param R ħ →ₐ[R] PBW.WeylA2Param R ħ :=
   RingQuot.liftAlgHom R
@@ -93,6 +97,7 @@ lemma weylRel_gens (R : Type u) [CommRing R] (ħ : R) :
       simpa [WeylA2Param.Z, WeylA2Param.X] using
         RingQuot.mkAlgHom_rel R (WeylRel.comm_Z_X (R := R) (ħ := ħ)) }
 
+/-- Definition `fromPBW` in the DC₂ minimal-quadratic construction. -/
 noncomputable def fromPBW (R : Type u) [CommRing R] (ħ : R) :
     PBW.WeylA2Param R ħ →ₐ[R] WeylA2Param R ħ :=
   PBW.WeylA2Param.liftWeylA2Param
@@ -133,6 +138,7 @@ lemma toPBW_comp_fromPBW (R : Type u) [CommRing R] (ħ : R) :
     fromPBW R ħ (toPBW R ħ x) = x :=
   AlgHom.congr_fun (fromPBW_comp_toPBW R ħ) x
 
+/-- Definition `weylA2ParamEquiv` in the DC₂ minimal-quadratic construction. -/
 noncomputable def weylA2ParamEquiv (R : Type u) [CommRing R] (ħ : R) :
     WeylA2Param R ħ ≃ₐ[R] PBW.WeylA2Param R ħ :=
   AlgEquiv.ofAlgHom (toPBW R ħ) (fromPBW R ħ)
@@ -140,6 +146,7 @@ noncomputable def weylA2ParamEquiv (R : Type u) [CommRing R] (ħ : R) :
 
 /-! ### Section 2: Canonical `AlgEquiv` for `WeylA2InvXParam` -/
 
+/-- Definition `toPBWInvX` in the DC₂ minimal-quadratic construction. -/
 noncomputable def toPBWInvX (R : Type u) [CommRing R] (ħ : R) :
     WeylA2InvXParam R ħ →ₐ[R] PBW.WeylA2InvXParam R ħ :=
   RingQuot.liftAlgHom R
@@ -203,6 +210,7 @@ lemma weylInvXRel_gens (R : Type u) [CommRing R] (ħ : R) :
       simpa [WeylA2InvXParam.Z, WeylA2InvXParam.X] using
         RingQuot.mkAlgHom_rel R (WeylInvXRel.comm_Z_X (R := R) (ħ := ħ)) }
 
+/-- Definition `fromPBWInvX` in the DC₂ minimal-quadratic construction. -/
 noncomputable def fromPBWInvX (R : Type u) [CommRing R] (ħ : R) :
     PBW.WeylA2InvXParam R ħ →ₐ[R] WeylA2InvXParam R ħ :=
   PBW.WeylA2InvXParam.liftWeylA2InvXParam
@@ -245,7 +253,8 @@ lemma toPBWInvX_comp_fromPBWInvX (R : Type u) [CommRing R] (ħ : R) :
     (toPBWInvX R ħ).comp (fromPBWInvX R ħ) = AlgHom.id R (PBW.WeylA2InvXParam R ħ) := by
   apply PBW.WeylA2InvXParam.algHom_ext_gens <;> simp
 
-@[simp] lemma toPBWInvX_fromPBWInvX (R : Type u) [CommRing R] (ħ : R) (x : PBW.WeylA2InvXParam R ħ) :
+@[simp] lemma toPBWInvX_fromPBWInvX (R : Type u) [CommRing R] (ħ : R) (x : PBW.WeylA2InvXParam R ħ)
+:
     toPBWInvX R ħ (fromPBWInvX R ħ x) = x :=
   AlgHom.congr_fun (toPBWInvX_comp_fromPBWInvX R ħ) x
 
@@ -253,6 +262,7 @@ lemma toPBWInvX_comp_fromPBWInvX (R : Type u) [CommRing R] (ħ : R) :
     fromPBWInvX R ħ (toPBWInvX R ħ x) = x :=
   AlgHom.congr_fun (fromPBWInvX_comp_toPBWInvX R ħ) x
 
+/-- Definition `weylA2InvXParamEquiv` in the DC₂ minimal-quadratic construction. -/
 noncomputable def weylA2InvXParamEquiv (R : Type u) [CommRing R] (ħ : R) :
     WeylA2InvXParam R ħ ≃ₐ[R] PBW.WeylA2InvXParam R ħ :=
   AlgEquiv.ofAlgHom (toPBWInvX R ħ) (fromPBWInvX R ħ)
@@ -270,7 +280,7 @@ lemma toPBWInvX_embedInvX (R : Type u) [CommRing R] (ħ : R) (a : WeylA2Param R 
       WeylA2InvXParam.P, WeylA2InvXParam.Z]
   exact AlgHom.congr_fun hcomp a
 
-lemma toPBW_evalFormalAtOne (K : Type u) [Field K] [CharZero K] (A : WeylA2Formal K) :
+lemma toPBW_evalFormalAtOne (K : Type u) [Field K] (A : WeylA2Formal K) :
     toPBW K 1 (evalFormalAtOne K A) =
     PBW.evalFormalAtOneK K (toPBW (Polynomial K) Polynomial.X A) := by
   have hring : (toPBW K 1).toRingHom.comp (evalFormalAtOne K) =
@@ -330,7 +340,7 @@ lemma toPBW_pbwEval {K : Type u} [CommRing K] (c : PolyMonom4 →₀ K) :
   simp_rw [hterm]
   apply PBW.WeylA2Param.ext
   intro u
-  rw [PBW.WeylA2Param.toFinsupp_sum, Finsupp.finsetSum_apply]
+  rw [PBW.WeylA2Param.toFinsupp_sum, sum_apply]
   have hmap : (c.mapDomain polyMonomEquiv) u = c (polyMonomEquiv.symm u) := by
     rw [Finsupp.mapDomain_equiv_apply]
   rw [hmap]
@@ -378,15 +388,18 @@ lemma toPBW_mvXQToWeyl {K : Type u} [CommRing K] (P : MvPolynomial (Fin 2) K) :
 
 /-! ### Section 4: Transported Witness Maps & Flagship Theorems -/
 
+/-- Definition `dc2End` in the DC₂ minimal-quadratic construction. -/
 noncomputable def dc2End (K : Type u) [Field K] [CharZero K] :
     WeylA2 K →ₐ[K] WeylA2 K :=
   ((fromPBW K 1).comp (PBW.dc2CounterexampleEnd K)).comp (toPBW K 1)
 
+/-- Definition `dc2EndFormal` in the DC₂ minimal-quadratic construction. -/
 noncomputable def dc2EndFormal (K : Type u) [Field K] [CharZero K] :
     WeylA2Formal K →ₐ[Polynomial K] WeylA2Formal K :=
   ((fromPBW (Polynomial K) Polynomial.X).comp (PBW.dc2CounterexampleEndFormal K)).comp
     (toPBW (Polynomial K) Polynomial.X)
 
+/-- Definition `tildeTauMap` in the DC₂ minimal-quadratic construction. -/
 noncomputable def tildeTauMap (K : Type u) [Field K] [CharZero K] :
     WeylA2InvX K →ₐ[K] WeylA2InvX K :=
   ((fromPBWInvX K 1).comp (PBW.tildeTau K)).comp (toPBWInvX K 1)
@@ -478,36 +491,40 @@ theorem dc2EndFormal_eval_one (K : Type u) [Field K] [CharZero K] (A : WeylA2For
     intro B
     have hX : PBW.evalFormalAtOneK K (PBW.dc2CounterexampleEndFormal K PBW.WeylA2Param.X) =
         PBW.dc2CounterexampleEnd K (PBW.evalFormalAtOneK K PBW.WeylA2Param.X) := by
-      have h0 : PBW.evalFormalAtOneK K (PBW.WeylA2Param.X : PBW.WeylA2Formal K) = PBW.WeylA2Param.X := by
+      have h0 : PBW.evalFormalAtOneK K (PBW.WeylA2Param.X : PBW.WeylA2Formal K) =
+          PBW.WeylA2Param.X := by
         simp [PBW.evalFormalAtOneK, PBW.WeylA2Param.X]
       rw [h0, PBW.dc2CounterexampleEndFormal, PBW.WeylA2Param.liftWeylA2Param_X,
           PBW.dc2CounterexampleEnd, PBW.WeylA2Param.liftWeylA2Param_X,
-          PBW.XhatFormal, PBW.evalFormalAtOneK_ratCast, PBW.Xhat, PBW.Xhat_Q, PBW.Xhat_hbar,
-          PBW.FormalQuadOp.toWeyl_Q]
+          PBW.XhatFormal, PBW.evalFormalAtOneK_ratCast, PBW.Xhat, PBW.xhatQ, PBW.xhatHbar,
+          PBW.FormalQuadOp.toWeylQ]
     have hQ : PBW.evalFormalAtOneK K (PBW.dc2CounterexampleEndFormal K PBW.WeylA2Param.Q) =
         PBW.dc2CounterexampleEnd K (PBW.evalFormalAtOneK K PBW.WeylA2Param.Q) := by
-      have h0 : PBW.evalFormalAtOneK K (PBW.WeylA2Param.Q : PBW.WeylA2Formal K) = PBW.WeylA2Param.Q := by
+      have h0 : PBW.evalFormalAtOneK K (PBW.WeylA2Param.Q : PBW.WeylA2Formal K) =
+          PBW.WeylA2Param.Q := by
         simp [PBW.evalFormalAtOneK, PBW.WeylA2Param.Q]
       rw [h0, PBW.dc2CounterexampleEndFormal, PBW.WeylA2Param.liftWeylA2Param_Q,
           PBW.dc2CounterexampleEnd, PBW.WeylA2Param.liftWeylA2Param_Q,
-          PBW.QhatFormal, PBW.evalFormalAtOneK_ratCast, PBW.Qhat, PBW.Qhat_Q, PBW.Qhat_hbar,
-          PBW.FormalQuadOp.toWeyl_Q]
+          PBW.QhatFormal, PBW.evalFormalAtOneK_ratCast, PBW.Qhat, PBW.qhatQ, PBW.qhatHbar,
+          PBW.FormalQuadOp.toWeylQ]
     have hP : PBW.evalFormalAtOneK K (PBW.dc2CounterexampleEndFormal K PBW.WeylA2Param.P) =
         PBW.dc2CounterexampleEnd K (PBW.evalFormalAtOneK K PBW.WeylA2Param.P) := by
-      have h0 : PBW.evalFormalAtOneK K (PBW.WeylA2Param.P : PBW.WeylA2Formal K) = PBW.WeylA2Param.P := by
+      have h0 : PBW.evalFormalAtOneK K (PBW.WeylA2Param.P : PBW.WeylA2Formal K) =
+          PBW.WeylA2Param.P := by
         simp [PBW.evalFormalAtOneK, PBW.WeylA2Param.P]
       rw [h0, PBW.dc2CounterexampleEndFormal, PBW.WeylA2Param.liftWeylA2Param_P,
           PBW.dc2CounterexampleEnd, PBW.WeylA2Param.liftWeylA2Param_P,
-          PBW.PhatFormal, PBW.evalFormalAtOneK_ratCast, PBW.Phat, PBW.Phat_Q, PBW.Phat_hbar,
-          PBW.FormalQuadOp.toWeyl_Q]
+          PBW.PhatFormal, PBW.evalFormalAtOneK_ratCast, PBW.Phat, PBW.phatQ, PBW.phatHbar,
+          PBW.FormalQuadOp.toWeylQ]
     have hZ : PBW.evalFormalAtOneK K (PBW.dc2CounterexampleEndFormal K PBW.WeylA2Param.Z) =
         PBW.dc2CounterexampleEnd K (PBW.evalFormalAtOneK K PBW.WeylA2Param.Z) := by
-      have h0 : PBW.evalFormalAtOneK K (PBW.WeylA2Param.Z : PBW.WeylA2Formal K) = PBW.WeylA2Param.Z := by
+      have h0 : PBW.evalFormalAtOneK K (PBW.WeylA2Param.Z : PBW.WeylA2Formal K) =
+          PBW.WeylA2Param.Z := by
         simp [PBW.evalFormalAtOneK, PBW.WeylA2Param.Z]
       rw [h0, PBW.dc2CounterexampleEndFormal, PBW.WeylA2Param.liftWeylA2Param_Z,
           PBW.dc2CounterexampleEnd, PBW.WeylA2Param.liftWeylA2Param_Z,
-          PBW.ZhatFormal, PBW.evalFormalAtOneK_ratCast, PBW.Zhat, PBW.Zhat_Q, PBW.Zhat_hbar,
-          PBW.FormalQuadOp.toWeyl_Q]
+          PBW.ZhatFormal, PBW.evalFormalAtOneK_ratCast, PBW.Zhat, PBW.zhatQ, PBW.zhatHbar,
+          PBW.FormalQuadOp.toWeylQ]
     rw [PBW.WeylA2Param.eq_sum_single B]
     unfold Finsupp.sum
     simp only [map_sum]
@@ -515,7 +532,8 @@ theorem dc2EndFormal_eval_one (K : Type u) [Field K] [CharZero K] (A : WeylA2For
     rw [PBW.WeylA2Param.single_eq_gen_prod]
     have hscal : ∀ p : Polynomial K,
         PBW.evalFormalAtOneK K (PBW.dc2CounterexampleEndFormal K (algebraMap (Polynomial K) _ p)) =
-        PBW.dc2CounterexampleEnd K (PBW.evalFormalAtOneK K (algebraMap (Polynomial K) _ p)) := fun p => by
+        PBW.dc2CounterexampleEnd K (PBW.evalFormalAtOneK K (algebraMap (Polynomial K) _ p)) :=
+            fun p => by
       rw [AlgHom.commutes]
       have h1 : PBW.evalFormalAtOneK K (algebraMap (Polynomial K) (PBW.WeylA2Formal K) p) =
           algebraMap K (PBW.WeylA2 K) (p.eval 1) := by
@@ -569,7 +587,8 @@ private lemma support_mapDomain_polyMonom {K : Type u} [CommRing K] (A : PBW.Wey
   have hmom : c.support.sup PolyMonom4.momDeg = A.toFinsupp.support.sup PBW.PolyMonom4.momDeg := by
     rw [hsupp, Finset.sup_image]
     rfl
-  have htot : c.support.sup PolyMonom4.totalDeg = A.toFinsupp.support.sup PBW.PolyMonom4.totalDeg := by
+  have htot : c.support.sup PolyMonom4.totalDeg =
+      A.toFinsupp.support.sup PBW.PolyMonom4.totalDeg := by
     rw [hsupp, Finset.sup_image]
     rfl
   exact ⟨heval, hcard, hmom, htot⟩
@@ -618,12 +637,14 @@ theorem dc2End_pbw_certificates (K : Type u) [Field K] [CharZero K] :
 private lemma pbw_momDegLe_mvXQToWeyl {K : Type u} [CommRing K] (P : MvPolynomial (Fin 2) K) :
     PBW.momDegLe 0 (PBW.mvXQToWeyl P) := by
   intro m hm
-  have hmem : ∃ e ∈ P.support, m ∈ (PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e)).toFinsupp.support := by
+  have hmem : ∃ e ∈ P.support, m ∈ (PBW.WeylA2Param.single (ħ :=
+      (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e)).toFinsupp.support := by
     by_contra hall
     push Not at hall
     have hz : (PBW.mvXQToWeyl P).toFinsupp m = 0 := by
-      change (∑ e ∈ P.support, PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e)).toFinsupp m = 0
-      rw [PBW.WeylA2Param.toFinsupp_sum, Finsupp.finsetSum_apply]
+      change (∑ e ∈ P.support, PBW.WeylA2Param.single (ħ :=
+          (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e)).toFinsupp m = 0
+      rw [PBW.WeylA2Param.toFinsupp_sum, sum_apply]
       exact Finset.sum_eq_zero fun e he => Finsupp.notMem_support_iff.mp (hall e he)
     exact Finsupp.mem_support_iff.mp hm hz
   rcases hmem with ⟨e, _, hme⟩
@@ -643,20 +664,23 @@ private lemma pbw_momDegLe_add {K : Type u} [CommRing K] {d : ℕ} {A B : PBW.We
 private lemma pbw_momDegLe_mul_P {K : Type u} [CommRing K] (P : MvPolynomial (Fin 2) K) :
     PBW.momDegLe 1 (PBW.mvXQToWeyl P * PBW.WeylA2Param.P) := by
   intro m hm
-  change m ∈ ((∑ e ∈ P.support, PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e)) *
+  change m ∈ ((∑ e ∈ P.support, PBW.WeylA2Param.single (ħ :=
+      (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e)) *
     PBW.WeylA2Param.P).toFinsupp.support at hm
   rw [Finset.sum_mul] at hm
-  have hmem : ∃ e ∈ P.support, m ∈ (PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) *
+  have hmem : ∃ e ∈ P.support, m ∈ (PBW.WeylA2Param.single (ħ :=
+      (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) *
       PBW.WeylA2Param.P).toFinsupp.support := by
     by_contra hall
     push Not at hall
     have hz : (∑ e ∈ P.support, PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) *
         PBW.WeylA2Param.P).toFinsupp m = 0 := by
-      rw [PBW.WeylA2Param.toFinsupp_sum, Finsupp.finsetSum_apply]
+      rw [PBW.WeylA2Param.toFinsupp_sum, sum_apply]
       exact Finset.sum_eq_zero fun e he => Finsupp.notMem_support_iff.mp (hall e he)
     exact Finsupp.mem_support_iff.mp hm hz
   rcases hmem with ⟨e, _, hme⟩
-  have hmul : PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) * PBW.WeylA2Param.P =
+  have hmul : PBW.WeylA2Param.single (ħ :=
+      (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) * PBW.WeylA2Param.P =
       PBW.WeylA2Param.single ⟨e 0, e 1, 1, 0⟩ (P.coeff e) := by
     rw [PBW.WeylA2Param.single_eq_gen_prod, PBW.WeylA2Param.single_eq_gen_prod]
     simp [mul_assoc]
@@ -669,20 +693,23 @@ private lemma pbw_momDegLe_mul_P {K : Type u} [CommRing K] (P : MvPolynomial (Fi
 private lemma pbw_momDegLe_mul_Z {K : Type u} [CommRing K] (P : MvPolynomial (Fin 2) K) :
     PBW.momDegLe 1 (PBW.mvXQToWeyl P * PBW.WeylA2Param.Z) := by
   intro m hm
-  change m ∈ ((∑ e ∈ P.support, PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e)) *
+  change m ∈ ((∑ e ∈ P.support, PBW.WeylA2Param.single (ħ :=
+      (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e)) *
     PBW.WeylA2Param.Z).toFinsupp.support at hm
   rw [Finset.sum_mul] at hm
-  have hmem : ∃ e ∈ P.support, m ∈ (PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) *
+  have hmem : ∃ e ∈ P.support, m ∈ (PBW.WeylA2Param.single (ħ :=
+      (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) *
       PBW.WeylA2Param.Z).toFinsupp.support := by
     by_contra hall
     push Not at hall
     have hz : (∑ e ∈ P.support, PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) *
         PBW.WeylA2Param.Z).toFinsupp m = 0 := by
-      rw [PBW.WeylA2Param.toFinsupp_sum, Finsupp.finsetSum_apply]
+      rw [PBW.WeylA2Param.toFinsupp_sum, sum_apply]
       exact Finset.sum_eq_zero fun e he => Finsupp.notMem_support_iff.mp (hall e he)
     exact Finsupp.mem_support_iff.mp hm hz
   rcases hmem with ⟨e, _, hme⟩
-  have hmul : PBW.WeylA2Param.single (ħ := (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) * PBW.WeylA2Param.Z =
+  have hmul : PBW.WeylA2Param.single (ħ :=
+      (1 : K)) ⟨e 0, e 1, 0, 0⟩ (P.coeff e) * PBW.WeylA2Param.Z =
       PBW.WeylA2Param.single ⟨e 0, e 1, 0, 1⟩ (P.coeff e) := by
     rw [PBW.WeylA2Param.single_eq_gen_prod, PBW.WeylA2Param.single_eq_gen_prod]
     simp [mul_assoc]
@@ -721,7 +748,7 @@ private lemma pbw_slotPolyXQ_mvXQToWeyl {K : Type u} [CommRing K] (P : MvPolynom
     ext i; fin_cases i <;> simp
   rw [hm]
 
-theorem linear_momentum_jc2 {K : Type u} [Field K] [CharZero K]
+theorem linear_momentum_jc2 {K : Type u} [Field K]
     (φ : WeylA2 K →ₐ[K] WeylA2 K)
     (f g aP bP cP aZ bZ cZ : MvPolynomial (Fin 2) K)
     (hX : φ WeylA2Param.X = mvXQToWeyl f)
@@ -762,5 +789,7 @@ theorem linear_momentum_jc2 {K : Type u} [Field K] [CharZero K]
   exact hres
 
 end DC2Minimal.Bridge
+
+end
 
 end Papers.dc2_minimal_quadratic

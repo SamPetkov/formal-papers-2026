@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Papers.dc2_minimal_quadratic.WeylInvXUniv
@@ -17,7 +20,8 @@ public import Papers.dc2_minimal_quadratic.WeylInvXUniv
 /-!
 # Canonical Polynomial Second Weyl Algebra (`WeylA2Param`)
 
-Section 3 of `CanonicalWeylA2`: PBW ring structure, universal lift, simplicity, and injectivity for `A_2(R; hbar)`.
+Section 3 of `CanonicalWeylA2`: PBW ring structure, universal lift, simplicity, and injectivity
+for `A_2(R; hbar)`.
 -/
 
 namespace Papers.dc2_minimal_quadratic
@@ -32,16 +36,22 @@ namespace DC2Minimal.PBW
     with strictly nonnegative exponents `a, b, c, d ∈ ℕ`. -/
 @[ext]
 structure PolyMonom4 where
+  /-- Definition `ax` in the DC₂ minimal-quadratic construction. -/
   ax : ℕ
+  /-- Definition `bq` in the DC₂ minimal-quadratic construction. -/
   bq : ℕ
+  /-- Definition `cp` in the DC₂ minimal-quadratic construction. -/
   cp : ℕ
+  /-- Definition `dz` in the DC₂ minimal-quadratic construction. -/
   dz : ℕ
   deriving DecidableEq, Repr
 
 namespace PolyMonom4
 
+/-- Definition `one` in the DC₂ minimal-quadratic construction. -/
 def one : PolyMonom4 := ⟨0, 0, 0, 0⟩
 
+/-- Definition `toMonom4` in the DC₂ minimal-quadratic construction. -/
 def toMonom4 (m : PolyMonom4) : Monom4 := ⟨(m.ax : ℤ), m.bq, m.cp, m.dz⟩
 
 lemma toMonom4_injective : Function.Injective toMonom4 := by
@@ -49,19 +59,23 @@ lemma toMonom4_injective : Function.Injective toMonom4 := by
   simp only [toMonom4, Monom4.mk.injEq, Int.ofNat_inj] at h
   exact PolyMonom4.ext h.1 h.2.1 h.2.2.1 h.2.2.2
 
+/-- Definition `shift` in the DC₂ minimal-quadratic construction. -/
 def shift (m₁ m₂ : PolyMonom4) (k l : ℕ) : PolyMonom4 :=
   { ax := m₁.ax + (m₂.ax - k)
     bq := m₁.bq + (m₂.bq - l)
     cp := m₁.cp - k + m₂.cp
     dz := m₁.dz - l + m₂.dz }
 
+/-- Definition `momDeg` in the DC₂ minimal-quadratic construction. -/
 def momDeg (m : PolyMonom4) : ℕ := m.cp + m.dz
+/-- Definition `totalDeg` in the DC₂ minimal-quadratic construction. -/
 def totalDeg (m : PolyMonom4) : ℕ := m.ax + m.bq + m.cp + m.dz
 
 end PolyMonom4
 
 /-- Parameterized polynomial second Weyl algebra `A₂(R; ħ)` with PBW basis `PolyMonom4` (`ℕ⁴`). -/
 structure WeylA2Param (R : Type*) [CommRing R] (ħ : R) where
+  /-- Definition `toFinsupp` in the DC₂ minimal-quadratic construction. -/
   toFinsupp : PolyMonom4 →₀ R
 
 /-- The **canonical** polynomial second Weyl algebra `A₂(K)` over a commutative ring `K`
@@ -87,8 +101,10 @@ variable {R : Type*} [CommRing R] {ħ : R}
 theorem ext {A B : WeylA2Param R ħ} (h : ∀ m, A.toFinsupp m = B.toFinsupp m) : A = B := by
   cases A; cases B; congr 1; ext m; exact h m
 
+/-- Definition `coeff` in the DC₂ minimal-quadratic construction. -/
 def coeff (A : WeylA2Param R ħ) (m : PolyMonom4) : R := A.toFinsupp m
 
+/-- Definition `single` in the DC₂ minimal-quadratic construction. -/
 def single (m : PolyMonom4) (r : R) : WeylA2Param R ħ := ⟨Finsupp.single m r⟩
 
 @[simp] lemma toFinsupp_single (m : PolyMonom4) (r : R) :
@@ -96,9 +112,9 @@ def single (m : PolyMonom4) (r : R) : WeylA2Param R ħ := ⟨Finsupp.single m r�
 
 @[simp] lemma coeff_single (m m' : PolyMonom4) (r : R) :
     (single (ħ := ħ) m r).coeff m' = if m = m' then r else 0 := by
-  unfold coeff single; exact Finsupp.single_apply
+  unfold coeff single; simp [Finsupp.single_apply, eq_comm]
 
-@[simp] lemma coeff_single_self (m : PolyMonom4) (r : R) :
+lemma coeff_single_self (m : PolyMonom4) (r : R) :
     (single (ħ := ħ) m r).coeff m = r := by simp [coeff_single]
 
 instance : Zero (WeylA2Param R ħ) := ⟨⟨0⟩⟩
@@ -159,7 +175,7 @@ instance : Module R (WeylA2Param R ħ) where
     (r • A).coeff m = r * A.coeff m := by unfold coeff; simp
 @[simp] lemma coeff_sum {ι : Type*} (s : Finset ι) (f : ι → WeylA2Param R ħ) (m : PolyMonom4) :
     (∑ i ∈ s, f i).coeff m = ∑ i ∈ s, (f i).coeff m := by
-  unfold coeff; rw [toFinsupp_sum, Finsupp.finsetSum_apply]
+  unfold coeff; rw [toFinsupp_sum, sum_apply]
 
 @[simp] lemma single_zero (m : PolyMonom4) : single (ħ := ħ) m (0 : R) = 0 := by
   ext m'; simp [single]
@@ -176,22 +192,26 @@ lemma eq_sum_single (A : WeylA2Param R ħ) :
     A = A.toFinsupp.sum fun m r => single m r := by
   ext m
   unfold Finsupp.sum
-  rw [toFinsupp_sum, Finsupp.finsetSum_apply]
+  rw [toFinsupp_sum, sum_apply]
   change A.toFinsupp m = ∑ x ∈ A.toFinsupp.support, (Finsupp.single x (A.toFinsupp x)) m
-  rw [← Finsupp.finsetSum_apply]
+  rw [← sum_apply]
   exact congrArg (fun f => f m) (Finsupp.sum_single A.toFinsupp).symm
 
+/-- Definition `pbwCoeff` in the DC₂ minimal-quadratic construction. -/
 def pbwCoeff (m₁ m₂ : PolyMonom4) (k l : ℕ) : ℤ :=
   (Nat.choose m₁.cp k : ℤ) * fallingFact (m₂.ax : ℤ) k *
   ((Nat.choose m₁.dz l : ℤ) * fallingFact (m₂.bq : ℤ) l)
 
+/-- Definition `mulMonom` in the DC₂ minimal-quadratic construction. -/
 def mulMonom (ħ : R) (m₁ m₂ : PolyMonom4) : WeylA2Param R ħ :=
   ∑ k ∈ Finset.range (m₁.cp + 1), ∑ l ∈ Finset.range (m₁.dz + 1),
     single (PolyMonom4.shift m₁ m₂ k l) ((pbwCoeff m₁ m₂ k l : R) * ħ ^ (k + l))
 
+/-- Definition `weylMul` in the DC₂ minimal-quadratic construction. -/
 def weylMul (A B : WeylA2Param R ħ) : WeylA2Param R ħ :=
   A.toFinsupp.sum fun m₁ r₁ => B.toFinsupp.sum fun m₂ r₂ => (r₁ * r₂) • mulMonom ħ m₁ m₂
 
+/-- Definition `weylOne` in the DC₂ minimal-quadratic construction. -/
 def weylOne (ħ : R) : WeylA2Param R ħ := single PolyMonom4.one 1
 
 /-- Canonical embedding `A₂(R; ħ) ↪ A₂(R; ħ)[x⁻¹]`. -/
@@ -267,25 +287,25 @@ instance instRing : Ring (WeylA2Param R ħ) where
   mul := weylMul
   one := weylOne ħ
   mul_assoc a b c := embedInvXFun_injective (by
-    show embedInvXFun (weylMul (weylMul a b) c) = embedInvXFun (weylMul a (weylMul b c))
+    change embedInvXFun (weylMul (weylMul a b) c) = embedInvXFun (weylMul a (weylMul b c))
     simp only [embedInvXFun_weylMul, mul_assoc])
   one_mul a := embedInvXFun_injective (by
-    show embedInvXFun (weylMul (weylOne ħ) a) = embedInvXFun a
+    change embedInvXFun (weylMul (weylOne ħ) a) = embedInvXFun a
     rw [embedInvXFun_weylMul, weylOne, embedInvXFun_single]; exact one_mul _)
   mul_one a := embedInvXFun_injective (by
-    show embedInvXFun (weylMul a (weylOne ħ)) = embedInvXFun a
+    change embedInvXFun (weylMul a (weylOne ħ)) = embedInvXFun a
     rw [embedInvXFun_weylMul, weylOne, embedInvXFun_single]; exact mul_one _)
   left_distrib a b c := embedInvXFun_injective (by
-    show embedInvXFun (weylMul a (b + c)) = embedInvXFun (weylMul a b + weylMul a c)
+    change embedInvXFun (weylMul a (b + c)) = embedInvXFun (weylMul a b + weylMul a c)
     simp only [embedInvXFun_weylMul, embedInvXFun_add, mul_add])
   right_distrib a b c := embedInvXFun_injective (by
-    show embedInvXFun (weylMul (a + b) c) = embedInvXFun (weylMul a c + weylMul b c)
+    change embedInvXFun (weylMul (a + b) c) = embedInvXFun (weylMul a c + weylMul b c)
     simp only [embedInvXFun_weylMul, embedInvXFun_add, add_mul])
   zero_mul a := embedInvXFun_injective (by
-    show embedInvXFun (weylMul 0 a) = embedInvXFun 0
+    change embedInvXFun (weylMul 0 a) = embedInvXFun 0
     simp only [embedInvXFun_weylMul, embedInvXFun_zero, zero_mul])
   mul_zero a := embedInvXFun_injective (by
-    show embedInvXFun (weylMul a 0) = embedInvXFun 0
+    change embedInvXFun (weylMul a 0) = embedInvXFun 0
     simp only [embedInvXFun_weylMul, embedInvXFun_zero, mul_zero])
 
 lemma one_def : (1 : WeylA2Param R ħ) = single PolyMonom4.one 1 := rfl
@@ -313,7 +333,8 @@ instance instAlgebra : Algebra R (WeylA2Param R ħ) where
 /-- Canonical injective `R`-algebra embedding `A₂(R; ħ) ↪ A₂(R; ħ)[x⁻¹]`. -/
 def embedInvX : WeylA2Param R ħ →ₐ[R] WeylA2InvXParam R ħ where
   toFun := embedInvXFun
-  map_one' := by simp [one_def, WeylA2InvXParam.one_def, PolyMonom4.toMonom4, PolyMonom4.one, Monom4.one]
+  map_one' := by
+    simp [one_def, WeylA2InvXParam.one_def, PolyMonom4.toMonom4, PolyMonom4.one, Monom4.one]
   map_mul' := embedInvXFun_mul
   map_zero' := embedInvXFun_zero
   map_add' := embedInvXFun_add
@@ -344,15 +365,18 @@ def mapBaseHom {S : Type*} [CommRing S] {ħ₁ : R} {ħ₂ : S} (f : R →+* S) 
       conv_lhs => rw [eq_sum_single C]
       conv_rhs => rw [eq_sum_single C]
       unfold Finsupp.sum
-      have hmr : (∑ m ∈ C.toFinsupp.support, single (ħ := ħ₁) m (C.toFinsupp m)).toFinsupp.mapRange f f.map_zero =
+      have hmr :
+          (∑ m ∈ C.toFinsupp.support, single (ħ := ħ₁) m (C.toFinsupp m)).toFinsupp.mapRange
+            f f.map_zero =
           ∑ m ∈ C.toFinsupp.support, (single (ħ := ħ₂) m (f (C.toFinsupp m))).toFinsupp := by
         ext u
-        simp only [toFinsupp_sum, Finsupp.mapRange_apply, Finsupp.finsetSum_apply,
+        simp only [toFinsupp_sum, Finsupp.mapRange_apply, sum_apply,
                    toFinsupp_single, Finsupp.single_apply]
         rw [map_sum]
         refine Finset.sum_congr rfl fun m _ => ?_
         split_ifs <;> simp
-      change embedInvXFun ⟨(∑ m ∈ C.toFinsupp.support, single (ħ := ħ₁) m (C.toFinsupp m)).toFinsupp.mapRange f f.map_zero⟩ = _
+      change embedInvXFun ⟨(∑ m ∈ C.toFinsupp.support,
+        single (ħ := ħ₁) m (C.toFinsupp m)).toFinsupp.mapRange f f.map_zero⟩ = _
       rw [hmr, ← toFinsupp_sum, embedInvXFun_sum, map_sum, map_sum]
       refine Finset.sum_congr rfl fun m _ => ?_
       change embedInvXFun (single m (f (C.toFinsupp m))) =
@@ -384,9 +408,13 @@ section GeneratorsAndLift
 
 variable {R : Type*} [CommRing R] {ħ : R}
 
+/-- Definition `X` in the DC₂ minimal-quadratic construction. -/
 def X : WeylA2Param R ħ := single ⟨1, 0, 0, 0⟩ 1
+/-- Definition `Q` in the DC₂ minimal-quadratic construction. -/
 def Q : WeylA2Param R ħ := single ⟨0, 1, 0, 0⟩ 1
+/-- Definition `P` in the DC₂ minimal-quadratic construction. -/
 def P : WeylA2Param R ħ := single ⟨0, 0, 1, 0⟩ 1
+/-- Definition `Z` in the DC₂ minimal-quadratic construction. -/
 def Z : WeylA2Param R ħ := single ⟨0, 0, 0, 1⟩ 1
 
 @[simp] lemma embedInvX_X : embedInvX (X : WeylA2Param R ħ) = WeylA2InvXParam.X :=
@@ -500,7 +528,8 @@ noncomputable def liftWeylA2Param {A : Type*} [Ring A] [Algebra R A]
           (algebraMap R A cl * Q' ^ (m₂.bq - l) * Z' ^ (m₁.dz - l)) * P' ^ m₂.cp * Z' ^ m₂.dz
         = algebraMap R A ck * algebraMap R A cl *
           (X' ^ m₁.ax * (Q' ^ m₁.bq * X' ^ (m₂.ax - k)) *
-            (P' ^ (m₁.cp - k) * Q' ^ (m₂.bq - l)) * (Z' ^ (m₁.dz - l) * P' ^ m₂.cp) * Z' ^ m₂.dz) := by
+            (P' ^ (m₁.cp - k) * Q' ^ (m₂.bq - l)) *
+              (Z' ^ (m₁.dz - l) * P' ^ m₂.cp) * Z' ^ m₂.dz) := by
           have hc1 : ∀ t : A, t * algebraMap R A ck = algebraMap R A ck * t :=
             fun t => (Algebra.commutes _ _).symm
           have hc2 : ∀ t : A, t * algebraMap R A cl = algebraMap R A cl * t :=
@@ -512,7 +541,8 @@ noncomputable def liftWeylA2Param {A : Type*} [Ring A] [Algebra R A]
           simp only [mul_assoc, hpull]
       _ = algebraMap R A ck * algebraMap R A cl *
           (X' ^ m₁.ax * (X' ^ (m₂.ax - k) * Q' ^ m₁.bq) *
-            (Q' ^ (m₂.bq - l) * P' ^ (m₁.cp - k)) * (P' ^ m₂.cp * Z' ^ (m₁.dz - l)) * Z' ^ m₂.dz) := by
+            (Q' ^ (m₂.bq - l) * P' ^ (m₁.cp - k)) *
+              (P' ^ m₂.cp * Z' ^ (m₁.dz - l)) * Z' ^ m₂.dz) := by
           rw [hQ_X, hP_Q', hZ_P']
       _ = _ := by simp only [mul_assoc]
   exact
@@ -735,18 +765,22 @@ lemma bracket_Z_single (m : PolyMonom4) (r : K) :
     rw [mul_comm r (m.bq : K)]
     abel
 
+/-- Definition `diffP` in the DC₂ minimal-quadratic construction. -/
 def diffP (A : WeylA2 K) : WeylA2 K :=
   A.toFinsupp.sum fun m r =>
     if m.cp = 0 then 0 else single ⟨m.ax, m.bq, m.cp - 1, m.dz⟩ ((m.cp : K) * r)
 
+/-- Definition `diffZ` in the DC₂ minimal-quadratic construction. -/
 def diffZ (A : WeylA2 K) : WeylA2 K :=
   A.toFinsupp.sum fun m r =>
     if m.dz = 0 then 0 else single ⟨m.ax, m.bq, m.cp, m.dz - 1⟩ ((m.dz : K) * r)
 
+/-- Definition `diffX` in the DC₂ minimal-quadratic construction. -/
 def diffX (A : WeylA2 K) : WeylA2 K :=
   A.toFinsupp.sum fun m r =>
     if m.ax = 0 then 0 else single ⟨m.ax - 1, m.bq, m.cp, m.dz⟩ ((m.ax : K) * r)
 
+/-- Definition `diffQ` in the DC₂ minimal-quadratic construction. -/
 def diffQ (A : WeylA2 K) : WeylA2 K :=
   A.toFinsupp.sum fun m r =>
     if m.bq = 0 then 0 else single ⟨m.ax, m.bq - 1, m.cp, m.dz⟩ ((m.bq : K) * r)
@@ -786,7 +820,7 @@ private lemma mem_support_sum_poly {ι : Type*} (s : Finset ι) (f : ι → Weyl
   by_contra hall
   push Not at hall
   have hzero : (∑ i ∈ s, f i).toFinsupp u = 0 := by
-    rw [toFinsupp_sum, Finsupp.finsetSum_apply]
+    rw [toFinsupp_sum, sum_apply]
     refine Finset.sum_eq_zero fun i hi => Finsupp.notMem_support_iff.mp (hall i hi)
   exact Finsupp.mem_support_iff.mp hu hzero
 
@@ -805,7 +839,8 @@ theorem weylA2_hom_injective {B : Type*} [Ring B] [Nontrivial B] [Algebra K B]
         ext m
         by_cases hm : m = PolyMonom4.one
         · subst hm
-          change A.toFinsupp PolyMonom4.one = (Finsupp.single PolyMonom4.one (A.coeff PolyMonom4.one)) PolyMonom4.one
+          change A.toFinsupp PolyMonom4.one =
+            (Finsupp.single PolyMonom4.one (A.coeff PolyMonom4.one)) PolyMonom4.one
           simp [coeff]
         · have hnot : m ∉ A.toFinsupp.support := by
             intro hmem
@@ -822,7 +857,8 @@ theorem weylA2_hom_injective {B : Type*} [Ring B] [Nontrivial B] [Algebra K B]
         have h1 : (1 : B) = 0 := by
           calc (1 : B) = algebraMap K B ((A.coeff PolyMonom4.one)⁻¹ * A.coeff PolyMonom4.one) := by
                 rw [inv_mul_cancel₀ hne, map_one]
-            _ = algebraMap K B (A.coeff PolyMonom4.one)⁻¹ * algebraMap K B (A.coeff PolyMonom4.one) :=
+            _ = algebraMap K B (A.coeff PolyMonom4.one)⁻¹ *
+                  algebraMap K B (A.coeff PolyMonom4.one) :=
                 map_mul _ _ _
             _ = 0 := by rw [hφA, mul_zero]
         exact one_ne_zero h1
@@ -886,7 +922,8 @@ theorem weylA2_hom_injective {B : Type*} [Ring B] [Nontrivial B] [Algebra K B]
         rw [coeff_sum, Finset.sum_eq_single m] at hzero
         · dsimp only at hzero
           rw [ite_eq_right hne, coeff_single_self] at hzero
-          exact Finsupp.mem_support_iff.mp hm ((mul_eq_zero.mp hzero).resolve_left (Nat.cast_ne_zero.mpr hne))
+          exact Finsupp.mem_support_iff.mp hm
+            ((mul_eq_zero.mp hzero).resolve_left (Nat.cast_ne_zero.mpr hne))
         · intro x _ hxm; dsimp only; split_ifs with hx0
           · simp
           · rw [coeff_single, ite_eq_right]
@@ -900,7 +937,8 @@ theorem weylA2_hom_injective {B : Type*} [Ring B] [Nontrivial B] [Algebra K B]
         rw [coeff_sum, Finset.sum_eq_single m] at hzero
         · dsimp only at hzero
           rw [ite_eq_right hne, coeff_single_self] at hzero
-          exact Finsupp.mem_support_iff.mp hm ((mul_eq_zero.mp hzero).resolve_left (Nat.cast_ne_zero.mpr hne))
+          exact Finsupp.mem_support_iff.mp hm
+            ((mul_eq_zero.mp hzero).resolve_left (Nat.cast_ne_zero.mpr hne))
         · intro x _ hxm; dsimp only; split_ifs with hx0
           · simp
           · rw [coeff_single, ite_eq_right]
@@ -914,7 +952,8 @@ theorem weylA2_hom_injective {B : Type*} [Ring B] [Nontrivial B] [Algebra K B]
         rw [coeff_sum, Finset.sum_eq_single m] at hzero
         · dsimp only at hzero
           rw [ite_eq_right hne, coeff_single_self] at hzero
-          exact Finsupp.mem_support_iff.mp hm ((mul_eq_zero.mp hzero).resolve_left (Nat.cast_ne_zero.mpr hne))
+          exact Finsupp.mem_support_iff.mp hm
+            ((mul_eq_zero.mp hzero).resolve_left (Nat.cast_ne_zero.mpr hne))
         · intro x _ hxm; dsimp only; split_ifs with hx0
           · simp
           · rw [coeff_single, ite_eq_right]
@@ -928,7 +967,8 @@ theorem weylA2_hom_injective {B : Type*} [Ring B] [Nontrivial B] [Algebra K B]
         rw [coeff_sum, Finset.sum_eq_single m] at hzero
         · dsimp only at hzero
           rw [ite_eq_right hne, coeff_single_self] at hzero
-          exact Finsupp.mem_support_iff.mp hm ((mul_eq_zero.mp hzero).resolve_left (Nat.cast_ne_zero.mpr hne))
+          exact Finsupp.mem_support_iff.mp hm
+            ((mul_eq_zero.mp hzero).resolve_left (Nat.cast_ne_zero.mpr hne))
         · intro x _ hxm; dsimp only; split_ifs with hx0
           · simp
           · rw [coeff_single, ite_eq_right]
@@ -953,5 +993,7 @@ end
 end WeylA2Param
 
 end DC2Minimal.PBW
+
+end
 
 end Papers.dc2_minimal_quadratic

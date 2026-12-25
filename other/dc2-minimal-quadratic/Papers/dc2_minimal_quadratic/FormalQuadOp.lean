@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Papers.dc2_minimal_quadratic.MvQuadOpCore
@@ -29,29 +32,46 @@ namespace DC2Minimal.PBW
 /-! ### Section 4: Computable `FormalQuadOp`, Jet Evaluation & 4-Point `ħ`-Interpolation -/
 
 /-- Computable cleared-integer formal-`ħ` quadratic-momentum operator
-    `A(ħ) = (c20 P² + c11 PZ + c02 Z² + c10_0 P + c01_0 Z + c00_0)
+    `A(ħ) = (c20 P² + c11 PZ + c02 Z² + c10h0 P + c01h0 Z + c00h0)
           + ħ (c10_1 P + c01_1 Z + c00_1) + ħ² c00_2`. -/
 structure FormalQuadOp where
+  /-- Definition `c20` in the DC₂ minimal-quadratic construction. -/
   c20 : BPoly
+  /-- Definition `c11` in the DC₂ minimal-quadratic construction. -/
   c11 : BPoly
+  /-- Definition `c02` in the DC₂ minimal-quadratic construction. -/
   c02 : BPoly
-  c10_0 : BPoly
-  c01_0 : BPoly
-  c00_0 : BPoly
+  /-- Definition `c10h0` in the DC₂ minimal-quadratic construction. -/
+  c10h0 : BPoly
+  /-- Definition `c01h0` in the DC₂ minimal-quadratic construction. -/
+  c01h0 : BPoly
+  /-- Definition `c00h0` in the DC₂ minimal-quadratic construction. -/
+  c00h0 : BPoly
+  /-- Definition `c10_1` in the DC₂ minimal-quadratic construction. -/
   c10_1 : BPoly
+  /-- Definition `c01_1` in the DC₂ minimal-quadratic construction. -/
   c01_1 : BPoly
+  /-- Definition `c00_1` in the DC₂ minimal-quadratic construction. -/
   c00_1 : BPoly
+  /-- Definition `c00_2` in the DC₂ minimal-quadratic construction. -/
   c00_2 : BPoly
 
 /-- Computable 2-jet of a single `BPoly` evaluated at `(Bx, Bq)`. -/
 structure SlotJet where
+  /-- Definition `v` in the DC₂ minimal-quadratic construction. -/
   v : ℤ
+  /-- Definition `dx` in the DC₂ minimal-quadratic construction. -/
   dx : ℤ
+  /-- Definition `dq` in the DC₂ minimal-quadratic construction. -/
   dq : ℤ
+  /-- Definition `dxx` in the DC₂ minimal-quadratic construction. -/
   dxx : ℤ
+  /-- Definition `dxq` in the DC₂ minimal-quadratic construction. -/
   dxq : ℤ
+  /-- Definition `dqq` in the DC₂ minimal-quadratic construction. -/
   dqq : ℤ
 
+/-- Definition `bpolyJet` in the DC₂ minimal-quadratic construction. -/
 def bpolyJet (Bx Bq : ℤ) (p : BPoly) : SlotJet :=
   let px := bpolyDx p
   let pq := bpolyDq p
@@ -62,6 +82,7 @@ def bpolyJet (Bx Bq : ℤ) (p : BPoly) : SlotJet :=
     dxq := bpolyEval Bx Bq (bpolyDx pq)
     dqq := bpolyEval Bx Bq (bpolyDq pq) }
 
+/-- Definition `addLin` in the DC₂ minimal-quadratic construction. -/
 def SlotJet.addLin (a b : SlotJet) (h : ℤ) : SlotJet :=
   { v   := a.v + h * b.v
     dx  := a.dx + h * b.dx
@@ -70,6 +91,7 @@ def SlotJet.addLin (a b : SlotJet) (h : ℤ) : SlotJet :=
     dxq := a.dxq + h * b.dxq
     dqq := a.dqq + h * b.dqq }
 
+/-- Definition `addQuad` in the DC₂ minimal-quadratic construction. -/
 def SlotJet.addQuad (a b c : SlotJet) (h : ℤ) : SlotJet :=
   let h2 := h * h
   { v   := a.v + h * b.v + h2 * c.v
@@ -79,102 +101,133 @@ def SlotJet.addQuad (a b c : SlotJet) (h : ℤ) : SlotJet :=
     dxq := a.dxq + h * b.dxq + h2 * c.dxq
     dqq := a.dqq + h * b.dqq + h2 * c.dqq }
 
+/-- Definition `QuadJet` in the DC₂ minimal-quadratic construction. -/
 structure QuadJet where
+  /-- Definition `s20` in the DC₂ minimal-quadratic construction. -/
   s20 : SlotJet
+  /-- Definition `s11` in the DC₂ minimal-quadratic construction. -/
   s11 : SlotJet
+  /-- Definition `s02` in the DC₂ minimal-quadratic construction. -/
   s02 : SlotJet
+  /-- Definition `s10` in the DC₂ minimal-quadratic construction. -/
   s10 : SlotJet
+  /-- Definition `s01` in the DC₂ minimal-quadratic construction. -/
   s01 : SlotJet
+  /-- Definition `s00` in the DC₂ minimal-quadratic construction. -/
   s00 : SlotJet
 
+/-- Definition `FormalJet` in the DC₂ minimal-quadratic construction. -/
 structure FormalJet where
+  /-- Definition `j20` in the DC₂ minimal-quadratic construction. -/
   j20 : SlotJet
+  /-- Definition `j11` in the DC₂ minimal-quadratic construction. -/
   j11 : SlotJet
+  /-- Definition `j02` in the DC₂ minimal-quadratic construction. -/
   j02 : SlotJet
-  j10_0 : SlotJet
-  j01_0 : SlotJet
-  j00_0 : SlotJet
+  /-- Definition `j10h0` in the DC₂ minimal-quadratic construction. -/
+  j10h0 : SlotJet
+  /-- Definition `j01h0` in the DC₂ minimal-quadratic construction. -/
+  j01h0 : SlotJet
+  /-- Definition `j00h0` in the DC₂ minimal-quadratic construction. -/
+  j00h0 : SlotJet
+  /-- Definition `j10_1` in the DC₂ minimal-quadratic construction. -/
   j10_1 : SlotJet
+  /-- Definition `j01_1` in the DC₂ minimal-quadratic construction. -/
   j01_1 : SlotJet
+  /-- Definition `j00_1` in the DC₂ minimal-quadratic construction. -/
   j00_1 : SlotJet
+  /-- Definition `j00_2` in the DC₂ minimal-quadratic construction. -/
   j00_2 : SlotJet
 
+/-- Definition `evalJet` in the DC₂ minimal-quadratic construction. -/
 def FormalQuadOp.evalJet (Bx Bq : ℤ) (op : FormalQuadOp) : FormalJet :=
   { j20   := bpolyJet Bx Bq op.c20
     j11   := bpolyJet Bx Bq op.c11
     j02   := bpolyJet Bx Bq op.c02
-    j10_0 := bpolyJet Bx Bq op.c10_0
-    j01_0 := bpolyJet Bx Bq op.c01_0
-    j00_0 := bpolyJet Bx Bq op.c00_0
+    j10h0 := bpolyJet Bx Bq op.c10h0
+    j01h0 := bpolyJet Bx Bq op.c01h0
+    j00h0 := bpolyJet Bx Bq op.c00h0
     j10_1 := bpolyJet Bx Bq op.c10_1
     j01_1 := bpolyJet Bx Bq op.c01_1
     j00_1 := bpolyJet Bx Bq op.c00_1
     j00_2 := bpolyJet Bx Bq op.c00_2 }
 
+/-- Definition `spec` in the DC₂ minimal-quadratic construction. -/
 def FormalJet.spec (h : ℤ) (J : FormalJet) : QuadJet :=
   { s20 := J.j20
     s11 := J.j11
     s02 := J.j02
-    s10 := J.j10_0.addLin J.j10_1 h
-    s01 := J.j01_0.addLin J.j01_1 h
-    s00 := J.j00_0.addQuad J.j00_1 J.j00_2 h }
+    s10 := J.j10h0.addLin J.j10_1 h
+    s01 := J.j01h0.addLin J.j01_1 h
+    s00 := J.j00h0.addQuad J.j00_1 J.j00_2 h }
 
 -- Computable evaluation of all 10 product slots on `QuadJet` (exact mirror of `MvQuadOp.p30..p00`):
+/-- Definition `jp30` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp30 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s20.v * B.s10.v + A.s10.v * B.s20.v +
   2 * ħ * (A.s20.v * B.s20.dx) + ħ * (A.s11.v * B.s20.dq)
 
+/-- Definition `jp21` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp21 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s20.v * B.s01.v + A.s11.v * B.s10.v + A.s10.v * B.s11.v + A.s01.v * B.s20.v +
   2 * ħ * (A.s20.v * B.s11.dx) +
   ħ * (A.s11.v * B.s11.dq + A.s11.v * B.s20.dx) +
   2 * ħ * (A.s02.v * B.s20.dq)
 
+/-- Definition `jp12` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp12 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s11.v * B.s01.v + A.s02.v * B.s10.v + A.s10.v * B.s02.v + A.s01.v * B.s11.v +
   2 * ħ * (A.s20.v * B.s02.dx) +
   ħ * (A.s11.v * B.s02.dq + A.s11.v * B.s11.dx) +
   2 * ħ * (A.s02.v * B.s11.dq)
 
+/-- Definition `jp03` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp03 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s02.v * B.s01.v + A.s01.v * B.s02.v +
   ħ * (A.s11.v * B.s02.dx) + 2 * ħ * (A.s02.v * B.s02.dq)
 
+/-- Definition `jp20` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp20 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s20.v * B.s00.v + A.s10.v * B.s10.v + A.s00.v * B.s20.v +
   2 * ħ * (A.s20.v * B.s10.dx) +
   ħ * (A.s11.v * B.s10.dq + A.s10.v * B.s20.dx + A.s01.v * B.s20.dq) +
   (ħ * ħ) * (A.s20.v * B.s20.dxx + A.s11.v * B.s20.dxq + A.s02.v * B.s20.dqq)
 
+/-- Definition `jp11` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp11 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s11.v * B.s00.v + A.s10.v * B.s01.v + A.s01.v * B.s10.v + A.s00.v * B.s11.v +
   2 * ħ * (A.s20.v * B.s01.dx + A.s02.v * B.s10.dq) +
   ħ * (A.s11.v * B.s01.dq + A.s11.v * B.s10.dx + A.s10.v * B.s11.dx + A.s01.v * B.s11.dq) +
   (ħ * ħ) * (A.s20.v * B.s11.dxx + A.s11.v * B.s11.dxq + A.s02.v * B.s11.dqq)
 
+/-- Definition `jp02` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp02 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s02.v * B.s00.v + A.s01.v * B.s01.v + A.s00.v * B.s02.v +
   2 * ħ * (A.s02.v * B.s01.dq) +
   ħ * (A.s11.v * B.s01.dx + A.s10.v * B.s02.dx + A.s01.v * B.s02.dq) +
   (ħ * ħ) * (A.s20.v * B.s02.dxx + A.s11.v * B.s02.dxq + A.s02.v * B.s02.dqq)
 
+/-- Definition `jp10` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp10 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s10.v * B.s00.v + A.s00.v * B.s10.v +
   2 * ħ * (A.s20.v * B.s00.dx) +
   ħ * (A.s11.v * B.s00.dq + A.s10.v * B.s10.dx + A.s01.v * B.s10.dq) +
   (ħ * ħ) * (A.s20.v * B.s10.dxx + A.s11.v * B.s10.dxq + A.s02.v * B.s10.dqq)
 
+/-- Definition `jp01` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp01 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s01.v * B.s00.v + A.s00.v * B.s01.v +
   2 * ħ * (A.s02.v * B.s00.dq) +
   ħ * (A.s11.v * B.s00.dx + A.s10.v * B.s01.dx + A.s01.v * B.s01.dq) +
   (ħ * ħ) * (A.s20.v * B.s01.dxx + A.s11.v * B.s01.dxq + A.s02.v * B.s01.dqq)
 
+/-- Definition `jp00` in the DC₂ minimal-quadratic construction. -/
 def QuadJet.jp00 (ħ : ℤ) (A B : QuadJet) : ℤ :=
   A.s00.v * B.s00.v +
   ħ * (A.s10.v * B.s00.dx + A.s01.v * B.s00.dq) +
   (ħ * ħ) * (A.s20.v * B.s00.dxx + A.s11.v * B.s00.dxq + A.s02.v * B.s00.dqq)
 
+/-- Definition `checkCommJet` in the DC₂ minimal-quadratic construction. -/
 def checkCommJet (ħ : ℤ) (A B : QuadJet) (target : ℤ) : Bool :=
   (A.jp30 ħ B - B.jp30 ħ A == 0) &&
   (A.jp21 ħ B - B.jp21 ħ A == 0) &&
@@ -187,6 +240,7 @@ def checkCommJet (ħ : ℤ) (A B : QuadJet) (target : ℤ) : Bool :=
   (A.jp01 ħ B - B.jp01 ħ A == 0) &&
   (A.jp00 ħ B - B.jp00 ħ A - target == 0)
 
+/-- Definition `bpolySlotBoundOk` in the DC₂ minimal-quadratic construction. -/
 def bpolySlotBoundOk (p : BPoly) (degLim normLim : ℕ) : Bool :=
   let px := bpolyDx p
   let pq := bpolyDq p
@@ -198,25 +252,27 @@ def bpolySlotBoundOk (p : BPoly) (degLim normLim : ℕ) : Bool :=
   (bpolyL1 (bpolyDx pq) ≤ normLim) &&
   (bpolyL1 (bpolyDq pq) ≤ normLim)
 
+/-- Definition `boundOk` in the DC₂ minimal-quadratic construction. -/
 def FormalQuadOp.boundOk (op : FormalQuadOp) : Bool :=
-  bpolySlotBoundOk op.c20 23 pow2_477 &&
-  bpolySlotBoundOk op.c11 23 pow2_477 &&
-  bpolySlotBoundOk op.c02 23 pow2_477 &&
-  bpolySlotBoundOk op.c10_0 23 pow2_477 &&
-  bpolySlotBoundOk op.c01_0 23 pow2_477 &&
-  bpolySlotBoundOk op.c00_0 23 pow2_477 &&
-  bpolySlotBoundOk op.c10_1 23 pow2_477 &&
-  bpolySlotBoundOk op.c01_1 23 pow2_477 &&
-  bpolySlotBoundOk op.c00_1 23 pow2_477 &&
-  bpolySlotBoundOk op.c00_2 23 pow2_477
+  bpolySlotBoundOk op.c20 23 pow2E477 &&
+  bpolySlotBoundOk op.c11 23 pow2E477 &&
+  bpolySlotBoundOk op.c02 23 pow2E477 &&
+  bpolySlotBoundOk op.c10h0 23 pow2E477 &&
+  bpolySlotBoundOk op.c01h0 23 pow2E477 &&
+  bpolySlotBoundOk op.c00h0 23 pow2E477 &&
+  bpolySlotBoundOk op.c10_1 23 pow2E477 &&
+  bpolySlotBoundOk op.c01_1 23 pow2E477 &&
+  bpolySlotBoundOk op.c00_1 23 pow2E477 &&
+  bpolySlotBoundOk op.c00_2 23 pow2E477
 
+/-- Definition `toMv` in the DC₂ minimal-quadratic construction. -/
 noncomputable def FormalQuadOp.toMv (h : ℤ) (op : FormalQuadOp) : MvQuadOp :=
   { a20 := bpolyToMv op.c20
     a11 := bpolyToMv op.c11
     a02 := bpolyToMv op.c02
-    a10 := bpolyToMv op.c10_0 + MvPolynomial.C h * bpolyToMv op.c10_1
-    a01 := bpolyToMv op.c01_0 + MvPolynomial.C h * bpolyToMv op.c01_1
-    a00 := bpolyToMv op.c00_0 + MvPolynomial.C h * bpolyToMv op.c00_1 +
+    a10 := bpolyToMv op.c10h0 + MvPolynomial.C h * bpolyToMv op.c10_1
+    a01 := bpolyToMv op.c01h0 + MvPolynomial.C h * bpolyToMv op.c01_1
+    a00 := bpolyToMv op.c00h0 + MvPolynomial.C h * bpolyToMv op.c00_1 +
            MvPolynomial.C (h * h) * bpolyToMv op.c00_2 }
 
 lemma bpolySlotBoundOk_sound {p : BPoly} {degLim normLim : ℕ}
@@ -273,9 +329,12 @@ private lemma slotJet_eq_eval_lin (Bx Bq h : ℤ) (p0 p1 : BPoly) :
   · rw [map_add, map_mul, MvPolynomial.eval_C, h0.1, h1.1]
   · rw [mvDeriv_add, mvDeriv_C_mul, map_add, map_mul, MvPolynomial.eval_C, h0.2.1, h1.2.1]
   · rw [mvDeriv_add, mvDeriv_C_mul, map_add, map_mul, MvPolynomial.eval_C, h0.2.2.1, h1.2.2.1]
-  · rw [mvDeriv_add, mvDeriv_C_mul, mvDeriv_add, mvDeriv_C_mul, map_add, map_mul, MvPolynomial.eval_C, h0.2.2.2.1, h1.2.2.2.1]
-  · rw [mvDeriv_add, mvDeriv_C_mul, mvDeriv_add, mvDeriv_C_mul, map_add, map_mul, MvPolynomial.eval_C, h0.2.2.2.2.1, h1.2.2.2.2.1]
-  · rw [mvDeriv_add, mvDeriv_C_mul, mvDeriv_add, mvDeriv_C_mul, map_add, map_mul, MvPolynomial.eval_C, h0.2.2.2.2.2, h1.2.2.2.2.2]
+  · rw [mvDeriv_add, mvDeriv_C_mul, mvDeriv_add, mvDeriv_C_mul, map_add, map_mul,
+      MvPolynomial.eval_C, h0.2.2.2.1, h1.2.2.2.1]
+  · rw [mvDeriv_add, mvDeriv_C_mul, mvDeriv_add, mvDeriv_C_mul, map_add, map_mul,
+      MvPolynomial.eval_C, h0.2.2.2.2.1, h1.2.2.2.2.1]
+  · rw [mvDeriv_add, mvDeriv_C_mul, mvDeriv_add, mvDeriv_C_mul, map_add, map_mul,
+      MvPolynomial.eval_C, h0.2.2.2.2.2, h1.2.2.2.2.2]
 
 private lemma slotJet_eq_eval_quad (Bx Bq h : ℤ) (p0 p1 p2 : BPoly) :
     let J := (bpolyJet Bx Bq p0).addQuad (bpolyJet Bx Bq p1) (bpolyJet Bx Bq p2) h
@@ -309,7 +368,7 @@ private lemma slotJet_eq_eval_quad (Bx Bq h : ℤ) (p0 p1 p2 : BPoly) :
 
 lemma FormalQuadOp.toMv_bounded {op : FormalQuadOp} {h : ℤ}
     (hok : op.boundOk = true) (hh : h.natAbs ≤ 2) :
-    (op.toMv h).Bounded pow2_480 := by
+    (op.toMv h).Bounded pow2E480 := by
   unfold FormalQuadOp.boundOk at hok
   simp only [Bool.and_eq_true] at hok
   rcases hok with ⟨⟨⟨⟨⟨⟨⟨⟨⟨h20, h11⟩, h02⟩, h10_0⟩, h01_0⟩, h00_0⟩, h10_1⟩, h01_1⟩, h00_1⟩, h00_2⟩
@@ -323,25 +382,25 @@ lemma FormalQuadOp.toMv_bounded {op : FormalQuadOp} {h : ℤ}
   have b01_1 := bpolySlotBoundOk_sound h01_1
   have b00_1 := bpolySlotBoundOk_sound h00_1
   have b00_2 := bpolySlotBoundOk_sound h00_2
-  have hle8 : pow2_477 ≤ pow2_480 := by unfold pow2_480; omega
-  have hlin : ∀ {u v : MvPolynomial (Fin 2) ℤ}, l1Norm u ≤ pow2_477 → l1Norm v ≤ pow2_477 →
-      l1Norm (u + MvPolynomial.C h * v) ≤ pow2_480 := by
+  have hle8 : pow2E477 ≤ pow2E480 := by unfold pow2E480; omega
+  have hlin : ∀ {u v : MvPolynomial (Fin 2) ℤ}, l1Norm u ≤ pow2E477 → l1Norm v ≤ pow2E477 →
+      l1Norm (u + MvPolynomial.C h * v) ≤ pow2E480 := by
     intro u v hu hv
     have h1 := l1Norm_add_le u (MvPolynomial.C h * v)
     rw [l1Norm_C_mul] at h1
-    have h2 : h.natAbs * l1Norm v ≤ 2 * pow2_477 := Nat.mul_le_mul hh hv
-    unfold pow2_480; omega
+    have h2 : h.natAbs * l1Norm v ≤ 2 * pow2E477 := Nat.mul_le_mul hh hv
+    unfold pow2E480; omega
   have hquad : ∀ {u v w : MvPolynomial (Fin 2) ℤ},
-      l1Norm u ≤ pow2_477 → l1Norm v ≤ pow2_477 → l1Norm w ≤ pow2_477 →
-      l1Norm (u + MvPolynomial.C h * v + MvPolynomial.C (h * h) * w) ≤ pow2_480 := by
+      l1Norm u ≤ pow2E477 → l1Norm v ≤ pow2E477 → l1Norm w ≤ pow2E477 →
+      l1Norm (u + MvPolynomial.C h * v + MvPolynomial.C (h * h) * w) ≤ pow2E480 := by
     intro u v w hu hv hw
     have h1 := l1Norm_add_le (u + MvPolynomial.C h * v) (MvPolynomial.C (h * h) * w)
     have h2 := l1Norm_add_le u (MvPolynomial.C h * v)
     rw [l1Norm_C_mul] at h1 h2
-    have h3 : h.natAbs * l1Norm v ≤ 2 * pow2_477 := Nat.mul_le_mul hh hv
-    have h4 : (h * h).natAbs * l1Norm w ≤ 4 * pow2_477 := by
+    have h3 : h.natAbs * l1Norm v ≤ 2 * pow2E477 := Nat.mul_le_mul hh hv
+    have h4 : (h * h).natAbs * l1Norm w ≤ 4 * pow2E477 := by
       rw [Int.natAbs_mul]; exact Nat.mul_le_mul (Nat.mul_le_mul hh hh) hw
-    unfold pow2_480; omega
+    unfold pow2E480; omega
   intro f hf
   simp only [List.mem_cons, List.not_mem_nil, or_false, FormalQuadOp.toMv] at hf
   rcases hf with rfl | rfl | rfl | rfl | rfl | rfl
@@ -384,23 +443,23 @@ lemma FormalQuadOp.toMv_bounded {op : FormalQuadOp} {h : ℤ}
     commutator equality in `WeylA2Param ℤ h`. -/
 theorem formalQuadOp_comm_of_kron {A B : FormalQuadOp} {h target : ℤ}
     (hA : A.boundOk = true) (hB : B.boundOk = true)
-    (hh : h.natAbs ≤ 2) (ht : target.natAbs < pow2_480_sq)
-    (hcheck : checkCommJet h ((A.evalJet KRON_BX KRON_BQ).spec h)
-                             ((B.evalJet KRON_BX KRON_BQ).spec h) target = true) :
+    (hh : h.natAbs ≤ 2) (ht : target.natAbs < pow2E480Sq)
+    (hcheck : checkCommJet h ((A.evalJet kronBX kronBQ).spec h)
+                             ((B.evalJet kronBX kronBQ).spec h) target = true) :
     (A.toMv h).toWeyl h * (B.toMv h).toWeyl h - (B.toMv h).toWeyl h * (A.toMv h).toWeyl h =
     algebraMap ℤ _ target := by
-  have hJ_A20 := bpolyJet_spec KRON_BX KRON_BQ A.c20
-  have hJ_A11 := bpolyJet_spec KRON_BX KRON_BQ A.c11
-  have hJ_A02 := bpolyJet_spec KRON_BX KRON_BQ A.c02
-  have hJ_A10 := slotJet_eq_eval_lin KRON_BX KRON_BQ h A.c10_0 A.c10_1
-  have hJ_A01 := slotJet_eq_eval_lin KRON_BX KRON_BQ h A.c01_0 A.c01_1
-  have hJ_A00 := slotJet_eq_eval_quad KRON_BX KRON_BQ h A.c00_0 A.c00_1 A.c00_2
-  have hJ_B20 := bpolyJet_spec KRON_BX KRON_BQ B.c20
-  have hJ_B11 := bpolyJet_spec KRON_BX KRON_BQ B.c11
-  have hJ_B02 := bpolyJet_spec KRON_BX KRON_BQ B.c02
-  have hJ_B10 := slotJet_eq_eval_lin KRON_BX KRON_BQ h B.c10_0 B.c10_1
-  have hJ_B01 := slotJet_eq_eval_lin KRON_BX KRON_BQ h B.c01_0 B.c01_1
-  have hJ_B00 := slotJet_eq_eval_quad KRON_BX KRON_BQ h B.c00_0 B.c00_1 B.c00_2
+  have hJ_A20 := bpolyJet_spec kronBX kronBQ A.c20
+  have hJ_A11 := bpolyJet_spec kronBX kronBQ A.c11
+  have hJ_A02 := bpolyJet_spec kronBX kronBQ A.c02
+  have hJ_A10 := slotJet_eq_eval_lin kronBX kronBQ h A.c10h0 A.c10_1
+  have hJ_A01 := slotJet_eq_eval_lin kronBX kronBQ h A.c01h0 A.c01_1
+  have hJ_A00 := slotJet_eq_eval_quad kronBX kronBQ h A.c00h0 A.c00_1 A.c00_2
+  have hJ_B20 := bpolyJet_spec kronBX kronBQ B.c20
+  have hJ_B11 := bpolyJet_spec kronBX kronBQ B.c11
+  have hJ_B02 := bpolyJet_spec kronBX kronBQ B.c02
+  have hJ_B10 := slotJet_eq_eval_lin kronBX kronBQ h B.c10h0 B.c10_1
+  have hJ_B01 := slotJet_eq_eval_lin kronBX kronBQ h B.c01h0 B.c01_1
+  have hJ_B00 := slotJet_eq_eval_quad kronBX kronBQ h B.c00h0 B.c00_1 B.c00_2
   unfold checkCommJet at hcheck
   simp only [Bool.and_eq_true, beq_iff_eq] at hcheck
   rcases hcheck with ⟨⟨⟨⟨⟨⟨⟨⟨⟨e30, e21⟩, e12⟩, e03⟩, e20⟩, e11⟩, e02⟩, e10⟩, e01⟩, e00⟩
@@ -451,7 +510,7 @@ theorem formalQuadOp_comm_of_kron {A B : FormalQuadOp} {h target : ℤ}
 noncomputable section FormalEmbedding
 
 /-- Embed `MvPolynomial (Fin 2) ℤ` into `WeylA2Formal ℚ = A₂(ℚ[ħ])` in the `(x, q)` subalgebra. -/
-def mvToWeylFormal_Q : MvPolynomial (Fin 2) ℤ →+* WeylA2Formal ℚ where
+def mvToWeylFormalQ : MvPolynomial (Fin 2) ℤ →+* WeylA2Formal ℚ where
   toFun P := P.coeff.sum fun m c => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ (Polynomial.C (c : ℚ))
   map_zero' := by simp [AddMonoidAlgebra.coeff_zero]
   map_one' := by
@@ -464,7 +523,8 @@ def mvToWeylFormal_Q : MvPolynomial (Fin 2) ℤ →+* WeylA2Formal ℚ where
   map_mul' P Q := by
     have hmon : ∀ (m₁ m₂ : Fin 2 →₀ ℕ) (c₁ c₂ : ℤ),
         (MvPolynomial.monomial m₁ c₁ * MvPolynomial.monomial m₂ c₂).coeff.sum
-          (fun m c => WeylA2Param.single (ħ := Polynomial.X) ⟨m 0, m 1, 0, 0⟩ (Polynomial.C (c : ℚ))) =
+          (fun m c => WeylA2Param.single (ħ := Polynomial.X) ⟨m 0, m 1, 0, 0⟩
+            (Polynomial.C (c : ℚ))) =
         WeylA2Param.single ⟨m₁ 0, m₁ 1, 0, 0⟩ (Polynomial.C (c₁ : ℚ)) *
         WeylA2Param.single ⟨m₂ 0, m₂ 1, 0, 0⟩ (Polynomial.C (c₂ : ℚ)) := by
       intro m₁ m₂ c₁ c₂
@@ -476,9 +536,11 @@ def mvToWeylFormal_Q : MvPolynomial (Fin 2) ℤ →+* WeylA2Formal ℚ where
       simp [WeylA2InvXParam.smul_single]
     have hsum : ∀ {ι : Type} (s : Finset ι) (f : ι → MvPolynomial (Fin 2) ℤ),
         (∑ i ∈ s, f i).coeff.sum
-          (fun m c => WeylA2Param.single (ħ := Polynomial.X) ⟨m 0, m 1, 0, 0⟩ (Polynomial.C (c : ℚ))) =
+          (fun m c => WeylA2Param.single (ħ := Polynomial.X) ⟨m 0, m 1, 0, 0⟩
+            (Polynomial.C (c : ℚ))) =
         ∑ i ∈ s, (f i).coeff.sum
-          (fun m c => WeylA2Param.single (ħ := Polynomial.X) ⟨m 0, m 1, 0, 0⟩ (Polynomial.C (c : ℚ))) := by
+          (fun m c => WeylA2Param.single (ħ := Polynomial.X) ⟨m 0, m 1, 0, 0⟩
+            (Polynomial.C (c : ℚ))) := by
       intro ι s f; classical
       induction s using Finset.induction_on with
       | empty => simp [AddMonoidAlgebra.coeff_zero]
@@ -503,8 +565,9 @@ def castWeylIntToQ (h : ℤ) : WeylA2Param ℤ h →+* WeylA2Param ℚ (h : ℚ)
   WeylA2Param.mapBaseHom (Int.castRingHom ℚ) (by simp)
 
 lemma evalFormalAt_mvToWeylFormal (h : ℤ) (P : MvPolynomial (Fin 2) ℤ) :
-    evalFormalAt (h : ℚ) (mvToWeylFormal_Q P) = castWeylIntToQ h (mvToWeyl h P) := by
-  change evalFormalAt (h : ℚ) (P.coeff.sum fun m c => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ (Polynomial.C (c : ℚ))) =
+    evalFormalAt (h : ℚ) (mvToWeylFormalQ P) = castWeylIntToQ h (mvToWeyl h P) := by
+  change evalFormalAt (h : ℚ)
+    (P.coeff.sum fun m c => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ (Polynomial.C (c : ℚ))) =
     castWeylIntToQ h (P.coeff.sum fun m c => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ c)
   unfold Finsupp.sum
   rw [map_sum, map_sum]
@@ -512,27 +575,27 @@ lemma evalFormalAt_mvToWeylFormal (h : ℤ) (P : MvPolynomial (Fin 2) ℤ) :
   simp [evalFormalAt, castWeylIntToQ]
 
 /-- Exact cleared-integer formal-`ħ` operator in `WeylA2Formal ℚ`, divided by `D : ℤ`. -/
-def FormalQuadOp.toWeylFormal_Q (D : ℤ) (op : FormalQuadOp) : WeylA2Formal ℚ :=
+def FormalQuadOp.toWeylFormalQ (D : ℤ) (op : FormalQuadOp) : WeylA2Formal ℚ :=
   let s : Polynomial ℚ := Polynomial.C ((1 : ℚ) / (D : ℚ))
   let hX : WeylA2Formal ℚ := algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) Polynomial.X
   let hX2 : WeylA2Formal ℚ := algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) (Polynomial.X ^ 2)
   algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) s * (
-    mvToWeylFormal_Q (bpolyToMv op.c20) * (WeylA2Param.P * WeylA2Param.P) +
-    mvToWeylFormal_Q (bpolyToMv op.c11) * (WeylA2Param.P * WeylA2Param.Z) +
-    mvToWeylFormal_Q (bpolyToMv op.c02) * (WeylA2Param.Z * WeylA2Param.Z) +
-    (mvToWeylFormal_Q (bpolyToMv op.c10_0) + hX * mvToWeylFormal_Q (bpolyToMv op.c10_1)) *
+    mvToWeylFormalQ (bpolyToMv op.c20) * (WeylA2Param.P * WeylA2Param.P) +
+    mvToWeylFormalQ (bpolyToMv op.c11) * (WeylA2Param.P * WeylA2Param.Z) +
+    mvToWeylFormalQ (bpolyToMv op.c02) * (WeylA2Param.Z * WeylA2Param.Z) +
+    (mvToWeylFormalQ (bpolyToMv op.c10h0) + hX * mvToWeylFormalQ (bpolyToMv op.c10_1)) *
       WeylA2Param.P +
-    (mvToWeylFormal_Q (bpolyToMv op.c01_0) + hX * mvToWeylFormal_Q (bpolyToMv op.c01_1)) *
+    (mvToWeylFormalQ (bpolyToMv op.c01h0) + hX * mvToWeylFormalQ (bpolyToMv op.c01_1)) *
       WeylA2Param.Z +
-    (mvToWeylFormal_Q (bpolyToMv op.c00_0) + hX * mvToWeylFormal_Q (bpolyToMv op.c00_1) +
-      hX2 * mvToWeylFormal_Q (bpolyToMv op.c00_2)))
+    (mvToWeylFormalQ (bpolyToMv op.c00h0) + hX * mvToWeylFormalQ (bpolyToMv op.c00_1) +
+      hX2 * mvToWeylFormalQ (bpolyToMv op.c00_2)))
 
-/-- Canonical `ħ = 1` operator in `WeylA2 ℚ` obtained by specializing `toWeylFormal_Q` at `1`. -/
-def FormalQuadOp.toWeyl_Q (D : ℤ) (op : FormalQuadOp) : WeylA2 ℚ :=
-  evalFormalAt 1 (op.toWeylFormal_Q D)
+/-- Canonical `ħ = 1` operator in `WeylA2 ℚ` obtained by specializing `toWeylFormalQ` at `1`. -/
+def FormalQuadOp.toWeylQ (D : ℤ) (op : FormalQuadOp) : WeylA2 ℚ :=
+  evalFormalAt 1 (op.toWeylFormalQ D)
 
 lemma FormalQuadOp.evalFormalAt_toWeylFormal_Q (D h : ℤ) (op : FormalQuadOp) :
-    evalFormalAt (h : ℚ) (op.toWeylFormal_Q D) =
+    evalFormalAt (h : ℚ) (op.toWeylFormalQ D) =
     algebraMap ℚ (WeylA2Param ℚ (h : ℚ)) ((1 : ℚ) / (D : ℚ)) *
       castWeylIntToQ h ((op.toMv h).toWeyl h) := by
   have hev_P : evalFormalAt (h : ℚ) WeylA2Param.P = WeylA2Param.P := by
@@ -546,7 +609,8 @@ lemma FormalQuadOp.evalFormalAt_toWeylFormal_Q (D h : ℤ) (op : FormalQuadOp) :
   have hev_alg : ∀ p : Polynomial ℚ,
       evalFormalAt (h : ℚ) (algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) p) =
       algebraMap ℚ (WeylA2Param ℚ (h : ℚ)) (p.eval (h : ℚ)) := fun p => by
-    change WeylA2Param.mapBaseHom (Polynomial.evalRingHom (h : ℚ)) _ (WeylA2Param.single PolyMonom4.one p) =
+    change WeylA2Param.mapBaseHom (Polynomial.evalRingHom (h : ℚ)) _
+      (WeylA2Param.single PolyMonom4.one p) =
       WeylA2Param.single PolyMonom4.one (p.eval (h : ℚ))
     simp
   have hc_alg : ∀ c : ℤ,
@@ -555,7 +619,7 @@ lemma FormalQuadOp.evalFormalAt_toWeylFormal_Q (D h : ℤ) (op : FormalQuadOp) :
     change WeylA2Param.mapBaseHom (Int.castRingHom ℚ) _ (WeylA2Param.single PolyMonom4.one c) =
       WeylA2Param.single PolyMonom4.one (c : ℚ)
     simp
-  unfold FormalQuadOp.toWeylFormal_Q MvQuadOp.toWeyl FormalQuadOp.toMv
+  unfold FormalQuadOp.toWeylFormalQ MvQuadOp.toWeyl FormalQuadOp.toMv
   simp only [map_mul, map_add, hev_P, hev_Z, hc_P, hc_Z, hev_alg, evalFormalAt_mvToWeylFormal,
              mvToWeyl_C, hc_alg, Polynomial.eval_C, Polynomial.eval_X, sq]
 
@@ -695,8 +759,9 @@ private lemma weightedDegLe_mul {W₁ W₂ : ℕ} {A B : WeylA2Formal ℚ}
     (fun r hr => hA m₁ r hr) (fun r hr => hB m₂ r hr) m k hk
 
 private lemma weightedDegLe_mvToWeylFormal (P : MvPolynomial (Fin 2) ℤ) :
-    WeightedDegLe 0 (mvToWeylFormal_Q P) := by
-  change WeightedDegLe 0 (P.coeff.sum fun m c => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ (Polynomial.C (c : ℚ)))
+    WeightedDegLe 0 (mvToWeylFormalQ P) := by
+  change WeightedDegLe 0
+    (P.coeff.sum fun m c => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ (Polynomial.C (c : ℚ)))
   unfold Finsupp.sum
   intro m k hk
   rw [WeylA2Param.coeff_sum, Polynomial.finsetSum_coeff]
@@ -707,7 +772,7 @@ private lemma weightedDegLe_mvToWeylFormal (P : MvPolynomial (Fin 2) ℤ) :
       rw [Polynomial.coeff_C, ite_eq_right hr0]) m k hk
 
 private lemma weightedDegLe_FormalQuadOp (D : ℤ) (op : FormalQuadOp) :
-    WeightedDegLe 2 (op.toWeylFormal_Q D) := by
+    WeightedDegLe 2 (op.toWeylFormalQ D) := by
   have hP : WeightedDegLe 1 (WeylA2Param.P : WeylA2Formal ℚ) :=
     weightedDegLe_single ⟨0, 0, 1, 0⟩ 1 (fun k hk => by
       have hk0 : k ≠ 0 := by dsimp at hk; omega
@@ -716,43 +781,54 @@ private lemma weightedDegLe_FormalQuadOp (D : ℤ) (op : FormalQuadOp) :
     weightedDegLe_single ⟨0, 0, 0, 1⟩ 1 (fun k hk => by
       have hk0 : k ≠ 0 := by dsimp at hk; omega
       simp [Polynomial.coeff_one, hk0])
-  have hC : ∀ c : ℚ, WeightedDegLe 0 (algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) (Polynomial.C c)) :=
+  have hC : ∀ c : ℚ,
+      WeightedDegLe 0 (algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) (Polynomial.C c)) :=
     fun c => weightedDegLe_single PolyMonom4.one (Polynomial.C c) (fun k hk => by
       have hk0 : k ≠ 0 := by dsimp [PolyMonom4.one] at hk; omega
       simp [Polynomial.coeff_C, hk0])
   have hX : WeightedDegLe 1 (algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) Polynomial.X) :=
     weightedDegLe_single PolyMonom4.one Polynomial.X (fun k hk => by
-      have hk1 : (1 : ℕ) ≠ k := by dsimp [PolyMonom4.one] at hk; omega
+      have hk1 : k ≠ 1 := by dsimp [PolyMonom4.one] at hk; omega
       rw [Polynomial.coeff_X, ite_eq_right hk1])
   have hX2 : WeightedDegLe 2 (algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) (Polynomial.X ^ 2)) :=
     weightedDegLe_single PolyMonom4.one (Polynomial.X ^ 2) (fun k hk => by
       have hk2 : k ≠ 2 := by dsimp [PolyMonom4.one] at hk; omega
       simp [Polynomial.coeff_X_pow, hk2])
-  have hmono : ∀ {W₁ W₂ : ℕ} {A : WeylA2Formal ℚ}, W₁ ≤ W₂ → WeightedDegLe W₁ A → WeightedDegLe W₂ A :=
+  have hmono : ∀ {W₁ W₂ : ℕ} {A : WeylA2Formal ℚ},
+      W₁ ≤ W₂ → WeightedDegLe W₁ A → WeightedDegLe W₂ A :=
     fun hle hA m k hk => hA m k (by omega)
-  unfold FormalQuadOp.toWeylFormal_Q
+  unfold FormalQuadOp.toWeylFormalQ
   refine hmono (W₁ := 0 + 2) (W₂ := 2) (by decide) (weightedDegLe_mul (hC _) ?_)
-  refine weightedDegLe_add (weightedDegLe_add (weightedDegLe_add (weightedDegLe_add (weightedDegLe_add ?_ ?_) ?_) ?_) ?_) ?_
-  · exact hmono (W₁ := 0 + (1 + 1)) (W₂ := 2) (by decide) (weightedDegLe_mul (weightedDegLe_mvToWeylFormal _) (weightedDegLe_mul hP hP))
-  · exact hmono (W₁ := 0 + (1 + 1)) (W₂ := 2) (by decide) (weightedDegLe_mul (weightedDegLe_mvToWeylFormal _) (weightedDegLe_mul hP hZ))
-  · exact hmono (W₁ := 0 + (1 + 1)) (W₂ := 2) (by decide) (weightedDegLe_mul (weightedDegLe_mvToWeylFormal _) (weightedDegLe_mul hZ hZ))
+  refine weightedDegLe_add (weightedDegLe_add (weightedDegLe_add
+    (weightedDegLe_add (weightedDegLe_add ?_ ?_) ?_) ?_) ?_) ?_
+  · exact hmono (W₁ := 0 + (1 + 1)) (W₂ := 2) (by decide)
+      (weightedDegLe_mul (weightedDegLe_mvToWeylFormal _) (weightedDegLe_mul hP hP))
+  · exact hmono (W₁ := 0 + (1 + 1)) (W₂ := 2) (by decide)
+      (weightedDegLe_mul (weightedDegLe_mvToWeylFormal _) (weightedDegLe_mul hP hZ))
+  · exact hmono (W₁ := 0 + (1 + 1)) (W₂ := 2) (by decide)
+      (weightedDegLe_mul (weightedDegLe_mvToWeylFormal _) (weightedDegLe_mul hZ hZ))
   · exact hmono (W₁ := 1 + 1) (W₂ := 2) (by decide) (weightedDegLe_mul
       (weightedDegLe_add (hmono (W₁ := 0) (W₂ := 1) (by decide) (weightedDegLe_mvToWeylFormal _))
-        (hmono (W₁ := 1 + 0) (W₂ := 1) (by decide) (weightedDegLe_mul hX (weightedDegLe_mvToWeylFormal _)))) hP)
+        (hmono (W₁ := 1 + 0) (W₂ := 1) (by decide)
+          (weightedDegLe_mul hX (weightedDegLe_mvToWeylFormal _)))) hP)
   · exact hmono (W₁ := 1 + 1) (W₂ := 2) (by decide) (weightedDegLe_mul
       (weightedDegLe_add (hmono (W₁ := 0) (W₂ := 1) (by decide) (weightedDegLe_mvToWeylFormal _))
-        (hmono (W₁ := 1 + 0) (W₂ := 1) (by decide) (weightedDegLe_mul hX (weightedDegLe_mvToWeylFormal _)))) hZ)
+        (hmono (W₁ := 1 + 0) (W₂ := 1) (by decide)
+          (weightedDegLe_mul hX (weightedDegLe_mvToWeylFormal _)))) hZ)
   · exact weightedDegLe_add (weightedDegLe_add
       (hmono (W₁ := 0) (W₂ := 2) (by decide) (weightedDegLe_mvToWeylFormal _))
-      (hmono (W₁ := 1 + 0) (W₂ := 2) (by decide) (weightedDegLe_mul hX (weightedDegLe_mvToWeylFormal _))))
-      (hmono (W₁ := 2 + 0) (W₂ := 2) (by decide) (weightedDegLe_mul hX2 (weightedDegLe_mvToWeylFormal _)))
+      (hmono (W₁ := 1 + 0) (W₂ := 2) (by decide)
+        (weightedDegLe_mul hX (weightedDegLe_mvToWeylFormal _))))
+      (hmono (W₁ := 2 + 0) (W₂ := 2) (by decide)
+        (weightedDegLe_mul hX2 (weightedDegLe_mvToWeylFormal _)))
 
 /-- `WeylA2Param R 0` is commutative! -/
 lemma weylA2Param_zero_comm {R : Type*} [CommRing R] (A B : WeylA2Param R 0) :
     A * B = B * A := by
   have hsingle : ∀ (m₁ m₂ : PolyMonom4) (r₁ r₂ : R),
       WeylA2Param.single (ħ := (0 : R)) m₁ r₁ * WeylA2Param.single m₂ r₂ =
-      WeylA2Param.single ⟨m₁.ax + m₂.ax, m₁.bq + m₂.bq, m₁.cp + m₂.cp, m₁.dz + m₂.dz⟩ (r₁ * r₂) := by
+      WeylA2Param.single ⟨m₁.ax + m₂.ax, m₁.bq + m₂.bq, m₁.cp + m₂.cp, m₁.dz + m₂.dz⟩
+        (r₁ * r₂) := by
     intro m₁ m₂ r₁ r₂
     apply WeylA2Param.embedInvX_injective
     rw [map_mul, WeylA2Param.embedInvX_single, WeylA2Param.embedInvX_single,
@@ -785,39 +861,42 @@ lemma weylA2Param_zero_comm {R : Type*} [CommRing R] (A B : WeylA2Param R 0) :
 /-- **4-Point Formal-`ħ` Commutator Theorem:**
     If `A, B : FormalQuadOp` satisfy `[A(h), B(h)] = ω * h * DA * DB` in `WeylA2Param ℤ h`
     at `h ∈ {1, -1, 2, -2}` (with `DA ≠ 0, DB ≠ 0`), then in `WeylA2Formal ℚ = A₂(ℚ[ħ])`:
-    `[A.toWeylFormal_Q DA, B.toWeylFormal_Q DB] = algebraMap (Polynomial ℚ) _ (C ω * X)`. -/
+    `[A.toWeylFormalQ DA, B.toWeylFormalQ DB] = algebraMap (Polynomial ℚ) _ (C ω * X)`. -/
 theorem formalQuadOp_comm_formal_Q {A B : FormalQuadOp} {DA DB ω : ℤ}
     (hDA : (DA : ℚ) ≠ 0) (hDB : (DB : ℚ) ≠ 0)
     (h_eval : ∀ h : ℤ, h = 1 ∨ h = -1 ∨ h = 2 ∨ h = -2 →
       (A.toMv h).toWeyl h * (B.toMv h).toWeyl h - (B.toMv h).toWeyl h * (A.toMv h).toWeyl h =
       algebraMap ℤ _ (ω * h * DA * DB)) :
-    A.toWeylFormal_Q DA * B.toWeylFormal_Q DB - B.toWeylFormal_Q DB * A.toWeylFormal_Q DA =
+    A.toWeylFormalQ DA * B.toWeylFormalQ DB - B.toWeylFormalQ DB * A.toWeylFormalQ DA =
     algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) (Polynomial.C (ω : ℚ) * Polynomial.X) := by
   set F : WeylA2Formal ℚ :=
-    A.toWeylFormal_Q DA * B.toWeylFormal_Q DB - B.toWeylFormal_Q DB * A.toWeylFormal_Q DA -
+    A.toWeylFormalQ DA * B.toWeylFormalQ DB - B.toWeylFormalQ DB * A.toWeylFormalQ DA -
     algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) (Polynomial.C (ω : ℚ) * Polynomial.X)
   suffices hF : F = 0 from sub_eq_zero.mp hF
   -- Weighted degree of F is ≤ 4
   have hW : WeightedDegLe 4 F := by
-    have hAB := weightedDegLe_mul (weightedDegLe_FormalQuadOp DA A) (weightedDegLe_FormalQuadOp DB B)
-    have hBA := weightedDegLe_mul (weightedDegLe_FormalQuadOp DB B) (weightedDegLe_FormalQuadOp DA A)
+    have hAB :=
+      weightedDegLe_mul (weightedDegLe_FormalQuadOp DA A) (weightedDegLe_FormalQuadOp DB B)
+    have hBA :=
+      weightedDegLe_mul (weightedDegLe_FormalQuadOp DB B) (weightedDegLe_FormalQuadOp DA A)
     have hT : WeightedDegLe 4 (algebraMap (Polynomial ℚ) (WeylA2Formal ℚ)
         (Polynomial.C (ω : ℚ) * Polynomial.X)) :=
       weightedDegLe_single PolyMonom4.one (Polynomial.C (ω : ℚ) * Polynomial.X) (fun k hk => by
-        have hk1 : (1 : ℕ) ≠ k := by dsimp [PolyMonom4.one] at hk; omega
+        have hk1 : k ≠ 1 := by dsimp [PolyMonom4.one] at hk; omega
         rw [Polynomial.coeff_C_mul, Polynomial.coeff_X, ite_eq_right hk1, mul_zero])
     exact weightedDegLe_sub (weightedDegLe_sub hAB hBA) hT
   have hev_alg : ∀ (r : ℚ) (p : Polynomial ℚ),
       evalFormalAt r (algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) p) =
       algebraMap ℚ (WeylA2Param ℚ r) (p.eval r) := fun r p => by
-    change WeylA2Param.mapBaseHom (Polynomial.evalRingHom r) _ (WeylA2Param.single PolyMonom4.one p) =
+    change WeylA2Param.mapBaseHom (Polynomial.evalRingHom r) _
+      (WeylA2Param.single PolyMonom4.one p) =
       WeylA2Param.single PolyMonom4.one (p.eval r)
     rw [WeylA2Param.mapBaseHom_single]; rfl
   -- F evaluates to 0 at ħ = 0 (since WeylA2Param ℚ 0 is commutative)
   have hev0 : evalFormalAt 0 F = 0 := by
     simp only [F, map_sub, map_mul, hev_alg]
     have hcomm := weylA2Param_zero_comm
-      (evalFormalAt 0 (A.toWeylFormal_Q DA)) (evalFormalAt 0 (B.toWeylFormal_Q DB))
+      (evalFormalAt 0 (A.toWeylFormalQ DA)) (evalFormalAt 0 (B.toWeylFormalQ DB))
     rw [hcomm, sub_self, zero_sub, neg_eq_zero]
     simp
   -- F evaluates to 0 at h ∈ {1, -1, 2, -2}
@@ -828,7 +907,8 @@ theorem formalQuadOp_comm_formal_Q {A B : FormalQuadOp} {DA DB ω : ℤ}
     set sB := algebraMap ℚ (WeylA2Param ℚ (h : ℚ)) ((1 : ℚ) / (DB : ℚ))
     set a := castWeylIntToQ h ((A.toMv h).toWeyl h)
     set b := castWeylIntToQ h ((B.toMv h).toWeyl h)
-    have hcomm_ab : a * b - b * a = algebraMap ℚ (WeylA2Param ℚ (h : ℚ)) ((ω * h * DA * DB : ℤ) : ℚ) := by
+    have hcomm_ab :
+        a * b - b * a = algebraMap ℚ (WeylA2Param ℚ (h : ℚ)) ((ω * h * DA * DB : ℤ) : ℚ) := by
       have hc := congrArg (castWeylIntToQ h) (h_eval h hh)
       rw [map_sub, map_mul, map_mul] at hc
       rw [hc]
@@ -846,12 +926,15 @@ theorem formalQuadOp_comm_formal_Q {A B : FormalQuadOp} {DA DB ω : ℤ}
         _ = (sA * sB) * (a * b - b * a) := by rw [c3, mul_sub]
     rw [hpull, hcomm_ab]
     simp only [sA, sB, Polynomial.eval_C, Polynomial.eval_X, ← map_mul, ← map_sub]
-    have hval : (1 / (DA : ℚ) * (1 / (DB : ℚ)) * ((ω * h * DA * DB : ℤ) : ℚ) - (ω : ℚ) * (h : ℚ)) = 0 := by
+    have hval :
+        (1 / (DA : ℚ) * (1 / (DB : ℚ)) * ((ω * h * DA * DB : ℤ) : ℚ) - (ω : ℚ) * (h : ℚ)) = 0 := by
       push_cast
       have h1 : (1 / (DA : ℚ)) * (DA : ℚ) = 1 := one_div_mul_cancel hDA
       have h2 : (1 / (DB : ℚ)) * (DB : ℚ) = 1 := one_div_mul_cancel hDB
-      calc 1 / (DA : ℚ) * (1 / (DB : ℚ)) * ((ω : ℚ) * (h : ℚ) * (DA : ℚ) * (DB : ℚ)) - (ω : ℚ) * (h : ℚ)
-          = ((1 / (DA : ℚ)) * (DA : ℚ)) * ((1 / (DB : ℚ)) * (DB : ℚ)) * ((ω : ℚ) * (h : ℚ)) - (ω : ℚ) * (h : ℚ) := by ring
+      calc 1 / (DA : ℚ) * (1 / (DB : ℚ)) * ((ω : ℚ) * (h : ℚ) * (DA : ℚ) * (DB : ℚ)) -
+            (ω : ℚ) * (h : ℚ)
+          = ((1 / (DA : ℚ)) * (DA : ℚ)) * ((1 / (DB : ℚ)) * (DB : ℚ)) *
+              ((ω : ℚ) * (h : ℚ)) - (ω : ℚ) * (h : ℚ) := by ring
         _ = 0 := by rw [h1, h2]; ring
     rw [hval, map_zero]
   -- Now apply 4-point Vandermonde uniqueness coefficient-wise on every monomial m
@@ -864,7 +947,8 @@ theorem formalQuadOp_comm_formal_Q {A B : FormalQuadOp} {DA DB ω : ℤ}
     rw [Finsupp.mapRange_apply]; rfl
   apply poly_eq_zero_of_eval_four (F.coeff m)
   · intro k hk; exact hW m k (by omega)
-  · have := hcoeff_eval 0; rw [hev0, WeylA2Param.coeff_zero, ← Polynomial.coeff_zero_eq_eval_zero] at this
+  · have := hcoeff_eval 0
+    rw [hev0, WeylA2Param.coeff_zero, ← Polynomial.coeff_zero_eq_eval_zero] at this
     exact this.symm
   · have := hcoeff_eval 1; rw [show (1 : ℚ) = ((1 : ℤ) : ℚ) by norm_num,
       hev_h 1 (Or.inl rfl), WeylA2Param.coeff_zero] at this; exact this.symm
@@ -877,12 +961,13 @@ theorem formalQuadOp_comm_formal_Q {A B : FormalQuadOp} {DA DB ω : ℤ}
 
 /-- Direct specialization of a formal-`ħ` commutator to canonical `WeylA2 ℚ` (`ħ = 1`). -/
 theorem formalQuadOp_comm_canonical_Q {A B : FormalQuadOp} {DA DB ω : ℤ}
-    (hform : A.toWeylFormal_Q DA * B.toWeylFormal_Q DB - B.toWeylFormal_Q DB * A.toWeylFormal_Q DA =
+    (hform : A.toWeylFormalQ DA * B.toWeylFormalQ DB - B.toWeylFormalQ DB * A.toWeylFormalQ DA =
       algebraMap (Polynomial ℚ) (WeylA2Formal ℚ) (Polynomial.C (ω : ℚ) * Polynomial.X)) :
-    A.toWeyl_Q DA * B.toWeyl_Q DB - B.toWeyl_Q DB * A.toWeyl_Q DA = algebraMap ℚ (WeylA2 ℚ) (ω : ℚ) := by
+    A.toWeylQ DA * B.toWeylQ DB - B.toWeylQ DB * A.toWeylQ DA =
+      algebraMap ℚ (WeylA2 ℚ) (ω : ℚ) := by
   have h := congrArg (evalFormalAt 1) hform
   rw [map_sub, map_mul, map_mul] at h
-  change A.toWeyl_Q DA * B.toWeyl_Q DB - B.toWeyl_Q DB * A.toWeyl_Q DA = _ at h
+  change A.toWeylQ DA * B.toWeylQ DB - B.toWeylQ DB * A.toWeylQ DA = _ at h
   rw [h]
   change WeylA2Param.mapBaseHom (Polynomial.evalRingHom (1 : ℚ)) _
     (WeylA2Param.single PolyMonom4.one (Polynomial.C (ω : ℚ) * Polynomial.X)) =
@@ -893,5 +978,7 @@ theorem formalQuadOp_comm_canonical_Q {A B : FormalQuadOp} {DA DB ω : ℤ}
 end FormalEmbedding
 
 end DC2Minimal.PBW
+
+end
 
 end Papers.dc2_minimal_quadratic

@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Papers.dc2_minimal_quadratic.PureQCounterexample
@@ -18,7 +21,8 @@ public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 /-!
 # Base Change to Characteristic-Zero Fields and Exact PBW Support Certificates
 
-Sections 1-2 of `MainDisproofAndClassical`: `DC_2(K)` counterexample over every char-0 field `K` and exact PBW term/degree certificates.
+Sections 1-2 of `MainDisproofAndClassical`: `DC_2(K)` counterexample over every char-0 field `K`
+and exact PBW term/degree certificates.
 -/
 
 namespace Papers.dc2_minimal_quadratic
@@ -86,16 +90,22 @@ lemma embedInvX_ratCastToWeyl (A : WeylA2 ℚ) :
              WeylA2Param.embedInvX_single, WeylA2InvXParam.mapBaseInvXHom_single]
 
 /-- The four minimal quadratic-momentum generators over any characteristic-zero field `K`. -/
-def Xhat : WeylA2 K := ratCastToWeyl K Xhat_Q
-def Qhat : WeylA2 K := ratCastToWeyl K Qhat_Q
-def Phat : WeylA2 K := ratCastToWeyl K Phat_Q
-def Zhat : WeylA2 K := ratCastToWeyl K Zhat_Q
+def Xhat : WeylA2 K := ratCastToWeyl K xhatQ
+/-- Definition `Qhat` in the DC₂ minimal-quadratic construction. -/
+def Qhat : WeylA2 K := ratCastToWeyl K qhatQ
+/-- Definition `Phat` in the DC₂ minimal-quadratic construction. -/
+def Phat : WeylA2 K := ratCastToWeyl K phatQ
+/-- Definition `Zhat` in the DC₂ minimal-quadratic construction. -/
+def Zhat : WeylA2 K := ratCastToWeyl K zhatQ
 
 /-- The four all-orders formal-`ħ` generators over any characteristic-zero field `K`. -/
-def XhatFormal : WeylA2Formal K := ratCastToWeylFormal K Xhat_hbar
-def QhatFormal : WeylA2Formal K := ratCastToWeylFormal K Qhat_hbar
-def PhatFormal : WeylA2Formal K := ratCastToWeylFormal K Phat_hbar
-def ZhatFormal : WeylA2Formal K := ratCastToWeylFormal K Zhat_hbar
+def XhatFormal : WeylA2Formal K := ratCastToWeylFormal K xhatHbar
+/-- Definition `QhatFormal` in the DC₂ minimal-quadratic construction. -/
+def QhatFormal : WeylA2Formal K := ratCastToWeylFormal K qhatHbar
+/-- Definition `PhatFormal` in the DC₂ minimal-quadratic construction. -/
+def PhatFormal : WeylA2Formal K := ratCastToWeylFormal K phatHbar
+/-- Definition `ZhatFormal` in the DC₂ minimal-quadratic construction. -/
+def ZhatFormal : WeylA2Formal K := ratCastToWeylFormal K zhatHbar
 
 lemma evalFormalAtOneK_ratCast (A : WeylA2Formal ℚ) :
     evalFormalAtOneK K (ratCastToWeylFormal K A) = ratCastToWeyl K (evalFormalAt 1 A) := by
@@ -161,11 +171,13 @@ theorem weylRelations_formal_K :
   · have h := congrArg (ratCastToWeylFormal K) comm_Zhat_Xhat_hbar
     simpa only [ZhatFormal, XhatFormal, map_mul] using h
 
-/-- The minimal quadratic-momentum `DC₂(K)` counterexample endomorphism `φ_K : A₂(K) →ₐ[K] A₂(K)`. -/
+/-- The minimal quadratic-momentum `DC₂(K)` counterexample endomorphism `φ_K : A₂(K) →ₐ[K] A₂(K)`.
+-/
 def dc2CounterexampleEnd : WeylA2 K →ₐ[K] WeylA2 K :=
   WeylA2Param.liftWeylA2Param (Xhat K) (Qhat K) (Phat K) (Zhat K) (weylRelations_K K)
 
-/-- The all-orders formal-`ħ` polynomial counterexample endomorphism `φ_{K,ħ} : A₂(K[ħ]) →ₐ[K[ħ]] A₂(K[ħ])`. -/
+/-- The all-orders formal-`ħ` polynomial counterexample endomorphism `φ_{K,ħ} : A₂(K[ħ]) →ₐ[K[ħ]]
+A₂(K[ħ])`. -/
 def dc2CounterexampleEndFormal : WeylA2Formal K →ₐ[Polynomial K] WeylA2Formal K :=
   WeylA2Param.liftWeylA2Param (XhatFormal K) (QhatFormal K) (PhatFormal K) (ZhatFormal K)
     (weylRelations_formal_K K)
@@ -173,73 +185,76 @@ def dc2CounterexampleEndFormal : WeylA2Formal K →ₐ[Polynomial K] WeylA2Forma
 /-- Base-changed localized order-2 involution `tildeTau K : A₂(K)[x⁻¹] →ₐ[K] A₂(K)[x⁻¹]`. -/
 def tildeTau : WeylA2InvX K →ₐ[K] WeylA2InvX K :=
   WeylA2InvXParam.liftWeylA2InvXParam
-    (ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.X))
-    (ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.Xinv))
-    (ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.Q))
-    (ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.P))
-    (ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.Z))
+    (ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.X))
+    (ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.Xinv))
+    (ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.Q))
+    (ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.P))
+    (ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.Z))
     (by rw [← map_mul, ← map_mul, WeylA2InvXParam.X_mul_Xinv, map_one, map_one])
     (by rw [← map_mul, ← map_mul, WeylA2InvXParam.Xinv_mul_X, map_one, map_one])
     { bracket_P_X := by
         rw [← map_mul (ratCastToWeylInvX K), ← map_mul (ratCastToWeylInvX K),
-            ← map_sub (ratCastToWeylInvX K), ← map_mul tildeTau_Q, ← map_mul tildeTau_Q,
-            ← map_sub tildeTau_Q, WeylA2InvXParam.bracket_P_X, map_one, map_one, map_one]
+            ← map_sub (ratCastToWeylInvX K), ← map_mul tildeTauQ, ← map_mul tildeTauQ,
+            ← map_sub tildeTauQ, WeylA2InvXParam.bracket_P_X, map_one, map_one, map_one]
         exact (map_one (algebraMap K (WeylA2InvX K))).symm
       bracket_Z_Q := by
         rw [← map_mul (ratCastToWeylInvX K), ← map_mul (ratCastToWeylInvX K),
-            ← map_sub (ratCastToWeylInvX K), ← map_mul tildeTau_Q, ← map_mul tildeTau_Q,
-            ← map_sub tildeTau_Q, WeylA2InvXParam.bracket_Z_Q, map_one, map_one, map_one]
+            ← map_sub (ratCastToWeylInvX K), ← map_mul tildeTauQ, ← map_mul tildeTauQ,
+            ← map_sub tildeTauQ, WeylA2InvXParam.bracket_Z_Q, map_one, map_one, map_one]
         exact (map_one (algebraMap K (WeylA2InvX K))).symm
       comm_X_Q := by
         rw [← map_mul (ratCastToWeylInvX K), ← map_mul (ratCastToWeylInvX K),
-            ← map_mul tildeTau_Q, ← map_mul tildeTau_Q, WeylA2InvXParam.comm_X_Q]
+            ← map_mul tildeTauQ, ← map_mul tildeTauQ, WeylA2InvXParam.comm_X_Q]
       comm_P_Z := by
         rw [← map_mul (ratCastToWeylInvX K), ← map_mul (ratCastToWeylInvX K),
-            ← map_mul tildeTau_Q, ← map_mul tildeTau_Q, WeylA2InvXParam.comm_P_Z]
+            ← map_mul tildeTauQ, ← map_mul tildeTauQ, WeylA2InvXParam.comm_P_Z]
       comm_P_Q := by
         rw [← map_mul (ratCastToWeylInvX K), ← map_mul (ratCastToWeylInvX K),
-            ← map_mul tildeTau_Q, ← map_mul tildeTau_Q, WeylA2InvXParam.comm_P_Q]
+            ← map_mul tildeTauQ, ← map_mul tildeTauQ, WeylA2InvXParam.comm_P_Q]
       comm_Z_X := by
         rw [← map_mul (ratCastToWeylInvX K), ← map_mul (ratCastToWeylInvX K),
-            ← map_mul tildeTau_Q, ← map_mul tildeTau_Q, WeylA2InvXParam.comm_Z_X] }
+            ← map_mul tildeTauQ, ← map_mul tildeTauQ, WeylA2InvXParam.comm_Z_X] }
 
 lemma tildeTau_comm_ratCast (u : WeylA2InvX ℚ) :
-    tildeTau K (ratCastToWeylInvX K u) = ratCastToWeylInvX K (tildeTau_Q u) := by
+    tildeTau K (ratCastToWeylInvX K u) = ratCastToWeylInvX K (tildeTauQ u) := by
   have hX : tildeTau K (ratCastToWeylInvX K WeylA2InvXParam.X) =
-      ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.X) := by
+      ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.X) := by
     rw [ratCastToWeylInvX_X]; exact WeylA2InvXParam.liftWeylA2InvXParam_X _ _ _ _ _ _ _ _
   have hXi : tildeTau K (ratCastToWeylInvX K WeylA2InvXParam.Xinv) =
-      ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.Xinv) := by
+      ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.Xinv) := by
     rw [ratCastToWeylInvX_Xinv]; exact WeylA2InvXParam.liftWeylA2InvXParam_Xinv _ _ _ _ _ _ _ _
   have hQ : tildeTau K (ratCastToWeylInvX K WeylA2InvXParam.Q) =
-      ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.Q) := by
+      ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.Q) := by
     rw [ratCastToWeylInvX_Q]; exact WeylA2InvXParam.liftWeylA2InvXParam_Q _ _ _ _ _ _ _ _
   have hP : tildeTau K (ratCastToWeylInvX K WeylA2InvXParam.P) =
-      ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.P) := by
+      ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.P) := by
     rw [ratCastToWeylInvX_P]; exact WeylA2InvXParam.liftWeylA2InvXParam_P _ _ _ _ _ _ _ _
   have hZ : tildeTau K (ratCastToWeylInvX K WeylA2InvXParam.Z) =
-      ratCastToWeylInvX K (tildeTau_Q WeylA2InvXParam.Z) := by
+      ratCastToWeylInvX K (tildeTauQ WeylA2InvXParam.Z) := by
     rw [ratCastToWeylInvX_Z]; exact WeylA2InvXParam.liftWeylA2InvXParam_Z _ _ _ _ _ _ _ _
   have hscal : ∀ r : ℚ, tildeTau K (ratCastToWeylInvX K (algebraMap ℚ (WeylA2InvX ℚ) r)) =
-      ratCastToWeylInvX K (tildeTau_Q (algebraMap ℚ (WeylA2InvX ℚ) r)) := fun r => by
+      ratCastToWeylInvX K (tildeTauQ (algebraMap ℚ (WeylA2InvX ℚ) r)) := fun r => by
     rw [AlgHom.commutes]
     have h1 : ratCastToWeylInvX K (algebraMap ℚ (WeylA2InvX ℚ) r) =
         algebraMap K (WeylA2InvX K) (Rat.castHom K r) := by
-      change WeylA2InvXParam.mapBaseInvXHom (Rat.castHom K) _ (WeylA2InvXParam.single Monom4.one r) =
+      change WeylA2InvXParam.mapBaseInvXHom (Rat.castHom K) _ (WeylA2InvXParam.single Monom4.one
+          r) =
         WeylA2InvXParam.single Monom4.one (Rat.castHom K r)
       exact WeylA2InvXParam.mapBaseInvXHom_single _ _ _ _
     rw [h1, AlgHom.commutes]
   have hXpow : ∀ a : ℤ,
-      tildeTau K (ratCastToWeylInvX K (WeylA2InvXParam.zpowWithInv WeylA2InvXParam.X WeylA2InvXParam.Xinv a)) =
-      ratCastToWeylInvX K (tildeTau_Q (WeylA2InvXParam.zpowWithInv WeylA2InvXParam.X WeylA2InvXParam.Xinv a)) := fun a => by
+      tildeTau K (ratCastToWeylInvX K (WeylA2InvXParam.zpowWithInv WeylA2InvXParam.X
+          WeylA2InvXParam.Xinv a)) =
+      ratCastToWeylInvX K (tildeTauQ (WeylA2InvXParam.zpowWithInv WeylA2InvXParam.X
+          WeylA2InvXParam.Xinv a)) := fun a => by
     cases a with
     | ofNat n =>
       change tildeTau K (ratCastToWeylInvX K (WeylA2InvXParam.X ^ n)) =
-        ratCastToWeylInvX K (tildeTau_Q (WeylA2InvXParam.X ^ n))
+        ratCastToWeylInvX K (tildeTauQ (WeylA2InvXParam.X ^ n))
       simp only [map_pow, hX]
     | negSucc n =>
       change tildeTau K (ratCastToWeylInvX K (WeylA2InvXParam.Xinv ^ (n + 1))) =
-        ratCastToWeylInvX K (tildeTau_Q (WeylA2InvXParam.Xinv ^ (n + 1)))
+        ratCastToWeylInvX K (tildeTauQ (WeylA2InvXParam.Xinv ^ (n + 1)))
       simp only [map_pow, hXi]
   rw [WeylA2InvXParam.eq_sum_single u]
   unfold Finsupp.sum
@@ -298,7 +313,8 @@ theorem tildeTau_fixes_Zhat :
 theorem dc2CounterexampleEnd_injective : Function.Injective (dc2CounterexampleEnd K) :=
   WeylA2Param.weylA2_hom_injective (dc2CounterexampleEnd K)
 
-/-- **Non-Surjectivity:** `X` is outside the image of `dc2CounterexampleEnd K` over every char-0 field `K`. -/
+/-- **Non-Surjectivity:** `X` is outside the image of `dc2CounterexampleEnd K` over every char-0
+field `K`. -/
 theorem dc2CounterexampleEnd_not_surjective :
     (∀ a : WeylA2 K, dc2CounterexampleEnd K a ≠ WeylA2Param.X) ∧
     ¬ Function.Surjective (dc2CounterexampleEnd K) :=
@@ -325,7 +341,8 @@ theorem dc2CounterexampleEnd_not_skewField_surjective
     (∀ u ∈ RingHom.eqLocus τD.toRingHom (RingHom.id D),
       u⁻¹ ∈ RingHom.eqLocus τD.toRingHom (RingHom.id D)) ∧
     (∀ a : WeylA2 K,
-      j (WeylA2Param.embedInvX (dc2CounterexampleEnd K a)) ∈ RingHom.eqLocus τD.toRingHom (RingHom.id D)) ∧
+      j (WeylA2Param.embedInvX (dc2CounterexampleEnd K a)) ∈ RingHom.eqLocus τD.toRingHom
+          (RingHom.id D)) ∧
     j WeylA2InvXParam.X ∉ RingHom.eqLocus τD.toRingHom (RingHom.id D) := by
   apply skewField_not_surjective_of_involution (dc2CounterexampleEnd K) j τD hjX
   · rw [hext, tildeTau_X, map_neg]
@@ -350,31 +367,33 @@ theorem dc2CounterexampleEndFormal_not_surjective :
         simp [evalFormalAtOneK, WeylA2Param.X]
       rw [h1, dc2CounterexampleEndFormal, WeylA2Param.liftWeylA2Param_X,
           dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_X,
-          XhatFormal, evalFormalAtOneK_ratCast, Xhat, Xhat_Q, Xhat_hbar, FormalQuadOp.toWeyl_Q]
+          XhatFormal, evalFormalAtOneK_ratCast, Xhat, xhatQ, xhatHbar, FormalQuadOp.toWeylQ]
     have hQ : evalFormalAtOneK K (dc2CounterexampleEndFormal K WeylA2Param.Q) =
         dc2CounterexampleEnd K (evalFormalAtOneK K WeylA2Param.Q) := by
       have h1 : evalFormalAtOneK K (WeylA2Param.Q : WeylA2Formal K) = WeylA2Param.Q := by
         simp [evalFormalAtOneK, WeylA2Param.Q]
       rw [h1, dc2CounterexampleEndFormal, WeylA2Param.liftWeylA2Param_Q,
           dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_Q,
-          QhatFormal, evalFormalAtOneK_ratCast, Qhat, Qhat_Q, Qhat_hbar, FormalQuadOp.toWeyl_Q]
+          QhatFormal, evalFormalAtOneK_ratCast, Qhat, qhatQ, qhatHbar, FormalQuadOp.toWeylQ]
     have hP : evalFormalAtOneK K (dc2CounterexampleEndFormal K WeylA2Param.P) =
         dc2CounterexampleEnd K (evalFormalAtOneK K WeylA2Param.P) := by
       have h1 : evalFormalAtOneK K (WeylA2Param.P : WeylA2Formal K) = WeylA2Param.P := by
         simp [evalFormalAtOneK, WeylA2Param.P]
       rw [h1, dc2CounterexampleEndFormal, WeylA2Param.liftWeylA2Param_P,
           dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_P,
-          PhatFormal, evalFormalAtOneK_ratCast, Phat, Phat_Q, Phat_hbar, FormalQuadOp.toWeyl_Q]
+          PhatFormal, evalFormalAtOneK_ratCast, Phat, phatQ, phatHbar, FormalQuadOp.toWeylQ]
     have hZ : evalFormalAtOneK K (dc2CounterexampleEndFormal K WeylA2Param.Z) =
         dc2CounterexampleEnd K (evalFormalAtOneK K WeylA2Param.Z) := by
       have h1 : evalFormalAtOneK K (WeylA2Param.Z : WeylA2Formal K) = WeylA2Param.Z := by
         simp [evalFormalAtOneK, WeylA2Param.Z]
       rw [h1, dc2CounterexampleEndFormal, WeylA2Param.liftWeylA2Param_Z,
           dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_Z,
-          ZhatFormal, evalFormalAtOneK_ratCast, Zhat, Zhat_Q, Zhat_hbar, FormalQuadOp.toWeyl_Q]
+          ZhatFormal, evalFormalAtOneK_ratCast, Zhat, zhatQ, zhatHbar, FormalQuadOp.toWeylQ]
     have hscal : ∀ p : Polynomial K,
-        evalFormalAtOneK K (dc2CounterexampleEndFormal K (algebraMap (Polynomial K) (WeylA2Formal K) p)) =
-        dc2CounterexampleEnd K (evalFormalAtOneK K (algebraMap (Polynomial K) (WeylA2Formal K) p)) := fun p => by
+        evalFormalAtOneK K (dc2CounterexampleEndFormal K (algebraMap (Polynomial K) (WeylA2Formal
+            K) p)) =
+        dc2CounterexampleEnd K (evalFormalAtOneK K (algebraMap (Polynomial K) (WeylA2Formal K)
+            p)) := fun p => by
       rw [AlgHom.commutes]
       have h1 : evalFormalAtOneK K (algebraMap (Polynomial K) (WeylA2Formal K) p) =
           algebraMap K (WeylA2 K) (p.eval (1 : K)) := by
@@ -401,7 +420,8 @@ end
 
 end BaseChangeAndDC2
 
-/-! ### Section 2: Exact Structural Support Certificates `(324, 463, 707, 538)`, `deg_{p,z} = (2,2,2,2)`, `deg_tot = (27,29,32,30)` -/
+/-! ### Section 2: Exact Structural Support Certificates `(324, 463, 707, 538)`, `deg_{p,z} =
+(2,2,2,2)`, `deg_tot = (27,29,32,30)` -/
 
 section StructuralCertificates
 
@@ -436,10 +456,12 @@ def upolySupportAux (a b : ℕ) : UPoly → List (ℕ × ℕ)
       let rest := upolySupportAux a (b + 1) cs
       if c == 0 then rest else (a, b) :: rest
 
+/-- Definition `bpolySupportAux` in the DC₂ minimal-quadratic construction. -/
 def bpolySupportAux (a : ℕ) : BPoly → List (ℕ × ℕ)
   | [] => []
   | r :: rs => upolySupportAux a 0 r ++ bpolySupportAux (a + 1) rs
 
+/-- Definition `bpolySupportList` in the DC₂ minimal-quadratic construction. -/
 def bpolySupportList (p : BPoly) : List (ℕ × ℕ) := bpolySupportAux 0 p
 
 /-- Exact PBW support list of a `FormalQuadOp` at `ħ = 1` (assuming `D ≠ 0`). -/
@@ -447,9 +469,11 @@ def FormalQuadOp.supportList (op : FormalQuadOp) : List PolyMonom4 :=
   let s20 := (bpolySupportList op.c20).map fun p => ⟨p.1, p.2, 2, 0⟩
   let s11 := (bpolySupportList op.c11).map fun p => ⟨p.1, p.2, 1, 1⟩
   let s02 := (bpolySupportList op.c02).map fun p => ⟨p.1, p.2, 0, 2⟩
-  let s10 := (bpolySupportList (bpolyAdd op.c10_0 op.c10_1)).map fun p => ⟨p.1, p.2, 1, 0⟩
-  let s01 := (bpolySupportList (bpolyAdd op.c01_0 op.c01_1)).map fun p => ⟨p.1, p.2, 0, 1⟩
-  let s00 := (bpolySupportList (bpolyAdd (bpolyAdd op.c00_0 op.c00_1) op.c00_2)).map fun p => ⟨p.1, p.2, 0, 0⟩
+  let s10 := (bpolySupportList (bpolyAdd op.c10h0 op.c10_1)).map fun p => ⟨p.1, p.2, 1, 0⟩
+  let s01 := (bpolySupportList (bpolyAdd op.c01h0 op.c01_1)).map fun p => ⟨p.1, p.2, 0, 1⟩
+  let s00 :=
+      (bpolySupportList (bpolyAdd (bpolyAdd op.c00h0 op.c00_1) op.c00_2)).map fun p => ⟨p.1, p.2,
+          0, 0⟩
   s20 ++ s11 ++ s02 ++ s10 ++ s01 ++ s00
 
 /-- Fast row-by-row nonzero count on `UPoly`/`BPoly` (recursion depth ≤ 30). -/
@@ -457,35 +481,41 @@ def upolyCount : UPoly → ℕ
   | [] => 0
   | c :: cs => (if c == 0 then 0 else 1) + upolyCount cs
 
+/-- Definition `bpolyCount` in the DC₂ minimal-quadratic construction. -/
 def bpolyCount : BPoly → ℕ
   | [] => 0
   | r :: rs => upolyCount r + bpolyCount rs
 
-/-- Fast row-by-row maximum `a + b` over nonzero entries `(a, b)` of `UPoly`/`BPoly` (depth ≤ 30). -/
+/-- Fast row-by-row maximum `a + b` over nonzero entries `(a, b)` of `UPoly`/`BPoly` (depth ≤ 30).
+-/
 def upolyMaxSum (a b : ℕ) : UPoly → ℕ
   | [] => 0
   | c :: cs => max (if c == 0 then 0 else a + b) (upolyMaxSum a (b + 1) cs)
 
+/-- Definition `bpolyMaxSum` in the DC₂ minimal-quadratic construction. -/
 def bpolyMaxSum (a : ℕ) : BPoly → ℕ
   | [] => 0
   | r :: rs => max (upolyMaxSum a 0 r) (bpolyMaxSum (a + 1) rs)
 
+/-- Definition `termCount` in the DC₂ minimal-quadratic construction. -/
 def FormalQuadOp.termCount (op : FormalQuadOp) : ℕ :=
   bpolyCount op.c20 + bpolyCount op.c11 + bpolyCount op.c02 +
-  bpolyCount (bpolyAdd op.c10_0 op.c10_1) + bpolyCount (bpolyAdd op.c01_0 op.c01_1) +
-  bpolyCount (bpolyAdd (bpolyAdd op.c00_0 op.c00_1) op.c00_2)
+  bpolyCount (bpolyAdd op.c10h0 op.c10_1) + bpolyCount (bpolyAdd op.c01h0 op.c01_1) +
+  bpolyCount (bpolyAdd (bpolyAdd op.c00h0 op.c00_1) op.c00_2)
 
+/-- Definition `maxMomDeg` in the DC₂ minimal-quadratic construction. -/
 def FormalQuadOp.maxMomDeg (op : FormalQuadOp) : ℕ :=
   max (if bpolyCount op.c20 == 0 then 0 else 2)
   (max (if bpolyCount op.c11 == 0 then 0 else 2)
   (max (if bpolyCount op.c02 == 0 then 0 else 2)
-  (max (if bpolyCount (bpolyAdd op.c10_0 op.c10_1) == 0 then 0 else 1)
-       (if bpolyCount (bpolyAdd op.c01_0 op.c01_1) == 0 then 0 else 1))))
+  (max (if bpolyCount (bpolyAdd op.c10h0 op.c10_1) == 0 then 0 else 1)
+       (if bpolyCount (bpolyAdd op.c01h0 op.c01_1) == 0 then 0 else 1))))
 
+/-- Definition `maxTotalDeg` in the DC₂ minimal-quadratic construction. -/
 def FormalQuadOp.maxTotalDeg (op : FormalQuadOp) : ℕ :=
-  let s10 := bpolyAdd op.c10_0 op.c10_1
-  let s01 := bpolyAdd op.c01_0 op.c01_1
-  let s00 := bpolyAdd (bpolyAdd op.c00_0 op.c00_1) op.c00_2
+  let s10 := bpolyAdd op.c10h0 op.c10_1
+  let s01 := bpolyAdd op.c01h0 op.c01_1
+  let s00 := bpolyAdd (bpolyAdd op.c00h0 op.c00_1) op.c00_2
   max (if bpolyCount op.c20 == 0 then 0 else bpolyMaxSum 0 op.c20 + 2)
   (max (if bpolyCount op.c11 == 0 then 0 else bpolyMaxSum 0 op.c11 + 2)
   (max (if bpolyCount op.c02 == 0 then 0 else bpolyMaxSum 0 op.c02 + 2)
@@ -511,7 +541,7 @@ lemma coeff_upolyToMv : ∀ (u : UPoly) (m : Fin 2 →₀ ℕ),
     (upolyToMv u).coeff m = if m 0 = 0 then upolyCoeff u (m 1) else 0
   | [], m => by simp [upolyToMv, upolyCoeff, AddMonoidAlgebra.coeff_zero]
   | a :: as, m => by
-      simp only [upolyToMv, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, MvPolynomial.coeff_C]
+      simp only [upolyToMv, AddMonoidAlgebra.coeff_add, add_apply, MvPolynomial.coeff_C]
       have hX1 : (MvPolynomial.X 1 * upolyToMv as).coeff m =
           if m 1 = 0 then 0 else (upolyToMv as).coeff (m - Finsupp.single (1 : Fin 2) (1 : ℕ)) := by
         rw [mul_comm, MvPolynomial.coeff_mul_X']
@@ -525,7 +555,7 @@ lemma coeff_upolyToMv : ∀ (u : UPoly) (m : Fin 2 →₀ ℕ),
         · have hmzero : m = 0 := by ext i; fin_cases i <;> simp [hm0, hm1]
           simp [hmzero, upolyCoeff]
         · have hmne : m ≠ 0 := by intro h; rw [h] at hm1; simp at hm1
-          rw [ite_eq_right hmne.symm, zero_add, ite_eq_right hm1, coeff_upolyToMv as]
+          rw [ite_eq_right hmne, zero_add, ite_eq_right hm1, coeff_upolyToMv as]
           have hsub0 : (m - Finsupp.single (1 : Fin 2) (1 : ℕ)) 0 = 0 := by simp [hm0]
           have hsub1 : (m - Finsupp.single (1 : Fin 2) (1 : ℕ)) 1 = m 1 - 1 := by simp
           rw [ite_eq_left hsub0, hsub1]
@@ -534,7 +564,7 @@ lemma coeff_upolyToMv : ∀ (u : UPoly) (m : Fin 2 →₀ ℕ),
           | succ k => simp [upolyCoeff]
       · rw [ite_eq_right hm0]
         have hmne : m ≠ 0 := by intro h; rw [h] at hm0; simp at hm0
-        rw [ite_eq_right hmne.symm, zero_add]
+        rw [ite_eq_right hmne, zero_add]
         split_ifs with hm1
         · rfl
         · rw [coeff_upolyToMv as]
@@ -545,7 +575,7 @@ lemma coeff_bpolyToMv : ∀ (p : BPoly) (m : Fin 2 →₀ ℕ),
     (bpolyToMv p).coeff m = bpolyCoeff p (m 0) (m 1)
   | [], m => by simp [bpolyToMv, bpolyCoeff, AddMonoidAlgebra.coeff_zero]
   | r :: rs, m => by
-      simp only [bpolyToMv, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, coeff_upolyToMv]
+      simp only [bpolyToMv, AddMonoidAlgebra.coeff_add, add_apply, coeff_upolyToMv]
       have hX0 : (MvPolynomial.X 0 * bpolyToMv rs).coeff m =
           if m 0 = 0 then 0 else (bpolyToMv rs).coeff (m - Finsupp.single (0 : Fin 2) (1 : ℕ)) := by
         rw [mul_comm, MvPolynomial.coeff_mul_X']
@@ -610,7 +640,8 @@ lemma mem_bpolySupportAux : ∀ (a : ℕ) (p : BPoly) (x : ℕ × ℕ),
     x ∈ bpolySupportAux a p ↔ a ≤ x.1 ∧ bpolyCoeff p (x.1 - a) x.2 ≠ 0
   | a, [], x => by simp [bpolySupportAux, bpolyCoeff]
   | a, r :: rs, x => by
-      simp only [bpolySupportAux, List.mem_append, mem_upolySupportAux, mem_bpolySupportAux (a + 1) rs]
+      simp only [bpolySupportAux, List.mem_append, mem_upolySupportAux, mem_bpolySupportAux (a +
+          1) rs]
       constructor
       · rintro (⟨h1, _, h3⟩ | ⟨h1, h2⟩)
         · subst h1; simpa [bpolyCoeff] using h3
@@ -619,7 +650,9 @@ lemma mem_bpolySupportAux : ∀ (a : ℕ) (p : BPoly) (x : ℕ × ℕ),
           rw [hsub]; exact h2
       · rintro ⟨h1, h2⟩
         by_cases heq : x.1 = a
-        · left; subst heq; simp [bpolyCoeff] at h2; exact ⟨rfl, Nat.zero_le _, h2⟩
+        · left; subst heq
+          simp only [Nat.sub_self, bpolyCoeff] at h2
+          exact ⟨rfl, Nat.zero_le _, by simpa [Nat.sub_zero] using h2⟩
         · right; refine ⟨by omega, ?_⟩
           have hsub : x.1 - a = (x.1 - (a + 1)) + 1 := by omega
           rw [hsub] at h2; exact h2
@@ -646,7 +679,8 @@ lemma nodup_bpolySupportList (p : BPoly) : (bpolySupportList p).Nodup :=
 lemma nodup_FormalQuadOp_supportList (op : FormalQuadOp) : op.supportList.Nodup := by
   unfold FormalQuadOp.supportList
   have hmap : ∀ (p : BPoly) (c d : ℕ),
-      ((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c, d⟩ : PolyMonom4)).Nodup := fun p c d => by
+      ((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c, d⟩ : PolyMonom4)).Nodup :=
+          fun p c d => by
     apply List.Nodup.map _ (nodup_bpolySupportList p)
     intro x y h; simp only [PolyMonom4.mk.injEq] at h; exact Prod.ext h.1 h.2.1
   have hdisj : ∀ (l₁ l₂ : List PolyMonom4),
@@ -692,12 +726,14 @@ private lemma coeff_mvToWeyl_mul_monom_Q (f : MvPolynomial (Fin 2) ℤ) (c d : �
     simp [PolyMonom4.toMonom4, WeylA2InvXParam.pbwCoeff, Monom4.shift, fallingFact,
           WeylA2InvXParam.smul_single]
   have hcast_mv : castWeylIntToQ 1 (mvToWeyl 1 f) =
-      ∑ u ∈ f.support, WeylA2Param.single (ħ := (1 : ℚ)) ⟨u 0, u 1, 0, 0⟩ ((f.coeff u : ℤ) : ℚ) := by
+      ∑ u ∈ f.support, WeylA2Param.single (ħ :=
+          (1 : ℚ)) ⟨u 0, u 1, 0, 0⟩ ((f.coeff u : ℤ) : ℚ) := by
     conv_lhs => rw [MvPolynomial.as_sum f]
     rw [map_sum, map_sum]
     refine Finset.sum_congr rfl fun u _ => ?_
     change WeylA2Param.mapBaseHom (Int.castRingHom ℚ) _
-      ((MvPolynomial.monomial u (f.coeff u)).coeff.sum fun v r => WeylA2Param.single ⟨v 0, v 1, 0, 0⟩ r) = _
+      ((MvPolynomial.monomial u (f.coeff u)).coeff.sum fun v r => WeylA2Param.single ⟨v 0, v 1,
+          0, 0⟩ r) = _
     rw [MvPolynomial.sum_monomial_eq (by simp), WeylA2Param.mapBaseHom_single]
     rfl
   rw [hcast_mv, Finset.sum_mul, WeylA2Param.coeff_sum]
@@ -738,7 +774,8 @@ private lemma coeff_mvToWeyl_mul_monom_Q (f : MvPolynomial (Fin 2) ℤ) (c d : �
     intro heq; apply hcd
     exact ⟨(congrArg PolyMonom4.cp heq).symm, (congrArg PolyMonom4.dz heq).symm⟩
 
-private lemma P_mul_P_eq : (WeylA2Param.P : WeylA2 ℚ) * WeylA2Param.P = WeylA2Param.single ⟨0, 0, 2, 0⟩ 1 := by
+private lemma P_mul_P_eq : (WeylA2Param.P : WeylA2 ℚ) * WeylA2Param.P =
+    WeylA2Param.single ⟨0, 0, 2, 0⟩ 1 := by
   apply WeylA2Param.embedInvX_injective
   rw [map_mul, WeylA2Param.embedInvX_P, WeylA2Param.embedInvX_single,
       WeylA2InvXParam.P, WeylA2InvXParam.single_mul_single]
@@ -746,7 +783,8 @@ private lemma P_mul_P_eq : (WeylA2Param.P : WeylA2 ℚ) * WeylA2Param.P = WeylA2
   simp [PolyMonom4.toMonom4, WeylA2InvXParam.pbwCoeff, Monom4.shift, fallingFact,
         Finset.sum_range_succ]
 
-private lemma P_mul_Z_eq : (WeylA2Param.P : WeylA2 ℚ) * WeylA2Param.Z = WeylA2Param.single ⟨0, 0, 1, 1⟩ 1 := by
+private lemma P_mul_Z_eq : (WeylA2Param.P : WeylA2 ℚ) * WeylA2Param.Z =
+    WeylA2Param.single ⟨0, 0, 1, 1⟩ 1 := by
   apply WeylA2Param.embedInvX_injective
   rw [map_mul, WeylA2Param.embedInvX_P, WeylA2Param.embedInvX_Z, WeylA2Param.embedInvX_single,
       WeylA2InvXParam.P, WeylA2InvXParam.Z, WeylA2InvXParam.single_mul_single]
@@ -754,7 +792,8 @@ private lemma P_mul_Z_eq : (WeylA2Param.P : WeylA2 ℚ) * WeylA2Param.Z = WeylA2
   simp [PolyMonom4.toMonom4, WeylA2InvXParam.pbwCoeff, Monom4.shift, fallingFact,
         Finset.sum_range_succ]
 
-private lemma Z_mul_Z_eq : (WeylA2Param.Z : WeylA2 ℚ) * WeylA2Param.Z = WeylA2Param.single ⟨0, 0, 0, 2⟩ 1 := by
+private lemma Z_mul_Z_eq : (WeylA2Param.Z : WeylA2 ℚ) * WeylA2Param.Z =
+    WeylA2Param.single ⟨0, 0, 0, 2⟩ 1 := by
   apply WeylA2Param.embedInvX_injective
   rw [map_mul, WeylA2Param.embedInvX_Z, WeylA2Param.embedInvX_single,
       WeylA2InvXParam.Z, WeylA2InvXParam.single_mul_single]
@@ -765,19 +804,19 @@ private lemma Z_mul_Z_eq : (WeylA2Param.Z : WeylA2 ℚ) * WeylA2Param.Z = WeylA2
 private lemma alg_mul_eq_smul_Q (c : ℚ) (A : WeylA2 ℚ) :
     algebraMap ℚ (WeylA2 ℚ) c * A = c • A := (Algebra.smul_def c A).symm
 
-/-- Exact PBW coefficient formula for `FormalQuadOp.toWeyl_Q D op`. -/
+/-- Exact PBW coefficient formula for `FormalQuadOp.toWeylQ D op`. -/
 lemma coeff_toWeyl_Q (D : ℤ) (op : FormalQuadOp) (m : PolyMonom4) :
-    (op.toWeyl_Q D).coeff m =
+    (op.toWeylQ D).coeff m =
     ((1 : ℚ) / (D : ℚ)) * (
       (if m.cp = 2 ∧ m.dz = 0 then (bpolyCoeff op.c20 m.ax m.bq : ℚ) else 0) +
       (if m.cp = 1 ∧ m.dz = 1 then (bpolyCoeff op.c11 m.ax m.bq : ℚ) else 0) +
       (if m.cp = 0 ∧ m.dz = 2 then (bpolyCoeff op.c02 m.ax m.bq : ℚ) else 0) +
-      (if m.cp = 1 ∧ m.dz = 0 then (bpolyCoeff (bpolyAdd op.c10_0 op.c10_1) m.ax m.bq : ℚ) else 0) +
-      (if m.cp = 0 ∧ m.dz = 1 then (bpolyCoeff (bpolyAdd op.c01_0 op.c01_1) m.ax m.bq : ℚ) else 0) +
+      (if m.cp = 1 ∧ m.dz = 0 then (bpolyCoeff (bpolyAdd op.c10h0 op.c10_1) m.ax m.bq : ℚ) else 0) +
+      (if m.cp = 0 ∧ m.dz = 1 then (bpolyCoeff (bpolyAdd op.c01h0 op.c01_1) m.ax m.bq : ℚ) else 0) +
       (if m.cp = 0 ∧ m.dz = 0 then
-        (bpolyCoeff (bpolyAdd (bpolyAdd op.c00_0 op.c00_1) op.c00_2) m.ax m.bq : ℚ) else 0)) := by
-  unfold FormalQuadOp.toWeyl_Q
-  have hev1 : evalFormalAt (1 : ℚ) (op.toWeylFormal_Q D) =
+        (bpolyCoeff (bpolyAdd (bpolyAdd op.c00h0 op.c00_1) op.c00_2) m.ax m.bq : ℚ) else 0)) := by
+  unfold FormalQuadOp.toWeylQ
+  have hev1 : evalFormalAt (1 : ℚ) (op.toWeylFormalQ D) =
       algebraMap ℚ (WeylA2 ℚ) ((1 : ℚ) / (D : ℚ)) * castWeylIntToQ 1 ((op.toMv 1).toWeyl 1) :=
     FormalQuadOp.evalFormalAt_toWeylFormal_Q D 1 op
   rw [hev1, alg_mul_eq_smul_Q, WeylA2Param.coeff_smul]
@@ -787,34 +826,38 @@ lemma coeff_toWeyl_Q (D : ℤ) (op : FormalQuadOp) (m : PolyMonom4) :
     simp [castWeylIntToQ, WeylA2Param.P]
   have hZ : castWeylIntToQ 1 WeylA2Param.Z = WeylA2Param.single ⟨0, 0, 0, 1⟩ (1 : ℚ) := by
     simp [castWeylIntToQ, WeylA2Param.Z]
-  have hP2 : castWeylIntToQ 1 (WeylA2Param.P * WeylA2Param.P) = WeylA2Param.single ⟨0, 0, 2, 0⟩ (1 : ℚ) := by
+  have hP2 : castWeylIntToQ 1 (WeylA2Param.P * WeylA2Param.P) =
+      WeylA2Param.single ⟨0, 0, 2, 0⟩ (1 : ℚ) := by
     rw [map_mul, hP]; exact P_mul_P_eq
-  have hPZ : castWeylIntToQ 1 (WeylA2Param.P * WeylA2Param.Z) = WeylA2Param.single ⟨0, 0, 1, 1⟩ (1 : ℚ) := by
+  have hPZ : castWeylIntToQ 1 (WeylA2Param.P * WeylA2Param.Z) =
+      WeylA2Param.single ⟨0, 0, 1, 1⟩ (1 : ℚ) := by
     rw [map_mul, hP, hZ]; exact P_mul_Z_eq
-  have hZ2 : castWeylIntToQ 1 (WeylA2Param.Z * WeylA2Param.Z) = WeylA2Param.single ⟨0, 0, 0, 2⟩ (1 : ℚ) := by
+  have hZ2 : castWeylIntToQ 1 (WeylA2Param.Z * WeylA2Param.Z) =
+      WeylA2Param.single ⟨0, 0, 0, 2⟩ (1 : ℚ) := by
     rw [map_mul, hZ]; exact Z_mul_Z_eq
-  have h10 : bpolyToMv op.c10_0 + MvPolynomial.C (1 : ℤ) * bpolyToMv op.c10_1 =
-      bpolyToMv (bpolyAdd op.c10_0 op.c10_1) := by simp [bpolyToMv_add]
-  have h01 : bpolyToMv op.c01_0 + MvPolynomial.C (1 : ℤ) * bpolyToMv op.c01_1 =
-      bpolyToMv (bpolyAdd op.c01_0 op.c01_1) := by simp [bpolyToMv_add]
-  have h00 : bpolyToMv op.c00_0 + MvPolynomial.C (1 : ℤ) * bpolyToMv op.c00_1 +
+  have h10 : bpolyToMv op.c10h0 + MvPolynomial.C (1 : ℤ) * bpolyToMv op.c10_1 =
+      bpolyToMv (bpolyAdd op.c10h0 op.c10_1) := by simp [bpolyToMv_add]
+  have h01 : bpolyToMv op.c01h0 + MvPolynomial.C (1 : ℤ) * bpolyToMv op.c01_1 =
+      bpolyToMv (bpolyAdd op.c01h0 op.c01_1) := by simp [bpolyToMv_add]
+  have h00 : bpolyToMv op.c00h0 + MvPolynomial.C (1 : ℤ) * bpolyToMv op.c00_1 +
       MvPolynomial.C ((1 : ℤ) * 1) * bpolyToMv op.c00_2 =
-      bpolyToMv (bpolyAdd (bpolyAdd op.c00_0 op.c00_1) op.c00_2) := by simp [bpolyToMv_add]
+      bpolyToMv (bpolyAdd (bpolyAdd op.c00h0 op.c00_1) op.c00_2) := by simp [bpolyToMv_add]
   rw [h10, h01, h00]
-  have hm00 : castWeylIntToQ 1 (mvToWeyl 1 (bpolyToMv (bpolyAdd (bpolyAdd op.c00_0 op.c00_1) op.c00_2))) =
-      castWeylIntToQ 1 (mvToWeyl 1 (bpolyToMv (bpolyAdd (bpolyAdd op.c00_0 op.c00_1) op.c00_2))) *
+  have hm00 : castWeylIntToQ 1 (mvToWeyl 1 (bpolyToMv (bpolyAdd (bpolyAdd op.c00h0 op.c00_1)
+      op.c00_2))) =
+      castWeylIntToQ 1 (mvToWeyl 1 (bpolyToMv (bpolyAdd (bpolyAdd op.c00h0 op.c00_1) op.c00_2))) *
       WeylA2Param.single ⟨0, 0, 0, 0⟩ (1 : ℚ) := (mul_one _).symm
   simp only [map_add, map_mul, hP2, hPZ, hZ2, hP, hZ, WeylA2Param.coeff_add]
   rw [hm00]
   simp only [coeff_mvToWeyl_mul_monom_Q, coeff_bpolyToMv]
   simp
 
-/-- The PBW support of `op.toWeyl_Q D` equals `op.supportList.toFinset` for any `D ≠ 0`. -/
+/-- The PBW support of `op.toWeylQ D` equals `op.supportList.toFinset` for any `D ≠ 0`. -/
 theorem support_toWeyl_Q_eq {D : ℤ} (hD : (D : ℚ) ≠ 0) (op : FormalQuadOp) :
-    (op.toWeyl_Q D).toFinsupp.support = op.supportList.toFinset := by
+    (op.toWeylQ D).toFinsupp.support = op.supportList.toFinset := by
   ext m
   rw [Finsupp.mem_support_iff, List.mem_toFinset]
-  change (op.toWeyl_Q D).coeff m ≠ 0 ↔ m ∈ op.supportList
+  change (op.toWeylQ D).coeff m ≠ 0 ↔ m ∈ op.supportList
   rw [coeff_toWeyl_Q]
   have hinvD : (1 : ℚ) / (D : ℚ) ≠ 0 := one_div_ne_zero hD
   rw [mul_ne_zero_iff, and_iff_right hinvD]
@@ -826,14 +869,16 @@ theorem support_toWeyl_Q_eq {D : ℤ} (hD : (D : ℚ) ≠ 0) (op : FormalQuadOp)
   · rcases h20 with ⟨rfl, rfl⟩
     constructor
     · intro h; left; left; left; left; left; exact ⟨(a, b), by simpa using h, rfl⟩
-    · rintro (((((⟨⟨a', b'⟩, h, heq⟩ | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩)
+    · rintro (((((⟨⟨a', b'⟩, h, heq⟩ | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _,
+        heq⟩) | ⟨_, _, heq⟩)
       · simp only [PolyMonom4.mk.injEq] at heq; rcases heq with ⟨rfl, rfl, _, _⟩; simpa using h
       all_goals simp [PolyMonom4.mk.injEq] at heq
   · by_cases h11 : c = 1 ∧ d = 1
     · rcases h11 with ⟨rfl, rfl⟩
       constructor
       · intro h; left; left; left; left; right; exact ⟨(a, b), by simpa using h, rfl⟩
-      · rintro (((((⟨_, _, heq⟩ | ⟨⟨a', b'⟩, h, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩)
+      · rintro (((((⟨_, _, heq⟩ | ⟨⟨a', b'⟩, h, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _,
+          heq⟩) | ⟨_, _, heq⟩)
         · simp [PolyMonom4.mk.injEq] at heq
         · simp only [PolyMonom4.mk.injEq] at heq; rcases heq with ⟨rfl, rfl, _, _⟩; simpa using h
         all_goals simp [PolyMonom4.mk.injEq] at heq
@@ -841,7 +886,8 @@ theorem support_toWeyl_Q_eq {D : ℤ} (hD : (D : ℚ) ≠ 0) (op : FormalQuadOp)
       · rcases h02 with ⟨rfl, rfl⟩
         constructor
         · intro h; left; left; left; right; exact ⟨(a, b), by simpa using h, rfl⟩
-        · rintro (((((⟨_, _, heq⟩ | ⟨_, _, heq⟩) | ⟨⟨a', b'⟩, h, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩)
+        · rintro (((((⟨_, _, heq⟩ | ⟨_, _, heq⟩) | ⟨⟨a', b'⟩, h, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _,
+            heq⟩) | ⟨_, _, heq⟩)
           · simp [PolyMonom4.mk.injEq] at heq
           · simp [PolyMonom4.mk.injEq] at heq
           · simp only [PolyMonom4.mk.injEq] at heq; rcases heq with ⟨rfl, rfl, _, _⟩; simpa using h
@@ -850,37 +896,45 @@ theorem support_toWeyl_Q_eq {D : ℤ} (hD : (D : ℚ) ≠ 0) (op : FormalQuadOp)
         · rcases h10 with ⟨rfl, rfl⟩
           constructor
           · intro h; left; left; right; exact ⟨(a, b), by simpa using h, rfl⟩
-          · rintro (((((⟨_, _, heq⟩ | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨⟨a', b'⟩, h, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩)
+          · rintro (((((⟨_, _, heq⟩ | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨⟨a', b'⟩, h, heq⟩) | ⟨_, _,
+              heq⟩) | ⟨_, _, heq⟩)
             · simp [PolyMonom4.mk.injEq] at heq
             · simp [PolyMonom4.mk.injEq] at heq
             · simp [PolyMonom4.mk.injEq] at heq
-            · simp only [PolyMonom4.mk.injEq] at heq; rcases heq with ⟨rfl, rfl, _, _⟩; simpa using h
+            · simp only [PolyMonom4.mk.injEq] at heq; rcases heq with ⟨rfl, rfl, _, _⟩
+              simpa using h
             all_goals simp [PolyMonom4.mk.injEq] at heq
         · by_cases h01 : c = 0 ∧ d = 1
           · rcases h01 with ⟨rfl, rfl⟩
             constructor
             · intro h; left; right; exact ⟨(a, b), by simpa using h, rfl⟩
-            · rintro (((((⟨_, _, heq⟩ | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨⟨a', b'⟩, h, heq⟩) | ⟨_, _, heq⟩)
+            · rintro (((((⟨_, _, heq⟩ | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨⟨a', b'⟩,
+                h, heq⟩) | ⟨_, _, heq⟩)
               · simp [PolyMonom4.mk.injEq] at heq
               · simp [PolyMonom4.mk.injEq] at heq
               · simp [PolyMonom4.mk.injEq] at heq
               · simp [PolyMonom4.mk.injEq] at heq
-              · simp only [PolyMonom4.mk.injEq] at heq; rcases heq with ⟨rfl, rfl, _, _⟩; simpa using h
+              · simp only [PolyMonom4.mk.injEq] at heq; rcases heq with ⟨rfl, rfl, _, _⟩
+                simpa using h
               · simp [PolyMonom4.mk.injEq] at heq
           · by_cases h00 : c = 0 ∧ d = 0
             · rcases h00 with ⟨rfl, rfl⟩
               constructor
               · intro h; right; exact ⟨(a, b), by simpa using h, rfl⟩
-              · rintro (((((⟨_, _, heq⟩ | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨⟨a', b'⟩, h, heq⟩)
+              · rintro (((((⟨_, _, heq⟩ | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _, heq⟩) | ⟨_, _,
+                  heq⟩) | ⟨⟨a', b'⟩, h, heq⟩)
                 · simp [PolyMonom4.mk.injEq] at heq
                 · simp [PolyMonom4.mk.injEq] at heq
                 · simp [PolyMonom4.mk.injEq] at heq
                 · simp [PolyMonom4.mk.injEq] at heq
                 · simp [PolyMonom4.mk.injEq] at heq
-                · simp only [PolyMonom4.mk.injEq] at heq; rcases heq with ⟨rfl, rfl, _, _⟩; simpa using h
-            · simp only [ite_eq_right h20, ite_eq_right h11, ite_eq_right h02, ite_eq_right h10, ite_eq_right h01, ite_eq_right h00,
+                · simp only [PolyMonom4.mk.injEq] at heq; rcases heq with ⟨rfl, rfl, _, _⟩
+                  simpa using h
+            · simp only [ite_eq_right h20, ite_eq_right h11, ite_eq_right h02, ite_eq_right h10,
+                ite_eq_right h01, ite_eq_right h00,
                          add_zero, ne_eq, not_true_eq_false, false_iff]
-              rintro (((((⟨_, _, h⟩ | ⟨_, _, h⟩) | ⟨_, _, h⟩) | ⟨_, _, h⟩) | ⟨_, _, h⟩) | ⟨_, _, h⟩) <;>
+              rintro (((((⟨_, _, h⟩ | ⟨_, _, h⟩) | ⟨_, _, h⟩) | ⟨_, _, h⟩) | ⟨_, _, h⟩) | ⟨_, _,
+                  h⟩) <;>
                 simp only [PolyMonom4.mk.injEq] at h
               · exact h20 ⟨h.2.2.1.symm, h.2.2.2.symm⟩
               · exact h11 ⟨h.2.2.1.symm, h.2.2.2.symm⟩
@@ -940,7 +994,8 @@ private lemma sup_momDeg_map_bpoly (p : BPoly) (c d : ℕ) :
       cases hl : bpolySupportList p with
       | nil => rw [hl] at hlen; simp [h] at hlen
       | cons x xs => exact ⟨x, by simp⟩
-    have hsup : (((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c, d⟩ : PolyMonom4)).toFinset).sup
+    have hsup : (((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c,
+        d⟩ : PolyMonom4)).toFinset).sup
         PolyMonom4.momDeg = c + d := by
       apply le_antisymm
       · refine Finset.sup_le fun m hm => ?_
@@ -950,7 +1005,8 @@ private lemma sup_momDeg_map_bpoly (p : BPoly) (c d : ℕ) :
       · rcases hne with ⟨x, hx⟩
         rw [List.mem_toFinset] at hx
         have hmem : (⟨x.1, x.2, c, d⟩ : PolyMonom4) ∈
-            ((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c, d⟩ : PolyMonom4)).toFinset := by
+            ((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c,
+                d⟩ : PolyMonom4)).toFinset := by
           rw [List.mem_toFinset, List.mem_map]; exact ⟨x, hx, rfl⟩
         exact Finset.le_sup (f := PolyMonom4.momDeg) hmem
     simpa [Nat.succ_ne_zero] using hsup
@@ -970,27 +1026,32 @@ private lemma sup_totalDeg_map_bpoly (p : BPoly) (c d : ℕ) :
       cases hl : bpolySupportList p with
       | nil => rw [hl] at hlen; simp [h] at hlen
       | cons x xs => exact ⟨x, by simp⟩
-    have hsup : (((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c, d⟩ : PolyMonom4)).toFinset).sup
+    have hsup : (((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c,
+        d⟩ : PolyMonom4)).toFinset).sup
         PolyMonom4.totalDeg = bpolyMaxSum 0 p + (c + d) := by
       apply le_antisymm
       · refine Finset.sup_le fun m hm => ?_
         rw [List.mem_toFinset, List.mem_map] at hm
         rcases hm with ⟨x, hx, rfl⟩
         have hle : x.1 + x.2 ≤ bpolyMaxSum 0 p := by
-          rw [← hbase]; exact Finset.le_sup (f := fun y : ℕ × ℕ => y.1 + y.2) (List.mem_toFinset.mpr hx)
+          rw [← hbase]
+          exact Finset.le_sup (f := fun y : ℕ × ℕ => y.1 + y.2) (List.mem_toFinset.mpr hx)
         dsimp only [PolyMonom4.totalDeg]; omega
       · rw [← hbase]
         have hle2 : ∀ x ∈ (bpolySupportList p).toFinset,
             x.1 + x.2 + (c + d) ≤
-              (((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c, d⟩ : PolyMonom4)).toFinset).sup
+              (((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c,
+                  d⟩ : PolyMonom4)).toFinset).sup
                 PolyMonom4.totalDeg := fun x hx => by
           have hmem : (⟨x.1, x.2, c, d⟩ : PolyMonom4) ∈
-              ((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c, d⟩ : PolyMonom4)).toFinset := by
+              ((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c,
+                  d⟩ : PolyMonom4)).toFinset := by
             rw [List.mem_toFinset, List.mem_map]; exact ⟨x, List.mem_toFinset.mp hx, rfl⟩
           have h1 := Finset.le_sup (f := PolyMonom4.totalDeg) hmem
           dsimp only [PolyMonom4.totalDeg] at h1; omega
         have hsup_le : (bpolySupportList p).toFinset.sup (fun x => x.1 + x.2) ≤
-            (((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c, d⟩ : PolyMonom4)).toFinset).sup
+            (((bpolySupportList p).map fun x : ℕ × ℕ => (⟨x.1, x.2, c,
+                d⟩ : PolyMonom4)).toFinset).sup
               PolyMonom4.totalDeg - (c + d) := by
           refine Finset.sup_le fun x hx => ?_
           have := hle2 x hx; omega
@@ -1000,48 +1061,49 @@ private lemma sup_totalDeg_map_bpoly (p : BPoly) (c d : ℕ) :
     simpa [Nat.succ_ne_zero] using hsup
 
 lemma card_support_toWeyl_Q {D : ℤ} (hD : (D : ℚ) ≠ 0) (op : FormalQuadOp) :
-    (op.toWeyl_Q D).toFinsupp.support.card = op.termCount := by
+    (op.toWeylQ D).toFinsupp.support.card = op.termCount := by
   rw [support_toWeyl_Q_eq hD op, List.toFinset_card_of_nodup (nodup_FormalQuadOp_supportList op)]
   unfold FormalQuadOp.supportList FormalQuadOp.termCount
   simp only [List.length_append, List.length_map, bpolySupportList, bpolySupportAux_length]
 
 lemma sup_momDeg_toWeyl_Q {D : ℤ} (hD : (D : ℚ) ≠ 0) (op : FormalQuadOp) :
-    (op.toWeyl_Q D).toFinsupp.support.sup PolyMonom4.momDeg = op.maxMomDeg := by
+    (op.toWeylQ D).toFinsupp.support.sup PolyMonom4.momDeg = op.maxMomDeg := by
   rw [support_toWeyl_Q_eq hD op]
   unfold FormalQuadOp.supportList FormalQuadOp.maxMomDeg
   simp only [List.toFinset_append, Finset.sup_union, sup_momDeg_map_bpoly]
-  have h00 : (if bpolyCount (bpolyAdd (bpolyAdd op.c00_0 op.c00_1) op.c00_2) == 0 then 0 else 0 + 0) = 0 := by
+  have h00 : (if bpolyCount (bpolyAdd (bpolyAdd op.c00h0 op.c00_1) op.c00_2) == 0 then 0 else 0 +
+      0) = 0 := by
     split_ifs <;> rfl
   rw [h00]
   simp only [Nat.max_zero, Nat.add_zero, Nat.zero_add, max_assoc]
 
 lemma sup_totalDeg_toWeyl_Q {D : ℤ} (hD : (D : ℚ) ≠ 0) (op : FormalQuadOp) :
-    (op.toWeyl_Q D).toFinsupp.support.sup PolyMonom4.totalDeg = op.maxTotalDeg := by
+    (op.toWeylQ D).toFinsupp.support.sup PolyMonom4.totalDeg = op.maxTotalDeg := by
   rw [support_toWeyl_Q_eq hD op]
   unfold FormalQuadOp.supportList FormalQuadOp.maxTotalDeg
   dsimp only
   simp only [List.toFinset_append, Finset.sup_union, sup_totalDeg_map_bpoly]
   simp only [Nat.add_zero, Nat.zero_add, max_assoc]
 
-private lemma Xhat_termCount_eq : Xhat_fop.termCount = 324 := by rfl
-private lemma Qhat_termCount_eq : Qhat_fop.termCount = 463 := by rfl
-private lemma Phat_termCount_eq : Phat_fop.termCount = 707 := by rfl
-private lemma Zhat_termCount_eq : Zhat_fop.termCount = 538 := by rfl
+private lemma Xhat_termCount_eq : xhatFop.termCount = 324 := by rfl
+private lemma Qhat_termCount_eq : qhatFop.termCount = 463 := by rfl
+private lemma Phat_termCount_eq : phatFop.termCount = 707 := by rfl
+private lemma Zhat_termCount_eq : zhatFop.termCount = 538 := by rfl
 
-private lemma Xhat_maxMomDeg_eq : Xhat_fop.maxMomDeg = 2 := by rfl
-private lemma Qhat_maxMomDeg_eq : Qhat_fop.maxMomDeg = 2 := by rfl
-private lemma Phat_maxMomDeg_eq : Phat_fop.maxMomDeg = 2 := by rfl
-private lemma Zhat_maxMomDeg_eq : Zhat_fop.maxMomDeg = 2 := by rfl
+private lemma Xhat_maxMomDeg_eq : xhatFop.maxMomDeg = 2 := by rfl
+private lemma Qhat_maxMomDeg_eq : qhatFop.maxMomDeg = 2 := by rfl
+private lemma Phat_maxMomDeg_eq : phatFop.maxMomDeg = 2 := by rfl
+private lemma Zhat_maxMomDeg_eq : zhatFop.maxMomDeg = 2 := by rfl
 
-private lemma Xhat_maxTotalDeg_eq : Xhat_fop.maxTotalDeg = 27 := by rfl
-private lemma Qhat_maxTotalDeg_eq : Qhat_fop.maxTotalDeg = 29 := by rfl
-private lemma Phat_maxTotalDeg_eq : Phat_fop.maxTotalDeg = 32 := by rfl
-private lemma Zhat_maxTotalDeg_eq : Zhat_fop.maxTotalDeg = 30 := by rfl
+private lemma Xhat_maxTotalDeg_eq : xhatFop.maxTotalDeg = 27 := by rfl
+private lemma Qhat_maxTotalDeg_eq : qhatFop.maxTotalDeg = 29 := by rfl
+private lemma Phat_maxTotalDeg_eq : phatFop.maxTotalDeg = 32 := by rfl
+private lemma Zhat_maxTotalDeg_eq : zhatFop.maxTotalDeg = 30 := by rfl
 
-lemma D_X_ne_zero' : (D_X : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (by decide)
-lemma D_Q_ne_zero' : (D_Q : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (by decide)
-lemma D_P_ne_zero' : (D_P : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (by decide)
-lemma D_Z_ne_zero' : (D_Z : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (by decide)
+lemma D_X_ne_zero' : (denomX : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (by decide)
+lemma D_Q_ne_zero' : (denomQ : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (by decide)
+lemma D_P_ne_zero' : (denomP : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (by decide)
+lemma D_Z_ne_zero' : (denomZ : ℚ) ≠ 0 := Int.cast_ne_zero.mpr (by decide)
 
 /-- **Exact PBW Term Counts over Every Char-0 Field `K`:** `(324, 463, 707, 538)`, sum `= 2,032`. -/
 theorem dc2CounterexampleEnd_termCounts (K : Type*) [Field K] [CharZero K] :
@@ -1055,19 +1117,24 @@ theorem dc2CounterexampleEnd_termCounts (K : Type*) [Field K] [CharZero K] :
       (dc2CounterexampleEnd K WeylA2Param.Z).toFinsupp.support.card = 2032 := by
   have hX : (dc2CounterexampleEnd K WeylA2Param.X).toFinsupp.support.card = 324 := by
     simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_X, Xhat,
-               support_ratCastToWeyl_eq, Xhat_Q, card_support_toWeyl_Q D_X_ne_zero', Xhat_termCount_eq]
+               support_ratCastToWeyl_eq, xhatQ, card_support_toWeyl_Q D_X_ne_zero',
+                   Xhat_termCount_eq]
   have hQ : (dc2CounterexampleEnd K WeylA2Param.Q).toFinsupp.support.card = 463 := by
     simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_Q, Qhat,
-               support_ratCastToWeyl_eq, Qhat_Q, card_support_toWeyl_Q D_Q_ne_zero', Qhat_termCount_eq]
+               support_ratCastToWeyl_eq, qhatQ, card_support_toWeyl_Q D_Q_ne_zero',
+                   Qhat_termCount_eq]
   have hP : (dc2CounterexampleEnd K WeylA2Param.P).toFinsupp.support.card = 707 := by
     simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_P, Phat,
-               support_ratCastToWeyl_eq, Phat_Q, card_support_toWeyl_Q D_P_ne_zero', Phat_termCount_eq]
+               support_ratCastToWeyl_eq, phatQ, card_support_toWeyl_Q D_P_ne_zero',
+                   Phat_termCount_eq]
   have hZ : (dc2CounterexampleEnd K WeylA2Param.Z).toFinsupp.support.card = 538 := by
     simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_Z, Zhat,
-               support_ratCastToWeyl_eq, Zhat_Q, card_support_toWeyl_Q D_Z_ne_zero', Zhat_termCount_eq]
+               support_ratCastToWeyl_eq, zhatQ, card_support_toWeyl_Q D_Z_ne_zero',
+                   Zhat_termCount_eq]
   exact ⟨hX, hQ, hP, hZ, by omega⟩
 
-/-- **Exact Minimal Quadratic Momentum Degrees over Every Char-0 Field `K`:** `deg_{p,z} = (2, 2, 2, 2)`. -/
+/-- **Exact Minimal Quadratic Momentum Degrees over Every Char-0 Field `K`:** `deg_{p,z} = (2, 2,
+2, 2)`. -/
 theorem dc2CounterexampleEnd_momentumDegrees (K : Type*) [Field K] [CharZero K] :
     (dc2CounterexampleEnd K WeylA2Param.X).toFinsupp.support.sup PolyMonom4.momDeg = 2 ∧
     (dc2CounterexampleEnd K WeylA2Param.Q).toFinsupp.support.sup PolyMonom4.momDeg = 2 ∧
@@ -1075,13 +1142,17 @@ theorem dc2CounterexampleEnd_momentumDegrees (K : Type*) [Field K] [CharZero K] 
     (dc2CounterexampleEnd K WeylA2Param.Z).toFinsupp.support.sup PolyMonom4.momDeg = 2 := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_X, Xhat,
-               support_ratCastToWeyl_eq, Xhat_Q, sup_momDeg_toWeyl_Q D_X_ne_zero', Xhat_maxMomDeg_eq]
+               support_ratCastToWeyl_eq, xhatQ, sup_momDeg_toWeyl_Q D_X_ne_zero',
+                   Xhat_maxMomDeg_eq]
   · simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_Q, Qhat,
-               support_ratCastToWeyl_eq, Qhat_Q, sup_momDeg_toWeyl_Q D_Q_ne_zero', Qhat_maxMomDeg_eq]
+               support_ratCastToWeyl_eq, qhatQ, sup_momDeg_toWeyl_Q D_Q_ne_zero',
+                   Qhat_maxMomDeg_eq]
   · simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_P, Phat,
-               support_ratCastToWeyl_eq, Phat_Q, sup_momDeg_toWeyl_Q D_P_ne_zero', Phat_maxMomDeg_eq]
+               support_ratCastToWeyl_eq, phatQ, sup_momDeg_toWeyl_Q D_P_ne_zero',
+                   Phat_maxMomDeg_eq]
   · simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_Z, Zhat,
-               support_ratCastToWeyl_eq, Zhat_Q, sup_momDeg_toWeyl_Q D_Z_ne_zero', Zhat_maxMomDeg_eq]
+               support_ratCastToWeyl_eq, zhatQ, sup_momDeg_toWeyl_Q D_Z_ne_zero',
+                   Zhat_maxMomDeg_eq]
 
 /-- **Exact Total PBW Degrees over Every Char-0 Field `K`:** `(27, 29, 32, 30)` (max `32`). -/
 theorem dc2CounterexampleEnd_totalDegrees (K : Type*) [Field K] [CharZero K] :
@@ -1091,18 +1162,24 @@ theorem dc2CounterexampleEnd_totalDegrees (K : Type*) [Field K] [CharZero K] :
     (dc2CounterexampleEnd K WeylA2Param.Z).toFinsupp.support.sup PolyMonom4.totalDeg = 30 := by
   refine ⟨?_, ?_, ?_, ?_⟩
   · simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_X, Xhat,
-               support_ratCastToWeyl_eq, Xhat_Q, sup_totalDeg_toWeyl_Q D_X_ne_zero', Xhat_maxTotalDeg_eq]
+               support_ratCastToWeyl_eq, xhatQ, sup_totalDeg_toWeyl_Q D_X_ne_zero',
+                   Xhat_maxTotalDeg_eq]
   · simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_Q, Qhat,
-               support_ratCastToWeyl_eq, Qhat_Q, sup_totalDeg_toWeyl_Q D_Q_ne_zero', Qhat_maxTotalDeg_eq]
+               support_ratCastToWeyl_eq, qhatQ, sup_totalDeg_toWeyl_Q D_Q_ne_zero',
+                   Qhat_maxTotalDeg_eq]
   · simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_P, Phat,
-               support_ratCastToWeyl_eq, Phat_Q, sup_totalDeg_toWeyl_Q D_P_ne_zero', Phat_maxTotalDeg_eq]
+               support_ratCastToWeyl_eq, phatQ, sup_totalDeg_toWeyl_Q D_P_ne_zero',
+                   Phat_maxTotalDeg_eq]
   · simp only [dc2CounterexampleEnd, WeylA2Param.liftWeylA2Param_Z, Zhat,
-               support_ratCastToWeyl_eq, Zhat_Q, sup_totalDeg_toWeyl_Q D_Z_ne_zero', Zhat_maxTotalDeg_eq]
+               support_ratCastToWeyl_eq, zhatQ, sup_totalDeg_toWeyl_Q D_Z_ne_zero',
+                   Zhat_maxTotalDeg_eq]
 
 end
 
 end StructuralCertificates
 
 end DC2Minimal.PBW
+
+end
 
 end Papers.dc2_minimal_quadratic

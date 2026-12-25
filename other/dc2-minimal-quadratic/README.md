@@ -7,7 +7,7 @@
 - **Source paper:** Samuil Petkov, *Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification*, Hexagon `2612.01605v1` (2026), <https://hexagonmath.org/2612.01605v1>.
 - **Source license:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 - **Companion repository:** <https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc> (Apache-2.0).
-- **Port status:** Static-checked (`period_ci.py check-static` exit 0); Cloud Lean 4 `v4.37.0` `lake build` + `leanchecker` verification pending.
+- **Port status:** Verified on Lean 4 `v4.37.0` + `PaperLib v4.37.0` (`lake build`, `period_ci.py check-static`, `period_ci.py audit`, `leanchecker`, and `#print axioms` passing across all 22 modules with `[propext, Classical.choice, Quot.sound]` only).
 
 ## Main Results
 
@@ -21,5 +21,5 @@
 
 ## Formalization Notes
 
-- `CanonicalWeylA2.lean`, `KroneckerBridge.lean`, and `MainDisproofAndClassical.lean` were split along section boundaries so every file stays below the 1,500-line limit.
+- `CanonicalWeylA2.lean`, `KroneckerBridge.lean`, `PureQCounterexample.lean`, and `MainDisproofAndClassical.lean` were split along section/data boundaries (with 360-bit limb packing in `PureQData*.lean`) so every file stays below the 1,500-line limit and every line stays within the 100-character limit.
 - Inspect `Spec.lean` together with `Main.lean` for exact carrier definitions and hypotheses (in particular `dc2CounterexampleEnd_not_skewField_surjective` takes an extending involution on `D` as an explicit hypothesis).

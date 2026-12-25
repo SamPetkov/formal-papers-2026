@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Papers.dc2_minimal_quadratic.Bridge
@@ -55,7 +58,7 @@ theorem not_poisson_conjecture_2 (K : Type u) [Field K] [CharZero K] :
     ¬ PoissonConjecture2 K :=
   Bridge.not_pc2 K
 
-theorem linear_momentum_reduces_to_JC2 {K : Type u} [Field K] [CharZero K]
+theorem linear_momentum_reduces_to_JC2 {K : Type u} [Field K]
     (φ : WeylA2 K →ₐ[K] WeylA2 K)
     (f g aP bP cP aZ bZ cZ : MvPolynomial (Fin 2) K)
     (hX : φ WeylA2Param.X = mvXQToWeyl f)
@@ -125,5 +128,7 @@ theorem dc2CounterexampleEnd_pbw_certificates (K : Type u) [Field K] [CharZero K
   Bridge.dc2End_pbw_certificates K
 
 end DC2Minimal
+
+end
 
 end Papers.dc2_minimal_quadratic

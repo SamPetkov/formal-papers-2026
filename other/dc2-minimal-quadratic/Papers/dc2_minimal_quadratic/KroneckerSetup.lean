@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Papers.dc2_minimal_quadratic.KroneckerEngine
@@ -28,6 +31,7 @@ namespace DC2Minimal.PBW
 
 /-! ### Section 1: Global Kronecker Constants & Structurally Recursive Powers -/
 
+/-- Definition `natPowNat` in the DC₂ minimal-quadratic construction. -/
 def natPowNat (a : ℕ) : ℕ → ℕ
   | 0 => 1
   | n + 1 => a * natPowNat a n
@@ -36,68 +40,79 @@ lemma natPowNat_eq (a : ℕ) : ∀ n : ℕ, natPowNat a n = a ^ n
   | 0 => rfl
   | n + 1 => by simp only [natPowNat, natPowNat_eq a n, pow_succ']
 
-def pow2_10 : ℕ := 1024
-def pow2_100 : ℕ := natPowNat pow2_10 10
-def KRON_M : ℕ := natPowNat pow2_100 10
-def KRON_BQ : ℤ := 2 * (KRON_M : ℤ)
-def KRON_DQ : ℕ := 46
-def KRON_BX : ℤ := intPowNat KRON_BQ 47
+/-- Definition `pow2E10` in the DC₂ minimal-quadratic construction. -/
+def pow2E10 : ℕ := 1024
+/-- Definition `pow2E100` in the DC₂ minimal-quadratic construction. -/
+def pow2E100 : ℕ := natPowNat pow2E10 10
+/-- Definition `kronM` in the DC₂ minimal-quadratic construction. -/
+def kronM : ℕ := natPowNat pow2E100 10
+/-- Definition `kronBQ` in the DC₂ minimal-quadratic construction. -/
+def kronBQ : ℤ := 2 * (kronM : ℤ)
+/-- Definition `kronDQ` in the DC₂ minimal-quadratic construction. -/
+def kronDQ : ℕ := 46
+/-- Definition `kronBX` in the DC₂ minimal-quadratic construction. -/
+def kronBX : ℤ := intPowNat kronBQ 47
 
-def pow2_470 : ℕ := natPowNat pow2_100 4 * natPowNat pow2_10 7
-def pow2_477 : ℕ := 128 * pow2_470
-def pow2_480 : ℕ := 8 * pow2_477
-def pow2_480_sq : ℕ := pow2_480 * pow2_480
-def pow2_180 : ℕ := pow2_100 * natPowNat pow2_10 8
+/-- Definition `pow2E470` in the DC₂ minimal-quadratic construction. -/
+def pow2E470 : ℕ := natPowNat pow2E100 4 * natPowNat pow2E10 7
+/-- Definition `pow2E477` in the DC₂ minimal-quadratic construction. -/
+def pow2E477 : ℕ := 128 * pow2E470
+/-- Definition `pow2E480` in the DC₂ minimal-quadratic construction. -/
+def pow2E480 : ℕ := 8 * pow2E477
+/-- Definition `pow2E480Sq` in the DC₂ minimal-quadratic construction. -/
+def pow2E480Sq : ℕ := pow2E480 * pow2E480
+/-- Definition `pow2E180` in the DC₂ minimal-quadratic construction. -/
+def pow2E180 : ℕ := pow2E100 * natPowNat pow2E10 8
 
-lemma pow2_10_eq : pow2_10 = 2 ^ 10 := by decide
+lemma pow2_10_eq : pow2E10 = 2 ^ 10 := by decide
 
-lemma pow2_100_eq : pow2_100 = 2 ^ 100 := by
-  unfold pow2_100; rw [natPowNat_eq, pow2_10_eq, ← pow_mul]
+lemma pow2_100_eq : pow2E100 = 2 ^ 100 := by
+  unfold pow2E100; rw [natPowNat_eq, pow2_10_eq, ← pow_mul]
 
-lemma KRON_M_eq : KRON_M = 2 ^ 1000 := by
-  unfold KRON_M; rw [natPowNat_eq, pow2_100_eq, ← pow_mul]
+lemma KRON_M_eq : kronM = 2 ^ 1000 := by
+  unfold kronM; rw [natPowNat_eq, pow2_100_eq, ← pow_mul]
 
-lemma pow2_470_eq : pow2_470 = 2 ^ 470 := by
-  unfold pow2_470; simp only [natPowNat_eq, pow2_100_eq, pow2_10_eq, ← pow_mul, ← pow_add]
+lemma pow2_470_eq : pow2E470 = 2 ^ 470 := by
+  unfold pow2E470; simp only [natPowNat_eq, pow2_100_eq, pow2_10_eq, ← pow_mul, ← pow_add]
 
-lemma pow2_477_eq : pow2_477 = 2 ^ 477 := by
-  unfold pow2_477; rw [pow2_470_eq, show (128 : ℕ) = 2 ^ 7 by decide, ← pow_add]
+lemma pow2_477_eq : pow2E477 = 2 ^ 477 := by
+  unfold pow2E477; rw [pow2_470_eq, show (128 : ℕ) = 2 ^ 7 by decide, ← pow_add]
 
-lemma pow2_480_eq : pow2_480 = 2 ^ 480 := by
-  unfold pow2_480; rw [pow2_477_eq, show (8 : ℕ) = 2 ^ 3 by decide, ← pow_add]
+lemma pow2_480_eq : pow2E480 = 2 ^ 480 := by
+  unfold pow2E480; rw [pow2_477_eq, show (8 : ℕ) = 2 ^ 3 by decide, ← pow_add]
 
-lemma pow2_480_sq_eq : pow2_480_sq = 2 ^ 960 := by
-  unfold pow2_480_sq; rw [pow2_480_eq, ← pow_add]
+lemma pow2_480_sq_eq : pow2E480Sq = 2 ^ 960 := by
+  unfold pow2E480Sq; rw [pow2_480_eq, ← pow_add]
 
-lemma pow2_180_eq : pow2_180 = 2 ^ 180 := by
-  unfold pow2_180; simp only [natPowNat_eq, pow2_100_eq, pow2_10_eq, ← pow_mul, ← pow_add]
+lemma pow2_180_eq : pow2E180 = 2 ^ 180 := by
+  unfold pow2E180; simp only [natPowNat_eq, pow2_100_eq, pow2_10_eq, ← pow_mul, ← pow_add]
 
-lemma KRON_M_pos : 0 < KRON_M := by
+lemma KRON_M_pos : 0 < kronM := by
   rw [KRON_M_eq]; positivity
 
-lemma KRON_BX_eq : KRON_BX = (2 * (KRON_M : ℤ)) ^ (KRON_DQ + 1) := by
-  unfold KRON_BX KRON_BQ KRON_DQ
-  exact intPowNat_eq_pow (2 * (KRON_M : ℤ)) 47
+lemma KRON_BX_eq : kronBX = (2 * (kronM : ℤ)) ^ (kronDQ + 1) := by
+  unfold kronBX kronBQ kronDQ
+  exact intPowNat_eq_pow (2 * (kronM : ℤ)) 47
 
 lemma mvPoly2_eq_zero_of_kron (P : MvPolynomial (Fin 2) ℤ)
-    (hdeg : ∀ m ∈ P.support, m 1 ≤ KRON_DQ)
-    (hl1 : l1Norm P < KRON_M)
-    (heval : MvPolynomial.eval ![KRON_BX, KRON_BQ] P = 0) : P = 0 := by
-  apply mvPoly2_eq_zero_of_eval_eq_zero P KRON_DQ KRON_M KRON_M_pos hdeg
+    (hdeg : ∀ m ∈ P.support, m 1 ≤ kronDQ)
+    (hl1 : l1Norm P < kronM)
+    (heval : MvPolynomial.eval ![kronBX, kronBQ] P = 0) : P = 0 := by
+  apply mvPoly2_eq_zero_of_eval_eq_zero P kronDQ kronM KRON_M_pos hdeg
   · intro m
     exact lt_of_le_of_lt (abs_coeff_le_l1Norm P m) (by exact_mod_cast hl1)
   · rwa [← KRON_BX_eq]
 
-lemma comm_slot_bound_lt_KRON_M {x t : ℕ} (hx : x ≤ 200 * pow2_480_sq) (ht : t < pow2_480_sq) :
-    x + t < KRON_M := by
-  have hM : KRON_M = 2 ^ 40 * pow2_480_sq := by
+lemma comm_slot_bound_lt_KRON_M {x t : ℕ} (hx : x ≤ 200 * pow2E480Sq) (ht : t < pow2E480Sq) :
+    x + t < kronM := by
+  have hM : kronM = 2 ^ 40 * pow2E480Sq := by
     rw [KRON_M_eq, pow2_480_sq_eq, ← pow_add]
-  have hpos : 0 < pow2_480_sq := by rw [pow2_480_sq_eq]; positivity
+  have hpos : 0 < pow2E480Sq := by rw [pow2_480_sq_eq]; positivity
   rw [hM]
   have h201 : 201 < 2 ^ 40 := by decide
   nlinarith
 
-lemma pow2_180_mul_lt_KRON_M {k : ℕ} (hk : k < 2 ^ 10) : k * pow2_180 < KRON_M := by
+lemma pow2_180_mul_lt_KRON_M {k : ℕ} (hk : k < 2 ^ 10) : k * pow2E180 < kronM := by
   rw [pow2_180_eq, KRON_M_eq]
   have hsplit : (2 : ℕ) ^ 1000 = 2 ^ 820 * 2 ^ 180 := by rw [← pow_add]
   rw [hsplit]
@@ -127,7 +142,7 @@ lemma degQ_upolyToMv_le_sub_one : ∀ u : UPoly, ∀ m ∈ (upolyToMv u).support
           rw [this, Finset.mem_singleton] at hm₁; exact hm₁
         rw [hm1]
         have ih := degQ_upolyToMv_le_sub_one (b :: bs) m₂ hm₂
-        simp only [Finsupp.add_apply, Finsupp.single_eq_same, List.length_cons] at ih ⊢
+        simp only [add_apply, Finsupp.single_eq_same, List.length_cons] at ih ⊢
         omega
 
 lemma degQ_bpolyToMv_le_sub_one : ∀ p : BPoly, ∀ m ∈ (bpolyToMv p).support, m 1 ≤ bpolyMaxQDeg p - 1
@@ -147,7 +162,7 @@ lemma degQ_bpolyToMv_le_sub_one : ∀ p : BPoly, ∀ m ∈ (bpolyToMv p).support
           rw [this, Finset.mem_singleton] at hm₁; exact hm₁
         rw [hm1]
         have ih := degQ_bpolyToMv_le_sub_one rows m₂ hm₂
-        simp only [Finsupp.add_apply, Finsupp.single_apply, Fin.reduceEq, ↓reduceIte, zero_add]
+        simp only [add_apply, Finsupp.single_apply, Fin.reduceEq, ↓reduceIte, zero_add]
         omega
 
 lemma degQ_X0_pow_mul_le (k : ℕ) {P : MvPolynomial (Fin 2) ℤ} {D : ℕ}
@@ -166,7 +181,7 @@ lemma degQ_X0_pow_mul_le (k : ℕ) {P : MvPolynomial (Fin 2) ℤ} {D : ℕ}
           ext u; simp [MvPolynomial.mem_support_iff, MvPolynomial.coeff_X, eq_comm]
         rw [this, Finset.mem_singleton] at hm₁; exact hm₁
       rw [hm1]
-      simp only [Finsupp.add_apply, Finsupp.single_apply, Fin.reduceEq, ↓reduceIte, zero_add]
+      simp only [add_apply, Finsupp.single_apply, Fin.reduceEq, ↓reduceIte, zero_add]
       exact ih m₂ hm₂
 
 lemma l1Norm_X0_pow_mul_le (k : ℕ) (P : MvPolynomial (Fin 2) ℤ) :
@@ -191,7 +206,8 @@ lemma degQ_mvDeriv_le (i : Fin 2) {P : MvPolynomial (Fin 2) ℤ} {D : ℕ}
     by_contra hall
     push Not at hall
     have h0 : (∑ u ∈ P.support, if u i = 0 then (0 : MvPolynomial (Fin 2) ℤ)
-        else MvPolynomial.monomial (u - Finsupp.single i 1) ((u i : ℤ) * P.coeff u)).coeff m = 0 := by
+        else MvPolynomial.monomial (u - Finsupp.single i 1)
+          ((u i : ℤ) * P.coeff u)).coeff m = 0 := by
       rw [MvPolynomial.coeff_sum]
       exact Finset.sum_eq_zero fun u hu => MvPolynomial.notMem_support_iff.mp (hall u hu)
     exact MvPolynomial.mem_support_iff.mp hm h0
@@ -200,7 +216,8 @@ lemma degQ_mvDeriv_le (i : Fin 2) {P : MvPolynomial (Fin 2) ℤ} {D : ℕ}
   · simp at hmu
   · have hm_eq : m = u - Finsupp.single i 1 := by
       by_contra hne
-      rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_monomial, ite_eq_right (Ne.symm hne)] at hmu
+      rw [MvPolynomial.mem_support_iff, MvPolynomial.coeff_monomial,
+        ite_eq_right hne] at hmu
       exact hmu rfl
     rw [hm_eq, Finsupp.tsub_apply]
     exact (Nat.sub_le _ _).trans (hP u hu)
@@ -210,8 +227,9 @@ lemma degQ_mono {P : MvPolynomial (Fin 2) ℤ} {D₁ D₂ : ℕ}
     ∀ m ∈ P.support, m 1 ≤ D₂ :=
   fun m hm => (hP m hm).trans hle
 
-/-! #### Projective `tildeTau` Polynomial Shift `tauShiftBpoly` and Computable Evaluator `bpolyEvalT` -/
+/-! #### Projective `tildeTau` Polynomial Shift `tauShiftBpoly` & Evaluator `bpolyEvalT` -/
 
+/-- Definition `tauShiftUpoly` in the DC₂ minimal-quadratic construction. -/
 noncomputable def tauShiftUpoly : ℕ → UPoly → MvPolynomial (Fin 2) ℤ
   | _, [] => 0
   | 0, a :: _ => MvPolynomial.C a
@@ -219,6 +237,7 @@ noncomputable def tauShiftUpoly : ℕ → UPoly → MvPolynomial (Fin 2) ℤ
       MvPolynomial.C a * MvPolynomial.X 0 ^ (n + 1) +
         (MvPolynomial.X 0 * MvPolynomial.X 1 + MvPolynomial.C 2) * tauShiftUpoly n as
 
+/-- Definition `tauShiftBpoly` in the DC₂ minimal-quadratic construction. -/
 noncomputable def tauShiftBpoly (N : ℕ) : BPoly → MvPolynomial (Fin 2) ℤ
   | [] => 0
   | row :: rows => tauShiftUpoly N row + (-MvPolynomial.X 0) * tauShiftBpoly N rows
@@ -240,7 +259,8 @@ lemma degQ_tauShiftUpoly_le : ∀ (N : ℕ) (u : UPoly),
             MvPolynomial (Fin 2) ℤ)).support, u 1 ≤ 1 := by
           apply degQ_add_le
           · intro u hu
-            have h1x : ∀ v ∈ (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) ℤ).support, v 1 ≤ 1 := by
+            have h1x :
+                ∀ v ∈ (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) ℤ).support, v 1 ≤ 1 := by
               intro v hv
               have : (MvPolynomial.X (1 : Fin 2) : MvPolynomial (Fin 2) ℤ).support =
                   {Finsupp.single 1 1} := by
@@ -293,7 +313,8 @@ lemma l1Norm_tauShiftUpoly_le : ∀ (N : ℕ) (u : UPoly),
       calc l1Norm (MvPolynomial.C a * MvPolynomial.X 0 ^ (n + 1) +
               (MvPolynomial.X 0 * MvPolynomial.X 1 + MvPolynomial.C 2) * tauShiftUpoly n as)
           ≤ l1Norm (MvPolynomial.C a * MvPolynomial.X 0 ^ (n + 1)) +
-            l1Norm ((MvPolynomial.X 0 * MvPolynomial.X 1 + MvPolynomial.C 2) * tauShiftUpoly n as) :=
+            l1Norm ((MvPolynomial.X 0 * MvPolynomial.X 1 + MvPolynomial.C 2) *
+              tauShiftUpoly n as) :=
               l1Norm_add_le _ _
         _ ≤ a.natAbs + 3 * (3 ^ n * upolyL1 as) := Nat.add_le_add h1 h2
         _ ≤ 3 ^ (n + 1) * a.natAbs + 3 ^ (n + 1) * upolyL1 as := by
@@ -307,7 +328,8 @@ lemma l1Norm_tauShiftBpoly_le (N : ℕ) : ∀ p : BPoly,
   | [] => by simp [tauShiftBpoly, bpolyL1, l1Norm_zero]
   | row :: rows => by
       simp only [tauShiftBpoly, bpolyL1]
-      have h2 : l1Norm ((-MvPolynomial.X 0) * tauShiftBpoly N rows) ≤ l1Norm (tauShiftBpoly N rows) := by
+      have h2 :
+          l1Norm ((-MvPolynomial.X 0) * tauShiftBpoly N rows) ≤ l1Norm (tauShiftBpoly N rows) := by
         have : (-MvPolynomial.X (0 : Fin 2)) * tauShiftBpoly N rows =
             -(MvPolynomial.X 0 ^ 1 * tauShiftBpoly N rows) := by simp
         rw [this, l1Norm_neg]
@@ -316,10 +338,11 @@ lemma l1Norm_tauShiftBpoly_le (N : ℕ) : ∀ p : BPoly,
           ≤ l1Norm (tauShiftUpoly N row) + l1Norm ((-MvPolynomial.X 0) * tauShiftBpoly N rows) :=
               l1Norm_add_le _ _
         _ ≤ 3 ^ N * upolyL1 row + 3 ^ N * bpolyL1 rows :=
-              Nat.add_le_add (l1Norm_tauShiftUpoly_le N row) (h2.trans (l1Norm_tauShiftBpoly_le N rows))
+              Nat.add_le_add (l1Norm_tauShiftUpoly_le N row)
+                (h2.trans (l1Norm_tauShiftBpoly_le N rows))
         _ = 3 ^ N * (upolyL1 row + bpolyL1 rows) := (Nat.mul_add _ _ _).symm
 
-/-- Linear-time projective Horner helper returning `(eval (tauShiftUpoly (len - 1) u), Bx ^ len)`. -/
+/-- Projective Horner helper returning `(eval (tauShiftUpoly (len - 1) u), Bx ^ len)`. -/
 def upolyEvalHomogAux (Bx v : ℤ) : UPoly → ℤ × ℤ
   | [] => (0, 1)
   | a :: as =>
@@ -359,11 +382,14 @@ lemma upolyEvalHomogAux_fst (Bx Bq : ℤ) : ∀ u : UPoly,
       dsimp only
       rw [ih, hsnd]
       simp only [List.length_cons, Nat.add_sub_cancel, tauShiftUpoly, map_add, map_mul, map_pow,
-                 MvPolynomial.eval_C, MvPolynomial.eval_X, Matrix.cons_val_zero, Matrix.cons_val_one]
+                 MvPolynomial.eval_C, MvPolynomial.eval_X, Matrix.cons_val_zero,
+                 Matrix.cons_val_one]
 
+/-- Definition `upolyEvalT` in the DC₂ minimal-quadratic construction. -/
 def upolyEvalT (N : ℕ) (Bx Bq : ℤ) (u : UPoly) : ℤ :=
   intPowNat Bx (N + 1 - u.length) * (upolyEvalHomogAux Bx (Bx * Bq + 2) u).1
 
+/-- Definition `bpolyEvalT` in the DC₂ minimal-quadratic construction. -/
 def bpolyEvalT (N : ℕ) (Bx Bq : ℤ) : BPoly → ℤ
   | [] => 0
   | row :: rows => upolyEvalT N Bx Bq row + (-Bx) * bpolyEvalT N Bx Bq rows
@@ -405,7 +431,8 @@ lemma P2_mul_mvToWeyl (ħ : ℤ) (f : MvPolynomial (Fin 2) ℤ) :
           algebraMap ℤ (WeylA2Param ℤ ħ) ħ * mvToWeyl ħ (mvDeriv 0 f)) := by rw [h1]
     _ = (WeylA2Param.P * mvToWeyl ħ f) * WeylA2Param.P +
           algebraMap ℤ (WeylA2Param ℤ ħ) ħ * (WeylA2Param.P * mvToWeyl ħ (mvDeriv 0 f)) := by
-          rw [mul_add, ← mul_assoc, ← mul_assoc, ← Algebra.commutes ħ WeylA2Param.P, mul_assoc, mul_assoc]
+          rw [mul_add, ← mul_assoc, ← mul_assoc, ← Algebra.commutes ħ WeylA2Param.P,
+            mul_assoc, mul_assoc]
     _ = (mvToWeyl ħ f * WeylA2Param.P +
           algebraMap ℤ (WeylA2Param ℤ ħ) ħ * mvToWeyl ħ (mvDeriv 0 f)) * WeylA2Param.P +
         algebraMap ℤ (WeylA2Param ℤ ħ) ħ *
@@ -437,7 +464,8 @@ lemma PZ_mul_mvToWeyl (ħ : ℤ) (f : MvPolynomial (Fin 2) ℤ) :
           algebraMap ℤ (WeylA2Param ℤ ħ) ħ * mvToWeyl ħ (mvDeriv 1 f)) := by rw [hZ]
     _ = (WeylA2Param.P * mvToWeyl ħ f) * WeylA2Param.Z +
           algebraMap ℤ (WeylA2Param ℤ ħ) ħ * (WeylA2Param.P * mvToWeyl ħ (mvDeriv 1 f)) := by
-          rw [mul_add, ← mul_assoc, ← mul_assoc, ← Algebra.commutes ħ WeylA2Param.P, mul_assoc, mul_assoc]
+          rw [mul_add, ← mul_assoc, ← mul_assoc, ← Algebra.commutes ħ WeylA2Param.P,
+            mul_assoc, mul_assoc]
     _ = (mvToWeyl ħ f * WeylA2Param.P +
           algebraMap ℤ (WeylA2Param ℤ ħ) ħ * mvToWeyl ħ (mvDeriv 0 f)) * WeylA2Param.Z +
         algebraMap ℤ (WeylA2Param ℤ ħ) ħ *
@@ -462,7 +490,8 @@ lemma Z2_mul_mvToWeyl (ħ : ℤ) (f : MvPolynomial (Fin 2) ℤ) :
           algebraMap ℤ (WeylA2Param ℤ ħ) ħ * mvToWeyl ħ (mvDeriv 1 f)) := by rw [h1]
     _ = (WeylA2Param.Z * mvToWeyl ħ f) * WeylA2Param.Z +
           algebraMap ℤ (WeylA2Param ℤ ħ) ħ * (WeylA2Param.Z * mvToWeyl ħ (mvDeriv 1 f)) := by
-          rw [mul_add, ← mul_assoc, ← mul_assoc, ← Algebra.commutes ħ WeylA2Param.Z, mul_assoc, mul_assoc]
+          rw [mul_add, ← mul_assoc, ← mul_assoc, ← Algebra.commutes ħ WeylA2Param.Z,
+            mul_assoc, mul_assoc]
     _ = (mvToWeyl ħ f * WeylA2Param.Z +
           algebraMap ℤ (WeylA2Param ℤ ħ) ħ * mvToWeyl ħ (mvDeriv 1 f)) * WeylA2Param.Z +
         algebraMap ℤ (WeylA2Param ℤ ħ) ħ *
@@ -481,13 +510,21 @@ lemma Z2_mul_mvToWeyl (ħ : ℤ) (f : MvPolynomial (Fin 2) ℤ) :
 
 /-- Symbolic quadratic-momentum differential operator over `ℤ[x, q]`. -/
 structure MvQuadOp where
+  /-- Definition `a20` in the DC₂ minimal-quadratic construction. -/
   a20 : MvPolynomial (Fin 2) ℤ
+  /-- Definition `a11` in the DC₂ minimal-quadratic construction. -/
   a11 : MvPolynomial (Fin 2) ℤ
+  /-- Definition `a02` in the DC₂ minimal-quadratic construction. -/
   a02 : MvPolynomial (Fin 2) ℤ
+  /-- Definition `a10` in the DC₂ minimal-quadratic construction. -/
   a10 : MvPolynomial (Fin 2) ℤ
+  /-- Definition `a01` in the DC₂ minimal-quadratic construction. -/
   a01 : MvPolynomial (Fin 2) ℤ
+  /-- Definition `a00` in the DC₂ minimal-quadratic construction. -/
   a00 : MvPolynomial (Fin 2) ℤ
 
 end DC2Minimal.PBW
+
+end
 
 end Papers.dc2_minimal_quadratic

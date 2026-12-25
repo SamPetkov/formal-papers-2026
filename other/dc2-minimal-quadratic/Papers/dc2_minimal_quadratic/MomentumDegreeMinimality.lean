@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Papers.dc2_minimal_quadratic.ClassicalLimitPC2JC4
@@ -26,7 +29,8 @@ namespace Papers.dc2_minimal_quadratic
 
 namespace DC2Minimal.PBW
 
-/-! ### Section 4: Sharp Minimal Nonlinear Momentum-Degree Contrast (`deg_{p,z} ≤ 1` vs `(2,2,2,2)`) -/
+/-! ### Section 4: Sharp Minimal Nonlinear Momentum-Degree Contrast (`deg_{p,z} ≤ 1` vs
+`(2,2,2,2)`) -/
 
 section MomentumDegreeMinimality
 
@@ -43,7 +47,8 @@ def slotPolyXQ {K : Type*} [CommRing K] (c d : ℕ) (A : WeylA2 K) : MvPolynomia
       MvPolynomial.monomial (Finsupp.single 0 m.ax + Finsupp.single 1 m.bq) r
     else 0
 
-/-- Formal partial derivative on `MvPolynomial (Fin 2) K` (`0 = x`, `1 = q`) over any `CommRing K`. -/
+/-- Formal partial derivative on `MvPolynomial (Fin 2) K` (`0 = x`, `1 = q`) over any `CommRing K`.
+-/
 def mvDeriv2 {K : Type*} [CommRing K] (i : Fin 2) (P : MvPolynomial (Fin 2) K) :
     MvPolynomial (Fin 2) K :=
   P.coeff.sum fun m c =>
@@ -92,38 +97,40 @@ lemma mvDeriv2_mul {K : Type*} [CommRing K] (i : Fin 2) (P Q : MvPolynomial (Fin
   have hmon : ∀ (m₁ m₂ : Fin 2 →₀ ℕ) (c₁ c₂ : K),
       mvDeriv2 i (MvPolynomial.monomial m₁ c₁ * MvPolynomial.monomial m₂ c₂) =
       mvDeriv2 i (MvPolynomial.monomial m₁ c₁) * MvPolynomial.monomial m₂ c₂ +
-      MvPolynomial.monomial m₁ c₁ * mvDeriv2 i (MvPolynomial.monomial m₂ c₂) := fun m₁ m₂ c₁ c₂ => by
+      MvPolynomial.monomial m₁ c₁ * mvDeriv2 i (MvPolynomial.monomial m₂ c₂) :=
+          fun m₁ m₂ c₁ c₂ => by
     rw [MvPolynomial.monomial_mul_monomial, mvDeriv2_monomial, mvDeriv2_monomial, mvDeriv2_monomial]
     by_cases h1 : m₁ i = 0 <;> by_cases h2 : m₂ i = 0
     · simp [h1, h2]
     · have hsub : m₁ + m₂ - Finsupp.single i 1 = m₁ + (m₂ - Finsupp.single i 1) := by
         ext k; by_cases hk : k = i
-        · subst hk; simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_eq_same, h1]; omega
-        · simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_apply,
-                     ite_eq_right (Ne.symm hk), tsub_zero]
+        · subst hk; simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_eq_same, h1]; omega
+        · simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_apply,
+                     ite_eq_right hk, tsub_zero]
       simp only [h1, h2, ↓reduceIte, zero_mul, zero_add, MvPolynomial.monomial_mul_monomial,
-                 Finsupp.add_apply, hsub]
+                 add_apply, hsub]
       congr 1; ring
     · have hsub : m₁ + m₂ - Finsupp.single i 1 = (m₁ - Finsupp.single i 1) + m₂ := by
         ext k; by_cases hk : k = i
-        · subst hk; simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_eq_same, h2]; omega
-        · simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_apply,
-                     ite_eq_right (Ne.symm hk), tsub_zero]
+        · subst hk; simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_eq_same, h2]; omega
+        · simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_apply,
+                     ite_eq_right hk, tsub_zero]
       simp only [h1, h2, ↓reduceIte, mul_zero, add_zero, MvPolynomial.monomial_mul_monomial,
-                 Finsupp.add_apply, hsub]
+                 add_apply, hsub]
       congr 1; ring
     · have h12 : m₁ i + m₂ i ≠ 0 := by omega
       have hsub1 : m₁ + m₂ - Finsupp.single i 1 = (m₁ - Finsupp.single i 1) + m₂ := by
         ext k; by_cases hk : k = i
-        · subst hk; simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_eq_same]; omega
-        · simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_apply,
-                     ite_eq_right (Ne.symm hk), tsub_zero]
+        · subst hk; simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_eq_same]; omega
+        · simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_apply,
+                     ite_eq_right hk, tsub_zero]
       have hsub2 : m₁ + m₂ - Finsupp.single i 1 = m₁ + (m₂ - Finsupp.single i 1) := by
         ext k; by_cases hk : k = i
-        · subst hk; simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_eq_same]; omega
-        · simp only [Finsupp.tsub_apply, Finsupp.add_apply, Finsupp.single_apply,
-                     ite_eq_right (Ne.symm hk), tsub_zero]
-      simp only [Finsupp.add_apply, h1, h2, h12, ↓reduceIte, MvPolynomial.monomial_mul_monomial, ← hsub1, ← hsub2,
+        · subst hk; simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_eq_same]; omega
+        · simp only [Finsupp.tsub_apply, add_apply, Finsupp.single_apply,
+                     ite_eq_right hk, tsub_zero]
+      simp only [add_apply, h1, h2, h12, ↓reduceIte, MvPolynomial.monomial_mul_monomial, ← hsub1,
+          ← hsub2,
                  ← map_add, Nat.cast_add]
       congr 1; ring
   rw [MvPolynomial.as_sum P, MvPolynomial.as_sum Q]
@@ -159,7 +166,8 @@ def mvXQToWeyl {K : Type*} [CommRing K] : MvPolynomial (Fin 2) K →+* WeylA2 K 
       simp [WeylA2InvXParam.smul_single]
     have hsum : ∀ {ι : Type} (s : Finset ι) (f : ι → MvPolynomial (Fin 2) K),
         (∑ i ∈ s, f i).coeff.sum (fun m c => WeylA2Param.single (ħ := (1 : K)) ⟨m 0, m 1, 0, 0⟩ c) =
-        ∑ i ∈ s, (f i).coeff.sum (fun m c => WeylA2Param.single (ħ := (1 : K)) ⟨m 0, m 1, 0, 0⟩ c) := by
+        ∑ i ∈ s, (f i).coeff.sum (fun m c => WeylA2Param.single (ħ :=
+            (1 : K)) ⟨m 0, m 1, 0, 0⟩ c) := by
       intro ι s f; classical
       induction s using Finset.induction_on with
       | empty => simp [AddMonoidAlgebra.coeff_zero]
@@ -178,7 +186,8 @@ def mvXQToWeyl {K : Type*} [CommRing K] : MvPolynomial (Fin 2) K →+* WeylA2 K 
 private lemma mvXQToWeyl_C {K : Type*} [CommRing K] (c : K) :
     mvXQToWeyl (MvPolynomial.C c) = algebraMap K (WeylA2 K) c := by
   have : (MvPolynomial.C c : MvPolynomial (Fin 2) K) = MvPolynomial.monomial 0 c := rfl
-  change (MvPolynomial.monomial 0 c).coeff.sum (fun m r => WeylA2Param.single ⟨m 0, m 1, 0, 0⟩ r) = _
+  change (MvPolynomial.monomial 0 c).coeff.sum (fun m r => WeylA2Param.single ⟨m 0, m 1, 0,
+      0⟩ r) = _
   rw [MvPolynomial.sum_monomial_eq (by simp)]; rfl
 
 private lemma mvXQToWeyl_X0 {K : Type*} [CommRing K] :
@@ -211,7 +220,8 @@ private lemma P_mul_mvXQToWeyl {K : Type*} [CommRing K] (f : MvPolynomial (Fin 2
   | mul_X p i ihp =>
     have hi : i = 0 ∨ i = 1 := by fin_cases i <;> simp
     rcases hi with rfl | rfl
-    · have hPX : (WeylA2Param.P : WeylA2 K) * WeylA2Param.X = WeylA2Param.X * WeylA2Param.P + 1 := by
+    · have hPX : (WeylA2Param.P : WeylA2 K) * WeylA2Param.X =
+        WeylA2Param.X * WeylA2Param.P + 1 := by
         simpa using sub_eq_iff_eq_add'.mp (WeylA2Param.bracket_P_X (R := K) (ħ := (1 : K)))
       rw [map_mul, ← mul_assoc, ihp, add_mul, mul_assoc, mvXQToWeyl_X0, hPX, mul_add, mul_one,
           mvDeriv2_mul, mvDeriv2_X, ite_eq_left rfl, mul_one, map_add, map_mul, mvXQToWeyl_X0,
@@ -236,7 +246,8 @@ private lemma Z_mul_mvXQToWeyl {K : Type*} [CommRing K] (f : MvPolynomial (Fin 2
     · rw [map_mul, ← mul_assoc, ihp, add_mul, mul_assoc, mvXQToWeyl_X0, WeylA2Param.comm_Z_X,
           mvDeriv2_mul, mvDeriv2_X, ite_eq_right (by decide : (1 : Fin 2) ≠ 0), mul_zero, add_zero,
           map_mul, mvXQToWeyl_X0, ← mul_assoc]
-    · have hZQ : (WeylA2Param.Z : WeylA2 K) * WeylA2Param.Q = WeylA2Param.Q * WeylA2Param.Z + 1 := by
+    · have hZQ : (WeylA2Param.Z : WeylA2 K) * WeylA2Param.Q =
+        WeylA2Param.Q * WeylA2Param.Z + 1 := by
         simpa using sub_eq_iff_eq_add'.mp (WeylA2Param.bracket_Z_Q (R := K) (ħ := (1 : K)))
       rw [map_mul, ← mul_assoc, ihp, add_mul, mul_assoc, mvXQToWeyl_X1, hZQ, mul_add, mul_one,
           mvDeriv2_mul, mvDeriv2_X, ite_eq_left rfl, mul_one, map_add, map_mul, mvXQToWeyl_X1,
@@ -268,23 +279,27 @@ private lemma eq_affine_of_momDegLe_1 {K : Type*} [CommRing K] (A : WeylA2 K)
         mvXQToWeyl (slotPolyXQ 0 1 A) * WeylA2Param.Z +
         mvXQToWeyl (slotPolyXQ 0 0 A) := by
   have hsingleP : ∀ (a b : ℕ) (r : K),
-      mvXQToWeyl (MvPolynomial.monomial (Finsupp.single 0 a + Finsupp.single 1 b) r) * WeylA2Param.P =
+      mvXQToWeyl (MvPolynomial.monomial (Finsupp.single 0 a +
+          Finsupp.single 1 b) r) * WeylA2Param.P =
       WeylA2Param.single ⟨a, b, 1, 0⟩ r := fun a b r => by
     change (MvPolynomial.monomial (Finsupp.single 0 a + Finsupp.single 1 b) r).coeff.sum _ * _ = _
     rw [MvPolynomial.sum_monomial_eq (by simp)]
     apply WeylA2Param.embedInvX_injective
-    rw [map_mul, WeylA2Param.embedInvX_single, WeylA2Param.embedInvX_P, WeylA2Param.embedInvX_single,
+    rw [map_mul, WeylA2Param.embedInvX_single, WeylA2Param.embedInvX_P,
+        WeylA2Param.embedInvX_single,
         WeylA2InvXParam.P, WeylA2InvXParam.single_mul_single]
     unfold WeylA2InvXParam.mulMonom
     simp [PolyMonom4.toMonom4, WeylA2InvXParam.pbwCoeff, Monom4.shift, fallingFact,
           WeylA2InvXParam.smul_single]
   have hsingleZ : ∀ (a b : ℕ) (r : K),
-      mvXQToWeyl (MvPolynomial.monomial (Finsupp.single 0 a + Finsupp.single 1 b) r) * WeylA2Param.Z =
+      mvXQToWeyl (MvPolynomial.monomial (Finsupp.single 0 a +
+          Finsupp.single 1 b) r) * WeylA2Param.Z =
       WeylA2Param.single ⟨a, b, 0, 1⟩ r := fun a b r => by
     change (MvPolynomial.monomial (Finsupp.single 0 a + Finsupp.single 1 b) r).coeff.sum _ * _ = _
     rw [MvPolynomial.sum_monomial_eq (by simp)]
     apply WeylA2Param.embedInvX_injective
-    rw [map_mul, WeylA2Param.embedInvX_single, WeylA2Param.embedInvX_Z, WeylA2Param.embedInvX_single,
+    rw [map_mul, WeylA2Param.embedInvX_single, WeylA2Param.embedInvX_Z,
+        WeylA2Param.embedInvX_single,
         WeylA2InvXParam.Z, WeylA2InvXParam.single_mul_single]
     unfold WeylA2InvXParam.mulMonom
     simp [PolyMonom4.toMonom4, WeylA2InvXParam.pbwCoeff, Monom4.shift, fallingFact,
@@ -321,7 +336,8 @@ private lemma mvXQToWeyl_injective {K : Type*} [CommRing K] :
     have hsingle : ∀ v ∈ P.support,
         (mvXQToWeyl (MvPolynomial.monomial v (P.coeff v))).coeff ⟨u 0, u 1, 0, 0⟩ =
         if (⟨v 0, v 1, 0, 0⟩ : PolyMonom4) = ⟨u 0, u 1, 0, 0⟩ then P.coeff v else 0 := fun v _ => by
-      change ((MvPolynomial.monomial v (P.coeff v)).coeff.sum fun w r => WeylA2Param.single ⟨w 0, w 1, 0, 0⟩ r).coeff _ = _
+      change ((MvPolynomial.monomial v (P.coeff v)).coeff.sum fun w r => WeylA2Param.single ⟨w 0,
+          w 1, 0, 0⟩ r).coeff _ = _
       rw [MvPolynomial.sum_monomial_eq (by simp), WeylA2Param.coeff_single]
     rw [Finset.sum_congr rfl hsingle]
     by_cases hu : u ∈ P.support
@@ -348,13 +364,16 @@ private lemma bracket_affine_base {K : Type*} [CommRing K]
     mvXQToWeyl (a * mvDeriv2 0 f + b * mvDeriv2 1 f) := by
   have hP := P_mul_mvXQToWeyl f
   have hZ := Z_mul_mvXQToWeyl f
-  have hcomm : ∀ u v : MvPolynomial (Fin 2) K, mvXQToWeyl u * mvXQToWeyl v = mvXQToWeyl v * mvXQToWeyl u :=
+  have hcomm : ∀ u v : MvPolynomial (Fin 2) K, mvXQToWeyl u * mvXQToWeyl v =
+      mvXQToWeyl v * mvXQToWeyl u :=
     fun u v => by rw [← map_mul, ← map_mul, mul_comm]
   calc (mvXQToWeyl a * WeylA2Param.P + mvXQToWeyl b * WeylA2Param.Z + mvXQToWeyl c) * mvXQToWeyl f -
         mvXQToWeyl f * (mvXQToWeyl a * WeylA2Param.P + mvXQToWeyl b * WeylA2Param.Z + mvXQToWeyl c)
-      = (mvXQToWeyl a * (WeylA2Param.P * mvXQToWeyl f) + mvXQToWeyl b * (WeylA2Param.Z * mvXQToWeyl f) +
+      = (mvXQToWeyl a * (WeylA2Param.P * mvXQToWeyl f) +
+          mvXQToWeyl b * (WeylA2Param.Z * mvXQToWeyl f) +
           mvXQToWeyl c * mvXQToWeyl f) -
-        ((mvXQToWeyl f * mvXQToWeyl a) * WeylA2Param.P + (mvXQToWeyl f * mvXQToWeyl b) * WeylA2Param.Z +
+        ((mvXQToWeyl f * mvXQToWeyl a) * WeylA2Param.P +
+            (mvXQToWeyl f * mvXQToWeyl b) * WeylA2Param.Z +
           mvXQToWeyl f * mvXQToWeyl c) := by simp only [add_mul, mul_add, mul_assoc]
     _ = mvXQToWeyl a * mvXQToWeyl (mvDeriv2 0 f) + mvXQToWeyl b * mvXQToWeyl (mvDeriv2 1 f) := by
         rw [hP, hZ, hcomm f a, hcomm f b, hcomm f c]
@@ -370,10 +389,11 @@ private lemma bracket_affine_base {K : Type*} [CommRing K]
 /-- **Momentum-Degree Minimality Theorem (`deg_{p,z} ≤ 1` Reduces to `JC₂(K)`):**
     If `φ : WeylA2 K →ₐ[K] WeylA2 K` has `deg_{p,z}(φ X) = deg_{p,z}(φ Q) = 0` and
     `deg_{p,z}(φ P), deg_{p,z}(φ Z) ≤ 1`, then its base coordinate map `(f, g) ∈ K[x, q]²`
-    is a 2D Keller map: its Jacobian determinant `∂_x f ∂_q g - ∂_q f ∂_x g` is a **unit** in `K[x, q]`!
+    is a 2D Keller map: its Jacobian determinant `∂_x f ∂_q g -
+        ∂_q f ∂_x g` is a **unit** in `K[x, q]`!
     Hence no `(0, 0, 1, 1)` counterexample can exist without first disproving `JC₂(K)` — whereas our
     `dc2CounterexampleEnd K` attains the sharp minimal nonlinear momentum degree `(2, 2, 2, 2)`. -/
-theorem linear_momentum_reduces_to_JC2 {K : Type*} [Field K] [CharZero K]
+theorem linear_momentum_reduces_to_JC2 {K : Type*} [Field K]
     (φ : WeylA2 K →ₐ[K] WeylA2 K)
     (hX : momDegLe 0 (φ WeylA2Param.X))
     (hQ : momDegLe 0 (φ WeylA2Param.Q))
@@ -393,9 +413,11 @@ theorem linear_momentum_reduces_to_JC2 {K : Type*} [Field K] [CharZero K]
   set cZ := slotPolyXQ 0 0 (φ WeylA2Param.Z)
   have hfX : φ WeylA2Param.X = mvXQToWeyl f := slotPolyXQ_eq_self_of_momDegLe_0 _ hX
   have hgQ : φ WeylA2Param.Q = mvXQToWeyl g := slotPolyXQ_eq_self_of_momDegLe_0 _ hQ
-  have hPeq : φ WeylA2Param.P = mvXQToWeyl aP * WeylA2Param.P + mvXQToWeyl bP * WeylA2Param.Z + mvXQToWeyl cP :=
+  have hPeq : φ WeylA2Param.P =
+      mvXQToWeyl aP * WeylA2Param.P + mvXQToWeyl bP * WeylA2Param.Z + mvXQToWeyl cP :=
     eq_affine_of_momDegLe_1 _ hP
-  have hZeq : φ WeylA2Param.Z = mvXQToWeyl aZ * WeylA2Param.P + mvXQToWeyl bZ * WeylA2Param.Z + mvXQToWeyl cZ :=
+  have hZeq : φ WeylA2Param.Z =
+      mvXQToWeyl aZ * WeylA2Param.P + mvXQToWeyl bZ * WeylA2Param.Z + mvXQToWeyl cZ :=
     eq_affine_of_momDegLe_1 _ hZ
   have hPX : aP * mvDeriv2 0 f + bP * mvDeriv2 1 f = 1 := by
     apply mvXQToWeyl_injective
@@ -424,5 +446,7 @@ end
 end MomentumDegreeMinimality
 
 end DC2Minimal.PBW
+
+end
 
 end Papers.dc2_minimal_quadratic

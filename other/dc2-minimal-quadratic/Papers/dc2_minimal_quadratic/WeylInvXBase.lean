@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Mathlib.Algebra.Algebra.Subalgebra.Basic
@@ -38,7 +41,8 @@ public import Mathlib.Tactic.Ring
 /-!
 # Localized Second Weyl Algebra Base (`WeylA2InvXParam`)
 
-Sections 1-2a of `CanonicalWeylA2`: falling factorials, Chu-Vandermonde, additive and multiplicative PBW structure of `A_2(R; hbar)[x^{-1}]`.
+Sections 1-2a of `CanonicalWeylA2`: falling factorials, Chu-Vandermonde, and additive and
+multiplicative PBW structure of `A_2(R; hbar)[x^{-1}]`.
 -/
 
 namespace Papers.dc2_minimal_quadratic
@@ -160,16 +164,22 @@ theorem fallingFact_chu_vandermonde (a b : ℤ) :
 /-- PBW basis monomial `x^a q^b p^c z^d` in `A₂(R; ħ)[x⁻¹]` (`a ∈ ℤ`, `b, c, d ∈ ℕ`). -/
 @[ext]
 structure Monom4 where
+  /-- Definition `ax` in the DC₂ minimal-quadratic construction. -/
   ax : ℤ
+  /-- Definition `bq` in the DC₂ minimal-quadratic construction. -/
   bq : ℕ
+  /-- Definition `cp` in the DC₂ minimal-quadratic construction. -/
   cp : ℕ
+  /-- Definition `dz` in the DC₂ minimal-quadratic construction. -/
   dz : ℕ
   deriving DecidableEq, Repr
 
 namespace Monom4
 
+/-- Definition `one` in the DC₂ minimal-quadratic construction. -/
 def one : Monom4 := ⟨0, 0, 0, 0⟩
 
+/-- Definition `shift` in the DC₂ minimal-quadratic construction. -/
 def shift (m₁ m₂ : Monom4) (k l : ℕ) : Monom4 :=
   { ax := m₁.ax + m₂.ax - (k : ℤ)
     bq := m₁.bq + (m₂.bq - l)
@@ -178,8 +188,10 @@ def shift (m₁ m₂ : Monom4) (k l : ℕ) : Monom4 :=
 
 end Monom4
 
-/-- Parameterized single-variable Ore localization `A₂(R; ħ)[x⁻¹]` with `[P, X] = ħ`, `[Z, Q] = ħ`. -/
+/-- Parameterized single-variable Ore localization `A₂(R; ħ)[x⁻¹]` with `[P, X] = ħ`,
+`[Z, Q] = ħ`. -/
 structure WeylA2InvXParam (R : Type*) [CommRing R] (ħ : R) where
+  /-- Definition `toFinsupp` in the DC₂ minimal-quadratic construction. -/
   toFinsupp : Monom4 →₀ R
 
 namespace WeylA2InvXParam
@@ -194,8 +206,10 @@ variable {R : Type*} [CommRing R] {ħ : R}
 theorem ext {A B : WeylA2InvXParam R ħ} (h : ∀ m, A.toFinsupp m = B.toFinsupp m) : A = B := by
   cases A; cases B; congr 1; ext m; exact h m
 
+/-- Definition `coeff` in the DC₂ minimal-quadratic construction. -/
 def coeff (A : WeylA2InvXParam R ħ) (m : Monom4) : R := A.toFinsupp m
 
+/-- Definition `single` in the DC₂ minimal-quadratic construction. -/
 def single (m : Monom4) (r : R) : WeylA2InvXParam R ħ := ⟨Finsupp.single m r⟩
 
 @[simp] lemma toFinsupp_single (m : Monom4) (r : R) :
@@ -203,9 +217,9 @@ def single (m : Monom4) (r : R) : WeylA2InvXParam R ħ := ⟨Finsupp.single m r�
 
 @[simp] lemma coeff_single (m m' : Monom4) (r : R) :
     (single (ħ := ħ) m r).coeff m' = if m = m' then r else 0 := by
-  unfold coeff single; exact Finsupp.single_apply
+  unfold coeff single; simp [Finsupp.single_apply, eq_comm]
 
-@[simp] lemma coeff_single_self (m : Monom4) (r : R) :
+lemma coeff_single_self (m : Monom4) (r : R) :
     (single (ħ := ħ) m r).coeff m = r := by
   simp [coeff_single]
 
@@ -270,7 +284,7 @@ instance : Module R (WeylA2InvXParam R ħ) where
   unfold coeff; simp
 @[simp] lemma coeff_sum {ι : Type*} (s : Finset ι) (f : ι → WeylA2InvXParam R ħ) (m : Monom4) :
     (∑ i ∈ s, f i).coeff m = ∑ i ∈ s, (f i).coeff m := by
-  unfold coeff; rw [toFinsupp_sum, Finsupp.finsetSum_apply]
+  unfold coeff; rw [toFinsupp_sum, sum_apply]
 
 @[simp] lemma single_zero (m : Monom4) : single (ħ := ħ) m (0 : R) = 0 := by
   ext m'; simp [single]
@@ -287,9 +301,9 @@ lemma eq_sum_single (A : WeylA2InvXParam R ħ) :
     A = A.toFinsupp.sum fun m r => single m r := by
   ext m
   unfold Finsupp.sum
-  rw [toFinsupp_sum, Finsupp.finsetSum_apply]
+  rw [toFinsupp_sum, sum_apply]
   change A.toFinsupp m = ∑ x ∈ A.toFinsupp.support, (Finsupp.single x (A.toFinsupp x)) m
-  rw [← Finsupp.finsetSum_apply]
+  rw [← sum_apply]
   exact congrArg (fun f => f m) (Finsupp.sum_single A.toFinsupp).symm
 
 end Additive
@@ -319,6 +333,7 @@ def weylMul (A B : WeylA2InvXParam R ħ) : WeylA2InvXParam R ħ :=
     B.toFinsupp.sum fun m₂ r₂ =>
       (r₁ * r₂) • mulMonom ħ m₁ m₂
 
+/-- Definition `weylOne` in the DC₂ minimal-quadratic construction. -/
 def weylOne (ħ : R) : WeylA2InvXParam R ħ := single Monom4.one 1
 
 lemma weylMul_single_single (m₁ m₂ : Monom4) (r₁ r₂ : R) :
@@ -481,14 +496,17 @@ lemma mapBaseInvX_weylMul {S : Type*} [CommRing S] {ħ₁ : R} {ħ₂ : S} (f : 
   rw [weylMul_single_single, mapBaseInvX_smul, mapBaseInvX_mulMonom f hf,
       mapBaseInvX_single, mapBaseInvX_single, weylMul_single_single, map_mul]
 
-/-! #### Faithful Differential-Operator Representation for Universal `WeylA2InvXParam (Polynomial ℤ) X` -/
+/-! #### Faithful Differential-Operator Representation for `WeylA2InvXParam (Polynomial ℤ) X` -/
 
+/-- Definition `TestMod` in the DC₂ minimal-quadratic construction. -/
 abbrev TestMod := (ℤ × ℤ) →₀ Polynomial ℤ
 
+/-- Definition `actMonom` in the DC₂ minimal-quadratic construction. -/
 def actMonom (m : Monom4) (t : ℤ × ℤ) : TestMod :=
   Finsupp.single (t.1 + m.ax - (m.cp : ℤ), t.2 + (m.bq : ℤ) - (m.dz : ℤ))
     (Polynomial.C (fallingFact t.1 m.cp * fallingFact t.2 m.dz) * Polynomial.X ^ (m.cp + m.dz))
 
+/-- Definition `act` in the DC₂ minimal-quadratic construction. -/
 def act (A : WeylA2InvXParam (Polynomial ℤ) Polynomial.X) (v : TestMod) : TestMod :=
   A.toFinsupp.sum fun m r => v.sum fun t s => (r * s) • actMonom m t
 
@@ -637,8 +655,8 @@ lemma act_mulMonom_single (m₁ m₂ : Monom4) (t : ℤ × ℤ) :
           Polynomial.X ^ (m₁.cp + m₂.cp + m₁.dz + m₂.dz)) := by
     apply Finsupp.ext
     intro u
-    rw [Finsupp.finsetSum_apply]
-    simp_rw [Finsupp.finsetSum_apply]
+    rw [sum_apply]
+    simp_rw [sum_apply]
     have hcongr :
         ∑ k ∈ Finset.range (m₁.cp + 1), ∑ l ∈ Finset.range (m₁.dz + 1),
           ((((pbwCoeff m₁ m₂ k l : ℤ) : Polynomial ℤ) * Polynomial.X ^ (k + l)) •
@@ -759,7 +777,7 @@ lemma act_mul (A B : WeylA2InvXParam (Polynomial ℤ) Polynomial.X) (v : TestMod
   have hv_eq : v = ∑ t ∈ v.support, (v t) • Finsupp.single t (1 : Polynomial ℤ) := by
     apply Finsupp.ext
     intro u
-    rw [Finsupp.finsetSum_apply]
+    rw [sum_apply]
     by_cases hu : u ∈ v.support
     · rw [Finset.sum_eq_single u]
       · simp
@@ -801,7 +819,7 @@ theorem act_faithful (A : WeylA2InvXParam (Polynomial ℤ) Polynomial.X)
         change (∑ m' ∈ A.toFinsupp.support,
           (Finsupp.single t₀ (1 : Polynomial ℤ)).sum
             fun t s => (A.toFinsupp m' * s) • actMonom m' t) u₀ = 0 at h0
-        rwa [Finsupp.finsetSum_apply] at h0
+        rwa [sum_apply] at h0
       have hterm_zero : ∀ m' ∈ A.toFinsupp.support, m' ≠ m →
           ((Finsupp.single t₀ (1 : Polynomial ℤ)).sum
             fun t s => (A.toFinsupp m' * s) • actMonom m' t) u₀ = 0 := by
@@ -838,7 +856,8 @@ theorem act_faithful (A : WeylA2InvXParam (Polynomial ℤ) Polynomial.X)
           dsimp only [u₀]; refine Prod.ext ?_ ?_ <;> (simp only; omega)
         rw [hcoord, Finsupp.single_eq_same] at heval
         simp only [smul_eq_mul] at heval
-        have hnz1 : Polynomial.C (fallingFact (m.cp : ℤ) m.cp * fallingFact (m.dz : ℤ) m.dz) ≠ 0 := by
+        have hnz1 :
+            Polynomial.C (fallingFact (m.cp : ℤ) m.cp * fallingFact (m.dz : ℤ) m.dz) ≠ 0 := by
           rw [Polynomial.C_ne_zero]
           exact mul_ne_zero (fallingFact_nat_self_ne_zero m.cp) (fallingFact_nat_self_ne_zero m.dz)
         have hnz2 : (Polynomial.X : Polynomial ℤ) ^ (m.cp + m.dz) ≠ 0 :=
@@ -957,5 +976,7 @@ end
 end WeylA2InvXParam
 
 end DC2Minimal.PBW
+
+end
 
 end Papers.dc2_minimal_quadratic

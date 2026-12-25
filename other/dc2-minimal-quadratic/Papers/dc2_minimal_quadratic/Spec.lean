@@ -7,9 +7,12 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification",
+Samuil Petkov, "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier
+Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel
+Verification",
 Hexagon 2612.01605v1 (2026), https://hexagonmath.org/2612.01605v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
+Adapted from:
+https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc
 -/
 
 public import Mathlib.Algebra.FreeAlgebra
@@ -262,9 +265,13 @@ noncomputable def evalFormalAtOne (K : Type u) [CommRing K] :
 /-- Nonnegative PBW monomial exponent `(a, b, c, d) ∈ ℕ⁴` representing `x^a q^b p^c z^d`. -/
 @[ext]
 structure PolyMonom4 where
+  /-- Definition `ax` in the DC₂ minimal-quadratic construction. -/
   ax : ℕ
+  /-- Definition `bq` in the DC₂ minimal-quadratic construction. -/
   bq : ℕ
+  /-- Definition `cp` in the DC₂ minimal-quadratic construction. -/
   cp : ℕ
+  /-- Definition `dz` in the DC₂ minimal-quadratic construction. -/
   dz : ℕ
   deriving DecidableEq
 
@@ -282,7 +289,7 @@ noncomputable def pbwEval {K : Type u} [CommRing K] (c : PolyMonom4 →₀ K) : 
 
 /-- Canonical statement of the two-dimensional Dixmier Conjecture `DC₂(K)`:
     every `K`-algebra endomorphism of `A₂(K)` is surjective (equivalently, an automorphism). -/
-def DixmierConjecture2 (K : Type u) [Field K] [CharZero K] : Prop :=
+def DixmierConjecture2 (K : Type u) [Field K] : Prop :=
   ∀ φ : WeylA2 K →ₐ[K] WeylA2 K, Function.Surjective φ
 
 /-- Formal partial derivative on `MvPolynomial (Fin 4) R` (`0 = x`, `1 = q`, `2 = p`, `3 = z`). -/
@@ -305,13 +312,13 @@ noncomputable def poissonBracket {R : Type u} [CommRing R]
   (mvDeriv4 3 F * mvDeriv4 1 G - mvDeriv4 1 F * mvDeriv4 3 G)
 
 /-- Canonical statement of the four-variable Jacobian Conjecture `JC₄(K)`. -/
-def JacobianConjecture4 (K : Type u) [Field K] [CharZero K] : Prop :=
+def JacobianConjecture4 (K : Type u) [Field K] : Prop :=
   ∀ F : Fin 4 → MvPolynomial (Fin 4) K, (jacMatrix F).det = 1 →
     ∃ G : Fin 4 → MvPolynomial (Fin 4) K,
       ∀ i : Fin 4, MvPolynomial.aeval F (G i) = MvPolynomial.X i
 
 /-- Canonical statement of the rank-two Poisson Conjecture `PC₂(K)`. -/
-def PoissonConjecture2 (K : Type u) [Field K] [CharZero K] : Prop :=
+def PoissonConjecture2 (K : Type u) [Field K] : Prop :=
   ∀ F : Fin 4 → MvPolynomial (Fin 4) K,
     (poissonBracket (F 2) (F 0) = 1 ∧ poissonBracket (F 3) (F 1) = 1 ∧
      poissonBracket (F 0) (F 1) = 0 ∧ poissonBracket (F 2) (F 3) = 0 ∧
@@ -333,5 +340,7 @@ noncomputable def mvXQToWeyl {K : Type u} [CommRing K]
     algebraMap K (WeylA2 K) (P.coeff m) * WeylA2Param.X ^ (m 0) * WeylA2Param.Q ^ (m 1)
 
 end DC2Minimal
+
+end
 
 end Papers.dc2_minimal_quadratic
