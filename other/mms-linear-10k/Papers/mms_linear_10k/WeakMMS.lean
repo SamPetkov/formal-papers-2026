@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments, Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
+Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments,
+Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
 Hexagon 2612.01626v1 (2026), https://hexagonmath.org/2612.01626v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
+Adapted from:
+https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
 -/
 
 public import Papers.mms_linear_10k.QuarticMoments
@@ -87,7 +89,7 @@ lemma sum_fourth_le_sq_sum_sq {α : Type*} (V : Finset α) (x : α → ℝ) :
 /-- **Lemma 4 (Universal Weak MMS Bound):**
 For all `k ≥ 1`, `m = |V| ≥ 6k`, and `∑_{i ∈ V} x_i ≥ 0`,
 `c0(m, k) * C(m - 1, k - 1) ≤ nonnegSubsetCountOn V k x`. -/
-theorem weak_mms_finset {α : Type*} [DecidableEq α]
+theorem weak_mms_finset {α : Type*}
     (V : Finset α) (k : ℕ) (hk : 1 ≤ k) (hm : 6 * k ≤ V.card)
     (x : α → ℝ) (hsum : 0 ≤ ∑ i ∈ V, x i) :
     c0 V.card k * (Nat.choose (V.card - 1) (k - 1) : ℝ) ≤
@@ -180,7 +182,8 @@ theorem weak_mms_finset {α : Type*} [DecidableEq α]
         nlinarith
       rw [hZ4]; exact mul_pos hC_pos hsum_pos
     have hc422_pos : 0 < c4Coeff m k + c22Coeff m k := by
-      have hprod : 0 < (Nat.choose m k : ℝ) * (c4Coeff m k + c22Coeff m k) * (∑ i ∈ V, (y i) ^ 2) ^ 2 :=
+      have hprod :
+          0 < (Nat.choose m k : ℝ) * (c4Coeff m k + c22Coeff m k) * (∑ i ∈ V, (y i) ^ 2) ^ 2 :=
         lt_of_lt_of_le hZ4_pos hZ4_le
       have hfac : 0 < (Nat.choose m k : ℝ) * (∑ i ∈ V, (y i) ^ 2) ^ 2 :=
         mul_pos hC_pos (sq_pos_of_pos hS2_pos)
@@ -212,7 +215,8 @@ theorem weak_mms_finset {α : Type*} [DecidableEq α]
         intro heq; rw [heq, mul_zero] at this; exact lt_irrefl 0 this
       have hCne : (Nat.choose m k : ℝ) ≠ 0 := ne_of_gt hC_pos
       have hS2ne : (∑ i ∈ V, (y i) ^ 2) ≠ 0 := ne_of_gt hS2_pos
-      have hch_eq : (Nat.choose (m - 1) (k - 1) : ℝ) = (k : ℝ) / (m : ℝ) * (Nat.choose m k : ℝ) := by
+      have hch_eq :
+          (Nat.choose (m - 1) (k - 1) : ℝ) = (k : ℝ) / (m : ℝ) * (Nat.choose m k : ℝ) := by
         rw [div_mul_eq_mul_div, eq_div_iff h0]
         linarith
       rw [hch_eq]
@@ -258,14 +262,16 @@ theorem c0_strictAnti_m {m k : ℕ} (hk : 2 ≤ k) (hm : 9 * k ≤ m) :
           (((m + 1 : ℕ) : ℝ) - 3)) *
         (((m : ℝ) - 1) * ((m : ℝ) ^ 2 - 3 * k * m + 3 * k ^ 2 - 2 * m + 3)) =
       (90 / 97 : ℝ) * (d ^ 4 * w + d ^ 4 + 33 * d ^ 3 * w ^ 2 + 100 * d ^ 3 * w + 67 * d ^ 3) +
-      (45 / 97 : ℝ) * (813 * d ^ 2 * w ^ 3 + 4125 * d ^ 2 * w ^ 2 + 6667 * d ^ 2 * w + 3355 * d ^ 2 +
+      (45 / 97 : ℝ) * (813 * d ^ 2 * w ^ 3 + 4125 * d ^ 2 * w ^ 2 + 6667 * d ^ 2 * w +
+        3355 * d ^ 2 +
         4428 * d * w ^ 4 + 31587 * d * w ^ 3 + 82365 * d * w ^ 2 + 92419 * d * w + 37213 * d +
         8991 * w ^ 5 + 82836 * w ^ 4 + 299856 * w ^ 3 + 531744 * w ^ 2 + 460053 * w + 154320) := by
     rw [hm1_eq, hm_eq, hk_eq]
     ring
   have hpos : 0 <
       (90 / 97 : ℝ) * (d ^ 4 * w + d ^ 4 + 33 * d ^ 3 * w ^ 2 + 100 * d ^ 3 * w + 67 * d ^ 3) +
-      (45 / 97 : ℝ) * (813 * d ^ 2 * w ^ 3 + 4125 * d ^ 2 * w ^ 2 + 6667 * d ^ 2 * w + 3355 * d ^ 2 +
+      (45 / 97 : ℝ) * (813 * d ^ 2 * w ^ 3 + 4125 * d ^ 2 * w ^ 2 + 6667 * d ^ 2 * w +
+        3355 * d ^ 2 +
         4428 * d * w ^ 4 + 31587 * d * w ^ 3 + 82365 * d * w ^ 2 + 92419 * d * w + 37213 * d +
         8991 * w ^ 5 + 82836 * w ^ 4 + 299856 * w ^ 3 + 531744 * w ^ 2 + 460053 * w + 154320) := by
     positivity
@@ -313,5 +319,7 @@ theorem c0_ge_571_of_k_ge_80 {n k : ℕ} (hk : 80 ≤ k) (hn1 : 10 * k ≤ n) (h
   linarith
 
 end MMS10k
+
+end
 
 end Papers.mms_linear_10k

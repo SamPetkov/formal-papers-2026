@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments, Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
+Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments,
+Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
 Hexagon 2612.01626v1 (2026), https://hexagonmath.org/2612.01626v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
+Adapted from:
+https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
 -/
 
 public import Papers.mms_linear_10k.PeriodicityAndSetup
@@ -37,7 +39,7 @@ namespace MMS10k
 
 /-- One-sided Cantelli upper bound on `{ω ∈ Ω | f ω < 0}` when the mean `μ > 0`.
 Valid for all variances `v ≥ 0`, including `v = 0`. -/
-theorem cantelli_neg_bound {β : Type*} [DecidableEq β]
+theorem cantelli_neg_bound {β : Type*}
     {Ω : Finset β} (hΩ : Ω.Nonempty) (f : β → ℝ)
     (hμ : 0 < (∑ ω ∈ Ω, f ω) / (Ω.card : ℝ)) :
     let N : ℝ := (Ω.card : ℝ)
@@ -97,7 +99,7 @@ theorem cantelli_neg_bound {β : Type*} [DecidableEq β]
   linarith
 
 /-- One-sided Cantelli lower bound on `{ω ∈ Ω | 0 ≤ f ω}` when the mean `μ > 0`. -/
-theorem cantelli_nonneg {β : Type*} [DecidableEq β]
+theorem cantelli_nonneg {β : Type*}
     {Ω : Finset β} (hΩ : Ω.Nonempty) (f : β → ℝ)
     (hμ : 0 < (∑ ω ∈ Ω, f ω) / (Ω.card : ℝ)) :
     let N : ℝ := (Ω.card : ℝ)
@@ -154,7 +156,7 @@ lemma cantelli_lower_mono {μ0 μ v vMax : ℝ}
   nlinarith
 
 /-- Shifted Cantelli upper bound on `{ω ∈ Ω | Y ω < c}` given `μ - c ≥ t0 > 0` and `v ≤ vMax`. -/
-theorem cantelli_lt_bound {β : Type*} [DecidableEq β]
+theorem cantelli_lt_bound {β : Type*}
     {Ω : Finset β} (hΩ : Ω.Nonempty) (Y : β → ℝ) (c t0 vMax : ℝ)
     (ht0 : 0 < t0)
     (hμ : t0 ≤ (∑ ω ∈ Ω, Y ω) / (Ω.card : ℝ) - c)
@@ -194,62 +196,62 @@ theorem cantelli_lt_bound {β : Type*} [DecidableEq β]
 /-! ## Section 2: Lemma 2 (Quartic Indicator Bounds via Exact Rational SOS) & Corollary 2.1 -/
 
 /-- The quartic family `P_a(t) = t (a - t) (t + 1)^2`. -/
-def P_quartic (a t : ℝ) : ℝ := t * (a - t) * (t + 1) ^ 2
+def pQuartic (a t : ℝ) : ℝ := t * (a - t) * (t + 1) ^ 2
 
-lemma P_quartic_expand (a t : ℝ) :
-    P_quartic a t = a * t + (2 * a - 1) * t ^ 2 + (a - 2) * t ^ 3 - t ^ 4 := by
-  unfold P_quartic; ring
+lemma pQuartic_expand (a t : ℝ) :
+    pQuartic a t = a * t + (2 * a - 1) * t ^ 2 + (a - 2) * t ^ 3 - t ^ 4 := by
+  unfold pQuartic; ring
 
 /-- For `a > 0` and strictly negative `t < 0`, `P_a(t) ≤ 0`. -/
-lemma P_quartic_nonpos_of_neg {a t : ℝ} (ha : 0 < a) (ht : t < 0) :
-    P_quartic a t ≤ 0 := by
-  unfold P_quartic
+lemma pQuartic_nonpos_of_neg {a t : ℝ} (ha : 0 < a) (ht : t < 0) :
+    pQuartic a t ≤ 0 := by
+  unfold pQuartic
   have h1 : t * (a - t) ≤ 0 := mul_nonpos_of_nonpos_of_nonneg (le_of_lt ht) (by linarith)
   exact mul_nonpos_of_nonpos_of_nonneg h1 (sq_nonneg _)
 
 /-- **Lemma 2(1):** `P_2(t) ≤ (97 / 20) · 1_{t ≥ 0}` for all `t ∈ ℝ`. -/
 theorem quartic_indicator_P2 (t : ℝ) :
-    P_quartic 2 t ≤ if 0 ≤ t then (97 / 20 : ℝ) else 0 := by
+    pQuartic 2 t ≤ if 0 ≤ t then (97 / 20 : ℝ) else 0 := by
   split_ifs with ht
-  · have hsos : (97 / 20 : ℝ) - P_quartic 2 t =
+  · have hsos : (97 / 20 : ℝ) - pQuartic 2 t =
         (t ^ 2 - 93 / 50) ^ 2 + (18 / 25) * (t - 25 / 18) ^ 2 + 17 / 11250 := by
-      unfold P_quartic; ring
+      unfold pQuartic; ring
     nlinarith [sq_nonneg (t ^ 2 - 93 / 50), sq_nonneg (t - 25 / 18)]
-  · exact P_quartic_nonpos_of_neg (by norm_num) (lt_of_not_ge ht)
+  · exact pQuartic_nonpos_of_neg (by norm_num) (lt_of_not_ge ht)
 
 /-- **Lemma 2(2):** `P_{173/100}(t) ≤ (1543 / 500) · 1_{t ≥ 0}` for all `t ∈ ℝ`. -/
 theorem quartic_indicator_P173 (t : ℝ) :
-    P_quartic (173 / 100) t ≤ if 0 ≤ t then (1543 / 500 : ℝ) else 0 := by
+    pQuartic (173 / 100) t ≤ if 0 ≤ t then (1543 / 500 : ℝ) else 0 := by
   split_ifs with ht
-  · have hsos : (1543 / 500 : ℝ) - P_quartic (173 / 100) t =
+  · have hsos : (1543 / 500 : ℝ) - pQuartic (173 / 100) t =
         (t ^ 2 + (27 / 200) * t - 38 / 25) ^ 2 +
           (22471 / 40000) * (t - 26392 / 22471) ^ 2 + 7533 / 11235500 := by
-      unfold P_quartic; ring
+      unfold pQuartic; ring
     nlinarith [sq_nonneg (t ^ 2 + (27 / 200) * t - 38 / 25), sq_nonneg (t - 26392 / 22471)]
-  · exact P_quartic_nonpos_of_neg (by norm_num) (lt_of_not_ge ht)
+  · exact pQuartic_nonpos_of_neg (by norm_num) (lt_of_not_ge ht)
 
 /-- **Lemma 2(3):** `P_{8/5}(t) ≤ (2431 / 1000) · 1_{t ≥ 0}` for all `t ∈ ℝ`. -/
 theorem quartic_indicator_P85 (t : ℝ) :
-    P_quartic (8 / 5) t ≤ if 0 ≤ t then (2431 / 1000 : ℝ) else 0 := by
+    pQuartic (8 / 5) t ≤ if 0 ≤ t then (2431 / 1000 : ℝ) else 0 := by
   split_ifs with ht
-  · have hsos : (2431 / 1000 : ℝ) - P_quartic (8 / 5) t =
+  · have hsos : (2431 / 1000 : ℝ) - pQuartic (8 / 5) t =
         (t ^ 2 + (1 / 5) * t - 34 / 25) ^ 2 +
           (12 / 25) * (t - 11 / 10) ^ 2 + 3 / 5000 := by
-      unfold P_quartic; ring
+      unfold pQuartic; ring
     nlinarith [sq_nonneg (t ^ 2 + (1 / 5) * t - 34 / 25), sq_nonneg (t - 11 / 10)]
-  · exact P_quartic_nonpos_of_neg (by norm_num) (lt_of_not_ge ht)
+  · exact pQuartic_nonpos_of_neg (by norm_num) (lt_of_not_ge ht)
 
 /-- General finite-sum expectation of a quartic indicator bound `P_a(λ Z) ≤ M · 1_{Z ≥ 0}`
 when `∑ Z = 0`. -/
-theorem skew_quartic_nonneg_bound {β : Type*} [DecidableEq β]
+theorem skew_quartic_nonneg_bound {β : Type*}
     (Ω : Finset β) (Z : β → ℝ) {a M lam : ℝ} (hlam : 0 < lam)
-    (hP : ∀ t : ℝ, P_quartic a t ≤ if 0 ≤ t then M else 0)
+    (hP : ∀ t : ℝ, pQuartic a t ≤ if 0 ≤ t then M else 0)
     (hsum0 : ∑ ω ∈ Ω, Z ω = 0) :
     (2 * a - 1) * lam ^ 2 * (∑ ω ∈ Ω, (Z ω) ^ 2) +
       (a - 2) * lam ^ 3 * (∑ ω ∈ Ω, (Z ω) ^ 3) -
       lam ^ 4 * (∑ ω ∈ Ω, (Z ω) ^ 4) ≤
       M * ((Ω.filter (fun ω => 0 ≤ Z ω)).card : ℝ) := by
-  have hsum_le : ∑ ω ∈ Ω, P_quartic a (lam * Z ω) ≤
+  have hsum_le : ∑ ω ∈ Ω, pQuartic a (lam * Z ω) ≤
       ∑ ω ∈ Ω, (if 0 ≤ Z ω then M else 0) := by
     apply Finset.sum_le_sum
     intro ω _
@@ -258,14 +260,14 @@ theorem skew_quartic_nonneg_bound {β : Type*} [DecidableEq β]
   have hRHS : ∑ ω ∈ Ω, (if 0 ≤ Z ω then M else 0) =
       M * ((Ω.filter (fun ω => 0 ≤ Z ω)).card : ℝ) := by
     rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul, mul_comm]
-  have hLHS : ∑ ω ∈ Ω, P_quartic a (lam * Z ω) =
+  have hLHS : ∑ ω ∈ Ω, pQuartic a (lam * Z ω) =
       (2 * a - 1) * lam ^ 2 * (∑ ω ∈ Ω, (Z ω) ^ 2) +
       (a - 2) * lam ^ 3 * (∑ ω ∈ Ω, (Z ω) ^ 3) -
       lam ^ 4 * (∑ ω ∈ Ω, (Z ω) ^ 4) := by
-    have hpt : ∀ ω ∈ Ω, P_quartic a (lam * Z ω) =
+    have hpt : ∀ ω ∈ Ω, pQuartic a (lam * Z ω) =
         (a * lam) * Z ω + ((2 * a - 1) * lam ^ 2) * (Z ω) ^ 2 +
         ((a - 2) * lam ^ 3) * (Z ω) ^ 3 - lam ^ 4 * (Z ω) ^ 4 := fun ω _ => by
-      rw [P_quartic_expand]; ring
+      rw [pQuartic_expand]; ring
     rw [Finset.sum_congr rfl hpt, Finset.sum_sub_distrib, Finset.sum_add_distrib,
       Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum,
       ← Finset.mul_sum, hsum0, mul_zero, zero_add]
@@ -275,7 +277,7 @@ theorem skew_quartic_nonneg_bound {β : Type*} [DecidableEq β]
 For any `Z : β → ℝ` on a finite set `Ω` with `∑ Z = 0` and `0 < ∑ Z^2`
 (note `∑ Z^4 < ∞` holds automatically on finite `Ω`),
 `(45 / 97) * (∑ Z^2)^2 / (∑ Z^4) ≤ |{ω ∈ Ω | 0 ≤ Z ω}|`. -/
-theorem quartic_nonneg_bound {β : Type*} [DecidableEq β]
+theorem quartic_nonneg_bound {β : Type*}
     (Ω : Finset β) (Z : β → ℝ)
     (hsum0 : ∑ ω ∈ Ω, Z ω = 0) (hsq_pos : 0 < ∑ ω ∈ Ω, (Z ω) ^ 2) :
     (45 / 97 : ℝ) * (∑ ω ∈ Ω, (Z ω) ^ 2) ^ 2 / (∑ ω ∈ Ω, (Z ω) ^ 4) ≤
@@ -485,24 +487,28 @@ lemma inclusion_count_4 {n k : ℕ} (hn : 4 ≤ n) :
 noncomputable def m2Coeff (n k : ℕ) : ℝ :=
   (k : ℝ) * ((n : ℝ) - k) / ((n : ℝ) * ((n : ℝ) - 1))
 
+/-- Third-moment hypergeometric coefficient `c₃(n, k)`. -/
 noncomputable def c3Coeff (n k : ℕ) : ℝ :=
   (k : ℝ) * ((n : ℝ) - k) * ((n : ℝ) - 2 * k) /
     ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2))
 
+/-- Fourth-moment `S₄` hypergeometric coefficient `c₄(n, k)`. -/
 noncomputable def c4Coeff (n k : ℕ) : ℝ :=
   (k : ℝ) * ((n : ℝ) - k) * ((n : ℝ) ^ 2 + n - 6 * k * n + 6 * k ^ 2) /
     ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))
 
+/-- Fourth-moment `S₂²` hypergeometric coefficient `c₂₂(n, k)`. -/
 noncomputable def c22Coeff (n k : ℕ) : ℝ :=
   3 * (k : ℝ) * ((k : ℝ) - 1) * ((n : ℝ) - k) * ((n : ℝ) - k - 1) /
     ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))
 
 /-- **Lemma 3 (1st moment, domain `n ≥ 1`):**
 `∑_{S ∈ C(V, k)} ∑_{i ∈ S} x_i = (k / |V|) · C(|V|, k) · ∑_{i ∈ V} x_i`. -/
-theorem subsetSum_moment_1 {α : Type*} [DecidableEq α]
+theorem subsetSum_moment_1 {α : Type*}
     (V : Finset α) (k : ℕ) (hn : 1 ≤ V.card) (x : α → ℝ) :
     ∑ S ∈ V.powersetCard k, ∑ i ∈ S, x i =
       ((k : ℝ) / (V.card : ℝ)) * (Nat.choose V.card k : ℝ) * ∑ i ∈ V, x i := by
+  classical
   have hswap : ∑ S ∈ V.powersetCard k, ∑ i ∈ S, x i =
       ∑ i ∈ V, (((V.powersetCard k).filter (fun S => {i} ⊆ S)).card : ℝ) * x i := by
     have h1 : ∀ S ∈ V.powersetCard k, ∑ i ∈ S, x i = ∑ i ∈ V, if {i} ⊆ S then x i else 0 := by
@@ -524,18 +530,20 @@ theorem subsetSum_moment_1 {α : Type*} [DecidableEq α]
 
 /-- **Lemma 3 (2nd moment under zero sum, domain `n ≥ 2`):**
 `∑_{S ∈ C(V, k)} (∑_{i ∈ S} x_i)^2 = C(|V|, k) · m2(|V|, k) · ∑_{i ∈ V} x_i^2`. -/
-theorem subsetSum_moment_2_zero_sum {α : Type*} [DecidableEq α]
+theorem subsetSum_moment_2_zero_sum {α : Type*}
     (V : Finset α) (k : ℕ) (hn : 2 ≤ V.card) (x : α → ℝ)
     (hsum0 : ∑ i ∈ V, x i = 0) :
     ∑ S ∈ V.powersetCard k, (∑ i ∈ S, x i) ^ 2 =
       (Nat.choose V.card k : ℝ) * m2Coeff V.card k * ∑ i ∈ V, (x i) ^ 2 := by
+  classical
   let n := V.card
   let C : ℝ := (Nat.choose n k : ℝ)
   let p1 : ℝ := (k : ℝ) / (n : ℝ)
   let p2 : ℝ := (k : ℝ) * ((k : ℝ) - 1) / ((n : ℝ) * ((n : ℝ) - 1))
   have hswap : ∑ S ∈ V.powersetCard k, (∑ i ∈ S, x i) ^ 2 =
       ∑ i ∈ V, ∑ j ∈ V,
-        (((V.powersetCard k).filter (fun S => ({i, j} : Finset α) ⊆ S)).card : ℝ) * (x i * x j) := by
+        (((V.powersetCard k).filter (fun S => ({i, j} : Finset α) ⊆ S)).card : ℝ) *
+          (x i * x j) := by
     have h1 : ∀ S ∈ V.powersetCard k, (∑ i ∈ S, x i) ^ 2 =
         ∑ i ∈ V, ∑ j ∈ V, if ({i, j} : Finset α) ⊆ S then x i * x j else 0 := by
       intro S hS
@@ -606,7 +614,7 @@ theorem subsetSum_moment_2_zero_sum {α : Type*} [DecidableEq α]
 
 /-- **Lemma 3 (General variance formula without zero-sum hypothesis, domain `n ≥ 2`):**
 `∑_{S ∈ C(V, k)} (∑_{i ∈ S} x_i - μ)^2 = C(|V|, k) · m2(|V|, k) · ∑_{i ∈ V} (x_i - xbar)^2`. -/
-theorem subsetSum_variance {α : Type*} [DecidableEq α]
+theorem subsetSum_variance {α : Type*}
     (V : Finset α) (k : ℕ) (hn : 2 ≤ V.card) (x : α → ℝ) :
     let μ : ℝ := ((k : ℝ) / (V.card : ℝ)) * ∑ i ∈ V, x i
     let xbar : ℝ := (∑ i ∈ V, x i) / (V.card : ℝ)
@@ -649,7 +657,7 @@ lemma sum_sq_sub_mean_le {α : Type*} (V : Finset α) (hn : 1 ≤ V.card) (x : �
   linarith
 
 /-- Variance upper bound on `V.powersetCard k` (`n ≥ 2`, `k ≤ n`). -/
-lemma subsetSum_variance_le {α : Type*} [DecidableEq α]
+lemma subsetSum_variance_le {α : Type*}
     (V : Finset α) (k : ℕ) (hn : 2 ≤ V.card) (hk : k ≤ V.card) (x : α → ℝ) :
     let μ : ℝ := ((k : ℝ) / (V.card : ℝ)) * ∑ i ∈ V, x i
     ∑ S ∈ V.powersetCard k, (∑ i ∈ S, x i - μ) ^ 2 ≤
@@ -670,11 +678,12 @@ lemma subsetSum_variance_le {α : Type*} [DecidableEq α]
 
 /-- **Lemma 3 (3rd moment under zero sum, domain `n ≥ 3`):**
 `∑_{S ∈ C(V, k)} (∑_{i ∈ S} x_i)^3 = C(|V|, k) · c3(|V|, k) · ∑_{i ∈ V} x_i^3`. -/
-theorem subsetSum_moment_3_zero_sum {α : Type*} [DecidableEq α]
+theorem subsetSum_moment_3_zero_sum {α : Type*}
     (V : Finset α) (k : ℕ) (hn : 3 ≤ V.card) (x : α → ℝ)
     (hsum0 : ∑ i ∈ V, x i = 0) :
     ∑ S ∈ V.powersetCard k, (∑ i ∈ S, x i) ^ 3 =
       (Nat.choose V.card k : ℝ) * c3Coeff V.card k * ∑ i ∈ V, (x i) ^ 3 := by
+  classical
   let n := V.card
   let C : ℝ := (Nat.choose n k : ℝ)
   let p1 : ℝ := (k : ℝ) / (n : ℝ)
@@ -776,7 +785,8 @@ theorem subsetSum_moment_3_zero_sum {α : Type*} [DecidableEq α]
       refine Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ => ?_))
       rw [← Finset.mul_sum]
     rw [this, hsum0]; simp
-  have hsum_ij : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, (if i = j then (1 : ℝ) else 0) * (x i * x j * x l) = 0 := by
+  have hsum_ij :
+      ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, (if i = j then (1 : ℝ) else 0) * (x i * x j * x l) = 0 := by
     have : ∀ i ∈ V, ∀ j ∈ V,
         ∑ l ∈ V, (if i = j then (1 : ℝ) else 0) * (x i * x j * x l) =
           (if i = j then (1 : ℝ) else 0) * (x i * x j) * (∑ l ∈ V, x l) := by
@@ -785,7 +795,8 @@ theorem subsetSum_moment_3_zero_sum {α : Type*} [DecidableEq α]
       refine Finset.sum_congr rfl (fun l _ => by ring)
     rw [Finset.sum_congr rfl (fun i hi => Finset.sum_congr rfl (fun j hj => this i hi j hj)), hsum0]
     simp
-  have hsum_il : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, (if i = l then (1 : ℝ) else 0) * (x i * x j * x l) = 0 := by
+  have hsum_il :
+      ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, (if i = l then (1 : ℝ) else 0) * (x i * x j * x l) = 0 := by
     calc ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, (if i = l then (1 : ℝ) else 0) * (x i * x j * x l)
         = ∑ i ∈ V, (∑ j ∈ V, x j) * (∑ l ∈ V, (if i = l then (1 : ℝ) else 0) * (x i * x l)) := by
           refine Finset.sum_congr rfl (fun i _ => ?_)
@@ -794,7 +805,8 @@ theorem subsetSum_moment_3_zero_sum {α : Type*} [DecidableEq α]
           rw [Finset.mul_sum]
           refine Finset.sum_congr rfl (fun l _ => by ring)
       _ = 0 := by rw [hsum0]; simp
-  have hsum_jl : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, (if j = l then (1 : ℝ) else 0) * (x i * x j * x l) = 0 := by
+  have hsum_jl :
+      ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, (if j = l then (1 : ℝ) else 0) * (x i * x j * x l) = 0 := by
     calc ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, (if j = l then (1 : ℝ) else 0) * (x i * x j * x l)
         = (∑ i ∈ V, x i) * (∑ j ∈ V, ∑ l ∈ V, (if j = l then (1 : ℝ) else 0) * (x j * x l)) := by
           rw [Finset.sum_mul]
@@ -864,7 +876,8 @@ theorem subsetSum_moment_3_zero_sum {α : Type*} [DecidableEq α]
     ring
   rw [hcoeff]
 
-/-- Helper for 4-element set cardinality via Möbius inversion on the partition lattice of `{1,2,3,4}`. -/
+/-- Helper for 4-element set cardinality via Möbius inversion on the partition lattice of
+`{1,2,3,4}`. -/
 private lemma quad_card_mobius {α : Type*} [DecidableEq α] (i j l u : α)
     (p1 p2 p3 p4 : ℝ) :
     (match ({i, j, l, u} : Finset α).card with
@@ -974,117 +987,96 @@ private lemma quad_card_mobius {α : Type*} [DecidableEq α] (i j l u : α)
                 rw [this]; exact h3_abc i j l hij hil hjl
               rw [hc]; simp [hij, hil, hjl]
             · have hc : ({i, j, l, u} : Finset α).card = 4 := by
-                rw [Finset.card_insert_of_notMem (by simp [hij, hil, hiu]), h3_abc j l u hjl hju hlu]
+                rw [Finset.card_insert_of_notMem (by simp [hij, hil, hiu]),
+                  h3_abc j l u hjl hju hlu]
               rw [hc]; simp [hij, hil, hiu, hjl, hju, hlu]
 
-/-- **Lemma 3 (4th moment under zero sum, domain `n ≥ 4`):**
-`∑_{S ∈ C(V, k)} (∑_{i ∈ S} x_i)^4 = C(|V|, k) · (c4(|V|, k) · S_4 + c22(|V|, k) · S_2^2)`. -/
-theorem subsetSum_moment_4_zero_sum {α : Type*} [DecidableEq α]
-    (V : Finset α) (k : ℕ) (hn : 4 ≤ V.card) (x : α → ℝ)
-    (hsum0 : ∑ i ∈ V, x i = 0) :
+private lemma subsetSum_pow4_swap {α : Type*} [DecidableEq α]
+    (V : Finset α) (k : ℕ) (x : α → ℝ) :
     ∑ S ∈ V.powersetCard k, (∑ i ∈ S, x i) ^ 4 =
-      (Nat.choose V.card k : ℝ) *
-        (c4Coeff V.card k * (∑ i ∈ V, (x i) ^ 4) +
-         c22Coeff V.card k * (∑ i ∈ V, (x i) ^ 2) ^ 2) := by
-  let n := V.card
-  let C : ℝ := (Nat.choose n k : ℝ)
-  let p1 : ℝ := (k : ℝ) / (n : ℝ)
-  let p2 : ℝ := (k : ℝ) * ((k : ℝ) - 1) / ((n : ℝ) * ((n : ℝ) - 1))
-  let p3 : ℝ := (k : ℝ) * ((k : ℝ) - 1) * ((k : ℝ) - 2) /
-      ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2))
-  let p4 : ℝ := (k : ℝ) * ((k : ℝ) - 1) * ((k : ℝ) - 2) * ((k : ℝ) - 3) /
-      ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))
-  have hswap : ∑ S ∈ V.powersetCard k, (∑ i ∈ S, x i) ^ 4 =
       ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
         (((V.powersetCard k).filter (fun S => ({i, j, l, u} : Finset α) ⊆ S)).card : ℝ) *
           (x i * x j * x l * x u) := by
-    have h1 : ∀ S ∈ V.powersetCard k, (∑ i ∈ S, x i) ^ 4 =
-        ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          if ({i, j, l, u} : Finset α) ⊆ S then x i * x j * x l * x u else 0 := by
-      intro S hS
-      have hSV : S ⊆ V := (Finset.mem_powersetCard.mp hS).1
-      have hpow : (∑ i ∈ S, x i) ^ 4 =
-          ∑ i ∈ S, ∑ j ∈ S, ∑ l ∈ S, ∑ u ∈ S, x i * x j * x l * x u := by
-        calc (∑ i ∈ S, x i) ^ 4
-            = ((∑ i ∈ S, x i) * (∑ j ∈ S, x j)) * ((∑ l ∈ S, x l) * (∑ u ∈ S, x u)) := by ring
-          _ = (∑ i ∈ S, ∑ j ∈ S, x i * x j) * (∑ l ∈ S, ∑ u ∈ S, x l * x u) := by
-                rw [Finset.sum_mul_sum, Finset.sum_mul_sum]
-          _ = ∑ i ∈ S, ∑ j ∈ S, ∑ l ∈ S, ∑ u ∈ S, x i * x j * x l * x u := by
-                rw [Finset.sum_mul]
-                refine Finset.sum_congr rfl (fun i _ => ?_)
-                rw [Finset.sum_mul]
-                refine Finset.sum_congr rfl (fun j _ => ?_)
-                rw [Finset.mul_sum]
-                refine Finset.sum_congr rfl (fun l _ => ?_)
-                rw [Finset.mul_sum]
-                refine Finset.sum_congr rfl (fun u _ => by ring)
-      rw [hpow]
-      rw [← Finset.sum_subset hSV (fun i _ hiS => Finset.sum_eq_zero (fun j _ =>
-        Finset.sum_eq_zero (fun l _ => Finset.sum_eq_zero (fun u _ => by
-          have : ¬ ({i, j, l, u} : Finset α) ⊆ S := fun h => hiS (h (by simp))
-          simp [this]))))]
-      refine Finset.sum_congr rfl (fun i hiS => ?_)
-      rw [← Finset.sum_subset hSV (fun j _ hjS =>
-        Finset.sum_eq_zero (fun l _ => Finset.sum_eq_zero (fun u _ => by
-          have : ¬ ({i, j, l, u} : Finset α) ⊆ S := fun h => hjS (h (by simp))
-          simp [this])))]
-      refine Finset.sum_congr rfl (fun j hjS => ?_)
-      rw [← Finset.sum_subset hSV (fun l _ hlS =>
-        Finset.sum_eq_zero (fun u _ => by
-          have : ¬ ({i, j, l, u} : Finset α) ⊆ S := fun h => hlS (h (by simp))
-          simp [this]))]
-      refine Finset.sum_congr rfl (fun l hlS => ?_)
-      rw [← Finset.sum_subset hSV (fun u _ huS => by
-        have : ¬ ({i, j, l, u} : Finset α) ⊆ S := fun h => huS (h (by simp))
-        simp [this])]
-      refine Finset.sum_congr rfl (fun u huS => ?_)
-      have hsub : ({i, j, l, u} : Finset α) ⊆ S := by
-        intro a ha
-        simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-        rcases ha with rfl | rfl | rfl | rfl <;> assumption
-      simp [hsub]
-    rw [Finset.sum_congr rfl h1, Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun i _ => ?_)
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun j _ => ?_)
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun l _ => ?_)
-    rw [Finset.sum_comm]
-    refine Finset.sum_congr rfl (fun u _ => ?_)
-    rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
-  rw [hswap]
-  have hcount : ∀ i ∈ V, ∀ j ∈ V, ∀ l ∈ V, ∀ u ∈ V,
-      (((V.powersetCard k).filter (fun S => ({i, j, l, u} : Finset α) ⊆ S)).card : ℝ) =
-        C * (match ({i, j, l, u} : Finset α).card with
-             | 1 => p1
-             | 2 => p2
-             | 3 => p3
-             | _ => p4) := by
-    intro i hi j hj l hl u hu
-    have hsub : ({i, j, l, u} : Finset α) ⊆ V := by
+  have h1 : ∀ S ∈ V.powersetCard k, (∑ i ∈ S, x i) ^ 4 =
+      ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+        if ({i, j, l, u} : Finset α) ⊆ S then x i * x j * x l * x u else 0 := by
+    intro S hS
+    have hSV : S ⊆ V := (Finset.mem_powersetCard.mp hS).1
+    have hpow : (∑ i ∈ S, x i) ^ 4 =
+        ∑ i ∈ S, ∑ j ∈ S, ∑ l ∈ S, ∑ u ∈ S, x i * x j * x l * x u := by
+      calc (∑ i ∈ S, x i) ^ 4
+          = ((∑ i ∈ S, x i) * (∑ j ∈ S, x j)) * ((∑ l ∈ S, x l) * (∑ u ∈ S, x u)) := by ring
+        _ = (∑ i ∈ S, ∑ j ∈ S, x i * x j) * (∑ l ∈ S, ∑ u ∈ S, x l * x u) := by
+              rw [Finset.sum_mul_sum, Finset.sum_mul_sum]
+        _ = ∑ i ∈ S, ∑ j ∈ S, ∑ l ∈ S, ∑ u ∈ S, x i * x j * x l * x u := by
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl (fun i _ => ?_)
+              rw [Finset.sum_mul]
+              refine Finset.sum_congr rfl (fun j _ => ?_)
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl (fun l _ => ?_)
+              rw [Finset.mul_sum]
+              refine Finset.sum_congr rfl (fun u _ => by ring)
+    rw [hpow]
+    rw [← Finset.sum_subset hSV (fun i _ hiS => Finset.sum_eq_zero (fun j _ =>
+      Finset.sum_eq_zero (fun l _ => Finset.sum_eq_zero (fun u _ => by
+        have : ¬ ({i, j, l, u} : Finset α) ⊆ S := fun h => hiS (h (by simp))
+        simp [this]))))]
+    refine Finset.sum_congr rfl (fun i hiS => ?_)
+    rw [← Finset.sum_subset hSV (fun j _ hjS =>
+      Finset.sum_eq_zero (fun l _ => Finset.sum_eq_zero (fun u _ => by
+        have : ¬ ({i, j, l, u} : Finset α) ⊆ S := fun h => hjS (h (by simp))
+        simp [this])))]
+    refine Finset.sum_congr rfl (fun j hjS => ?_)
+    rw [← Finset.sum_subset hSV (fun l _ hlS =>
+      Finset.sum_eq_zero (fun u _ => by
+        have : ¬ ({i, j, l, u} : Finset α) ⊆ S := fun h => hlS (h (by simp))
+        simp [this]))]
+    refine Finset.sum_congr rfl (fun l hlS => ?_)
+    rw [← Finset.sum_subset hSV (fun u _ huS => by
+      have : ¬ ({i, j, l, u} : Finset α) ⊆ S := fun h => huS (h (by simp))
+      simp [this])]
+    refine Finset.sum_congr rfl (fun u huS => ?_)
+    have hsub : ({i, j, l, u} : Finset α) ⊆ S := by
       intro a ha
       simp only [Finset.mem_insert, Finset.mem_singleton] at ha
       rcases ha with rfl | rfl | rfl | rfl <;> assumption
-    rw [card_powersetCard_filter_subset hsub k]
-    have hpos : 1 ≤ ({i, j, l, u} : Finset α).card :=
-      Finset.one_le_card.mpr ⟨i, by simp⟩
-    have hle4 : ({i, j, l, u} : Finset α).card ≤ 4 := by
-      calc ({i, j, l, u} : Finset α).card
-          ≤ ({j, l, u} : Finset α).card + 1 := Finset.card_insert_le _ _
-        _ ≤ ({l, u} : Finset α).card + 2 := by linarith [Finset.card_insert_le j ({l, u} : Finset α)]
-        _ ≤ ({u} : Finset α).card + 3 := by linarith [Finset.card_insert_le l ({u} : Finset α)]
-        _ = 4 := by simp
-    generalize hc : ({i, j, l, u} : Finset α).card = c at hpos hle4 ⊢
-    interval_cases c
-    · rw [inclusion_count_1 (by omega : 1 ≤ n)]; simp only [C, p1]; ring
-    · rw [inclusion_count_2 (by omega : 2 ≤ n)]; simp only [C, p2]; ring
-    · rw [inclusion_count_3 (by omega : 3 ≤ n)]; simp only [C, p3]; ring
-    · rw [inclusion_count_4 hn]; simp only [C, p4]; ring
-  -- Helper lemmas for evaluating 4-fold sums with indicator constraints
+    simp [hsub]
+  rw [Finset.sum_congr rfl h1, Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun i _ => ?_)
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun j _ => ?_)
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun l _ => ?_)
+  rw [Finset.sum_comm]
+  refine Finset.sum_congr rfl (fun u _ => ?_)
+  rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul]
+
+private lemma quad_zero_sum_vanish {α : Type*} [DecidableEq α]
+    (V : Finset α) (x : α → ℝ) (hsum0 : ∑ i ∈ V, x i = 0) :
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V, x i * x j * x l * x u = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = j then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = l then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = j ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = j ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if j = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0) := by
   have hzero_u : ∀ (g : α → α → α → ℝ),
       ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V, g i j l * x u = 0 := fun g => by
-    have : ∀ i ∈ V, ∀ j ∈ V, ∀ l ∈ V, ∑ u ∈ V, g i j l * x u = g i j l * ∑ u ∈ V, x u :=
-      fun _ _ _ _ _ _ => (Finset.mul_sum _ _ _).symm
     simp only [← Finset.mul_sum, hsum0, mul_zero, Finset.sum_const_zero]
   have hzero_l : ∀ (g : α → α → α → ℝ),
       ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V, g i j u * x l = 0 := fun g => by
@@ -1109,79 +1101,48 @@ theorem subsetSum_moment_4_zero_sum {α : Type*} [DecidableEq α]
     rw [Finset.sum_comm]
     refine Finset.sum_eq_zero (fun u _ => ?_)
     rw [← Finset.mul_sum, hsum0, mul_zero]
-  -- Evaluate the 15 partition sums
-  have h_1111 : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V, x i * x j * x l * x u = 0 :=
-    hzero_u (fun i j l => x i * x j * x l)
-  have h_ij : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if i = j then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if i = j then (1 : ℝ) else 0) * (x i * x j * x l)) * x u :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_u _
-  have h_il : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if i = l then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if i = l then (1 : ℝ) else 0) * (x i * x j * x l)) * x u :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_u _
-  have h_jl : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if j = l then (1 : ℝ) else 0) * (x i * x j * x l)) * x u :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_u _
-  have h_iu : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if i = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if i = u then (1 : ℝ) else 0) * (x i * x j * x u)) * x l :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_l _
-  have h_ju : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if j = u then (1 : ℝ) else 0) * (x i * x j * x u)) * x l :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_l _
-  have h_lu : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if l = u then (1 : ℝ) else 0) * (x j * x l * x u)) * x i :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_i _
-  have h_ijl : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if i = j ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if i = j ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l)) * x u :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_u _
-  have h_iju : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if i = j ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if i = j ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x u)) * x l :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_l _
-  have h_ilu : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if i = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if i = l ∧ l = u then (1 : ℝ) else 0) * (x i * x l * x u)) * x j :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_j _
-  have h_jlu : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if j = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) = 0 := by
-    calc _ = ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-          ((if j = l ∧ l = u then (1 : ℝ) else 0) * (x j * x l * x u)) * x i :=
-          Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ =>
-            Finset.sum_congr rfl (fun _ _ => Finset.sum_congr rfl (fun _ _ => by ring))))
-      _ = 0 := hzero_i _
+  have hcongr : ∀ {f₁ f₂ : α → α → α → α → ℝ},
+      (∀ i j l u, f₁ i j l u = f₂ i j l u) →
+      (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V, f₁ i j l u) =
+      (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V, f₂ i j l u) := fun h =>
+    Finset.sum_congr rfl (fun i _ => Finset.sum_congr rfl (fun j _ =>
+      Finset.sum_congr rfl (fun l _ => Finset.sum_congr rfl (fun u _ => h i j l u))))
+  refine ⟨hzero_u (fun i j l => x i * x j * x l), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_u fun i j l => (if i = j then (1 : ℝ) else 0) * (x i * x j * x l))
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_u fun i j l => (if i = l then (1 : ℝ) else 0) * (x i * x j * x l))
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_u fun i j l => (if j = l then (1 : ℝ) else 0) * (x i * x j * x l))
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_l fun i j u => (if i = u then (1 : ℝ) else 0) * (x i * x j * x u))
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_l fun i j u => (if j = u then (1 : ℝ) else 0) * (x i * x j * x u))
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_i fun j l u => (if l = u then (1 : ℝ) else 0) * (x j * x l * x u))
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_u fun i j l => (if i = j ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l))
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_l fun i j u => (if i = j ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x u))
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_j fun i l u => (if i = l ∧ l = u then (1 : ℝ) else 0) * (x i * x l * x u))
+  · exact (hcongr fun _ _ _ _ => by ring).trans
+      (hzero_i fun j l u => (if j = l ∧ l = u then (1 : ℝ) else 0) * (x j * x l * x u))
+
+private lemma quad_pair_and_all4 {α : Type*} [DecidableEq α]
+    (V : Finset α) (x : α → ℝ) :
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = j ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) =
+      (∑ i ∈ V, (x i) ^ 2) ^ 2) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = l ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) =
+      (∑ i ∈ V, (x i) ^ 2) ^ 2) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = u ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u) =
+      (∑ i ∈ V, (x i) ^ 2) ^ 2) ∧
+    (∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+      (if i = j ∧ j = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) =
+      ∑ i ∈ V, (x i) ^ 4) := by
   have h_pair_sum : ∑ i ∈ V, ∑ j ∈ V, (if i = j then (1 : ℝ) else 0) * (x i * x j) =
       ∑ i ∈ V, (x i) ^ 2 := by
     refine Finset.sum_congr rfl (fun i hi => ?_)
@@ -1201,10 +1162,8 @@ theorem subsetSum_moment_4_zero_sum {α : Type*} [DecidableEq α]
             Finset.sum_congr rfl (fun l _ => Finset.sum_congr rfl (fun u _ => ?_))))
           (by_cases h1 : i = j <;> by_cases h2 : l = u <;> simp [h1, h2]); ring
       _ = (∑ i ∈ V, (x i) ^ 2) ^ 2 := by rw [h_pair_sum, sq]
-  have h_il_ju : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if i = l ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) =
-      (∑ i ∈ V, (x i) ^ 2) ^ 2 := by
-    calc ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+  refine ⟨h_ij_lu, ?_, ?_, ?_⟩
+  · calc ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
           (if i = l ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)
         = ∑ i ∈ V, ∑ l ∈ V, ∑ j ∈ V, ∑ u ∈ V,
           (if i = l ∧ j = u then (1 : ℝ) else 0) * (x i * x l * x j * x u) := by
@@ -1213,10 +1172,7 @@ theorem subsetSum_moment_4_zero_sum {α : Type*} [DecidableEq α]
           refine Finset.sum_congr rfl (fun l _ => Finset.sum_congr rfl (fun j _ =>
             Finset.sum_congr rfl (fun u _ => by ring)))
       _ = (∑ i ∈ V, (x i) ^ 2) ^ 2 := h_ij_lu
-  have h_iu_jl : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if i = u ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u) =
-      (∑ i ∈ V, (x i) ^ 2) ^ 2 := by
-    calc ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
+  · calc ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
           (if i = u ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u)
         = ∑ i ∈ V, ∑ j ∈ V, ∑ u ∈ V, ∑ l ∈ V,
           (if i = u ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u) :=
@@ -1231,10 +1187,7 @@ theorem subsetSum_moment_4_zero_sum {α : Type*} [DecidableEq α]
             Finset.sum_congr rfl (fun j _ => Finset.sum_congr rfl (fun l _ => ?_))))
           (by_cases h1 : i = u <;> by_cases h2 : j = l <;> simp [h1, h2]); ring
       _ = (∑ i ∈ V, (x i) ^ 2) ^ 2 := by rw [h_pair_sum, sq]
-  have h_all4 : ∑ i ∈ V, ∑ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
-      (if i = j ∧ j = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) =
-      ∑ i ∈ V, (x i) ^ 4 := by
-    refine Finset.sum_congr rfl (fun i hi => ?_)
+  · refine Finset.sum_congr rfl (fun i hi => ?_)
     have h1 : ∀ j ∈ V, ∑ l ∈ V, ∑ u ∈ V,
         (if i = j ∧ j = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u) =
         if i = j then (x i) ^ 4 else 0 := by
@@ -1257,7 +1210,58 @@ theorem subsetSum_moment_4_zero_sum {α : Type*} [DecidableEq α]
         rw [Finset.sum_congr rfl h2, Finset.sum_ite_eq, ite_eq_left hi]
       · simp [hij]
     rw [Finset.sum_congr rfl h1, Finset.sum_ite_eq, ite_eq_left hi]
-  -- Combine all 15 terms
+
+/-- **Lemma 3 (4th moment under zero sum, domain `n ≥ 4`):**
+`∑_{S ∈ C(V, k)} (∑_{i ∈ S} x_i)^4 = C(|V|, k) · (c4(|V|, k) · S_4 + c22(|V|, k) · S_2^2)`. -/
+theorem subsetSum_moment_4_zero_sum {α : Type*}
+    (V : Finset α) (k : ℕ) (hn : 4 ≤ V.card) (x : α → ℝ)
+    (hsum0 : ∑ i ∈ V, x i = 0) :
+    ∑ S ∈ V.powersetCard k, (∑ i ∈ S, x i) ^ 4 =
+      (Nat.choose V.card k : ℝ) *
+        (c4Coeff V.card k * (∑ i ∈ V, (x i) ^ 4) +
+         c22Coeff V.card k * (∑ i ∈ V, (x i) ^ 2) ^ 2) := by
+  classical
+  let n := V.card
+  let C : ℝ := (Nat.choose n k : ℝ)
+  let p1 : ℝ := (k : ℝ) / (n : ℝ)
+  let p2 : ℝ := (k : ℝ) * ((k : ℝ) - 1) / ((n : ℝ) * ((n : ℝ) - 1))
+  let p3 : ℝ := (k : ℝ) * ((k : ℝ) - 1) * ((k : ℝ) - 2) /
+      ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2))
+  let p4 : ℝ := (k : ℝ) * ((k : ℝ) - 1) * ((k : ℝ) - 2) * ((k : ℝ) - 3) /
+      ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))
+  rw [subsetSum_pow4_swap V k x]
+  have hcount : ∀ i ∈ V, ∀ j ∈ V, ∀ l ∈ V, ∀ u ∈ V,
+      (((V.powersetCard k).filter (fun S => ({i, j, l, u} : Finset α) ⊆ S)).card : ℝ) =
+        C * (match ({i, j, l, u} : Finset α).card with
+             | 1 => p1
+             | 2 => p2
+             | 3 => p3
+             | _ => p4) := by
+    intro i hi j hj l hl u hu
+    have hsub : ({i, j, l, u} : Finset α) ⊆ V := by
+      intro a ha
+      simp only [Finset.mem_insert, Finset.mem_singleton] at ha
+      rcases ha with rfl | rfl | rfl | rfl <;> assumption
+    rw [card_powersetCard_filter_subset hsub k]
+    have hpos : 1 ≤ ({i, j, l, u} : Finset α).card :=
+      Finset.one_le_card.mpr ⟨i, by simp⟩
+    have hle4 : ({i, j, l, u} : Finset α).card ≤ 4 := by
+      calc ({i, j, l, u} : Finset α).card
+          ≤ ({j, l, u} : Finset α).card + 1 := Finset.card_insert_le _ _
+        _ ≤ ({l, u} : Finset α).card + 2 := by
+            linarith [Finset.card_insert_le j ({l, u} : Finset α)]
+        _ ≤ ({u} : Finset α).card + 3 := by
+            linarith [Finset.card_insert_le l ({u} : Finset α)]
+        _ = 4 := by simp
+    generalize hc : ({i, j, l, u} : Finset α).card = c at hpos hle4 ⊢
+    interval_cases c
+    · rw [inclusion_count_1 (by omega : 1 ≤ n)]; simp only [C, p1]; ring
+    · rw [inclusion_count_2 (by omega : 2 ≤ n)]; simp only [C, p2]; ring
+    · rw [inclusion_count_3 (by omega : 3 ≤ n)]; simp only [C, p3]; ring
+    · rw [inclusion_count_4 hn]; simp only [C, p4]; ring
+  obtain ⟨h_1111, h_ij, h_il, h_jl, h_iu, h_ju, h_lu, h_ijl, h_iju, h_ilu, h_jlu⟩ :=
+    quad_zero_sum_vanish V x hsum0
+  obtain ⟨h_ij_lu, h_il_ju, h_iu_jl, h_all4⟩ := quad_pair_and_all4 V x
   have hrew : ∀ i ∈ V, ∀ j ∈ V, ∀ l ∈ V, ∀ u ∈ V,
       (((V.powersetCard k).filter (fun S => ({i, j, l, u} : Finset α) ⊆ S)).card : ℝ) *
         (x i * x j * x l * x u) =
@@ -1268,13 +1272,20 @@ theorem subsetSum_moment_4_zero_sum {α : Type*} [DecidableEq α]
       (C * (p3 - p4)) * ((if j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
       (C * (p3 - p4)) * ((if j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
       (C * (p3 - p4)) * ((if l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
-      (C * (p2 - 2 * p3 + p4)) * ((if i = j ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
-      (C * (p2 - 2 * p3 + p4)) * ((if i = l ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
-      (C * (p2 - 2 * p3 + p4)) * ((if i = u ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
-      (C * (p2 - 3 * p3 + 2 * p4)) * ((if i = j ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
-      (C * (p2 - 3 * p3 + 2 * p4)) * ((if i = j ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
-      (C * (p2 - 3 * p3 + 2 * p4)) * ((if i = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
-      (C * (p2 - 3 * p3 + 2 * p4)) * ((if j = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
+      (C * (p2 - 2 * p3 + p4)) *
+        ((if i = j ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
+      (C * (p2 - 2 * p3 + p4)) *
+        ((if i = l ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
+      (C * (p2 - 2 * p3 + p4)) *
+        ((if i = u ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
+      (C * (p2 - 3 * p3 + 2 * p4)) *
+        ((if i = j ∧ j = l then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
+      (C * (p2 - 3 * p3 + 2 * p4)) *
+        ((if i = j ∧ j = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
+      (C * (p2 - 3 * p3 + 2 * p4)) *
+        ((if i = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
+      (C * (p2 - 3 * p3 + 2 * p4)) *
+        ((if j = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) +
       (C * (p1 - 7 * p2 + 12 * p3 - 6 * p4)) *
         ((if i = j ∧ j = l ∧ l = u then (1 : ℝ) else 0) * (x i * x j * x l * x u)) := by
     intro i hi j hj l hl u hu
@@ -1292,40 +1303,27 @@ theorem subsetSum_moment_4_zero_sum {α : Type*} [DecidableEq α]
     refine Finset.sum_congr rfl (fun l _ => ?_)
     rw [Finset.mul_sum]
   rw [Finset.sum_congr rfl (fun i hi => Finset.sum_congr rfl (fun j hj =>
-    Finset.sum_congr rfl (fun l hl => Finset.sum_congr rfl (fun u hu => hrew i hi j hj l hl u hu))))]
+    Finset.sum_congr rfl (fun l hl => Finset.sum_congr rfl (fun u hu =>
+      hrew i hi j hj l hl u hu))))]
   simp only [Finset.sum_add_distrib]
   rw [hpull4, hpull4, hpull4, hpull4, hpull4, hpull4, hpull4, hpull4, hpull4, hpull4,
       hpull4, hpull4, hpull4, hpull4, hpull4,
       h_1111, h_ij, h_il, h_iu, h_jl, h_ju, h_lu,
       h_ij_lu, h_il_ju, h_iu_jl, h_ijl, h_iju, h_ilu, h_jlu, h_all4]
+  have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
+  have hn1 : (n : ℝ) - 1 ≠ 0 := by
+    have : (1 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 1 < n)
+    linarith
+  have hn2 : (n : ℝ) - 2 ≠ 0 := by
+    have : (2 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 2 < n)
+    linarith
+  have hn3 : (n : ℝ) - 3 ≠ 0 := by
+    have : (3 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 3 < n)
+    linarith
   have hc4 : p1 - 7 * p2 + 12 * p3 - 6 * p4 = c4Coeff n k := by
-    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-    have hn1 : (n : ℝ) - 1 ≠ 0 := by
-      have : (1 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 1 < n)
-      linarith
-    have hn2 : (n : ℝ) - 2 ≠ 0 := by
-      have : (2 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 2 < n)
-      linarith
-    have hn3 : (n : ℝ) - 3 ≠ 0 := by
-      have : (3 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 3 < n)
-      linarith
-    simp only [p1, p2, p3, p4, c4Coeff]
-    field_simp [hn0, hn1, hn2, hn3]
-    ring
+    simp only [p1, p2, p3, p4, c4Coeff]; field_simp [hn0, hn1, hn2, hn3]; ring
   have hc22 : 3 * (p2 - 2 * p3 + p4) = c22Coeff n k := by
-    have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (by omega : n ≠ 0)
-    have hn1 : (n : ℝ) - 1 ≠ 0 := by
-      have : (1 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 1 < n)
-      linarith
-    have hn2 : (n : ℝ) - 2 ≠ 0 := by
-      have : (2 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 2 < n)
-      linarith
-    have hn3 : (n : ℝ) - 3 ≠ 0 := by
-      have : (3 : ℝ) < (n : ℝ) := by exact_mod_cast (by omega : 3 < n)
-      linarith
-    simp only [p2, p3, p4, c22Coeff]
-    field_simp [hn0, hn1, hn2, hn3]
-    ring
+    simp only [p2, p3, p4, c22Coeff]; field_simp [hn0, hn1, hn2, hn3]; ring
   calc C * p4 * 0 + C * (p3 - p4) * 0 + C * (p3 - p4) * 0 + C * (p3 - p4) * 0 +
         C * (p3 - p4) * 0 + C * (p3 - p4) * 0 + C * (p3 - p4) * 0 +
         C * (p2 - 2 * p3 + p4) * (∑ i ∈ V, (x i) ^ 2) ^ 2 +
@@ -1340,5 +1338,7 @@ theorem subsetSum_moment_4_zero_sum {α : Type*} [DecidableEq α]
              c22Coeff n k * (∑ i ∈ V, (x i) ^ 2) ^ 2) := by rw [hc4, hc22]
 
 end MMS10k
+
+end
 
 end Papers.mms_linear_10k

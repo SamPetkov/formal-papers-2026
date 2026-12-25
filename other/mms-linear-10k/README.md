@@ -7,7 +7,7 @@
 - **Source paper:** Samuil Petkov, *The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments, Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting*, Hexagon `2612.01626v1` (2026), <https://hexagonmath.org/2612.01626v1>.
 - **Source license:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 - **Companion repository:** <https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497> (Apache-2.0).
-- **Port status:** Static-checked (`period_ci.py check-static` exit 0); Cloud Lean 4 `v4.37.0` `lake build` + `leanchecker` verification pending.
+- **Port status:** Verified on Lean 4 `v4.37.0` (`lake build`, `period_ci.py check-static`, `period_ci.py audit`, `leanchecker`, and `#print axioms`).
 
 ## Main Results
 
@@ -22,5 +22,5 @@
 
 ## Formalization Notes
 
-- `QuarticMomentsAndWeakMMS.lean` was split into `QuarticMoments.lean` and `WeakMMS.lean`, and `JohnsonAndAbelCounting.lean` into `JohnsonContraction.lean` and `AbelCounting.lean`, to comply with the 1,500-line file limit.
+- `QuarticMomentsAndWeakMMS.lean` was split into `QuarticMoments.lean` and `WeakMMS.lean`, `JohnsonAndAbelCounting.lean` into `JohnsonContraction.lean` and `AbelCounting.lean`, and `RationalCertsAndMain.lean` into `RationalArith.lean` and `RationalCertsAndMain.lean` to comply with the 1,500-line file limit.
 - The theorem covers `n >= 10k` for every `k >= 1`; the classical conjecture interval `4k <= n < 10k` is outside the advertised theorem.

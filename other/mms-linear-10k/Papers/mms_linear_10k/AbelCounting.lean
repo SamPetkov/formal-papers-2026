@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments, Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
+Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments,
+Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
 Hexagon 2612.01626v1 (2026), https://hexagonmath.org/2612.01626v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
+Adapted from:
+https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
 -/
 
 public import Papers.mms_linear_10k.JohnsonContraction
@@ -126,7 +128,8 @@ theorem cantelli_deg_bound {α : Type*} [DecidableEq α]
     have := Finset.sum_sdiff hU'.1 (f := x)
     linarith
   have hWsq : ∑ i ∈ W, (x i) ^ 2 ≤ 56 / 25 :=
-    le_trans (Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset (fun _ _ _ => sq_nonneg _)) hVsq
+    le_trans (Finset.sum_le_sum_of_subset_of_nonneg Finset.sdiff_subset
+      (fun _ _ _ => sq_nonneg _)) hVsq
   let Ω := W.powersetCard (k - 1)
   have hΩcard : Ω.card = Nat.choose (n - k - 1) (k - 1) := by
     rw [Finset.card_powersetCard, hWcard]
@@ -163,7 +166,8 @@ theorem cantelli_deg_bound {α : Type*} [DecidableEq α]
       rw [hrew] at hmul
       linarith
     linarith
-  have hvar_ub : (∑ T ∈ Ω, (Y T - (∑ T' ∈ Ω, Y T') / (Ω.card : ℝ)) ^ 2) / (Ω.card : ℝ) ≤ vYU n k := by
+  have hvar_ub :
+      (∑ T ∈ Ω, (Y T - (∑ T' ∈ Ω, Y T') / (Ω.card : ℝ)) ^ 2) / (Ω.card : ℝ) ≤ vYU n k := by
     have hv := subsetSum_variance_le W (k - 1) (by omega) (by omega) x
     dsimp only at hv
     have hμ_match : (((k - 1 : ℕ) : ℝ) / (W.card : ℝ)) * ∑ i ∈ W, x i =
@@ -221,7 +225,7 @@ theorem cantelli_deg_bound {α : Type*} [DecidableEq α]
   exact hcant
 
 /-- **Lemma 7(2a):** If `k * (56 / 25) < M^2`, then `A(M) = ∅`. -/
-lemma tail_empty_of_kE_lt_sq {α : Type*} [DecidableEq α]
+lemma tail_empty_of_kE_lt_sq {α : Type*}
     {V : Finset α} {k : ℕ} (x : α → ℝ) (hVsq : ∑ i ∈ V, (x i) ^ 2 ≤ 56 / 25)
     {M : ℝ} (hM : 0 < M) (hkE : (k : ℝ) * (56 / 25) < M ^ 2) :
     ((V.powersetCard k).filter (fun U => M ≤ ∑ i ∈ U, x i)).card = 0 := by
@@ -242,7 +246,325 @@ In the heavy-positive regime (`|V| = m = n - 1`, `∑_{i ∈ V} x_i = -1`, `∑_
 for any `1 ≤ s ≤ k - 1`, `M > 0`, assuming `μ_min > 0`, `p_stay > k / (n - k)`,
 and `μ(G_+) < k / (n - k)`:
 `|A(M)| ≤ (λ_1 / (p_stay - k / (n - k)))^2 · |G_+|`. -/
-theorem downUp_tail_bound {α : Type*} [DecidableEq α]
+private lemma downUp_within_var_ub {α : Type*} [DecidableEq α]
+    {n k s : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n) (hs1 : 1 ≤ s) (hsk : s ≤ k - 1)
+    {V : Finset α} (hVcard : V.card = n - 1) (x : α → ℝ)
+    (hVsum : ∑ i ∈ V, x i = -1) (hVsq : ∑ i ∈ V, (x i) ^ 2 ≤ 56 / 25)
+    {U : Finset α} (hUpc : U ∈ V.powersetCard k) :
+    let m : ℝ := (n : ℝ) - 1
+    let Z : (_ : Finset α) × Finset α → ℝ := fun p => (∑ i ∈ p.1, x i) + (∑ i ∈ p.2, x i)
+    let μS : Finset α → ℝ :=
+      fun S => ((m - k) / (m - s)) * (∑ i ∈ S, x i) - ((k : ℝ) - s) / (m - s)
+    let b2 : ℝ := (((k : ℝ) - s) * (m - k)) / ((m - s) * (m - s - 1))
+    let EU : ℝ := ∑ i ∈ U, (x i) ^ 2
+    ∑ S ∈ U.powersetCard s, ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2 ≤
+      (Nat.choose (n - 1 - s) (k - s) : ℝ) * (Nat.choose k s : ℝ) *
+        (b2 * (56 / 25 - ((s : ℝ) / k) * EU)) := by
+  intro m Z μS b2 EU
+  have hU' := Finset.mem_powersetCard.mp hUpc
+  have hkR : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+  have hnR : 10 * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hskR : (s : ℝ) ≤ (k : ℝ) - 1 := by
+    have := (Nat.cast_le (α := ℝ)).mpr hsk
+    rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one] at this; exact this
+  have hms_pos : 0 < m - s := by simp only [m]; linarith
+  have hms1_pos : 0 < m - s - 1 := by simp only [m]; linarith
+  have hmk_pos : 0 < m - k := by simp only [m]; linarith
+  have hks_pos : 0 < (k : ℝ) - s := by linarith
+  have hCms_pos : (0 : ℝ) < (Nat.choose (n - 1 - s) (k - s) : ℝ) := by
+    exact_mod_cast Nat.choose_pos (by omega : k - s ≤ n - 1 - s)
+  have hinner : ∀ S ∈ U.powersetCard s,
+      ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2 ≤
+        (Nat.choose (n - 1 - s) (k - s) : ℝ) * b2 * (56 / 25 - ∑ i ∈ S, (x i) ^ 2) := by
+    intro S hS
+    have hS' := Finset.mem_powersetCard.mp hS
+    have hSV : S ⊆ V := hS'.1.trans hU'.1
+    have hVScard : (V \ S).card = n - 1 - s := by
+      rw [Finset.card_sdiff_of_subset hSV, hVcard, hS'.2]
+    have hVSsum : ∑ i ∈ V \ S, x i = -1 - ∑ i ∈ S, x i := by
+      have := Finset.sum_sdiff hSV (f := x); linarith
+    have hVSsq : ∑ i ∈ V \ S, (x i) ^ 2 ≤ 56 / 25 - ∑ i ∈ S, (x i) ^ 2 := by
+      have := Finset.sum_sdiff hSV (f := fun i => (x i) ^ 2); linarith
+    have hcast1 : ((n - 1 - s : ℕ) : ℝ) = m - s := by
+      rw [Nat.cast_sub (by omega : s ≤ n - 1), Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+    have hcast2 : ((k - s : ℕ) : ℝ) = (k : ℝ) - s := by
+      rw [Nat.cast_sub (by omega : s ≤ k)]
+    have hpt : ∀ W' ∈ (V \ S).powersetCard (k - s),
+        (Z ⟨S, W'⟩ - μS S) ^ 2 =
+        (∑ i ∈ W', x i -
+          (((k - s : ℕ) : ℝ) / ((n - 1 - s : ℕ) : ℝ)) * ∑ i ∈ V \ S, x i) ^ 2 := by
+      intro W' _
+      rw [hVSsum, hcast1, hcast2]
+      simp only [Z, μS]
+      have hdif : (∑ i ∈ S, x i) + (∑ i ∈ W', x i) -
+          ((m - k) / (m - s) * (∑ i ∈ S, x i) - ((k : ℝ) - s) / (m - s)) =
+          (∑ i ∈ W', x i) - ((k : ℝ) - s) / (m - s) * (-1 - ∑ i ∈ S, x i) := by
+        field_simp [ne_of_gt hms_pos]; ring
+      rw [hdif]
+    rw [Finset.sum_congr rfl hpt]
+    have hvVS := subsetSum_variance_le (V \ S) (k - s) (by omega) (by omega) x
+    dsimp only at hvVS
+    rw [hVScard] at hvVS
+    have hm2_eq : m2Coeff (n - 1 - s) (k - s) = b2 := by
+      unfold m2Coeff b2
+      rw [hcast1, hcast2]
+      have h1 : m - s ≠ 0 := ne_of_gt hms_pos
+      have h2 : m - s - 1 ≠ 0 := ne_of_gt hms1_pos
+      field_simp [h1, h2]; ring
+    rw [hm2_eq] at hvVS
+    have hb2_nn : 0 ≤ b2 := by unfold b2; positivity
+    exact le_trans hvVS
+      (mul_le_mul_of_nonneg_left hVSsq (mul_nonneg (le_of_lt hCms_pos) hb2_nn))
+  calc ∑ S ∈ U.powersetCard s, ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2
+      ≤ ∑ S ∈ U.powersetCard s,
+          (Nat.choose (n - 1 - s) (k - s) : ℝ) * b2 * (56 / 25 - ∑ i ∈ S, (x i) ^ 2) :=
+        Finset.sum_le_sum hinner
+    _ = (Nat.choose (n - 1 - s) (k - s) : ℝ) * b2 *
+          ((Nat.choose k s : ℝ) * (56 / 25) - ((s : ℝ) / k) * (Nat.choose k s : ℝ) * EU) := by
+        rw [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
+          Finset.card_powersetCard, hU'.2,
+          subsetSum_moment_1 U s (by omega) (fun i => (x i) ^ 2), hU'.2]
+    _ = (Nat.choose (n - 1 - s) (k - s) : ℝ) * (Nat.choose k s : ℝ) *
+          (b2 * (56 / 25 - ((s : ℝ) / k) * EU)) := by ring
+
+private lemma downUp_filter_eq_upOp_downOp {α : Type*} [DecidableEq α]
+    {n k s : ℕ} (hsk : s ≤ k) {V : Finset α} (hVcard : V.card = n - 1) (x : α → ℝ)
+    {U : Finset α} (hUpc : U ∈ V.powersetCard k) :
+    let G_plus := (V.powersetCard k).filter (fun U' => 0 ≤ ∑ i ∈ U', x i)
+    let Ω_U := (U.powersetCard s).sigma (fun S => (V \ S).powersetCard (k - s))
+    let Z : (_ : Finset α) × Finset α → ℝ := fun p => (∑ i ∈ p.1, x i) + (∑ i ∈ p.2, x i)
+    ((Ω_U.filter (fun p => 0 ≤ Z p)).card : ℝ) / (Ω_U.card : ℝ) =
+      upOp s k (downOp V k s (indSet G_plus)) U := by
+  intro G_plus Ω_U Z
+  have hU' := Finset.mem_powersetCard.mp hUpc
+  have hΩcard : Ω_U.card = Nat.choose k s * Nat.choose (n - 1 - s) (k - s) := by
+    rw [Finset.card_sigma]
+    have hinner : ∀ S ∈ U.powersetCard s, ((V \ S).powersetCard (k - s)).card =
+        Nat.choose (n - 1 - s) (k - s) := by
+      intro S hS
+      have hS' := Finset.mem_powersetCard.mp hS
+      rw [Finset.card_powersetCard, Finset.card_sdiff_of_subset (hS'.1.trans hU'.1),
+        hVcard, hS'.2]
+    rw [Finset.sum_congr rfl hinner, Finset.sum_const, smul_eq_mul,
+      Finset.card_powersetCard, hU'.2]
+  unfold upOp downOp
+  rw [hVcard, ← sum_div_const, div_div, hΩcard, Nat.cast_mul, mul_comm (Nat.choose k s : ℝ)]
+  congr 1
+  have hcard_eq : (Ω_U.filter (fun p => 0 ≤ Z p)).card =
+      ∑ S ∈ U.powersetCard s,
+        (((V.powersetCard k).filter (fun U' => S ⊆ U')).filter
+          (fun U' => U' ∈ G_plus)).card := by
+    rw [Finset.card_filter, Finset.sum_sigma]
+    refine Finset.sum_congr rfl (fun S hS => ?_)
+    have hS' := Finset.mem_powersetCard.mp hS
+    have hSV : S ⊆ V := hS'.1.trans hU'.1
+    rw [← Finset.card_filter]
+    refine Finset.card_bij (fun W' _ => S ∪ W') ?_ ?_ ?_
+    · intro W' hW'
+      simp only [Finset.mem_filter, Finset.mem_powersetCard, G_plus, Z] at hW' ⊢
+      rcases hW' with ⟨⟨hW'sub, hW'card⟩, hZnn⟩
+      have hdisj : Disjoint S W' := by
+        rw [Finset.disjoint_right]; intro a ha; exact (Finset.mem_sdiff.mp (hW'sub ha)).2
+      have hSUsub : S ∪ W' ⊆ V := Finset.union_subset hSV (hW'sub.trans Finset.sdiff_subset)
+      have hSUcard : (S ∪ W').card = k := by
+        rw [Finset.card_union_of_disjoint hdisj, hS'.2, hW'card]; omega
+      have hSUsum : 0 ≤ ∑ i ∈ S ∪ W', x i := by
+        rw [Finset.sum_union hdisj]; exact hZnn
+      exact ⟨⟨⟨hSUsub, hSUcard⟩, Finset.subset_union_left⟩, ⟨⟨hSUsub, hSUcard⟩, hSUsum⟩⟩
+    · intro W₁ hW₁ W₂ hW₂ hEq
+      have h1 : Disjoint S W₁ := by
+        rw [Finset.disjoint_right]; intro a ha
+        exact (Finset.mem_sdiff.mp
+          ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hW₁).1).1 ha)).2
+      have h2 : Disjoint S W₂ := by
+        rw [Finset.disjoint_right]; intro a ha
+        exact (Finset.mem_sdiff.mp
+          ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hW₂).1).1 ha)).2
+      rw [← Finset.union_sdiff_cancel_left h1, ← Finset.union_sdiff_cancel_left h2, hEq]
+    · intro U' hU'
+      simp only [Finset.mem_filter, Finset.mem_powersetCard, G_plus] at hU'
+      rcases hU' with ⟨⟨⟨hU'V, hU'c⟩, hSU'⟩, ⟨_, hU'sum⟩⟩
+      refine ⟨U' \ S, ?_, Finset.union_sdiff_of_subset hSU'⟩
+      simp only [Finset.mem_filter, Finset.mem_powersetCard, Z]
+      refine ⟨⟨Finset.sdiff_subset_sdiff hU'V (Finset.Subset.refl S), ?_⟩, ?_⟩
+      · rw [Finset.card_sdiff_of_subset hSU', hU'c, hS'.2]
+      · have hsplit := Finset.sum_sdiff hSU' (f := x)
+        linarith
+  have hsum_ind : ∑ S ∈ U.powersetCard s,
+      ∑ U' ∈ (V.powersetCard k).filter (fun U' => S ⊆ U'), indSet G_plus U' =
+      ∑ S ∈ U.powersetCard s,
+        ((((V.powersetCard k).filter (fun U' => S ⊆ U')).filter
+          (fun U' => U' ∈ G_plus)).card : ℝ) := by
+    refine Finset.sum_congr rfl (fun S _ => ?_)
+    unfold indSet
+    rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul,
+      mul_one]
+  rw [hsum_ind, ← Nat.cast_sum, hcard_eq]
+
+private lemma downUp_stay_prob_ge {α : Type*} [DecidableEq α]
+    {n k s : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n) (hs1 : 1 ≤ s) (hsk : s ≤ k - 1)
+    {V : Finset α} (hVcard : V.card = n - 1) (x : α → ℝ)
+    (hVsum : ∑ i ∈ V, x i = -1) (hVsq : ∑ i ∈ V, (x i) ^ 2 ≤ 56 / 25)
+    {M : ℝ} {U : Finset α} (hUpc : U ∈ V.powersetCard k) (hSUM : M ≤ ∑ i ∈ U, x i) :
+    let m : ℝ := (n : ℝ) - 1
+    let G_plus := (V.powersetCard k).filter (fun U' => 0 ≤ ∑ i ∈ U', x i)
+    let mu_min : ℝ := ((m - k) / (m - s)) * ((s : ℝ) / k) * M - ((k : ℝ) - s) / (m - s)
+    let b1 : ℝ :=
+      ((m - k) / (m - s)) ^ 2 * ((s : ℝ) * ((k : ℝ) - s)) / ((k : ℝ) * ((k : ℝ) - 1))
+    let b2 : ℝ := (((k : ℝ) - s) * (m - k)) / ((m - s) * (m - s - 1))
+    let v_up : ℝ := max b2 (b1 + (1 - (s : ℝ) / k) * b2) * (56 / 25)
+    let p_stay : ℝ := mu_min ^ 2 / (mu_min ^ 2 + v_up)
+    0 < mu_min → p_stay ≤ upOp s k (downOp V k s (indSet G_plus)) U := by
+  intro m G_plus mu_min b1 b2 v_up p_stay hmu_pos
+  have hkR : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
+  have hnR : 10 * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  have hs1R : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs1
+  have hskR : (s : ℝ) ≤ (k : ℝ) - 1 := by
+    have := (Nat.cast_le (α := ℝ)).mpr hsk
+    rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one] at this; exact this
+  have hms_pos : 0 < m - s := by simp only [m]; linarith
+  have hmk_pos : 0 < m - k := by simp only [m]; linarith
+  have hU' := Finset.mem_powersetCard.mp hUpc
+  let Ω_U := (U.powersetCard s).sigma (fun S => (V \ S).powersetCard (k - s))
+  have hCks_pos : (0 : ℝ) < (Nat.choose k s : ℝ) := by
+    exact_mod_cast Nat.choose_pos (by omega : s ≤ k)
+  have hCms_pos : (0 : ℝ) < (Nat.choose (n - 1 - s) (k - s) : ℝ) := by
+    exact_mod_cast Nat.choose_pos (by omega : k - s ≤ n - 1 - s)
+  have hΩcard : Ω_U.card = Nat.choose k s * Nat.choose (n - 1 - s) (k - s) := by
+    rw [Finset.card_sigma]
+    have hinner : ∀ S ∈ U.powersetCard s, ((V \ S).powersetCard (k - s)).card =
+        Nat.choose (n - 1 - s) (k - s) := by
+      intro S hS
+      have hS' := Finset.mem_powersetCard.mp hS
+      rw [Finset.card_powersetCard, Finset.card_sdiff_of_subset (hS'.1.trans hU'.1),
+        hVcard, hS'.2]
+    rw [Finset.sum_congr rfl hinner, Finset.sum_const, smul_eq_mul,
+      Finset.card_powersetCard, hU'.2]
+  have hΩne : Ω_U.Nonempty := Finset.card_pos.mp <| by
+    rw [hΩcard]; exact Nat.mul_pos (Nat.choose_pos (by omega)) (Nat.choose_pos (by omega))
+  let Z : (_ : Finset α) × Finset α → ℝ := fun p => (∑ i ∈ p.1, x i) + (∑ i ∈ p.2, x i)
+  let μS : Finset α → ℝ :=
+    fun S => ((m - k) / (m - s)) * (∑ i ∈ S, x i) - ((k : ℝ) - s) / (m - s)
+  have hcond_mean : ∀ S ∈ U.powersetCard s,
+      ∑ W' ∈ (V \ S).powersetCard (k - s), Z ⟨S, W'⟩ =
+        (Nat.choose (n - 1 - s) (k - s) : ℝ) * μS S := by
+    intro S hS
+    have hS' := Finset.mem_powersetCard.mp hS
+    have hSV : S ⊆ V := hS'.1.trans hU'.1
+    have hVScard : (V \ S).card = n - 1 - s := by
+      rw [Finset.card_sdiff_of_subset hSV, hVcard, hS'.2]
+    have hVSsum : ∑ i ∈ V \ S, x i = -1 - ∑ i ∈ S, x i := by
+      have := Finset.sum_sdiff hSV (f := x); linarith
+    simp only [Z, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
+      Finset.card_powersetCard, hVScard]
+    rw [subsetSum_moment_1 (V \ S) (k - s) (by omega) x, hVScard, hVSsum]
+    have hcast1 : ((n - 1 - s : ℕ) : ℝ) = m - s := by
+      rw [Nat.cast_sub (by omega : s ≤ n - 1), Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
+    have hcast2 : ((k - s : ℕ) : ℝ) = (k : ℝ) - s := by
+      rw [Nat.cast_sub (by omega : s ≤ k)]
+    rw [hcast1, hcast2]
+    simp only [μS]
+    field_simp [ne_of_gt hms_pos]
+    ring
+  let μU : ℝ := ((m - k) / (m - s)) * ((s : ℝ) / k) * (∑ i ∈ U, x i) - ((k : ℝ) - s) / (m - s)
+  have hmean_U : (∑ p ∈ Ω_U, Z p) / (Ω_U.card : ℝ) = μU := by
+    rw [Finset.sum_sigma, Finset.sum_congr rfl hcond_mean, ← Finset.mul_sum, hΩcard, Nat.cast_mul]
+    have hsum_μS : ∑ S ∈ U.powersetCard s, μS S = (Nat.choose k s : ℝ) * μU := by
+      simp only [μS, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul,
+        Finset.card_powersetCard, hU'.2]
+      rw [subsetSum_moment_1 U s (by omega) x, hU'.2]
+      simp only [μU]; ring
+    rw [hsum_μS]
+    field_simp [ne_of_gt hCks_pos, ne_of_gt hCms_pos]
+  have hμU_ge : mu_min ≤ μU := by
+    simp only [mu_min, μU]
+    have hfac : 0 ≤ ((m - k) / (m - s)) * ((s : ℝ) / k) := by positivity
+    nlinarith
+  have hμU_pos : 0 < (∑ p ∈ Ω_U, Z p) / (Ω_U.card : ℝ) := by rw [hmean_U]; linarith
+  have hLTV : ∑ p ∈ Ω_U, (Z p - μU) ^ 2 =
+      (∑ S ∈ U.powersetCard s, ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2) +
+      (Nat.choose (n - 1 - s) (k - s) : ℝ) * ∑ S ∈ U.powersetCard s, (μS S - μU) ^ 2 := by
+    rw [Finset.sum_sigma, Finset.mul_sum, ← Finset.sum_add_distrib]
+    refine Finset.sum_congr rfl (fun S hS => ?_)
+    have hS' := Finset.mem_powersetCard.mp hS
+    have hVScard : (V \ S).card = n - 1 - s := by
+      rw [Finset.card_sdiff_of_subset (hS'.1.trans hU'.1), hVcard, hS'.2]
+    have hpt : ∀ W' ∈ (V \ S).powersetCard (k - s),
+        (Z ⟨S, W'⟩ - μU) ^ 2 = (Z ⟨S, W'⟩ - μS S) ^ 2 +
+          2 * (μS S - μU) * (Z ⟨S, W'⟩ - μS S) + (μS S - μU) ^ 2 := fun _ _ => by ring
+    rw [Finset.sum_congr rfl hpt, Finset.sum_add_distrib, Finset.sum_add_distrib,
+      ← Finset.mul_sum, Finset.sum_sub_distrib, hcond_mean S hS, Finset.sum_const, nsmul_eq_mul,
+      Finset.card_powersetCard, hVScard, sub_self, mul_zero, add_zero, Finset.sum_const,
+      nsmul_eq_mul, Finset.card_powersetCard, hVScard]
+  let EU : ℝ := ∑ i ∈ U, (x i) ^ 2
+  have hEU_nn : 0 ≤ EU := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
+  have hEU_le : EU ≤ 56 / 25 :=
+    le_trans (Finset.sum_le_sum_of_subset_of_nonneg hU'.1 (fun _ _ _ => sq_nonneg _)) hVsq
+  have hterm2 : ∑ S ∈ U.powersetCard s, (μS S - μU) ^ 2 ≤ (Nat.choose k s : ℝ) * (b1 * EU) := by
+    have hpt : ∀ S ∈ U.powersetCard s, (μS S - μU) ^ 2 =
+        ((m - k) / (m - s)) ^ 2 * (∑ i ∈ S, x i - ((s : ℝ) / (k : ℝ)) * ∑ i ∈ U, x i) ^ 2 := by
+      intro S _; simp only [μS, μU]; ring
+    rw [Finset.sum_congr rfl hpt, ← Finset.mul_sum]
+    have hvU := subsetSum_variance_le U s (by omega) (by omega) x
+    dsimp only at hvU
+    rw [hU'.2] at hvU
+    have hm2_eq : ((m - k) / (m - s)) ^ 2 * m2Coeff k s = b1 := by
+      unfold m2Coeff b1; ring
+    calc ((m - k) / (m - s)) ^ 2 *
+            ∑ S ∈ U.powersetCard s, (∑ i ∈ S, x i - ((s : ℝ) / (k : ℝ)) * ∑ i ∈ U, x i) ^ 2
+        ≤ ((m - k) / (m - s)) ^ 2 * ((Nat.choose k s : ℝ) * m2Coeff k s * EU) :=
+          mul_le_mul_of_nonneg_left hvU (sq_nonneg _)
+      _ = (Nat.choose k s : ℝ) * (b1 * EU) := by rw [← hm2_eq]; ring
+  have hterm1 := downUp_within_var_ub hk hn hs1 hsk hVcard x hVsum hVsq hUpc
+  dsimp only at hterm1
+  have hvar_ub :
+      (∑ p ∈ Ω_U, (Z p - (∑ p' ∈ Ω_U, Z p') / (Ω_U.card : ℝ)) ^ 2) / (Ω_U.card : ℝ) ≤ v_up := by
+    rw [hmean_U, hLTV, hΩcard, Nat.cast_mul, div_le_iff₀ (mul_pos hCks_pos hCms_pos)]
+    have haff : b1 * EU + b2 * (56 / 25 - ((s : ℝ) / k) * EU) ≤ v_up := by
+      simp only [v_up]
+      set t : ℝ := EU / (56 / 25)
+      have ht0 : 0 ≤ t := div_nonneg hEU_nn (by norm_num)
+      have ht1 : t ≤ 1 := (div_le_one (by norm_num)).mpr hEU_le
+      have hEU_eq : EU = t * (56 / 25) := by simp only [t]; ring
+      have hrew : b1 * EU + b2 * (56 / 25 - ((s : ℝ) / k) * EU) =
+          ((1 - t) * b2 + t * (b1 + (1 - (s : ℝ) / k) * b2)) * (56 / 25) := by
+        rw [hEU_eq]; ring
+      rw [hrew]
+      have hm1 : b2 ≤ max b2 (b1 + (1 - (s : ℝ) / k) * b2) := le_max_left _ _
+      have hm2 : b1 + (1 - (s : ℝ) / k) * b2 ≤
+          max b2 (b1 + (1 - (s : ℝ) / k) * b2) := le_max_right _ _
+      have h1t : 0 ≤ 1 - t := by linarith
+      have hbound : (1 - t) * b2 + t * (b1 + (1 - (s : ℝ) / k) * b2) ≤
+          (1 - t) * max b2 (b1 + (1 - (s : ℝ) / k) * b2) +
+          t * max b2 (b1 + (1 - (s : ℝ) / k) * b2) :=
+        add_le_add (mul_le_mul_of_nonneg_left hm1 h1t) (mul_le_mul_of_nonneg_left hm2 ht0)
+      have hbound2 : (1 - t) * b2 + t * (b1 + (1 - (s : ℝ) / k) * b2) ≤
+          max b2 (b1 + (1 - (s : ℝ) / k) * b2) := by linarith
+      exact mul_le_mul_of_nonneg_right hbound2 (by norm_num)
+    have htot :
+        (∑ S ∈ U.powersetCard s, ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2) +
+        (Nat.choose (n - 1 - s) (k - s) : ℝ) * ∑ S ∈ U.powersetCard s, (μS S - μU) ^ 2 ≤
+        (Nat.choose k s : ℝ) * (Nat.choose (n - 1 - s) (k - s) : ℝ) *
+          (b1 * EU + b2 * (56 / 25 - ((s : ℝ) / k) * EU)) := by
+      have h2 := mul_le_mul_of_nonneg_left hterm2 (le_of_lt hCms_pos)
+      linarith
+    calc _ ≤ (Nat.choose k s : ℝ) * (Nat.choose (n - 1 - s) (k - s) : ℝ) *
+            (b1 * EU + b2 * (56 / 25 - ((s : ℝ) / k) * EU)) := htot
+      _ ≤ (Nat.choose k s : ℝ) * (Nat.choose (n - 1 - s) (k - s) : ℝ) * v_up :=
+          mul_le_mul_of_nonneg_left haff (mul_nonneg (le_of_lt hCks_pos) (le_of_lt hCms_pos))
+      _ = v_up * ((Nat.choose k s : ℝ) * (Nat.choose (n - 1 - s) (k - s) : ℝ)) := mul_comm _ _
+  have hcant := cantelli_nonneg hΩne Z hμU_pos
+  dsimp only at hcant
+  have hv_nn :
+      0 ≤ (∑ p ∈ Ω_U, (Z p - (∑ p' ∈ Ω_U, Z p') / (Ω_U.card : ℝ)) ^ 2) / (Ω_U.card : ℝ) :=
+    div_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (Nat.cast_nonneg _)
+  have hp_le : p_stay ≤ ((Ω_U.filter (fun p => 0 ≤ Z p)).card : ℝ) / (Ω_U.card : ℝ) := by
+    have hμ_ge' : mu_min ≤ (∑ p ∈ Ω_U, Z p) / (Ω_U.card : ℝ) := by rw [hmean_U]; exact hμU_ge
+    exact le_trans (cantelli_lower_mono hmu_pos hμ_ge' hv_nn hvar_ub) hcant
+  rw [← downUp_filter_eq_upOp_downOp (by omega : s ≤ k) hVcard x hUpc]
+  exact hp_le
+
+theorem downUp_tail_bound {α : Type*}
     {n k s : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n) (hs1 : 1 ≤ s) (hsk : s ≤ k - 1)
     {V : Finset α} (hVcard : V.card = n - 1) (x : α → ℝ)
     (hVsum : ∑ i ∈ V, x i = -1) (hVsq : ∑ i ∈ V, (x i) ^ 2 ≤ 56 / 25)
@@ -251,7 +573,8 @@ theorem downUp_tail_bound {α : Type*} [DecidableEq α]
     let G_plus := (V.powersetCard k).filter (fun U => 0 ≤ ∑ i ∈ U, x i)
     let A_M := G_plus.filter (fun U => M ≤ ∑ i ∈ U, x i)
     let mu_min : ℝ := ((m - k) / (m - s)) * ((s : ℝ) / k) * M - ((k : ℝ) - s) / (m - s)
-    let b1 : ℝ := ((m - k) / (m - s)) ^ 2 * ((s : ℝ) * ((k : ℝ) - s)) / ((k : ℝ) * ((k : ℝ) - 1))
+    let b1 : ℝ :=
+      ((m - k) / (m - s)) ^ 2 * ((s : ℝ) * ((k : ℝ) - s)) / ((k : ℝ) * ((k : ℝ) - 1))
     let b2 : ℝ := (((k : ℝ) - s) * (m - k)) / ((m - s) * (m - s - 1))
     let v_up : ℝ := max b2 (b1 + (1 - (s : ℝ) / k) * b2) * (56 / 25)
     let p_stay : ℝ := mu_min ^ 2 / (mu_min ^ 2 + v_up)
@@ -260,275 +583,22 @@ theorem downUp_tail_bound {α : Type*} [DecidableEq α]
     (k : ℝ) / ((n : ℝ) - k) < p_stay →
     (G_plus.card : ℝ) / (Nat.choose (n - 1) k : ℝ) < (k : ℝ) / ((n : ℝ) - k) →
     (A_M.card : ℝ) ≤ (lam1 / (p_stay - (k : ℝ) / ((n : ℝ) - k))) ^ 2 * (G_plus.card : ℝ) := by
+  classical
   intro m G_plus A_M mu_min b1 b2 v_up p_stay lam1 hmu_pos hp_gt hmuG_lt
   by_cases hA_empty : A_M.card = 0
   · rw [hA_empty, Nat.cast_zero]
     exact mul_nonneg (sq_nonneg _) (Nat.cast_nonneg _)
-  have hkR : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-  have hnR : 10 * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
-  have hs1R : (1 : ℝ) ≤ (s : ℝ) := by exact_mod_cast hs1
-  have hskR : (s : ℝ) ≤ (k : ℝ) - 1 := by
-    have := (Nat.cast_le (α := ℝ)).mpr hsk
-    rw [Nat.cast_sub (by omega : 1 ≤ k), Nat.cast_one] at this; exact this
-  have hVcardR : (V.card : ℝ) = m := by
-    rw [hVcard, Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
-  have hms_pos : 0 < m - s := by simp only [m]; linarith
-  have hms1_pos : 0 < m - s - 1 := by simp only [m]; linarith
-  have hmk_pos : 0 < m - k := by simp only [m]; linarith
-  have hks_pos : 0 < (k : ℝ) - s := by linarith
-  have hk1_pos : 0 < (k : ℝ) - 1 := by linarith
   have hCk_pos : (0 : ℝ) < (Nat.choose (n - 1) k : ℝ) := by
     exact_mod_cast Nat.choose_pos (by omega : k ≤ n - 1)
   have hA_sub_G : A_M ⊆ G_plus := Finset.filter_subset _ _
   have hG_sub_V : G_plus ⊆ V.powersetCard k := Finset.filter_subset _ _
   have hA_sub_V : A_M ⊆ V.powersetCard k := hA_sub_G.trans hG_sub_V
-  -- Step 1: For every U ∈ A_M, show (U_{s → k} D_{k → s} 1_{G_+})(U) ≥ p_stay
   have hstay : ∀ U ∈ A_M, p_stay ≤ upOp s k (downOp V k s (indSet G_plus)) U := by
     intro U hU
     have hUG : U ∈ G_plus := (Finset.mem_filter.mp hU).1
     have hSUM : M ≤ ∑ i ∈ U, x i := (Finset.mem_filter.mp hU).2
     have hUpc : U ∈ V.powersetCard k := (Finset.mem_filter.mp hUG).1
-    have hU' := Finset.mem_powersetCard.mp hUpc
-    let Ω_U := (U.powersetCard s).sigma (fun S => (V \ S).powersetCard (k - s))
-    have hCks_pos : (0 : ℝ) < (Nat.choose k s : ℝ) := by exact_mod_cast Nat.choose_pos (by omega : s ≤ k)
-    have hCms_pos : (0 : ℝ) < (Nat.choose (n - 1 - s) (k - s) : ℝ) := by
-      exact_mod_cast Nat.choose_pos (by omega : k - s ≤ n - 1 - s)
-    have hΩcard : Ω_U.card = Nat.choose k s * Nat.choose (n - 1 - s) (k - s) := by
-      rw [Finset.card_sigma]
-      have hinner : ∀ S ∈ U.powersetCard s, ((V \ S).powersetCard (k - s)).card =
-          Nat.choose (n - 1 - s) (k - s) := by
-        intro S hS
-        have hS' := Finset.mem_powersetCard.mp hS
-        rw [Finset.card_powersetCard, Finset.card_sdiff_of_subset (hS'.1.trans hU'.1), hVcard, hS'.2]
-      rw [Finset.sum_congr rfl hinner, Finset.sum_const, smul_eq_mul, Finset.card_powersetCard, hU'.2]
-    have hΩpos : 0 < Ω_U.card := by
-      rw [hΩcard]; exact Nat.mul_pos (Nat.choose_pos (by omega)) (Nat.choose_pos (by omega))
-    have hΩne : Ω_U.Nonempty := Finset.card_pos.mp hΩpos
-    let Z : (S : Finset α) × Finset α → ℝ := fun p => (∑ i ∈ p.1, x i) + (∑ i ∈ p.2, x i)
-    -- Conditional mean μ_S for fixed S ∈ U.powersetCard s
-    let μS : Finset α → ℝ := fun S => ((m - k) / (m - s)) * (∑ i ∈ S, x i) - ((k : ℝ) - s) / (m - s)
-    have hcond_mean : ∀ S ∈ U.powersetCard s,
-        ∑ W' ∈ (V \ S).powersetCard (k - s), Z ⟨S, W'⟩ =
-          (Nat.choose (n - 1 - s) (k - s) : ℝ) * μS S := by
-      intro S hS
-      have hS' := Finset.mem_powersetCard.mp hS
-      have hSV : S ⊆ V := hS'.1.trans hU'.1
-      have hVScard : (V \ S).card = n - 1 - s := by
-        rw [Finset.card_sdiff_of_subset hSV, hVcard, hS'.2]
-      have hVSsum : ∑ i ∈ V \ S, x i = -1 - ∑ i ∈ S, x i := by
-        have := Finset.sum_sdiff hSV (f := x); linarith
-      simp only [Z, Finset.sum_add_distrib, Finset.sum_const, nsmul_eq_mul,
-        Finset.card_powersetCard, hVScard]
-      rw [subsetSum_moment_1 (V \ S) (k - s) (by omega) x, hVScard, hVSsum]
-      have hcast1 : ((n - 1 - s : ℕ) : ℝ) = m - s := by
-        rw [Nat.cast_sub (by omega : s ≤ n - 1), Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
-      have hcast2 : ((k - s : ℕ) : ℝ) = (k : ℝ) - s := by
-        rw [Nat.cast_sub (by omega : s ≤ k)]
-      rw [hcast1, hcast2]
-      simp only [μS]
-      field_simp [ne_of_gt hms_pos]
-      ring
-    -- Total mean μ_U = ((m - k)/(m - s)) * (s / k) * S_U - (k - s)/(m - s) ≥ mu_min
-    let μU : ℝ := ((m - k) / (m - s)) * ((s : ℝ) / k) * (∑ i ∈ U, x i) - ((k : ℝ) - s) / (m - s)
-    have hmean_U : (∑ p ∈ Ω_U, Z p) / (Ω_U.card : ℝ) = μU := by
-      rw [Finset.sum_sigma, Finset.sum_congr rfl hcond_mean, ← Finset.mul_sum, hΩcard, Nat.cast_mul]
-      have hsum_μS : ∑ S ∈ U.powersetCard s, μS S = (Nat.choose k s : ℝ) * μU := by
-        simp only [μS, Finset.sum_sub_distrib, ← Finset.mul_sum, Finset.sum_const, nsmul_eq_mul,
-          Finset.card_powersetCard, hU'.2]
-        rw [subsetSum_moment_1 U s (by omega) x, hU'.2]
-        simp only [μU]; ring
-      rw [hsum_μS]
-      field_simp [ne_of_gt hCks_pos, ne_of_gt hCms_pos]
-    have hμU_ge : mu_min ≤ μU := by
-      simp only [mu_min, μU]
-      have hfac : 0 ≤ ((m - k) / (m - s)) * ((s : ℝ) / k) := by positivity
-      nlinarith
-    have hμU_pos : 0 < (∑ p ∈ Ω_U, Z p) / (Ω_U.card : ℝ) := by rw [hmean_U]; linarith
-    -- Law of Total Variance on Ω_U
-    have hLTV : ∑ p ∈ Ω_U, (Z p - μU) ^ 2 =
-        (∑ S ∈ U.powersetCard s, ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2) +
-        (Nat.choose (n - 1 - s) (k - s) : ℝ) * ∑ S ∈ U.powersetCard s, (μS S - μU) ^ 2 := by
-      rw [Finset.sum_sigma, Finset.mul_sum, ← Finset.sum_add_distrib]
-      refine Finset.sum_congr rfl (fun S hS => ?_)
-      have hS' := Finset.mem_powersetCard.mp hS
-      have hVScard : (V \ S).card = n - 1 - s := by
-        rw [Finset.card_sdiff_of_subset (hS'.1.trans hU'.1), hVcard, hS'.2]
-      have hpt : ∀ W' ∈ (V \ S).powersetCard (k - s),
-          (Z ⟨S, W'⟩ - μU) ^ 2 = (Z ⟨S, W'⟩ - μS S) ^ 2 +
-            2 * (μS S - μU) * (Z ⟨S, W'⟩ - μS S) + (μS S - μU) ^ 2 := fun _ _ => by ring
-      rw [Finset.sum_congr rfl hpt, Finset.sum_add_distrib, Finset.sum_add_distrib,
-        ← Finset.mul_sum, Finset.sum_sub_distrib, hcond_mean S hS, Finset.sum_const, nsmul_eq_mul,
-        Finset.card_powersetCard, hVScard, sub_self, mul_zero, add_zero, Finset.sum_const,
-        nsmul_eq_mul, Finset.card_powersetCard, hVScard]
-    -- Bound within-S variance (first term) and between-S variance (second term)
-    let EU : ℝ := ∑ i ∈ U, (x i) ^ 2
-    have hEU_nn : 0 ≤ EU := Finset.sum_nonneg (fun _ _ => sq_nonneg _)
-    have hEU_le : EU ≤ 56 / 25 :=
-      le_trans (Finset.sum_le_sum_of_subset_of_nonneg hU'.1 (fun _ _ _ => sq_nonneg _)) hVsq
-    have hterm2 : ∑ S ∈ U.powersetCard s, (μS S - μU) ^ 2 ≤ (Nat.choose k s : ℝ) * (b1 * EU) := by
-      have hpt : ∀ S ∈ U.powersetCard s, (μS S - μU) ^ 2 =
-          ((m - k) / (m - s)) ^ 2 * (∑ i ∈ S, x i - ((s : ℝ) / (k : ℝ)) * ∑ i ∈ U, x i) ^ 2 := by
-        intro S _; simp only [μS, μU]; ring
-      rw [Finset.sum_congr rfl hpt, ← Finset.mul_sum]
-      have hvU := subsetSum_variance_le U s (by omega) (by omega) x
-      dsimp only at hvU
-      rw [hU'.2] at hvU
-      have hm2_eq : ((m - k) / (m - s)) ^ 2 * m2Coeff k s = b1 := by
-        unfold m2Coeff b1; ring
-      calc ((m - k) / (m - s)) ^ 2 * ∑ S ∈ U.powersetCard s, (∑ i ∈ S, x i - ((s : ℝ) / (k : ℝ)) * ∑ i ∈ U, x i) ^ 2
-          ≤ ((m - k) / (m - s)) ^ 2 * ((Nat.choose k s : ℝ) * m2Coeff k s * EU) :=
-            mul_le_mul_of_nonneg_left hvU (sq_nonneg _)
-        _ = (Nat.choose k s : ℝ) * (b1 * EU) := by rw [← hm2_eq]; ring
-    have hterm1 : ∑ S ∈ U.powersetCard s, ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2 ≤
-        (Nat.choose (n - 1 - s) (k - s) : ℝ) * (Nat.choose k s : ℝ) * (b2 * (56 / 25 - ((s : ℝ) / k) * EU)) := by
-      have hinner : ∀ S ∈ U.powersetCard s,
-          ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2 ≤
-            (Nat.choose (n - 1 - s) (k - s) : ℝ) * b2 * (56 / 25 - ∑ i ∈ S, (x i) ^ 2) := by
-        intro S hS
-        have hS' := Finset.mem_powersetCard.mp hS
-        have hSV : S ⊆ V := hS'.1.trans hU'.1
-        have hVScard : (V \ S).card = n - 1 - s := by
-          rw [Finset.card_sdiff_of_subset hSV, hVcard, hS'.2]
-        have hVSsum : ∑ i ∈ V \ S, x i = -1 - ∑ i ∈ S, x i := by
-          have := Finset.sum_sdiff hSV (f := x); linarith
-        have hVSsq : ∑ i ∈ V \ S, (x i) ^ 2 ≤ 56 / 25 - ∑ i ∈ S, (x i) ^ 2 := by
-          have := Finset.sum_sdiff hSV (f := fun i => (x i) ^ 2); linarith
-        have hcast1 : ((n - 1 - s : ℕ) : ℝ) = m - s := by
-          rw [Nat.cast_sub (by omega : s ≤ n - 1), Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
-        have hcast2 : ((k - s : ℕ) : ℝ) = (k : ℝ) - s := by
-          rw [Nat.cast_sub (by omega : s ≤ k)]
-        have hpt : ∀ W' ∈ (V \ S).powersetCard (k - s),
-            (Z ⟨S, W'⟩ - μS S) ^ 2 =
-            (∑ i ∈ W', x i - (((k - s : ℕ) : ℝ) / ((n - 1 - s : ℕ) : ℝ)) * ∑ i ∈ V \ S, x i) ^ 2 := by
-          intro W' _
-          rw [hVSsum, hcast1, hcast2]
-          simp only [Z, μS]
-          have hdif : (∑ i ∈ S, x i) + (∑ i ∈ W', x i) -
-              ((m - k) / (m - s) * (∑ i ∈ S, x i) - ((k : ℝ) - s) / (m - s)) =
-              (∑ i ∈ W', x i) - ((k : ℝ) - s) / (m - s) * (-1 - ∑ i ∈ S, x i) := by
-            field_simp [ne_of_gt hms_pos]; ring
-          rw [hdif]
-        rw [Finset.sum_congr rfl hpt]
-        have hvVS := subsetSum_variance_le (V \ S) (k - s) (by omega) (by omega) x
-        dsimp only at hvVS
-        rw [hVScard] at hvVS
-        have hm2_eq : m2Coeff (n - 1 - s) (k - s) = b2 := by
-          unfold m2Coeff b2
-          rw [hcast1, hcast2]
-          have h1 : m - s ≠ 0 := ne_of_gt hms_pos
-          have h2 : m - s - 1 ≠ 0 := ne_of_gt hms1_pos
-          field_simp [h1, h2]; ring
-        rw [hm2_eq] at hvVS
-        have hb2_nn : 0 ≤ b2 := by unfold b2; positivity
-        exact le_trans hvVS (mul_le_mul_of_nonneg_left hVSsq (mul_nonneg (le_of_lt hCms_pos) hb2_nn))
-      calc ∑ S ∈ U.powersetCard s, ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2
-          ≤ ∑ S ∈ U.powersetCard s,
-              (Nat.choose (n - 1 - s) (k - s) : ℝ) * b2 * (56 / 25 - ∑ i ∈ S, (x i) ^ 2) :=
-            Finset.sum_le_sum hinner
-        _ = (Nat.choose (n - 1 - s) (k - s) : ℝ) * b2 *
-              ((Nat.choose k s : ℝ) * (56 / 25) - ((s : ℝ) / k) * (Nat.choose k s : ℝ) * EU) := by
-            rw [← Finset.mul_sum, Finset.sum_sub_distrib, Finset.sum_const, nsmul_eq_mul,
-              Finset.card_powersetCard, hU'.2, subsetSum_moment_1 U s (by omega) (fun i => (x i) ^ 2),
-              hU'.2]
-        _ = (Nat.choose (n - 1 - s) (k - s) : ℝ) * (Nat.choose k s : ℝ) *
-              (b2 * (56 / 25 - ((s : ℝ) / k) * EU)) := by ring
-    -- Combine into variance upper bound v_U ≤ v_up
-    have hvar_ub : (∑ p ∈ Ω_U, (Z p - (∑ p' ∈ Ω_U, Z p') / (Ω_U.card : ℝ)) ^ 2) / (Ω_U.card : ℝ) ≤ v_up := by
-      rw [hmean_U, hLTV, hΩcard, Nat.cast_mul, div_le_iff₀ (mul_pos hCks_pos hCms_pos)]
-      have haff : b1 * EU + b2 * (56 / 25 - ((s : ℝ) / k) * EU) ≤ v_up := by
-        simp only [v_up]
-        set t : ℝ := EU / (56 / 25)
-        have ht0 : 0 ≤ t := div_nonneg hEU_nn (by norm_num)
-        have ht1 : t ≤ 1 := (div_le_one (by norm_num)).mpr hEU_le
-        have hEU_eq : EU = t * (56 / 25) := by simp only [t]; ring
-        have hrew : b1 * EU + b2 * (56 / 25 - ((s : ℝ) / k) * EU) =
-            ((1 - t) * b2 + t * (b1 + (1 - (s : ℝ) / k) * b2)) * (56 / 25) := by
-          rw [hEU_eq]; ring
-        rw [hrew]
-        have hm1 : b2 ≤ max b2 (b1 + (1 - (s : ℝ) / k) * b2) := le_max_left _ _
-        have hm2 : b1 + (1 - (s : ℝ) / k) * b2 ≤ max b2 (b1 + (1 - (s : ℝ) / k) * b2) := le_max_right _ _
-        have h1t : 0 ≤ 1 - t := by linarith
-        have hbound : (1 - t) * b2 + t * (b1 + (1 - (s : ℝ) / k) * b2) ≤
-            (1 - t) * max b2 (b1 + (1 - (s : ℝ) / k) * b2) +
-            t * max b2 (b1 + (1 - (s : ℝ) / k) * b2) :=
-          add_le_add (mul_le_mul_of_nonneg_left hm1 h1t) (mul_le_mul_of_nonneg_left hm2 ht0)
-        have hbound2 : (1 - t) * b2 + t * (b1 + (1 - (s : ℝ) / k) * b2) ≤
-            max b2 (b1 + (1 - (s : ℝ) / k) * b2) := by linarith
-        exact mul_le_mul_of_nonneg_right hbound2 (by norm_num)
-      have htot : (∑ S ∈ U.powersetCard s, ∑ W' ∈ (V \ S).powersetCard (k - s), (Z ⟨S, W'⟩ - μS S) ^ 2) +
-          (Nat.choose (n - 1 - s) (k - s) : ℝ) * ∑ S ∈ U.powersetCard s, (μS S - μU) ^ 2 ≤
-          (Nat.choose k s : ℝ) * (Nat.choose (n - 1 - s) (k - s) : ℝ) *
-            (b1 * EU + b2 * (56 / 25 - ((s : ℝ) / k) * EU)) := by
-        have h2 := mul_le_mul_of_nonneg_left hterm2 (le_of_lt hCms_pos)
-        linarith
-      calc _ ≤ (Nat.choose k s : ℝ) * (Nat.choose (n - 1 - s) (k - s) : ℝ) *
-              (b1 * EU + b2 * (56 / 25 - ((s : ℝ) / k) * EU)) := htot
-        _ ≤ (Nat.choose k s : ℝ) * (Nat.choose (n - 1 - s) (k - s) : ℝ) * v_up :=
-            mul_le_mul_of_nonneg_left haff (mul_nonneg (le_of_lt hCks_pos) (le_of_lt hCms_pos))
-        _ = v_up * ((Nat.choose k s : ℝ) * (Nat.choose (n - 1 - s) (k - s) : ℝ)) := mul_comm _ _
-    -- Apply Cantelli on Ω_U
-    have hcant := cantelli_nonneg hΩne Z hμU_pos
-    dsimp only at hcant
-    have hv_nn : 0 ≤ (∑ p ∈ Ω_U, (Z p - (∑ p' ∈ Ω_U, Z p') / (Ω_U.card : ℝ)) ^ 2) / (Ω_U.card : ℝ) :=
-      div_nonneg (Finset.sum_nonneg (fun _ _ => sq_nonneg _)) (Nat.cast_nonneg _)
-    have hp_le : p_stay ≤ ((Ω_U.filter (fun p => 0 ≤ Z p)).card : ℝ) / (Ω_U.card : ℝ) := by
-      have hμ_ge' : mu_min ≤ (∑ p ∈ Ω_U, Z p) / (Ω_U.card : ℝ) := by rw [hmean_U]; exact hμU_ge
-      have hmono := cantelli_lower_mono hmu_pos hμ_ge' hv_nn hvar_ub
-      exact le_trans hmono hcant
-    -- Identify ((Ω_U.filter (0 ≤ Z)).card : ℝ) / Ω_U.card with (U_{s → k} D_{k → s} 1_{G_+})(U)
-    have hident : ((Ω_U.filter (fun p => 0 ≤ Z p)).card : ℝ) / (Ω_U.card : ℝ) =
-        upOp s k (downOp V k s (indSet G_plus)) U := by
-      unfold upOp downOp
-      rw [hVcard, ← sum_div_const, div_div, hΩcard, Nat.cast_mul, mul_comm (Nat.choose k s : ℝ)]
-      congr 1
-      have hcard_eq : (Ω_U.filter (fun p => 0 ≤ Z p)).card =
-          ∑ S ∈ U.powersetCard s,
-            (((V.powersetCard k).filter (fun U' => S ⊆ U')).filter (fun U' => U' ∈ G_plus)).card := by
-        rw [Finset.card_filter, Finset.sum_sigma]
-        refine Finset.sum_congr rfl (fun S hS => ?_)
-        have hS' := Finset.mem_powersetCard.mp hS
-        have hSV : S ⊆ V := hS'.1.trans hU'.1
-        rw [← Finset.card_filter]
-        refine Finset.card_bij (fun W' _ => S ∪ W') ?_ ?_ ?_
-        · intro W' hW'
-          simp only [Finset.mem_filter, Finset.mem_powersetCard, G_plus, Z] at hW' ⊢
-          rcases hW' with ⟨⟨hW'sub, hW'card⟩, hZnn⟩
-          have hdisj : Disjoint S W' := by
-            rw [Finset.disjoint_right]; intro a ha; exact (Finset.mem_sdiff.mp (hW'sub ha)).2
-          have hSUsub : S ∪ W' ⊆ V := Finset.union_subset hSV (hW'sub.trans Finset.sdiff_subset)
-          have hSUcard : (S ∪ W').card = k := by
-            rw [Finset.card_union_of_disjoint hdisj, hS'.2, hW'card]; omega
-          have hSUsum : 0 ≤ ∑ i ∈ S ∪ W', x i := by
-            rw [Finset.sum_union hdisj]; exact hZnn
-          exact ⟨⟨⟨hSUsub, hSUcard⟩, Finset.subset_union_left⟩, ⟨⟨hSUsub, hSUcard⟩, hSUsum⟩⟩
-        · intro W₁ hW₁ W₂ hW₂ hEq
-          have h1 : Disjoint S W₁ := by
-            rw [Finset.disjoint_right]; intro a ha
-            exact (Finset.mem_sdiff.mp ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hW₁).1).1 ha)).2
-          have h2 : Disjoint S W₂ := by
-            rw [Finset.disjoint_right]; intro a ha
-            exact (Finset.mem_sdiff.mp ((Finset.mem_powersetCard.mp (Finset.mem_filter.mp hW₂).1).1 ha)).2
-          rw [← Finset.union_sdiff_cancel_left h1, ← Finset.union_sdiff_cancel_left h2, hEq]
-        · intro U' hU'
-          simp only [Finset.mem_filter, Finset.mem_powersetCard, G_plus] at hU'
-          rcases hU' with ⟨⟨⟨hU'V, hU'c⟩, hSU'⟩, ⟨_, hU'sum⟩⟩
-          refine ⟨U' \ S, ?_, Finset.union_sdiff_of_subset hSU'⟩
-          simp only [Finset.mem_filter, Finset.mem_powersetCard, Z]
-          refine ⟨⟨Finset.sdiff_subset_sdiff hU'V (Finset.Subset.refl S), ?_⟩, ?_⟩
-          · rw [Finset.card_sdiff_of_subset hSU', hU'c, hS'.2]
-          · have hsplit := Finset.sum_sdiff hSU' (f := x)
-            linarith
-      have hsum_ind : ∑ S ∈ U.powersetCard s,
-          ∑ U' ∈ (V.powersetCard k).filter (fun U' => S ⊆ U'), indSet G_plus U' =
-          ∑ S ∈ U.powersetCard s,
-            ((((V.powersetCard k).filter (fun U' => S ⊆ U')).filter (fun U' => U' ∈ G_plus)).card : ℝ) := by
-        refine Finset.sum_congr rfl (fun S _ => ?_)
-        unfold indSet
-        rw [Finset.sum_ite, Finset.sum_const_zero, add_zero, Finset.sum_const, nsmul_eq_mul, mul_one]
-      rw [hsum_ind, ← Nat.cast_sum, hcard_eq]
-    rw [← hident]
-    exact hp_le
-  -- Step 2: Average over U ∈ V.powersetCard k and apply Expander Mixing (Lemma 6(3))
+    exact downUp_stay_prob_ge hk hn hs1 hsk hVcard x hVsum hVsq hUpc hSUM hmu_pos
   let μA : ℝ := (A_M.card : ℝ) / (Nat.choose (n - 1) k : ℝ)
   let μG : ℝ := (G_plus.card : ℝ) / (Nat.choose (n - 1) k : ℝ)
   have hμA_pos : 0 < μA := div_pos (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hA_empty)) hCk_pos
@@ -555,7 +625,8 @@ theorem downUp_tail_bound {α : Type*} [DecidableEq α]
   have hem := expander_mixing_downUp V hs1 (by omega) (by rw [hVcard]; omega) hA_sub_V hG_sub_V
   dsimp only at hem
   rw [hVcard] at hem
-  have hlam_eq : ((s : ℝ) * (((n - 1 : ℕ) : ℝ) - k)) / ((k : ℝ) * (((n - 1 : ℕ) : ℝ) - s)) = lam1 := by
+  have hlam_eq :
+      ((s : ℝ) * (((n - 1 : ℕ) : ℝ) - k)) / ((k : ℝ) * (((n - 1 : ℕ) : ℝ) - s)) = lam1 := by
     have hcast : ((n - 1 : ℕ) : ℝ) = m := by rw [Nat.cast_sub (by omega : 1 ≤ n), Nat.cast_one]
     rw [hcast]
   rw [hlam_eq] at hem
@@ -566,7 +637,8 @@ theorem downUp_tail_bound {α : Type*} [DecidableEq α]
       mul_le_mul_of_nonneg_left (le_of_lt hmuG_lt) (le_of_lt hμA_pos)
     linarith
   have hsq : (μA * (p_stay - (k : ℝ) / ((n : ℝ) - k))) ^ 2 ≤ (lam1 * Real.sqrt (μA * μG)) ^ 2 := by
-    have h1 : 0 ≤ μA * (p_stay - (k : ℝ) / ((n : ℝ) - k)) := mul_nonneg (le_of_lt hμA_pos) (le_of_lt hgap_pos)
+    have h1 : 0 ≤ μA * (p_stay - (k : ℝ) / ((n : ℝ) - k)) :=
+      mul_nonneg (le_of_lt hμA_pos) (le_of_lt hgap_pos)
     rw [sq, sq]
     exact mul_le_mul hgap_le hgap_le h1 (le_trans h1 hgap_le)
   rw [mul_pow, mul_pow, Real.sq_sqrt (mul_nonneg (le_of_lt hμA_pos) (le_of_lt hμG_pos))] at hsq
@@ -578,14 +650,16 @@ theorem downUp_tail_bound {α : Type*} [DecidableEq α]
     exact le_of_mul_le_mul_left hrew hμA_pos
   simp only [μA, μG] at hμ_ratio
   have hmul := mul_le_mul_of_nonneg_right hμ_ratio (le_of_lt hCk_pos)
-  rwa [div_mul_cancel₀ _ (ne_of_gt hCk_pos), mul_div_assoc', div_mul_cancel₀ _ (ne_of_gt hCk_pos)] at hmul
+  rwa [div_mul_cancel₀ _ (ne_of_gt hCk_pos), mul_div_assoc',
+    div_mul_cancel₀ _ (ne_of_gt hCk_pos)] at hmul
 
 /-! ## Section 4: 3-Layer Abel Double-Counting Closure -/
 
 /-- **3-Layer Abel Summation Closure:**
 In the heavy-positive regime (`|V| = n - 1`, `∑_{i ∈ V} x_i = -1`, `y i0 = 1`),
 given monotonic degree bounds `0 ≤ d1 ≤ d2 ≤ d3 ≤ 1`, tail bounds `|A(Mj)| ≤ ej · |G_+|`,
-a Weak MMS lower bound `c0_lb ≤ c0(n - k, k)`, and `d1 + (d2 - d1)*e1 + (d3 - d2)*e2 + (1 - d3)*e3 < c0_lb`,
+a Weak MMS lower bound `c0_lb ≤ c0(n - k, k)`, and
+`d1 + (d2 - d1)*e1 + (d3 - d2)*e2 + (1 - d3)*e3 < c0_lb`,
 concludes `|B_-| ≤ |G_+|`. -/
 theorem abel_three_layer_closure {α : Type*} [DecidableEq α]
     {n k : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n)
@@ -743,5 +817,7 @@ theorem abel_three_layer_closure {α : Type*} [DecidableEq α]
   exact_mod_cast hreal
 
 end MMS10k
+
+end
 
 end Papers.mms_linear_10k

@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments, Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
+Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments,
+Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
 Hexagon 2612.01626v1 (2026), https://hexagonmath.org/2612.01626v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
+Adapted from:
+https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
 -/
 
 public import Papers.mms_linear_10k.WeakMMS
@@ -27,7 +29,8 @@ Proves Lemma 5: for every `k ≥ 2`, `10k ≤ n ≤ 11k - 1`, and normalized zer
 - Case 5.4 (`16 / 25 < q < 73 / 100`): Asymmetric moment envelope with skew quartic `P_{8/5}`
   (`λ = 8 / 5`).
 
-Consequently (`heavy_positive_or_mms`), either MMS already holds, or after rescaling by `1 / x_{i_max}`
+Consequently (`heavy_positive_or_mms`), either MMS already holds, or after rescaling by
+`1 / x_{i_max}`
 we obtain `y i_max = 1`, `∑_{i ≠ i_max} y_i = -1`, and `∑_{i ≠ i_max} y_i^2 ≤ 56 / 25`.
 -/
 
@@ -288,7 +291,8 @@ private lemma strip_homog2 (n k : ℕ) (c2 c1 c0 : ℝ) :
   have hnab : (n : ℝ) * (a + b) = (11 * w + 21) * a + (10 * w + 20) * b := by
     simp only [a, b, w]; ring
   calc (a + b) ^ 2 * (c2 * (n : ℝ) ^ 2 + c1 * (n : ℝ) + c0)
-      = c2 * ((n : ℝ) * (a + b)) ^ 2 + c1 * ((n : ℝ) * (a + b)) * (a + b) + c0 * (a + b) ^ 2 := by ring
+      = c2 * ((n : ℝ) * (a + b)) ^ 2 + c1 * ((n : ℝ) * (a + b)) * (a + b) +
+        c0 * (a + b) ^ 2 := by ring
     _ = _ := by rw [hnab]
 
 private lemma strip_homog3 (n k : ℕ) (c3 c2 c1 c0 : ℝ) :
@@ -313,7 +317,8 @@ private lemma mul_div_mul_cancel_q {c d Q num : ℝ} (hd : d ≠ 0) (hQ : Q ≠ 
   have hdQ : d * Q ≠ 0 := mul_ne_zero hd hQ
   field_simp [hd, hQ, hdQ]
 
-private lemma c4_mul_envelopeB {n k : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n) {a lam q : ℝ} (hlam : 0 < lam) :
+private lemma c4_mul_envelopeB {n k : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n)
+    {a lam q : ℝ} (hlam : 0 < lam) :
     c4Coeff n k * envelopeB (5 / 9) q ((2 - a) * c3Coeff n k / (lam * c4Coeff n k)) =
       c4Coeff n k * ((25 / 81 : ℝ) * (1 - q ^ 2) + q ^ 4) +
       ((2 - a) / lam) * c3Coeff n k * ((5 / 9 : ℝ) * (1 - q ^ 2) - q ^ 3) := by
@@ -404,8 +409,10 @@ private lemma c53_r_lb_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2
     have h56 : (56 : ℝ) * Q ≠ 0 := mul_ne_zero (by norm_num) hQ_ne
     field_simp [h42, h56]; ring
   rw [hr_eq]
-  have hclear : (12600 * Q) * ((9 * ((n : ℝ) - 2 * k) * ((n : ℝ) - 3)) / (56 * Q) - (16 / 25 - 5 / 9)) =
-      961 * (n : ℝ) ^ 2 + (2334 * (k : ℝ) - 7139) * (n : ℝ) + (-6384 * (k : ℝ) ^ 2 + 12150 * k) := by
+  have hclear :
+      (12600 * Q) * ((9 * ((n : ℝ) - 2 * k) * ((n : ℝ) - 3)) / (56 * Q) - (16 / 25 - 5 / 9)) =
+      961 * (n : ℝ) ^ 2 + (2334 * (k : ℝ) - 7139) * (n : ℝ) +
+        (-6384 * (k : ℝ) ^ 2 + 12150 * k) := by
     rw [mul_sub, mul_div_mul_cancel_q (by norm_num) hQ_ne]
     simp only [Q]; ring
   set w : ℝ := (k : ℝ) - 2
@@ -481,7 +488,8 @@ private lemma c53_4qlo_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2
 private lemma c53_Bdd_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 : n ≤ 11 * k - 1) :
     0 ≤ 12 * (5 / 9 : ℝ) ^ 2 -
       6 * ((2 - (173 / 100 : ℝ)) * c3Coeff n k / ((42 / 25 : ℝ) * c4Coeff n k)) * (5 / 9) -
-      2 * (5 / 9 : ℝ) * (5 / 9 + (2 - (173 / 100 : ℝ)) * c3Coeff n k / ((42 / 25 : ℝ) * c4Coeff n k)) := by
+      2 * (5 / 9 : ℝ) *
+        (5 / 9 + (2 - (173 / 100 : ℝ)) * c3Coeff n k / ((42 / 25 : ℝ) * c4Coeff n k)) := by
   have hkR : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hn1R : 10 * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
   have hn2R : (n : ℝ) ≤ 11 * (k : ℝ) - 1 := by
@@ -503,7 +511,8 @@ private lemma c53_Bdd_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 
   have hclear : (567 * Q) * (12 * (5 / 9 : ℝ) ^ 2 -
       6 * ((9 * ((n : ℝ) - 2 * k) * ((n : ℝ) - 3)) / (56 * Q)) * (5 / 9) -
       2 * (5 / 9 : ℝ) * (5 / 9 + (9 * ((n : ℝ) - 2 * k) * ((n : ℝ) - 3)) / (56 * Q))) =
-      1345 * (n : ℝ) ^ 2 + (2965 - 9690 * (k : ℝ)) * (n : ℝ) + (10500 * (k : ℝ) ^ 2 - 2430 * k) := by
+      1345 * (n : ℝ) ^ 2 + (2965 - 9690 * (k : ℝ)) * (n : ℝ) +
+        (10500 * (k : ℝ) ^ 2 - 2430 * k) := by
     have hrew : (567 * Q) * (12 * (5 / 9 : ℝ) ^ 2 -
         6 * ((9 * ((n : ℝ) - 2 * k) * ((n : ℝ) - 3)) / (56 * Q)) * (5 / 9) -
         2 * (5 / 9 : ℝ) * (5 / 9 + (9 * ((n : ℝ) - 2 * k) * ((n : ℝ) - 3)) / (56 * Q))) =
@@ -539,7 +548,8 @@ private lemma c53_Blo_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 
     (1543 / 500 : ℝ) * ((k : ℝ) / n) ≤
       (2 * (173 / 100 : ℝ) - 1) * m2Coeff n k * (42 / 25 : ℝ) ^ 2 -
         (42 / 25 : ℝ) ^ 4 * (c4Coeff n k * envelopeB (5 / 9) (5 / 9)
-          ((2 - (173 / 100 : ℝ)) * c3Coeff n k / ((42 / 25 : ℝ) * c4Coeff n k)) + c22Coeff n k) := by
+          ((2 - (173 / 100 : ℝ)) * c3Coeff n k / ((42 / 25 : ℝ) * c4Coeff n k)) +
+          c22Coeff n k) := by
   have hkR : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hn1R : 10 * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
   have hn2R : (n : ℝ) ≤ 11 * (k : ℝ) - 1 := by
@@ -569,7 +579,8 @@ private lemma c53_Blo_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 
       (1759805 * (k : ℝ)) * (n : ℝ) ^ 3 +
       (-20021792 * (k : ℝ) ^ 2 + 9462962 * k) * (n : ℝ) ^ 2 +
       (27730864 * (k : ℝ) ^ 3 + 16916368 * (k : ℝ) ^ 2 - 25289377 * k) * (n : ℝ) +
-      (-14290752 * (k : ℝ) ^ 4 + 2551920 * (k : ℝ) ^ 3 - 27751248 * (k : ℝ) ^ 2 + 28931250 * k) := by
+      (-14290752 * (k : ℝ) ^ 4 + 2551920 * (k : ℝ) ^ 3 -
+        27751248 * (k : ℝ) ^ 2 + 28931250 * k) := by
     rw [hcl]; ring
   have hhom := strip_homog3 n k (1759805 * (k : ℝ)) (-20021792 * (k : ℝ) ^ 2 + 9462962 * k)
     (27730864 * (k : ℝ) ^ 3 + 16916368 * (k : ℝ) ^ 2 - 25289377 * k)
@@ -577,7 +588,8 @@ private lemma c53_Blo_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 
   dsimp only at hhom
   have hbern :
       (1759805 * (k : ℝ)) * ((11 * w + 21) * a + (10 * w + 20) * b) ^ 3 +
-      (-20021792 * (k : ℝ) ^ 2 + 9462962 * k) * ((11 * w + 21) * a + (10 * w + 20) * b) ^ 2 * (a + b) +
+      (-20021792 * (k : ℝ) ^ 2 + 9462962 * k) *
+        ((11 * w + 21) * a + (10 * w + 20) * b) ^ 2 * (a + b) +
       (27730864 * (k : ℝ) ^ 3 + 16916368 * (k : ℝ) ^ 2 - 25289377 * k) *
         ((11 * w + 21) * a + (10 * w + 20) * b) * (a + b) ^ 2 +
       (-14290752 * (k : ℝ) ^ 4 + 2551920 * (k : ℝ) ^ 3 - 27751248 * (k : ℝ) ^ 2 + 28931250 * k) *
@@ -597,7 +609,8 @@ private lemma c53_Blo_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 
           ((2 - (173 / 100 : ℝ)) * c3Coeff n k / ((42 / 25 : ℝ) * c4Coeff n k)) + c22Coeff n k) -
         (1543 / 500 : ℝ) * ((k : ℝ) / n)))) := by
     rw [hclear, hhom, hbern]; positivity
-  have hfac : 0 < (a + b) ^ 3 * (1562500 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))) := by
+  have hfac : 0 < (a + b) ^ 3 *
+      (1562500 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))) := by
     positivity
   have hrew : ∀ x y z t : ℝ, x * (y * (z * t)) = (x * (y * z)) * t := fun _ _ _ _ => by ring
   rw [hrew] at hnn
@@ -607,7 +620,8 @@ private lemma c53_Bhi_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 
     (1543 / 500 : ℝ) * ((k : ℝ) / n) ≤
       (2 * (173 / 100 : ℝ) - 1) * m2Coeff n k * (42 / 25 : ℝ) ^ 2 -
         (42 / 25 : ℝ) ^ 4 * (c4Coeff n k * envelopeB (5 / 9) (16 / 25)
-          ((2 - (173 / 100 : ℝ)) * c3Coeff n k / ((42 / 25 : ℝ) * c4Coeff n k)) + c22Coeff n k) := by
+          ((2 - (173 / 100 : ℝ)) * c3Coeff n k / ((42 / 25 : ℝ) * c4Coeff n k)) +
+          c22Coeff n k) := by
   have hkR : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hn1R : 10 * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
   have hn2R : (n : ℝ) ≤ 11 * (k : ℝ) - 1 := by
@@ -667,13 +681,15 @@ private lemma c53_Bhi_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 
       2431040888372726 * b ^ 3 * w ^ 2 + 4535779337863978 * b ^ 3 * w +
       2853302041709244 * b ^ 3 := by
     rw [hk_eq]; ring
-  have hnn : 0 ≤ (a + b) ^ 3 * (610351562500 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3) *
+  have hnn : 0 ≤ (a + b) ^ 3 *
+      (610351562500 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3) *
       ((2 * (173 / 100 : ℝ) - 1) * m2Coeff n k * (42 / 25 : ℝ) ^ 2 -
         (42 / 25 : ℝ) ^ 4 * (c4Coeff n k * envelopeB (5 / 9) (16 / 25)
           ((2 - (173 / 100 : ℝ)) * c3Coeff n k / ((42 / 25 : ℝ) * c4Coeff n k)) + c22Coeff n k) -
         (1543 / 500 : ℝ) * ((k : ℝ) / n)))) := by
     rw [hclear, hhom, hbern]; positivity
-  have hfac : 0 < (a + b) ^ 3 * (610351562500 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))) := by
+  have hfac : 0 < (a + b) ^ 3 *
+      (610351562500 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))) := by
     positivity
   have hrew : ∀ x y z t : ℝ, x * (y * (z * t)) = (x * (y * z)) * t := fun _ _ _ _ => by ring
   rw [hrew] at hnn
@@ -777,7 +793,8 @@ private lemma c54_4qlo_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2
 private lemma c54_Bdd_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 : n ≤ 11 * k - 1) :
     0 ≤ 12 * (16 / 25 : ℝ) ^ 2 -
       6 * ((2 - (8 / 5 : ℝ)) * c3Coeff n k / ((8 / 5 : ℝ) * c4Coeff n k)) * (16 / 25) -
-      2 * (5 / 9 : ℝ) * (5 / 9 + (2 - (8 / 5 : ℝ)) * c3Coeff n k / ((8 / 5 : ℝ) * c4Coeff n k)) := by
+      2 * (5 / 9 : ℝ) *
+        (5 / 9 + (2 - (8 / 5 : ℝ)) * c3Coeff n k / ((8 / 5 : ℝ) * c4Coeff n k)) := by
   have hkR : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
   have hn1R : 10 * (k : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn1
   have hn2R : (n : ℝ) ≤ 11 * (k : ℝ) - 1 := by
@@ -897,13 +914,15 @@ private lemma c54_Blo_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 
       58969588720518 * b ^ 3 * w ^ 2 + 108206822574954 * b ^ 3 * w +
       67506847021692 * b ^ 3 := by
     rw [hk_eq]; ring
-  have hnn : 0 ≤ (a + b) ^ 3 * (17578125000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3) *
+  have hnn : 0 ≤ (a + b) ^ 3 *
+      (17578125000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3) *
       ((2 * (8 / 5 : ℝ) - 1) * m2Coeff n k * (8 / 5 : ℝ) ^ 2 -
         (8 / 5 : ℝ) ^ 4 * (c4Coeff n k * envelopeB (5 / 9) (16 / 25)
           ((2 - (8 / 5 : ℝ)) * c3Coeff n k / ((8 / 5 : ℝ) * c4Coeff n k)) + c22Coeff n k) -
         (2431 / 1000 : ℝ) * ((k : ℝ) / n)))) := by
     rw [hclear, hhom, hbern]; positivity
-  have hfac : 0 < (a + b) ^ 3 * (17578125000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))) := by
+  have hfac : 0 < (a + b) ^ 3 *
+      (17578125000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))) := by
     positivity
   have hrew : ∀ x y z t : ℝ, x * (y * (z * t)) = (x * (y * z)) * t := fun _ _ _ _ => by ring
   rw [hrew] at hnn
@@ -973,13 +992,15 @@ private lemma c54_Bhi_cert {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 
       18195867647106 * b ^ 3 * w ^ 2 + 31420479315918 * b ^ 3 * w +
       18827595415764 * b ^ 3 := by
     rw [hk_eq]; ring
-  have hnn : 0 ≤ (a + b) ^ 3 * (5859375000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3) *
+  have hnn : 0 ≤ (a + b) ^ 3 *
+      (5859375000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3) *
       ((2 * (8 / 5 : ℝ) - 1) * m2Coeff n k * (8 / 5 : ℝ) ^ 2 -
         (8 / 5 : ℝ) ^ 4 * (c4Coeff n k * envelopeB (5 / 9) (73 / 100)
           ((2 - (8 / 5 : ℝ)) * c3Coeff n k / ((8 / 5 : ℝ) * c4Coeff n k)) + c22Coeff n k) -
         (2431 / 1000 : ℝ) * ((k : ℝ) / n)))) := by
     rw [hclear, hhom, hbern]; positivity
-  have hfac : 0 < (a + b) ^ 3 * (5859375000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))) := by
+  have hfac : 0 < (a + b) ^ 3 *
+      (5859375000 * ((n : ℝ) * ((n : ℝ) - 1) * ((n : ℝ) - 2) * ((n : ℝ) - 3))) := by
     positivity
   have hrew : ∀ x y z t : ℝ, x * (y * (z * t)) = (x * (y * z)) * t := fun _ _ _ _ => by ring
   rw [hrew] at hnn
@@ -1036,7 +1057,8 @@ theorem mms_of_large_neg {n k : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n)
         (((n : ℝ) - 1) ^ 2 * ((n : ℝ) - 2)) := by
     have hv1 := subsetSum_variance V' k (by omega) x
     dsimp only at hv1
-    have hμ_match : ((k : ℝ) / (V'.card : ℝ)) * ∑ i ∈ V', x i = (∑ U' ∈ Ω, Z U') / (Ω.card : ℝ) := by
+    have hμ_match :
+        ((k : ℝ) / (V'.card : ℝ)) * ∑ i ∈ V', x i = (∑ U' ∈ Ω, Z U') / (Ω.card : ℝ) := by
       rw [hμ_eq, hV'cardR, hV'sum]; ring
     rw [hμ_match] at hv1
     have hsum_sq_sub : ∑ i ∈ V', (x i - (∑ j ∈ V', x j) / (V'.card : ℝ)) ^ 2 =
@@ -1132,7 +1154,8 @@ theorem mms_of_large_neg {n k : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n)
     have hch_eq : (Nat.choose (n - 1) (k - 1) : ℝ) =
         ((k : ℝ) / ((n : ℝ) - k)) * (Nat.choose (n - 1) k : ℝ) := by
       rw [div_mul_eq_mul_div, eq_div_iff (ne_of_gt hnk_pos)]; linarith
-    have hcomb : (k : ℝ) / ((n : ℝ) - k) ≤ ((Ω.filter (fun U => 0 ≤ Z U)).card : ℝ) / (Ω.card : ℝ) :=
+    have hcomb :
+        (k : ℝ) / ((n : ℝ) - k) ≤ ((Ω.filter (fun U => 0 ≤ Z U)).card : ℝ) / (Ω.card : ℝ) :=
       le_trans hratio hcant
     rw [hΩcard] at hcomb
     rw [hch_eq]
@@ -1143,7 +1166,8 @@ theorem mms_of_large_neg {n k : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n)
     exact le_trans hmul hsub_cnt
   exact_mod_cast hreal_bd
 
-/-- **Case 5.2 (Small Negative Outlier):** For `k ≥ 2`, `n ≥ 10k`, if `-5/9 ≤ x_i ≤ 5/9` for all `i`,
+/-- **Case 5.2 (Small Negative Outlier):** For `k ≥ 2`, `n ≥ 10k`, if `-5/9 ≤ x_i ≤ 5/9` for all
+`i`,
 then `C(n - 1, k - 1) ≤ nonnegSubsetCountOn univ k x`. -/
 theorem mms_of_small_extremes {n k : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n)
     (x : Fin n → ℝ) (hsum0 : ∑ i, x i = 0) (hsq1 : ∑ i, (x i) ^ 2 = 1)
@@ -1244,7 +1268,7 @@ lemma mms_of_skew_quartic {n k : ℕ} (hk : 2 ≤ k) (hn : 10 * k ≤ n)
     (x : Fin n → ℝ) (hsum0 : ∑ i, x i = 0) (hsq1 : ∑ i, (x i) ^ 2 = 1)
     {qlo qhi q a lam M : ℝ}
     (ha : a < 2) (hlam : 0 < lam) (hM : 0 < M)
-    (hP : ∀ t : ℝ, P_quartic a t ≤ if 0 ≤ t then M else 0)
+    (hP : ∀ t : ℝ, pQuartic a t ≤ if 0 ≤ t then M else 0)
     (hqlo_pos : 0 < qlo) (hqlo : qlo ≤ q) (hqhi : q ≤ qhi)
     (hbounds : ∀ i, -q ≤ x i ∧ x i ≤ 5 / 9)
     (hmin : ∃ i_min, x i_min = -q)
@@ -1403,7 +1427,8 @@ theorem mms_of_small_max {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (hn2 : 
       exact ⟨by linarith, hb.2⟩
     · by_cases h3 : q ≤ 16 / 25
       · exact mms_of_skew_quartic_I hk hn1 hn2 x hsum0 hsq1 (by linarith) h3 hbounds hmin_ex
-      · exact mms_of_skew_quartic_II hk hn1 hn2 x hsum0 hsq1 (by linarith) (by linarith) hbounds hmin_ex
+      · exact mms_of_skew_quartic_II hk hn1 hn2 x hsum0 hsq1
+          (by linarith) (by linarith) hbounds hmin_ex
 
 /-- **Heavy-Positive Energy Dichotomy:**
 For `k ≥ 2`, `10k ≤ n ≤ 11k - 1`, `∑ x_i = 0`, `∑ x_i^2 = 1`:
@@ -1446,5 +1471,7 @@ theorem heavy_positive_or_mms {n k : ℕ} (hk : 2 ≤ k) (hn1 : 10 * k ≤ n) (h
       nlinarith
 
 end MMS10k
+
+end
 
 end Papers.mms_linear_10k

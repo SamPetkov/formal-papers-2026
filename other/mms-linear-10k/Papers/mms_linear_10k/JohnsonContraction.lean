@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments, Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
+Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments,
+Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
 Hexagon 2612.01626v1 (2026), https://hexagonmath.org/2612.01626v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
+Adapted from:
+https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
 -/
 
 public import Papers.mms_linear_10k.WeakMMS
@@ -51,7 +53,8 @@ lemma finset_sum_mul_sq_le {β : Type*} (s : Finset β) (f g : β → ℝ) :
     have hnn : 0 ≤ ∑ i ∈ s, (f i - t * g i) ^ 2 :=
       Finset.sum_nonneg (fun _ _ => sq_nonneg _)
     have hexp : ∑ i ∈ s, (f i - t * g i) ^ 2 = A - 2 * t * C + t ^ 2 * B := by
-      have hpt : ∀ i ∈ s, (f i - t * g i) ^ 2 = (f i) ^ 2 - (2 * t) * (f i * g i) + t ^ 2 * (g i) ^ 2 :=
+      have hpt : ∀ i ∈ s,
+          (f i - t * g i) ^ 2 = (f i) ^ 2 - (2 * t) * (f i * g i) + t ^ 2 * (g i) ^ 2 :=
         fun _ _ => by ring
       rw [Finset.sum_congr rfl hpt, Finset.sum_add_distrib, Finset.sum_sub_distrib,
         ← Finset.mul_sum, ← Finset.mul_sum]
@@ -77,10 +80,11 @@ lemma sum_div_const {ι : Type*} (s : Finset ι) (f : ι → ℝ) (c : ℝ) :
 
 /-- Binomial product identity `C(m, k) * C(k, s) = C(m, s) * C(m - s, k - s)` for `s ≤ k ≤ m`,
 proved directly by double-counting chains `S ⊆ U ⊆ V`. -/
-lemma choose_mul_choose_eq {α : Type*} [DecidableEq α]
+lemma choose_mul_choose_eq {α : Type*}
     (V : Finset α) {k s : ℕ} (hsk : s ≤ k) (_hkm : k ≤ V.card) :
     (Nat.choose V.card k : ℝ) * (Nat.choose k s : ℝ) =
       (Nat.choose V.card s : ℝ) * (Nat.choose (V.card - s) (k - s) : ℝ) := by
+  classical
   have hnat : Nat.choose V.card k * Nat.choose k s =
       Nat.choose V.card s * Nat.choose (V.card - s) (k - s) := by
     let P := ((V.powersetCard s) ×ˢ (V.powersetCard k)).filter (fun p => p.1 ⊆ p.2)
@@ -112,12 +116,12 @@ lemma choose_mul_choose_eq {α : Type*} [DecidableEq α]
 /-! ## Section 2: Lemma 6 (Johnson Down-Up Contraction & Expander Mixing) -/
 
 /-- Uniform inner product on `V.powersetCard r`. -/
-noncomputable def innerJ {α : Type*} [DecidableEq α]
+noncomputable def innerJ {α : Type*}
     (V : Finset α) (r : ℕ) (f g : Finset α → ℝ) : ℝ :=
   (∑ R ∈ V.powersetCard r, f R * g R) / (Nat.choose V.card r : ℝ)
 
 /-- Uniform `L^2` squared norm on `V.powersetCard r`. -/
-noncomputable def normSqJ {α : Type*} [DecidableEq α]
+noncomputable def normSqJ {α : Type*}
     (V : Finset α) (r : ℕ) (f : Finset α → ℝ) : ℝ :=
   innerJ V r f f
 
@@ -128,11 +132,11 @@ noncomputable def downOp {α : Type*} [DecidableEq α]
     (Nat.choose (V.card - s) (k - s) : ℝ)
 
 /-- Johnson up-averaging operator `U_{s → k}`. -/
-noncomputable def upOp {α : Type*} [DecidableEq α]
+noncomputable def upOp {α : Type*}
     (s k : ℕ) (h : Finset α → ℝ) (U : Finset α) : ℝ :=
   (∑ S ∈ U.powersetCard s, h S) / (Nat.choose k s : ℝ)
 
-lemma normSqJ_nonneg {α : Type*} [DecidableEq α] (V : Finset α) (r : ℕ) (f : Finset α → ℝ) :
+lemma normSqJ_nonneg {α : Type*} (V : Finset α) (r : ℕ) (f : Finset α → ℝ) :
     0 ≤ normSqJ V r f := by
   unfold normSqJ innerJ
   exact div_nonneg (Finset.sum_nonneg (fun _ _ => mul_self_nonneg _)) (Nat.cast_nonneg _)
@@ -145,7 +149,8 @@ lemma downOp_upOp_adjoint {α : Type*} [DecidableEq α]
   unfold innerJ downOp upOp
   have h1 : (0 : ℝ) < (Nat.choose V.card k : ℝ) := by exact_mod_cast Nat.choose_pos hkm
   have h2 : (0 : ℝ) < (Nat.choose k s : ℝ) := by exact_mod_cast Nat.choose_pos hsk
-  have h3 : (0 : ℝ) < (Nat.choose V.card s : ℝ) := by exact_mod_cast Nat.choose_pos (le_trans hsk hkm)
+  have h3 : (0 : ℝ) < (Nat.choose V.card s : ℝ) := by
+    exact_mod_cast Nat.choose_pos (le_trans hsk hkm)
   have h4 : (0 : ℝ) < (Nat.choose (V.card - s) (k - s) : ℝ) := by
     exact_mod_cast Nat.choose_pos (by omega : k - s ≤ V.card - s)
   have hbin := choose_mul_choose_eq V hsk hkm
@@ -210,15 +215,18 @@ lemma downOp_mean_zero {α : Type*} [DecidableEq α]
     rw [Finset.sum_const, nsmul_eq_mul, mul_one, Finset.card_powersetCard, hUc]
     have hpos : (0 : ℝ) < (Nat.choose k s : ℝ) := by exact_mod_cast Nat.choose_pos hsk
     exact div_self (ne_of_gt hpos)
-  have hR : ∑ U ∈ V.powersetCard k, f U * ((∑ _S ∈ U.powersetCard s, (1 : ℝ)) / (Nat.choose k s : ℝ)) = 0 := by
+  have hR :
+      ∑ U ∈ V.powersetCard k, f U * ((∑ _S ∈ U.powersetCard s, (1 : ℝ)) / (Nat.choose k s : ℝ)) =
+        0 := by
     rw [Finset.sum_congr rfl (fun U hU => by rw [hup1 U hU, mul_one])]
     exact hf
   rw [hR, zero_div] at hadj
   simp only [mul_one] at hadj
-  have hCs : (0 : ℝ) < (Nat.choose V.card s : ℝ) := by exact_mod_cast Nat.choose_pos (le_trans hsk hkm)
+  have hCs : (0 : ℝ) < (Nat.choose V.card s : ℝ) := by
+    exact_mod_cast Nat.choose_pos (le_trans hsk hkm)
   exact (div_eq_zero_iff.mp hadj).resolve_right (ne_of_gt hCs)
 
-/-- Counting intermediate `(k - 1)`-subsets `S ⊆ R ⊆ U` via the bijection `a ↦ U.erase a` on `U \ S`. -/
+/-- Counting intermediate `(k - 1)`-subsets `S ⊆ R ⊆ U` via `a ↦ U.erase a` on `U \ S`. -/
 private lemma card_mid_subsets {α : Type*} [DecidableEq α]
     {V S U : Finset α} {k s : ℕ} (hsk : s + 1 ≤ k)
     (hS : S ∈ V.powersetCard s) (hU : U ∈ V.powersetCard k) (hSU : S ⊆ U) :
@@ -265,14 +273,12 @@ private lemma card_mid_subsets {α : Type*} [DecidableEq α]
     · intro hxR
       exact ⟨fun hxa => haR (hxa ▸ hxR), hRU hxR⟩
 
-/-- **Lemma 6(2a) (Exact 1-step Up-Down norm identity):**
-For `2 ≤ r ≤ |V|` and any `h : Finset α → ℝ`,
-`r (m - r + 1) ‖U_{r-1 → r} h‖_r^2 = (r - 1) (m - r + 2) ‖D_{r-1 → r-2} h‖_{r-2}^2 + (m - 2r + 2) ‖h‖_{r-1}^2`. -/
-lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
+private lemma up_down_unnorm_identity {α : Type*} [DecidableEq α]
     (V : Finset α) {r : ℕ} (hr2 : 2 ≤ r) (hrm : r ≤ V.card) (h : Finset α → ℝ) :
-    (r : ℝ) * ((V.card : ℝ) - r + 1) * normSqJ V r (upOp (r - 1) r h) =
-      ((r : ℝ) - 1) * ((V.card : ℝ) - r + 2) * normSqJ V (r - 2) (downOp V (r - 1) (r - 2) h) +
-      ((V.card : ℝ) - 2 * r + 2) * normSqJ V (r - 1) h := by
+    (∑ U ∈ V.powersetCard r, (∑ S ∈ U.powersetCard (r - 1), h S) ^ 2) -
+      (∑ W ∈ V.powersetCard (r - 2),
+        (∑ S ∈ (V.powersetCard (r - 1)).filter (fun S => W ⊆ S), h S) ^ 2) =
+      ((V.card : ℝ) - 2 * r + 2) * ∑ S ∈ V.powersetCard (r - 1), (h S) ^ 2 := by
   let m := V.card
   -- Expand unnormalized up sum
   have hUp_sum : ∑ U ∈ V.powersetCard r, (∑ S ∈ U.powersetCard (r - 1), h S) ^ 2 =
@@ -286,12 +292,14 @@ lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
       have hsubU : U.powersetCard (r - 1) ⊆ V.powersetCard (r - 1) := Finset.powersetCard_mono hUV
       rw [sq, Finset.sum_mul_sum]
       rw [← Finset.sum_subset hsubU (fun S₁ hS₁ hnot => Finset.sum_eq_zero (fun S₂ _ => by
-        have hnot_sub : ¬ S₁ ⊆ U := fun hS1U => hnot (Finset.mem_powersetCard.mpr ⟨hS1U, (Finset.mem_powersetCard.mp hS₁).2⟩)
+        have hnot_sub : ¬ S₁ ⊆ U := fun hS1U =>
+          hnot (Finset.mem_powersetCard.mpr ⟨hS1U, (Finset.mem_powersetCard.mp hS₁).2⟩)
         simp [hnot_sub]))]
       refine Finset.sum_congr rfl (fun S₁ hS₁ => ?_)
       have hS1U : S₁ ⊆ U := (Finset.mem_powersetCard.mp hS₁).1
       rw [← Finset.sum_subset hsubU (fun S₂ hS₂ hnot => by
-        have hnot_sub : ¬ S₂ ⊆ U := fun hS2U => hnot (Finset.mem_powersetCard.mpr ⟨hS2U, (Finset.mem_powersetCard.mp hS₂).2⟩)
+        have hnot_sub : ¬ S₂ ⊆ U := fun hS2U =>
+          hnot (Finset.mem_powersetCard.mpr ⟨hS2U, (Finset.mem_powersetCard.mp hS₂).2⟩)
         simp [hnot_sub])]
       refine Finset.sum_congr rfl (fun S₂ hS₂ => ?_)
       have hS2U : S₂ ⊆ U := (Finset.mem_powersetCard.mp hS₂).1
@@ -305,7 +313,8 @@ lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
   have hDown_sum : ∑ W ∈ V.powersetCard (r - 2),
       (∑ S ∈ (V.powersetCard (r - 1)).filter (fun S => W ⊆ S), h S) ^ 2 =
       ∑ S₁ ∈ V.powersetCard (r - 1), ∑ S₂ ∈ V.powersetCard (r - 1),
-        (((V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁ ∧ W ⊆ S₂)).card : ℝ) * (h S₁ * h S₂) := by
+        (((V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁ ∧ W ⊆ S₂)).card : ℝ) *
+          (h S₁ * h S₂) := by
     have h1 : ∀ W ∈ V.powersetCard (r - 2),
         (∑ S ∈ (V.powersetCard (r - 1)).filter (fun S => W ⊆ S), h S) ^ 2 =
         ∑ S₁ ∈ V.powersetCard (r - 1), ∑ S₂ ∈ V.powersetCard (r - 1),
@@ -348,7 +357,8 @@ lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
         have hsub2 : V.card - (r - 1) = m - r + 1 := by omega
         simp only [hle, ↓reduceIte, hsub, Nat.choose_one_right, hsub2]
       have hW_c : ((V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁)).card = r - 1 := by
-        have hflt : (V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁) = S₁.powersetCard (r - 2) := by
+        have hflt :
+            (V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁) = S₁.powersetCard (r - 2) := by
           ext W
           simp only [Finset.mem_filter, Finset.mem_powersetCard]
           exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨h.1.trans h1.1, h.2⟩, h.1⟩⟩
@@ -378,7 +388,8 @@ lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
         have hge : r - 1 ≤ (S₁ ∪ S₂).card := h1.2 ▸ Finset.card_le_card Finset.subset_union_left
         by_contra hle
         have hcard_eq : (S₁ ∪ S₂).card = S₁.card := by omega
-        have hS1_eq : S₁ = S₁ ∪ S₂ := Finset.eq_of_subset_of_card_le Finset.subset_union_left (by omega)
+        have hS1_eq : S₁ = S₁ ∪ S₂ :=
+          Finset.eq_of_subset_of_card_le Finset.subset_union_left (by omega)
         have hS2_sub : S₂ ⊆ S₁ := hS1_eq ▸ Finset.subset_union_right
         exact heq (Finset.eq_of_subset_of_card_le hS2_sub (by omega)).symm
       have hcard_id := Finset.card_union_add_card_inter S₁ S₂
@@ -390,41 +401,52 @@ lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
         have hinter_lt : (S₁ ∩ S₂).card < r - 2 := by omega
         have hnotle : ¬ (S₁ ∪ S₂).card ≤ r := by omega
         simp only [hnotle, ↓reduceIte, Nat.choose_eq_zero_of_lt hinter_lt, Nat.cast_zero, sub_self]
-  -- Subtract the two unnormalized sums
-  have hunnorm : (∑ U ∈ V.powersetCard r, (∑ S ∈ U.powersetCard (r - 1), h S) ^ 2) -
-      (∑ W ∈ V.powersetCard (r - 2),
-        (∑ S ∈ (V.powersetCard (r - 1)).filter (fun S => W ⊆ S), h S) ^ 2) =
-      ((m : ℝ) - 2 * r + 2) * ∑ S ∈ V.powersetCard (r - 1), (h S) ^ 2 := by
-    rw [hUp_sum, hDown_sum, ← Finset.sum_sub_distrib]
-    have hinner : ∀ S₁ ∈ V.powersetCard (r - 1),
-        (∑ S₂ ∈ V.powersetCard (r - 1),
-          (((V.powersetCard r).filter (fun U => S₁ ⊆ U ∧ S₂ ⊆ U)).card : ℝ) * (h S₁ * h S₂)) -
-        (∑ S₂ ∈ V.powersetCard (r - 1),
-          (((V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁ ∧ W ⊆ S₂)).card : ℝ) * (h S₁ * h S₂)) =
-        ((m : ℝ) - 2 * r + 2) * (h S₁) ^ 2 := by
-      intro S₁ hS₁
-      rw [← Finset.sum_sub_distrib]
-      have hpt : ∀ S₂ ∈ V.powersetCard (r - 1),
-          (((V.powersetCard r).filter (fun U => S₁ ⊆ U ∧ S₂ ⊆ U)).card : ℝ) * (h S₁ * h S₂) -
-          (((V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁ ∧ W ⊆ S₂)).card : ℝ) * (h S₁ * h S₂) =
-          if S₁ = S₂ then ((m : ℝ) - 2 * r + 2) * (h S₁) ^ 2 else 0 := by
-        intro S₂ hS₂
-        have hsub : _ = _ := hpt_diff S₁ hS₁ S₂ hS₂
-        calc _ = ((((V.powersetCard r).filter (fun U => S₁ ⊆ U ∧ S₂ ⊆ U)).card : ℝ) -
-                  (((V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁ ∧ W ⊆ S₂)).card : ℝ)) *
-                  (h S₁ * h S₂) := by ring
-          _ = (if S₁ = S₂ then ((m : ℝ) - 2 * r + 2) else 0) * (h S₁ * h S₂) := by rw [hsub]
-          _ = if S₁ = S₂ then ((m : ℝ) - 2 * r + 2) * (h S₁) ^ 2 else 0 := by
-                split_ifs with h <;> [subst h; skip] <;> ring
-      rw [Finset.sum_congr rfl hpt, Finset.sum_ite_eq, ite_eq_left hS₁]
-    rw [Finset.sum_congr rfl hinner, ← Finset.mul_sum]
+  rw [hUp_sum, hDown_sum, ← Finset.sum_sub_distrib]
+  have hinner : ∀ S₁ ∈ V.powersetCard (r - 1),
+      (∑ S₂ ∈ V.powersetCard (r - 1),
+        (((V.powersetCard r).filter (fun U => S₁ ⊆ U ∧ S₂ ⊆ U)).card : ℝ) * (h S₁ * h S₂)) -
+      (∑ S₂ ∈ V.powersetCard (r - 1),
+        (((V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁ ∧ W ⊆ S₂)).card : ℝ) *
+          (h S₁ * h S₂)) =
+      ((m : ℝ) - 2 * r + 2) * (h S₁) ^ 2 := by
+    intro S₁ hS₁
+    rw [← Finset.sum_sub_distrib]
+    have hpt : ∀ S₂ ∈ V.powersetCard (r - 1),
+        (((V.powersetCard r).filter (fun U => S₁ ⊆ U ∧ S₂ ⊆ U)).card : ℝ) * (h S₁ * h S₂) -
+        (((V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁ ∧ W ⊆ S₂)).card : ℝ) *
+          (h S₁ * h S₂) =
+        if S₁ = S₂ then ((m : ℝ) - 2 * r + 2) * (h S₁) ^ 2 else 0 := by
+      intro S₂ hS₂
+      have hsub : _ = _ := hpt_diff S₁ hS₁ S₂ hS₂
+      calc _ = ((((V.powersetCard r).filter (fun U => S₁ ⊆ U ∧ S₂ ⊆ U)).card : ℝ) -
+                (((V.powersetCard (r - 2)).filter (fun W => W ⊆ S₁ ∧ W ⊆ S₂)).card : ℝ)) *
+                (h S₁ * h S₂) := by ring
+        _ = (if S₁ = S₂ then ((m : ℝ) - 2 * r + 2) else 0) * (h S₁ * h S₂) := by rw [hsub]
+        _ = if S₁ = S₂ then ((m : ℝ) - 2 * r + 2) * (h S₁) ^ 2 else 0 := by
+              split_ifs with h <;> [subst h; skip] <;> ring
+    rw [Finset.sum_congr rfl hpt, Finset.sum_ite_eq, ite_eq_left hS₁]
+  rw [Finset.sum_congr rfl hinner, ← Finset.mul_sum]
+
+/-- **Lemma 6(2a) (Exact 1-step Up-Down norm identity):**
+For `2 ≤ r ≤ |V|` and any `h : Finset α → ℝ`,
+`r (m - r + 1) ‖U_{r-1 → r} h‖_r^2 =
+(r - 1) (m - r + 2) ‖D_{r-1 → r-2} h‖_{r-2}^2 + (m - 2r + 2) ‖h‖_{r-1}^2`. -/
+lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
+    (V : Finset α) {r : ℕ} (hr2 : 2 ≤ r) (hrm : r ≤ V.card) (h : Finset α → ℝ) :
+    (r : ℝ) * ((V.card : ℝ) - r + 1) * normSqJ V r (upOp (r - 1) r h) =
+      ((r : ℝ) - 1) * ((V.card : ℝ) - r + 2) * normSqJ V (r - 2) (downOp V (r - 1) (r - 2) h) +
+      ((V.card : ℝ) - 2 * r + 2) * normSqJ V (r - 1) h := by
+  let m := V.card
+  have hunnorm := up_down_unnorm_identity V hr2 hrm h
   -- Normalize by C(m, r - 1)
   unfold normSqJ innerJ upOp downOp
   have hm_eq : V.card = m := rfl
   have hrm' : r ≤ m := hrm
   have hCr : (0 : ℝ) < (Nat.choose m r : ℝ) := by exact_mod_cast Nat.choose_pos hrm'
-  have hCr1 : (0 : ℝ) < (Nat.choose m (r - 1) : ℝ) := by exact_mod_cast Nat.choose_pos (by omega : r - 1 ≤ m)
-  have hCr2 : (0 : ℝ) < (Nat.choose m (r - 2) : ℝ) := by exact_mod_cast Nat.choose_pos (by omega : r - 2 ≤ m)
+  have hCr1 : (0 : ℝ) < (Nat.choose m (r - 1) : ℝ) := by
+    exact_mod_cast Nat.choose_pos (by omega : r - 1 ≤ m)
+  have hCr2 : (0 : ℝ) < (Nat.choose m (r - 2) : ℝ) := by
+    exact_mod_cast Nat.choose_pos (by omega : r - 2 ≤ m)
   have hch_r : Nat.choose r (r - 1) = r := by
     obtain ⟨r', hr'⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
     rw [hr', Nat.add_sub_cancel]
@@ -433,7 +455,8 @@ lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
     have h1 : r - 1 - (r - 2) = 1 := by omega
     have h2 : m - (r - 2) = m - r + 2 := by omega
     rw [h1, Nat.choose_one_right, h2]
-  have hstep1 : ((m : ℝ) - r + 1) * (Nat.choose m (r - 1) : ℝ) = (r : ℝ) * (Nat.choose m r : ℝ) := by
+  have hstep1 :
+      ((m : ℝ) - r + 1) * (Nat.choose m (r - 1) : ℝ) = (r : ℝ) * (Nat.choose m r : ℝ) := by
     have h1 := choose_mul_choose_eq V (k := r) (s := r - 1) (by omega) hrm
     rw [hm_eq] at h1
     have hsub1 : m - (r - 1) = m - r + 1 := by omega
@@ -468,7 +491,8 @@ lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
         (Nat.choose (m - (r - 2)) (r - 1 - (r - 2)) : ℝ)) *
       ((∑ S ∈ (V.powersetCard (r - 1)).filter (fun S => W ⊆ S), h S) /
         (Nat.choose (m - (r - 2)) (r - 1 - (r - 2)) : ℝ)) =
-      (∑ S ∈ (V.powersetCard (r - 1)).filter (fun S => W ⊆ S), h S) ^ 2 / ((m : ℝ) - r + 2) ^ 2 := by
+      (∑ S ∈ (V.powersetCard (r - 1)).filter (fun S => W ⊆ S), h S) ^ 2 /
+        ((m : ℝ) - r + 2) ^ 2 := by
     intro W _
     rw [hch_d]
     have hcast : ((m - r + 2 : ℕ) : ℝ) = (m : ℝ) - r + 2 := by
@@ -488,7 +512,8 @@ lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
   have hLHS : (r : ℝ) * ((m : ℝ) - r + 1) *
       ((∑ U ∈ V.powersetCard r, (∑ S ∈ U.powersetCard (r - 1), h S) ^ 2) / (r : ℝ) ^ 2 /
         (Nat.choose m r : ℝ)) =
-      (∑ U ∈ V.powersetCard r, (∑ S ∈ U.powersetCard (r - 1), h S) ^ 2) / (Nat.choose m (r - 1) : ℝ) := by
+      (∑ U ∈ V.powersetCard r, (∑ S ∈ U.powersetCard (r - 1), h S) ^ 2) /
+        (Nat.choose m (r - 1) : ℝ) := by
     field_simp [hr_ne, hCr_ne, hCr1_ne]
     calc (((m : ℝ) - r + 1) * ∑ x ∈ V.powersetCard r, (∑ S ∈ x.powersetCard (r - 1), h S) ^ 2) *
           (Nat.choose m (r - 1) : ℝ)
@@ -523,7 +548,8 @@ lemma up_down_normSq_identity {α : Type*} [DecidableEq α]
       (∑ W ∈ V.powersetCard (r - 2),
         (∑ S ∈ (V.powersetCard (r - 1)).filter (fun S => W ⊆ S), h S) ^ 2)) /
       (Nat.choose m (r - 1) : ℝ) =
-      ((m : ℝ) - 2 * r + 2) * ((∑ S ∈ V.powersetCard (r - 1), (h S) ^ 2) / (Nat.choose m (r - 1) : ℝ)) := by
+      ((m : ℝ) - 2 * r + 2) *
+        ((∑ S ∈ V.powersetCard (r - 1), (h S) ^ 2) / (Nat.choose m (r - 1) : ℝ)) := by
     rw [hunnorm, mul_div_assoc]
   rw [sub_div] at hdiv
   linarith
@@ -591,7 +617,8 @@ theorem downOp_contraction_one_step {α : Type*} [DecidableEq α]
         rw [halg] at hcomb
         linarith
       -- Adjointness + Cauchy–Schwarz: ‖h‖^4 = ⟨h, D g⟩^2 = ⟨U h, g⟩^2 ≤ ‖U h‖^2 ‖g‖^2
-      have hcs : (normSqJ V r' h) ^ 2 ≤ normSqJ V (r' + 1) (upOp r' (r' + 1) h) * normSqJ V (r' + 1) g := by
+      have hcs : (normSqJ V r' h) ^ 2 ≤
+          normSqJ V (r' + 1) (upOp r' (r' + 1) h) * normSqJ V (r' + 1) g := by
         have hadj : normSqJ V r' h = innerJ V (r' + 1) g (upOp r' (r' + 1) h) := by
           change innerJ V r' (downOp V (r' + 1) r' g) h = _
           exact downOp_upOp_adjoint V (by omega) hrm g h
@@ -599,7 +626,8 @@ theorem downOp_contraction_one_step {α : Type*} [DecidableEq α]
         unfold normSqJ innerJ
         have hcs_sum := finset_sum_mul_sq_le (V.powersetCard (r' + 1)) g (upOp r' (r' + 1) h)
         have hsq1 : ∑ R ∈ V.powersetCard (r' + 1), g R * g R =
-            ∑ R ∈ V.powersetCard (r' + 1), (g R) ^ 2 := Finset.sum_congr rfl (fun _ _ => (sq _).symm)
+            ∑ R ∈ V.powersetCard (r' + 1), (g R) ^ 2 :=
+          Finset.sum_congr rfl (fun _ _ => (sq _).symm)
         have hsq2 : ∑ R ∈ V.powersetCard (r' + 1), upOp r' (r' + 1) h R * upOp r' (r' + 1) h R =
             ∑ R ∈ V.powersetCard (r' + 1), (upOp r' (r' + 1) h R) ^ 2 :=
           Finset.sum_congr rfl (fun _ _ => (sq _).symm)
@@ -724,13 +752,15 @@ theorem downOp_contraction {α : Type*} [DecidableEq α]
               have : k' + 1 - s = (k' - s) + 1 := by omega
               rw [this]
               exact Nat.choose_succ_self_right (k' - s)
-            have hchB : Nat.choose (V.card - s - (k' - s)) (k' + 1 - s - (k' - s)) = V.card - k' := by
+            have hchB :
+                Nat.choose (V.card - s - (k' - s)) (k' + 1 - s - (k' - s)) = V.card - k' := by
               have ha : k' + 1 - s - (k' - s) = 1 := by omega
               have hb : V.card - s - (k' - s) = V.card - k' := by omega
               rw [ha, hb, Nat.choose_one_right]
             rw [hchA, hchB] at h1
             linarith
-          have hks_pos : (0 : ℝ) < ((k' + 1 - s : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < k' + 1 - s)
+          have hks_pos : (0 : ℝ) < ((k' + 1 - s : ℕ) : ℝ) := by
+            exact_mod_cast (by omega : 0 < k' + 1 - s)
           rw [mul_comm ((V.card - k' : ℕ) : ℝ), hbin_step, mul_div_mul_left _ _ (ne_of_gt hks_pos)]
         rw [hpt]
       rw [hcomp_eq]
@@ -760,7 +790,8 @@ theorem downOp_contraction {α : Type*} [DecidableEq α]
         field_simp [hk'ne, hk'1ne, hms_ne, hmk'_ne, hmk'_ne']
         ring
       calc normSqJ V s (downOp V k' s g)
-          ≤ ((s : ℝ) * ((V.card : ℝ) - k')) / ((k' : ℝ) * ((V.card : ℝ) - s)) * normSqJ V k' g := hIH
+          ≤ ((s : ℝ) * ((V.card : ℝ) - k')) / ((k' : ℝ) * ((V.card : ℝ) - s)) *
+            normSqJ V k' g := hIH
         _ ≤ ((s : ℝ) * ((V.card : ℝ) - k')) / ((k' : ℝ) * ((V.card : ℝ) - s)) *
               ((((k' + 1 : ℕ) : ℝ) - 1) * ((V.card : ℝ) - ((k' + 1 : ℕ) : ℝ)) /
                 (((k' + 1 : ℕ) : ℝ) * ((V.card : ℝ) - ((k' + 1 : ℕ) : ℝ) + 1)) *
@@ -885,9 +916,11 @@ theorem expander_mixing_downUp {α : Type*} [DecidableEq α]
     unfold normSqJ innerJ
     have h1 := finset_sum_mul_sq_le (V.powersetCard s) (downOp V k s f) (downOp V k s g)
     have hsq1 : ∑ R ∈ V.powersetCard s, downOp V k s f R * downOp V k s f R =
-        ∑ R ∈ V.powersetCard s, (downOp V k s f R) ^ 2 := Finset.sum_congr rfl (fun _ _ => (sq _).symm)
+        ∑ R ∈ V.powersetCard s, (downOp V k s f R) ^ 2 :=
+      Finset.sum_congr rfl (fun _ _ => (sq _).symm)
     have hsq2 : ∑ R ∈ V.powersetCard s, downOp V k s g R * downOp V k s g R =
-        ∑ R ∈ V.powersetCard s, (downOp V k s g R) ^ 2 := Finset.sum_congr rfl (fun _ _ => (sq _).symm)
+        ∑ R ∈ V.powersetCard s, (downOp V k s g R) ^ 2 :=
+      Finset.sum_congr rfl (fun _ _ => (sq _).symm)
     rw [hsq1, hsq2, div_pow, div_mul_div_comm, ← sq]
     exact div_le_div_of_nonneg_right h1 (sq_nonneg _)
   have hprod_le : normSqJ V s (downOp V k s f) * normSqJ V s (downOp V k s g) ≤
@@ -901,9 +934,12 @@ theorem expander_mixing_downUp {α : Type*} [DecidableEq α]
       (mul_nonneg hlam1_nn (div_nonneg (Nat.cast_nonneg _) (le_of_lt hCk_pos)))
   have hinner_le : innerJ V s (downOp V k s f) (downOp V k s g) ≤ lam1 * Real.sqrt (μA * μB) := by
     have hrhs_nn : 0 ≤ lam1 * Real.sqrt (μA * μB) := mul_nonneg hlam1_nn (Real.sqrt_nonneg _)
-    nlinarith [le_trans hcs_s hprod_le, sq_nonneg (innerJ V s (downOp V k s f) (downOp V k s g) - lam1 * Real.sqrt (μA * μB))]
+    nlinarith [le_trans hcs_s hprod_le,
+      sq_nonneg (innerJ V s (downOp V k s f) (downOp V k s g) - lam1 * Real.sqrt (μA * μB))]
   linarith
 
 end MMS10k
+
+end
 
 end Papers.mms_linear_10k

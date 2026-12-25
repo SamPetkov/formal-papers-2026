@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments, Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
+Samuil Petkov, "The Manickam-Miklos-Singhi Conjecture for All n >= 10k via Quartic SOS Moments,
+Johnson Down-Up Contraction, and Three-Layer Abel Double-Counting",
 Hexagon 2612.01626v1 (2026), https://hexagonmath.org/2612.01626v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
+Adapted from:
+https://github.com/SamPetkov/mms-linear-10k-lean/tree/b7d408f300801f907cf73f121be5cdf0a8010497
 -/
 
 public import Mathlib.Data.Finset.Powerset
@@ -44,7 +46,7 @@ open scoped BigOperators
 namespace MMS10k
 
 /-- Number of `k`-element subsets `S ⊆ s` whose weight sum `∑ i ∈ S, x i` is non-negative. -/
-noncomputable def nonnegSubsetCountOn {α : Type*} [DecidableEq α]
+noncomputable def nonnegSubsetCountOn {α : Type*}
     (s : Finset α) (k : ℕ) (x : α → ℝ) : ℕ :=
   ((s.powersetCard k).filter (fun S => 0 ≤ ∑ i ∈ S, x i)).card
 
@@ -53,7 +55,7 @@ def MMSProp (n k : ℕ) : Prop :=
   ∀ (x : Fin n → ℝ), 0 ≤ ∑ i, x i →
     Nat.choose (n - 1) (k - 1) ≤ nonnegSubsetCountOn Finset.univ k x
 
-lemma nonnegSubsetCountOn_congr {α : Type*} [DecidableEq α]
+lemma nonnegSubsetCountOn_congr {α : Type*}
     {s : Finset α} {k : ℕ} {x y : α → ℝ} (hxy : ∀ i ∈ s, x i = y i) :
     nonnegSubsetCountOn s k x = nonnegSubsetCountOn s k y := by
   unfold nonnegSubsetCountOn
@@ -65,9 +67,10 @@ lemma nonnegSubsetCountOn_congr {α : Type*} [DecidableEq α]
     Finset.sum_congr rfl (fun i hi => hxy i (hSub hi))
   rw [hsum]
 
-lemma nonnegSubsetCountOn_map_equiv {α β : Type*} [DecidableEq α] [DecidableEq β]
+lemma nonnegSubsetCountOn_map_equiv {α β : Type*}
     (e : α ≃ β) (s : Finset α) (k : ℕ) (x : α → ℝ) :
     nonnegSubsetCountOn (s.map e.toEmbedding) k (x ∘ e.symm) = nonnegSubsetCountOn s k x := by
+  classical
   unfold nonnegSubsetCountOn
   refine Finset.card_bij (fun S _ => S.map e.symm.toEmbedding) ?_ ?_ ?_
   · intro S hS
@@ -99,58 +102,60 @@ lemma nonnegSubsetCountOn_map_equiv {α β : Type*} [DecidableEq α] [DecidableE
       simp
 
 /-- Transfer `MMSProp n k` from `Fin n` to any `n`-element `Finset α`. -/
-lemma mmsProp_finset {α : Type*} [DecidableEq α] {n k : ℕ}
+lemma mmsProp_finset {α : Type*} {n k : ℕ}
     (hMMS : MMSProp n k) {s : Finset α} (hs : s.card = n) (x : α → ℝ)
     (hsum : 0 ≤ ∑ i ∈ s, x i) :
     Nat.choose (n - 1) (k - 1) ≤ nonnegSubsetCountOn s k x := by
+  classical
   let e : s ≃ Fin n := s.equivFinOfCardEq hs
-  let y : Fin n → ℝ := fun j => x (e.symm j).1
+  let y : Fin n → ℝ := fun j => x (e.symm j).val
   have hsum_y : 0 ≤ ∑ j : Fin n, y j := by
-    have h1 : ∑ j : Fin n, y j = ∑ a : s, x a.1 :=
-      Fintype.sum_equiv e.symm y (fun a => x a.1) (fun _ => rfl)
+    have h1 : ∑ j : Fin n, y j = ∑ a : s, x a.val :=
+      Fintype.sum_equiv e.symm y (fun a => x a.val) (fun _ => rfl)
     rw [h1, Finset.sum_coe_sort]
     exact hsum
   have hcount : nonnegSubsetCountOn Finset.univ k y = nonnegSubsetCountOn s k x := by
     unfold nonnegSubsetCountOn
-    refine Finset.card_bij (fun S _ => S.image (fun j => (e.symm j).1)) ?_ ?_ ?_
+    refine Finset.card_bij (fun S _ => S.image (fun j => (e.symm j).val)) ?_ ?_ ?_
     · intro S hS
       simp only [Finset.mem_filter, Finset.mem_powersetCard] at hS ⊢
       rcases hS with ⟨⟨_, hScard⟩, hSsum⟩
-      have hinj : Set.InjOn (fun j : Fin n => (e.symm j).1) (S : Set (Fin n)) := by
+      have hinj : Set.InjOn (fun j : Fin n => (e.symm j).val) (S : Set (Fin n)) := by
         intro j₁ _ j₂ _ hEq
         exact e.symm.injective (Subtype.ext hEq)
       refine ⟨⟨?_, ?_⟩, ?_⟩
       · intro a ha
         rw [Finset.mem_image] at ha
         rcases ha with ⟨j, _, rfl⟩
-        exact (e.symm j).2
+        exact (e.symm j).property
       · rw [Finset.card_image_of_injOn hinj, hScard]
       · rw [Finset.sum_image (fun j₁ h₁ j₂ h₂ hEq => hinj h₁ h₂ hEq)]
         exact hSsum
     · intro S₁ _ S₂ _ hEq
       ext j
-      have := congrArg (fun T => (e.symm j).1 ∈ T) hEq
+      have := congrArg (fun T => (e.symm j).val ∈ T) hEq
       simp only [Finset.mem_image] at this
       constructor
       · intro hj
-        have hmem : ∃ j' ∈ S₂, (e.symm j').1 = (e.symm j).1 := this.mp ⟨j, hj, rfl⟩
+        have hmem : ∃ j' ∈ S₂, (e.symm j').val = (e.symm j).val := this.mp ⟨j, hj, rfl⟩
         rcases hmem with ⟨j', hj', hjeq⟩
         have : j' = j := e.symm.injective (Subtype.ext hjeq)
         rwa [← this]
       · intro hj
-        have hmem : ∃ j' ∈ S₁, (e.symm j').1 = (e.symm j).1 := this.mpr ⟨j, hj, rfl⟩
+        have hmem : ∃ j' ∈ S₁, (e.symm j').val = (e.symm j).val := this.mpr ⟨j, hj, rfl⟩
         rcases hmem with ⟨j', hj', hjeq⟩
         have : j' = j := e.symm.injective (Subtype.ext hjeq)
         rwa [← this]
     · intro T hT
       simp only [Finset.mem_filter, Finset.mem_powersetCard] at hT
       rcases hT with ⟨⟨hTsub, hTcard⟩, hTsum⟩
-      let S : Finset (Fin n) := T.attach.image (fun a => e ⟨a.1, hTsub a.2⟩)
-      have hinjA : Set.InjOn (fun a : {a // a ∈ T} => e ⟨a.1, hTsub a.2⟩) (T.attach : Set _) := by
+      let S : Finset (Fin n) := T.attach.image (fun a => e ⟨a.val, hTsub a.property⟩)
+      have hinjA :
+          Set.InjOn (fun a : {a // a ∈ T} => e ⟨a.val, hTsub a.property⟩) (T.attach : Set _) := by
         intro a₁ _ a₂ _ hEq
         have := e.injective hEq
-        exact Subtype.ext (congrArg (fun z : {a // a ∈ s} => z.1) this)
-      have hImg : S.image (fun j => (e.symm j).1) = T := by
+        exact Subtype.ext (congrArg (fun z : {a // a ∈ s} => z.val) this)
+      have hImg : S.image (fun j => (e.symm j).val) = T := by
         ext a
         simp only [S, Finset.mem_image, Finset.mem_attach, true_and]
         constructor
@@ -163,7 +168,7 @@ lemma mmsProp_finset {α : Type*} [DecidableEq α] {n k : ℕ}
       simp only [Finset.mem_filter, Finset.mem_powersetCard]
       have hScard : S.card = k := by
         rw [Finset.card_image_of_injOn hinjA, Finset.card_attach, hTcard]
-      have hinjS : Set.InjOn (fun j : Fin n => (e.symm j).1) (S : Set (Fin n)) := by
+      have hinjS : Set.InjOn (fun j : Fin n => (e.symm j).val) (S : Set (Fin n)) := by
         intro j₁ _ j₂ _ hEq
         exact e.symm.injective (Subtype.ext hEq)
       refine ⟨⟨Finset.subset_univ _, hScard⟩, ?_⟩
@@ -175,9 +180,10 @@ lemma mmsProp_finset {α : Type*} [DecidableEq α] {n k : ℕ}
   exact hMMS y hsum_y
 
 /-- Base case `k = 1` on any nonempty `Finset α`. -/
-lemma mms_k_one_finset {α : Type*} [DecidableEq α] {s : Finset α}
+lemma mms_k_one_finset {α : Type*} {s : Finset α}
     (hs : s.Nonempty) (x : α → ℝ) (hsum : 0 ≤ ∑ i ∈ s, x i) :
     1 ≤ nonnegSubsetCountOn s 1 x := by
+  classical
   have hex : ∃ i ∈ s, 0 ≤ x i := by
     by_contra h
     push Not at h
@@ -199,7 +205,7 @@ theorem mms_k_one (n : ℕ) (hn : 1 ≤ n) : MMSProp n 1 := by
   exact mms_k_one_finset hs x hsum
 
 /-- Shifting all weights down by `c ≥ 0` can only decrease `nonnegSubsetCountOn`. -/
-lemma nonnegSubsetCountOn_shift_le {α : Type*} [DecidableEq α]
+lemma nonnegSubsetCountOn_shift_le {α : Type*}
     (s : Finset α) (k : ℕ) (x : α → ℝ) {c : ℝ} (hc : 0 ≤ c) :
     nonnegSubsetCountOn s k (fun i => x i - c) ≤ nonnegSubsetCountOn s k x := by
   unfold nonnegSubsetCountOn
@@ -214,7 +220,7 @@ lemma nonnegSubsetCountOn_shift_le {α : Type*} [DecidableEq α]
   linarith
 
 /-- Positive scaling preserves `nonnegSubsetCountOn`. -/
-lemma nonnegSubsetCountOn_scale {α : Type*} [DecidableEq α]
+lemma nonnegSubsetCountOn_scale {α : Type*}
     (s : Finset α) (k : ℕ) (x : α → ℝ) {c : ℝ} (hc : 0 < c) :
     nonnegSubsetCountOn s k (fun i => c * x i) = nonnegSubsetCountOn s k x := by
   unfold nonnegSubsetCountOn
@@ -225,7 +231,7 @@ lemma nonnegSubsetCountOn_scale {α : Type*} [DecidableEq α]
   exact mul_nonneg_iff_of_pos_left hc
 
 /-- If `∑ i ∈ s, (x i)^2 = 0`, all `k`-subsets have sum `0`, so the count is `C(s.card, k)`. -/
-lemma nonnegSubsetCountOn_of_zero_sq {α : Type*} [DecidableEq α]
+lemma nonnegSubsetCountOn_of_zero_sq {α : Type*}
     (s : Finset α) (k : ℕ) (x : α → ℝ) (hsq : ∑ i ∈ s, (x i) ^ 2 = 0) :
     nonnegSubsetCountOn s k x = Nat.choose s.card k := by
   have hzero : ∀ i ∈ s, x i = 0 := by
@@ -253,10 +259,12 @@ lemma choose_pred_le_choose {n k : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
   exact Nat.le_add_right _ _
 
 /-- Zero-sum reduction on any nonempty `Finset α`. -/
-lemma mms_reduce_zero_sum_finset {α : Type*} [DecidableEq α] {s : Finset α} {k : ℕ}
+lemma mms_reduce_zero_sum_finset {α : Type*} {s : Finset α} {k : ℕ}
     (hs : 1 ≤ s.card)
-    (h : ∀ y : α → ℝ, ∑ i ∈ s, y i = 0 → Nat.choose (s.card - 1) (k - 1) ≤ nonnegSubsetCountOn s k y) :
-    ∀ x : α → ℝ, 0 ≤ ∑ i ∈ s, x i → Nat.choose (s.card - 1) (k - 1) ≤ nonnegSubsetCountOn s k x := by
+    (h : ∀ y : α → ℝ, ∑ i ∈ s, y i = 0 →
+      Nat.choose (s.card - 1) (k - 1) ≤ nonnegSubsetCountOn s k y) :
+    ∀ x : α → ℝ, 0 ≤ ∑ i ∈ s, x i →
+      Nat.choose (s.card - 1) (k - 1) ≤ nonnegSubsetCountOn s k x := by
   intro x hsum
   let c : ℝ := (∑ i ∈ s, x i) / (s.card : ℝ)
   have hcard_pos : (0 : ℝ) < (s.card : ℝ) := by exact_mod_cast (by omega : 0 < s.card)
@@ -299,7 +307,8 @@ lemma mms_reduce_normalized {n k : ℕ} (hk : 1 ≤ k) (hn : k ≤ n)
           have hr_ne : r ≠ 0 := ne_of_gt hr_pos
           rw [← hr_sq]
           field_simp [hr_ne]
-        have hcount_eq : nonnegSubsetCountOn Finset.univ k z = nonnegSubsetCountOn Finset.univ k y :=
+        have hcount_eq :
+            nonnegSubsetCountOn Finset.univ k z = nonnegSubsetCountOn Finset.univ k y :=
           nonnegSubsetCountOn_scale Finset.univ k y (one_div_pos.mpr hr_pos)
         rw [← hcount_eq]
         exact h z hz_sum hz_sq) x hsum
@@ -394,7 +403,8 @@ lemma disjoint_pairs_card_eq_sum_right {α : Type*} [DecidableEq α]
   refine Finset.sum_congr rfl (fun U _ => ?_)
   rw [Finset.card_filter]
 
-/-- Every `U ∈ V.powersetCard k` has at most `C(|V| - k, k - 1)` disjoint `(k - 1)`-subsets in `B`. -/
+/-- Every `U ∈ V.powersetCard k` has at most `C(|V| - k, k - 1)` disjoint `(k - 1)`-subsets
+in `B`. -/
 lemma card_disjoint_sub_le_choose {α : Type*} [DecidableEq α]
     {V : Finset α} {k : ℕ} {B : Finset (Finset α)} (hB : B ⊆ V.powersetCard (k - 1))
     {U : Finset α} (hU : U ∈ V.powersetCard k) :
@@ -505,5 +515,7 @@ theorem mms_of_strip {k : ℕ} (hk : 1 ≤ k)
       exact mms_periodicity hk (by omega) hprev
 
 end MMS10k
+
+end
 
 end Papers.mms_linear_10k
