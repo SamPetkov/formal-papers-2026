@@ -7,7 +7,7 @@
 - **Source paper:** Samuil Petkov, *Constructive Square-Root Upper Bounds for the Real Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six*, Hexagon `2612.02360v1` (2026), <https://hexagonmath.org/2612.02360v1>.
 - **Source license:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 - **Companion repository:** <https://github.com/SamPetkov/gtz-cjs-lean/tree/e8d3de7dc00eb3821d77ee71b5626c04c36ce692>.
-- **Port status:** Static-checked (`period_ci.py check-static` exit 0); Cloud Lean 4 `v4.37.0` `lake build` + `leanchecker` verification pending (originated on `v4.33.1`).
+- **Port status:** Verified on Lean 4 `v4.37.0` (`lake build`, `leanchecker`, `period_ci.py check-static`, `period_ci.py audit`, and `#print axioms`).
 
 ## Main Results
 

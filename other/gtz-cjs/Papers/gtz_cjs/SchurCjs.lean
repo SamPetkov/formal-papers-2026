@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
+Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real
+Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
 Hexagon 2612.02360v1 (2026), https://hexagonmath.org/2612.02360v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/gtz-cjs-lean/tree/e8d3de7dc00eb3821d77ee71b5626c04c36ce692
 -/
@@ -17,7 +18,8 @@ public import Papers.gtz_cjs.RankTwo
 /-!
 # Schur-Complement CJS Induction for Ranks Three through Six
 
-Proves the tangent-line Schur-complement induction step (`cjs_induction_step`) and weighted CJS bounds for ranks 3, 4, 5, and 6.
+Proves the tangent-line Schur-complement induction step (`cjs_induction_step`) and weighted CJS
+bounds for ranks 3, 4, 5, and 6.
 -/
 
 namespace Papers.gtz_cjs
@@ -57,10 +59,12 @@ lemma gCjs_le_tangent {lam mu w w₀ : ℝ} {r : ℕ}
     have h3 : (r : ℝ) ≠ 0 := by linarith
     have h2sq : (mu - lam + (r : ℝ) * lam * w₀) ^ 2 ≠ 0 := pow_ne_zero 2 h2
     have h4 : (r : ℝ) * (mu - lam + (r : ℝ) * lam * w₀) ^ 2 ≠ 0 := mul_ne_zero h3 h2sq
-    have h5 : (mu - lam + (r : ℝ) * lam * w₀) ^ 2 * (mu - lam + (r : ℝ) * lam * w) ≠ 0 := mul_ne_zero h2sq h1
+    have h5 : (mu - lam + (r : ℝ) * lam * w₀) ^ 2 * (mu - lam + (r : ℝ) * lam * w) ≠ 0 :=
+      mul_ne_zero h2sq h1
     field_simp
-    try ring
-  have hnum_nonneg : 0 ≤ lam ^ 2 * (mu - lam) * ((r : ℝ) - 1) * (mu + (r : ℝ) - lam) * (w - w₀) ^ 2 := by
+    ring
+  have hnum_nonneg :
+      0 ≤ lam ^ 2 * (mu - lam) * ((r : ℝ) - 1) * (mu + (r : ℝ) - lam) * (w - w₀) ^ 2 := by
     have h1 : 0 ≤ mu - lam := by linarith
     have h2 : 0 ≤ (r : ℝ) - 1 := by linarith
     have h3 : 0 ≤ mu + (r : ℝ) - lam := by linarith
@@ -109,18 +113,22 @@ lemma uniform_gCjs_mono {m D r : ℕ} {lam mu : ℝ}
   have hden_m : 0 < (mu - lam) * (m : ℝ) + (r : ℝ) * lam := by nlinarith
   have hden_D : 0 < (mu - lam) * (D : ℝ) + (r : ℝ) * lam := by nlinarith
   have hm_eq : (m : ℝ) * gCjs lam r mu (1 / (m : ℝ)) =
-      lam * ((mu + (r : ℝ) - 1 - lam) * (m : ℝ) + lam) / ((mu - lam) * (m : ℝ) + (r : ℝ) * lam) := by
+      lam * ((mu + (r : ℝ) - 1 - lam) * (m : ℝ) + lam) /
+        ((mu - lam) * (m : ℝ) + (r : ℝ) * lam) := by
     dsimp only [gCjs]
     have h1 : mu - lam + (r : ℝ) * lam * (1 / (m : ℝ)) ≠ 0 := by
-      have : mu - lam + (r : ℝ) * lam * (1 / (m : ℝ)) = ((mu - lam) * (m : ℝ) + (r : ℝ) * lam) / (m : ℝ) := by
+      have : mu - lam + (r : ℝ) * lam * (1 / (m : ℝ)) =
+          ((mu - lam) * (m : ℝ) + (r : ℝ) * lam) / (m : ℝ) := by
         field_simp [ne_of_gt hmR]
       rw [this]; exact div_ne_zero (ne_of_gt hden_m) (ne_of_gt hmR)
     field_simp [ne_of_gt hmR, h1, ne_of_gt hden_m]
   have hD_eq : (D : ℝ) * gCjs lam r mu (1 / (D : ℝ)) =
-      lam * ((mu + (r : ℝ) - 1 - lam) * (D : ℝ) + lam) / ((mu - lam) * (D : ℝ) + (r : ℝ) * lam) := by
+      lam * ((mu + (r : ℝ) - 1 - lam) * (D : ℝ) + lam) /
+        ((mu - lam) * (D : ℝ) + (r : ℝ) * lam) := by
     dsimp only [gCjs]
     have h1 : mu - lam + (r : ℝ) * lam * (1 / (D : ℝ)) ≠ 0 := by
-      have : mu - lam + (r : ℝ) * lam * (1 / (D : ℝ)) = ((mu - lam) * (D : ℝ) + (r : ℝ) * lam) / (D : ℝ) := by
+      have : mu - lam + (r : ℝ) * lam * (1 / (D : ℝ)) =
+          ((mu - lam) * (D : ℝ) + (r : ℝ) * lam) / (D : ℝ) := by
         field_simp [ne_of_gt hDR]
       rw [this]; exact div_ne_zero (ne_of_gt hden_D) (ne_of_gt hDR)
     field_simp [ne_of_gt hDR, h1, ne_of_gt hden_D]
@@ -192,14 +200,14 @@ lemma exists_orth_matrix_first_col {r : ℕ} (v : Fin (r + 1) → ℝ)
           (u j) ^ 2 * (u a * u b / (1 - v' 0) ^ 2) := by
         intro j
         by_cases hja : j = a <;> by_cases hjb : j = b
-        · subst hja; subst hjb; simp; field_simp [hne]; try ring
-        · subst hja; simp [hjb]; field_simp [hne]; try ring
-        · subst hjb; simp [hja]; field_simp [hne]; try ring
-        · simp [hja, hjb]; field_simp [hne]; try ring
+        · subst hja; subst hjb; simp; field_simp [hne]; ring
+        · subst hja; simp [hjb]; field_simp [hne]; ring
+        · subst hjb; simp [hja]; field_simp [hne]; ring
+        · simp [hja, hjb]; field_simp [hne]
       simp_rw [hterm, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.sum_mul, hu_sq]
       simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
       field_simp [hne]
-      try ring
+      ring
     · intro j
       dsimp only [Q, u]
       have hne : 1 - v' 0 ≠ 0 := ne_of_gt hd_pos
@@ -256,61 +264,30 @@ lemma row_norm_sq_le_one {m r : ℕ} {a : Fin m → Fin r → ℝ} {w : Fin m �
     rw [hsq] at hle
     nlinarith
 
-/-- **Core Lemma (Weighted Large-Row Schur-Complement Cauchy–Schwarz Reduction):**
-Given an `m`-row rank-`(r+1)` weighted frame (`r ≥ 1`, `m > r + 1`), if row `i₀` satisfies
-`t₀ := w i₀ ‖a i₀‖² ≥ gCjs λ (r+1) μ_prev (w i₀)` with `0 < λ < μ_prev ≤ 1`,
-and `GtzWeightedAt (m - 1) r μ_prev` holds, then there exists an `(r+1)`-subset `I` containing `i₀`
-whose unweighted Gram matrix dominates `λ • I_{r+1}`. -/
-lemma large_row_schur_reduction {m r : ℕ} {lam mu_prev : ℝ}
-    (hr : 1 ≤ r) (hm : r + 1 < m)
-    (hlam : 0 < lam) (hlt : lam < mu_prev) (hmu : mu_prev ≤ 1)
-    (hprev : GtzWeightedAt (m - 1) r mu_prev)
+/-- Orthogonal rotation aligning row `i₀` of a weighted frame along `e₀`. -/
+private lemma rotated_weighted_frame {m r : ℕ}
     (a : Fin m → Fin (r + 1) → ℝ) (w : Fin m → ℝ)
-    (hframe : IsWeightedFrame m (r + 1) a w) (hw_sum_eq : ∑ i, w i = 1)
-    (i₀ : Fin m)
-    (hrow : gCjs lam (r + 1) mu_prev (w i₀) ≤ w i₀ * (∑ j : Fin (r + 1), (a i₀ j) ^ 2)) :
-    ∃ I : Finset (Fin m), I.card = r + 1 ∧
-      ∀ x : Fin (r + 1) → ℝ, lam * (∑ j, (x j) ^ 2) ≤ ∑ i ∈ I, (∑ j, a i j * x j) ^ 2 := by
-  classical
-  have hrR : (1 : ℝ) ≤ (r : ℝ) := Nat.one_le_cast.mpr hr
-  have hrp1 : 2 ≤ r + 1 := by omega
-  have hwi0_pos : 0 < w i₀ := hframe.1 i₀
-  have hwi0_lt1 : w i₀ < 1 := by
-    have hother : ∃ j : Fin m, j ≠ i₀ := by
-      have hm2 : 2 ≤ m := by omega
-      by_cases h0 : i₀ = ⟨0, by omega⟩
-      · exact ⟨⟨1, by omega⟩, by intro heq; rw [h0] at heq; exact absurd (congrArg Fin.val heq) (by norm_num)⟩
-      · exact ⟨⟨0, by omega⟩, Ne.symm h0⟩
-    obtain ⟨j, hjne⟩ := hother
-    have hpair : w i₀ + w j ≤ ∑ k : Fin m, w k := by
-      have hsub : ({i₀, j} : Finset (Fin m)) ⊆ Finset.univ := Finset.subset_univ _
-      have hs := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => le_of_lt (hframe.1 k))
-      rwa [Finset.sum_pair hjne.symm] at hs
-    linarith [hframe.1 j, hw_sum_eq]
-  set t₀ : ℝ := w i₀ * (∑ j : Fin (r + 1), (a i₀ j) ^ 2)
-  have ht0_gt : lam * w i₀ < t₀ :=
-    lt_of_lt_of_le (lam_mul_lt_gCjs hlam hlt hmu hrp1 hwi0_pos hwi0_lt1) hrow
-  have ht0_pos : 0 < t₀ := lt_trans (mul_pos hlam hwi0_pos) ht0_gt
-  have ht0_le1 : t₀ ≤ 1 := row_norm_sq_le_one hframe i₀
-  set αsq : ℝ := ∑ j : Fin (r + 1), (a i₀ j) ^ 2
-  have hαsq_eq : αsq = t₀ / w i₀ := by
-    dsimp only [t₀, αsq]; field_simp [ne_of_gt hwi0_pos]
-  have hαsq_pos : 0 < αsq := by rw [hαsq_eq]; exact div_pos ht0_pos hwi0_pos
-  have hΔ_pos : 0 < αsq - lam := by
-    rw [hαsq_eq, sub_pos, lt_div_iff₀ hwi0_pos]; exact ht0_gt
-  -- Rotate coordinates via Householder orthogonal matrix Q so a i₀ lies along e₀
+    (hframe : IsWeightedFrame m (r + 1) a w) (i₀ : Fin m)
+    (hαsq_pos : 0 < ∑ j : Fin (r + 1), (a i₀ j) ^ 2) :
+    let αsq : ℝ := ∑ j : Fin (r + 1), (a i₀ j) ^ 2
+    ∃ (Q : Matrix (Fin (r + 1)) (Fin (r + 1)) ℝ) (b : Fin m → Fin (r + 1) → ℝ),
+      Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 ∧
+      (∀ y : Fin (r + 1) → ℝ, ∑ j, (Q.mulVec y j) ^ 2 = ∑ j, (y j) ^ 2) ∧
+      (∀ (i : Fin m) (y : Fin (r + 1) → ℝ),
+        ∑ k : Fin (r + 1), b i k * y k = ∑ j : Fin (r + 1), a i j * (Q.mulVec y j)) ∧
+      IsWeightedFrame m (r + 1) b w ∧
+      b i₀ 0 = Real.sqrt αsq ∧
+      ∀ k : Fin r, b i₀ k.succ = 0 := by
+  intro αsq
   let v₀ : Fin (r + 1) → ℝ := fun j => a i₀ j / Real.sqrt αsq
   have hv0_norm : ∑ j : Fin (r + 1), (v₀ j) ^ 2 = 1 := by
-    dsimp only [v₀]
+    dsimp only [v₀, αsq]
     simp_rw [div_pow, Real.sq_sqrt (le_of_lt hαsq_pos), ← Finset.sum_div]
     exact div_self (ne_of_gt hαsq_pos)
   obtain ⟨Q, hQorth, hQcol0⟩ := exists_orth_matrix_first_col v₀ hv0_norm
-  -- Qᵀ * Q = 1 implies Q is orthogonal (also Q * Qᵀ = 1)
   have hQmul : Q * Qᵀ = 1 := mul_eq_one_comm.mp hQorth
-  have hQ_pres : ∀ y : Fin (r + 1) → ℝ,
-      ∑ j, (Q.mulVec y j) ^ 2 = ∑ j, (y j) ^ 2 :=
+  have hQ_pres : ∀ y : Fin (r + 1) → ℝ, ∑ j, (Q.mulVec y j) ^ 2 = ∑ j, (y j) ^ 2 :=
     (isOrthonormalCols_iff_sum_sq Q).mp hQorth
-  -- Rotated atoms: b i k = ∑ j, Q j k * a i j = (Qᵀ *ᵥ a i) k
   let b : Fin m → Fin (r + 1) → ℝ := fun i k => ∑ j : Fin (r + 1), Q j k * a i j
   have hb_dot : ∀ (i : Fin m) (y : Fin (r + 1) → ℝ),
       ∑ k : Fin (r + 1), b i k * y k = ∑ j : Fin (r + 1), a i j * (Q.mulVec y j) := by
@@ -324,13 +301,11 @@ lemma large_row_schur_reduction {m r : ℕ} {lam mu_prev : ℝ}
             congr 1; ext j; rw [← Finset.mul_sum]; rfl
   have hb_frame : IsWeightedFrame m (r + 1) b w := by
     refine ⟨hframe.1, hframe.2.1, ?_⟩
-    intro y
-    simp_rw [hb_dot]
-    rw [hframe.2.2 (Q.mulVec y), hQ_pres y]
-  -- Check b i₀ 0 = √αsq and b i₀ (succ k) = 0!
+    intro y; simp_rw [hb_dot]; rw [hframe.2.2 (Q.mulVec y), hQ_pres y]
   have hb0_0 : b i₀ 0 = Real.sqrt αsq := by
     dsimp only [b]
-    have : ∑ j : Fin (r + 1), Q j 0 * a i₀ j = ∑ j : Fin (r + 1), (a i₀ j) ^ 2 / Real.sqrt αsq := by
+    have : ∑ j : Fin (r + 1), Q j 0 * a i₀ j =
+        ∑ j : Fin (r + 1), (a i₀ j) ^ 2 / Real.sqrt αsq := by
       congr 1; ext j; rw [hQcol0 j]; dsimp [v₀]; ring
     rw [this, ← Finset.sum_div, Real.div_sqrt]
   have hb0_tail : ∀ k : Fin r, b i₀ k.succ = 0 := by
@@ -347,200 +322,80 @@ lemma large_row_schur_reduction {m r : ℕ} {lam mu_prev : ℝ}
             have hne : Real.sqrt αsq ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hαsq_pos)
             field_simp [hne]
       _ = 0 := by rw [hq, mul_zero]
-  -- Reindex the m - 1 remaining indices (univ.erase i₀) via Fin (m - 1)
-  let rem : Finset (Fin m) := Finset.univ.erase i₀
-  have hrem_card : rem.card = m - 1 := by simp [rem]
-  let eqv : Fin (m - 1) ≃ rem := (Fintype.equivFinOfCardEq (by simp [hrem_card])).symm
-  let ι : Fin (m - 1) ↪ Fin m := ⟨fun p => (eqv p).1, fun p₁ p₂ h => eqv.injective (Subtype.ext h)⟩
-  have hι_ne : ∀ p : Fin (m - 1), ι p ≠ i₀ := fun p => (Finset.mem_erase.mp (eqv p).2).1
-  -- Define c_p = b (ι p) 0, y_p k = b (ι p) k.succ, and Schur-complement weights w_schur
-  let c : Fin (m - 1) → ℝ := fun p => b (ι p) 0
-  let ymat : Fin (m - 1) → Fin r → ℝ := fun p k => b (ι p) k.succ
-  let θ : Fin (m - 1) → ℝ := fun p => (αsq - lam) / (αsq - lam + (r : ℝ) * (c p) ^ 2)
-  have hθ_pos : ∀ p, 0 < θ p := fun p => div_pos hΔ_pos (by positivity)
-  let w_schur : Fin (m - 1) → ℝ := fun p => (lam / mu_prev) * w (ι p) / θ p
-  let a_schur : Fin (m - 1) → Fin r → ℝ := fun p k => Real.sqrt (mu_prev / lam * θ p) * ymat p k
-  -- Sum identity: ∑_p w(ι p) c_p^2 = 1 - t₀
-  have hsum_wc2 : ∑ p : Fin (m - 1), w (ι p) * (c p) ^ 2 = 1 - t₀ := by
-    have h0 := hb_frame.2.2 (Pi.single 0 1)
-    have hlhs : ∑ i : Fin m, w i * (b i 0) ^ 2 = 1 := by
-      have h1 : ∀ i : Fin m, ∑ k : Fin (r + 1), b i k * (Pi.single 0 (1 : ℝ) : Fin (r + 1) → ℝ) k = b i 0 := by
-        intro i; simp [Pi.single_apply]
-      have h2 : ∑ k : Fin (r + 1), ((Pi.single 0 (1 : ℝ) : Fin (r + 1) → ℝ) k) ^ 2 = 1 := by
-        simp [Pi.single_apply]
-      simpa [h1, h2] using h0
-    have hsplit := Finset.add_sum_erase Finset.univ (fun i => w i * (b i 0) ^ 2) (Finset.mem_univ i₀)
-    have hrem_eq : ∑ p : Fin (m - 1), w (ι p) * (c p) ^ 2 = ∑ i ∈ rem, w i * (b i 0) ^ 2 := by
-      rw [← Finset.sum_coe_sort rem (fun i => w i * (b i 0) ^ 2)]
-      exact Equiv.sum_comp eqv (fun i : rem => w i.1 * (b i.1 0) ^ 2)
-    have hi0_term : w i₀ * (b i₀ 0) ^ 2 = t₀ := by
-      rw [hb0_0, Real.sq_sqrt (le_of_lt hαsq_pos)]
+  exact ⟨Q, b, hQorth, hQmul, hQ_pres, hb_dot, hb_frame, hb0_0, hb0_tail⟩
+
+/-- Weight-sum bound `∑ w_schur ≤ 1` from the large-row threshold
+`gCjs lam (r+1) mu_prev w₀ ≤ t₀`. -/
+private lemma schur_weight_sum_le_one {M r : ℕ} {lam mu_prev w₀ t₀ αsq : ℝ}
+    (hlam : 0 < lam) (hlt : lam < mu_prev) (hw₀_pos : 0 < w₀)
+    (ht0_gt : lam * w₀ < t₀) (hαsq_eq : αsq = t₀ / w₀) (hΔ_pos : 0 < αsq - lam)
+    (hrow : gCjs lam (r + 1) mu_prev w₀ ≤ t₀)
+    (w_rem c : Fin M → ℝ)
+    (hsum_wrem : ∑ p : Fin M, w_rem p = 1 - w₀)
+    (hsum_wc2 : ∑ p : Fin M, w_rem p * (c p) ^ 2 = 1 - t₀) :
+    ∑ p : Fin M,
+      (lam / mu_prev) * w_rem p / ((αsq - lam) / (αsq - lam + (r : ℝ) * (c p) ^ 2)) ≤ 1 := by
+  have hexp : ∀ p : Fin M,
+      (lam / mu_prev) * w_rem p / ((αsq - lam) / (αsq - lam + (r : ℝ) * (c p) ^ 2)) =
+      (lam / mu_prev) * w_rem p +
+        (lam / mu_prev) * ((r : ℝ) / (αsq - lam)) * (w_rem p * (c p) ^ 2) := by
+    intro p
+    have hne : αsq - lam ≠ 0 := ne_of_gt hΔ_pos
+    have hne2 : mu_prev ≠ 0 := ne_of_gt (lt_trans hlam hlt)
+    field_simp [hne, hne2]
+  simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum, hsum_wrem, hsum_wc2]
+  have hmu_pos : 0 < mu_prev := lt_trans hlam hlt
+  have hden_g : 0 < mu_prev - lam + ((r + 1 : ℕ) : ℝ) * lam * w₀ := by
+    have : ((r + 1 : ℕ) : ℝ) = (r : ℝ) + 1 := by push_cast; ring
+    rw [this]
+    have hpos : 0 < ((r : ℝ) + 1) * lam * w₀ := by positivity
     linarith
-  have hsum_wrem : ∑ p : Fin (m - 1), w (ι p) = 1 - w i₀ := by
-    have hsplit := Finset.add_sum_erase Finset.univ w (Finset.mem_univ i₀)
-    have hrem_eq : ∑ p : Fin (m - 1), w (ι p) = ∑ i ∈ rem, w i := by
-      rw [← Finset.sum_coe_sort rem w]
-      exact Equiv.sum_comp eqv (fun i : rem => w i.1)
-    linarith
-  -- Check ∑ w_schur p ≤ 1 from hrow : gCjs lam (r+1) mu_prev (w i₀) ≤ t₀!
-  have hw_schur_sum : ∑ p : Fin (m - 1), w_schur p ≤ 1 := by
-    have hexp : ∀ p : Fin (m - 1), w_schur p =
-        (lam / mu_prev) * w (ι p) + (lam / mu_prev) * ((r : ℝ) / (αsq - lam)) * (w (ι p) * (c p) ^ 2) := by
-      intro p
-      dsimp only [w_schur, θ]
-      have hne : αsq - lam ≠ 0 := ne_of_gt hΔ_pos
-      have hne2 : mu_prev ≠ 0 := ne_of_gt (lt_trans hlam hlt)
-      field_simp [hne, hne2]
-    simp_rw [hexp, Finset.sum_add_distrib, ← Finset.mul_sum, hsum_wrem, hsum_wc2]
-    have hmu_pos : 0 < mu_prev := lt_trans hlam hlt
-    have hden_g : 0 < mu_prev - lam + ((r + 1 : ℕ) : ℝ) * lam * w i₀ := by
-      have : ((r + 1 : ℕ) : ℝ) = (r : ℝ) + 1 := by push_cast; ring
-      rw [this]
-      have hpos : 0 < ((r : ℝ) + 1) * lam * w i₀ := by positivity
-      linarith
-    have hg_mul : lam * w i₀ * (mu_prev + ((r + 1 : ℕ) : ℝ) - 1 - lam + lam * w i₀) ≤
-        t₀ * (mu_prev - lam + ((r + 1 : ℕ) : ℝ) * lam * w i₀) := by
-      dsimp only [gCjs] at hrow
-      exact (div_le_iff₀ hden_g).mp hrow
-    have hden_sub : 0 < t₀ - lam * w i₀ := sub_pos.mpr ht0_gt
-    -- Rewrite LHS using αsq - lam = (t₀ - lam * w i₀) / w i₀
-    have hlhs_eq :
-        (lam / mu_prev) * (1 - w i₀) + (lam / mu_prev) * ((r : ℝ) / (αsq - lam)) * (1 - t₀) =
-        (lam * (1 - w i₀) * (t₀ - lam * w i₀) + (r : ℝ) * lam * w i₀ * (1 - t₀)) /
-          (mu_prev * (t₀ - lam * w i₀)) := by
-      rw [hαsq_eq]
-      have hne1 : t₀ - lam * w i₀ ≠ 0 := ne_of_gt hden_sub
-      have hne2 : w i₀ ≠ 0 := ne_of_gt hwi0_pos
-      have hne3 : mu_prev ≠ 0 := ne_of_gt hmu_pos
-      have hne4 : t₀ / w i₀ - lam ≠ 0 := by
-        have : t₀ / w i₀ - lam = (t₀ - lam * w i₀) / w i₀ := by field_simp [hne2]
-        rw [this]; exact div_ne_zero hne1 hne2
-      field_simp [hne1, hne2, hne3, hne4]
-    rw [hlhs_eq, div_le_one (mul_pos hmu_pos hden_sub)]
-    have hrp1_cast : ((r + 1 : ℕ) : ℝ) = (r : ℝ) + 1 := by push_cast; ring
-    rw [hrp1_cast] at hg_mul
-    linarith
-  -- Check (a_schur, w_schur) is a valid rank-r weighted frame!
-  have ha_schur_frame : IsWeightedFrame (m - 1) r a_schur w_schur := by
-    refine ⟨fun p => div_pos (mul_pos (div_pos hlam (lt_trans hlam hlt)) (hframe.1 (ι p))) (hθ_pos p),
-      hw_schur_sum, ?_⟩
-    intro z
-    -- Embed z : Fin r → ℝ into z_ext = (0, z) : Fin (r + 1) → ℝ
-    let z_ext : Fin (r + 1) → ℝ := Fin.cons 0 z
-    have hz_frame := hb_frame.2.2 z_ext
-    have hterm_eq : ∀ p : Fin (m - 1),
-        w_schur p * (∑ k : Fin r, a_schur p k * z k) ^ 2 = w (ι p) * (∑ k : Fin (r + 1), b (ι p) k * z_ext k) ^ 2 := by
-      intro p
-      have hdot : ∑ k : Fin (r + 1), b (ι p) k * z_ext k = ∑ k : Fin r, ymat p k * z k := by
-        rw [Fin.sum_univ_succ]; simp [z_ext, ymat]
-      have ha_dot : ∑ k : Fin r, a_schur p k * z k =
-          Real.sqrt (mu_prev / lam * θ p) * ∑ k : Fin r, ymat p k * z k := by
-        dsimp only [a_schur]; rw [Finset.mul_sum]; congr 1; ext k; ring
-      rw [hdot, ha_dot, mul_pow]
-      have hrad : 0 ≤ mu_prev / lam * θ p := le_of_lt (mul_pos (div_pos (lt_trans hlam hlt) hlam) (hθ_pos p))
-      rw [Real.sq_sqrt hrad]
-      dsimp only [w_schur]
-      have hne1 : lam ≠ 0 := ne_of_gt hlam
-      have hne2 : mu_prev ≠ 0 := ne_of_gt (lt_trans hlam hlt)
-      have hne3 : θ p ≠ 0 := ne_of_gt (hθ_pos p)
-      field_simp [hne1, hne2, hne3]
-    simp_rw [hterm_eq]
-    have hsum_rem : ∑ p : Fin (m - 1), w (ι p) * (∑ k : Fin (r + 1), b (ι p) k * z_ext k) ^ 2 =
-        ∑ i ∈ rem, w i * (∑ k : Fin (r + 1), b i k * z_ext k) ^ 2 := by
-      rw [← Finset.sum_coe_sort rem (fun i => w i * (∑ k : Fin (r + 1), b i k * z_ext k) ^ 2)]
-      exact Equiv.sum_comp eqv (fun i : rem => w i.1 * (∑ k : Fin (r + 1), b i.1 k * z_ext k) ^ 2)
-    rw [hsum_rem]
-    have hi0_zero : w i₀ * (∑ k : Fin (r + 1), b i₀ k * z_ext k) ^ 2 = 0 := by
-      have : ∑ k : Fin (r + 1), b i₀ k * z_ext k = 0 := by
-        rw [Fin.sum_univ_succ]; simp [z_ext, hb0_tail]
-      simp [this]
-    have hsplit := Finset.add_sum_erase Finset.univ
-      (fun i => w i * (∑ k : Fin (r + 1), b i k * z_ext k) ^ 2) (Finset.mem_univ i₀)
-    have hnorm_ext : ∑ k : Fin (r + 1), (z_ext k) ^ 2 = ∑ k : Fin r, (z k) ^ 2 := by
-      rw [Fin.sum_univ_succ]; simp [z_ext]
-    linarith
-  -- Apply inductive hypothesis `hprev` on `(a_schur, w_schur)`!
-  obtain ⟨J, hJcard, hJbound⟩ := hprev a_schur w_schur ha_schur_frame
-  -- Map J back to I' = J.map ι ⊆ rem, and set I = insert i₀ I'
-  let I' : Finset (Fin m) := J.map ι
-  have hi0_not_I' : i₀ ∉ I' := by
-    simp only [I', Finset.mem_map]; rintro ⟨p, _, hp⟩; exact hι_ne p hp
-  let I : Finset (Fin m) := insert i₀ I'
-  have hI_card : I.card = r + 1 := by
-    rw [Finset.card_insert_of_notMem hi0_not_I', Finset.card_map, hJcard]
-  refine ⟨I, hI_card, ?_⟩
-  -- For any x : Fin (r+1) → ℝ, rotate y = Qᵀ *ᵥ x so ∑_j a_i j x_j = ∑_k b_i k y_k and ‖y‖² = ‖x‖²!
-  intro x
-  let y : Fin (r + 1) → ℝ := Qᵀ.mulVec x
-  have hQy : Q.mulVec y = x := by
-    dsimp [y]; rw [Matrix.mulVec_mulVec, hQmul, Matrix.one_mulVec]
-  have hy_norm : ∑ k : Fin (r + 1), (y k) ^ 2 = ∑ j : Fin (r + 1), (x j) ^ 2 := by
-    rw [← hQ_pres y, hQy]
-  have hax_eq : ∀ i : Fin m, ∑ j : Fin (r + 1), a i j * x j = ∑ k : Fin (r + 1), b i k * y k := by
-    intro i; rw [hb_dot i y, hQy]
-  simp_rw [hax_eq, ← hy_norm]
-  -- Split y into y₀ = y 0 and z = fun k => y k.succ
-  let y₀ : ℝ := y 0
-  let z : Fin r → ℝ := fun k => y k.succ
-  have hy_split : ∑ k : Fin (r + 1), (y k) ^ 2 = y₀ ^ 2 + ∑ k : Fin r, (z k) ^ 2 := by
-    rw [Fin.sum_univ_succ]
-  rw [hy_split]
-  -- Expand ∑_{i ∈ I} (b_i · y)^2 = αsq * y₀^2 + ∑_{p ∈ J} (c_p y₀ + ymat_p · z)^2
-  let yz : Fin (m - 1) → ℝ := fun p => ∑ k : Fin r, ymat p k * z k
-  have hI_sum : ∑ i ∈ I, (∑ k : Fin (r + 1), b i k * y k) ^ 2 =
-      αsq * y₀ ^ 2 + ∑ p ∈ J, (c p * y₀ + yz p) ^ 2 := by
-    rw [Finset.sum_insert hi0_not_I']
-    have h0_term : (∑ k : Fin (r + 1), b i₀ k * y k) ^ 2 = αsq * y₀ ^ 2 := by
-      have : ∑ k : Fin (r + 1), b i₀ k * y k = Real.sqrt αsq * y₀ := by
-        rw [Fin.sum_univ_succ]; simp [hb0_0, hb0_tail, y₀]
-      rw [this, mul_pow, Real.sq_sqrt (le_of_lt hαsq_pos)]
-    rw [h0_term]
-    congr 1
-    simp only [I', Finset.sum_map]
-    apply Finset.sum_congr rfl
-    intro p _
-    congr 1
-    rw [Fin.sum_univ_succ]
-  rw [hI_sum]
-  -- From hJbound z: lam * ∑ (z k)^2 ≤ ∑_{p ∈ J} θ p * (yz p)^2
-  have hJ_θ : lam * ∑ k : Fin r, (z k) ^ 2 ≤ ∑ p ∈ J, θ p * (yz p) ^ 2 := by
-    have h1 := hJbound z
-    have hsum_eq : ∑ p ∈ J, (∑ k : Fin r, a_schur p k * z k) ^ 2 =
-        (mu_prev / lam) * ∑ p ∈ J, θ p * (yz p) ^ 2 := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro p _
-      have ha_dot : ∑ k : Fin r, a_schur p k * z k = Real.sqrt (mu_prev / lam * θ p) * yz p := by
-        dsimp only [a_schur, yz]; rw [Finset.mul_sum]; congr 1; ext k; ring
-      rw [ha_dot, mul_pow, Real.sq_sqrt (le_of_lt (mul_pos (div_pos (lt_trans hlam hlt) hlam) (hθ_pos p)))]
-      ring
-    rw [hsum_eq] at h1
-    have hmu_pos : 0 < mu_prev := lt_trans hlam hlt
-    have hmul : lam * (mu_prev * ∑ k : Fin r, (z k) ^ 2) ≤
-        lam * ((mu_prev / lam) * ∑ p ∈ J, θ p * (yz p) ^ 2) :=
-      mul_le_mul_of_nonneg_left h1 (le_of_lt hlam)
-    have hrhs_simp : lam * ((mu_prev / lam) * ∑ p ∈ J, θ p * (yz p) ^ 2) =
-        mu_prev * ∑ p ∈ J, θ p * (yz p) ^ 2 := by
-      field_simp [ne_of_gt hlam]
-    rw [hrhs_simp] at hmul
-    nlinarith
-  -- Now the exact Schur-complement + Cauchy-Schwarz step!
-  -- Let D = (αsq - lam) + ∑_{p ∈ J} c_p^2 > 0, s_p = c_p^2 + (αsq - lam)/r > 0 (so ∑_{p ∈ J} s_p = D!)
+  have hg_mul : lam * w₀ * (mu_prev + ((r + 1 : ℕ) : ℝ) - 1 - lam + lam * w₀) ≤
+      t₀ * (mu_prev - lam + ((r + 1 : ℕ) : ℝ) * lam * w₀) := by
+    dsimp only [gCjs] at hrow
+    exact (div_le_iff₀ hden_g).mp hrow
+  have hden_sub : 0 < t₀ - lam * w₀ := sub_pos.mpr ht0_gt
+  have hlhs_eq :
+      (lam / mu_prev) * (1 - w₀) + (lam / mu_prev) * ((r : ℝ) / (αsq - lam)) * (1 - t₀) =
+      (lam * (1 - w₀) * (t₀ - lam * w₀) + (r : ℝ) * lam * w₀ * (1 - t₀)) /
+        (mu_prev * (t₀ - lam * w₀)) := by
+    rw [hαsq_eq]
+    have hne1 : t₀ - lam * w₀ ≠ 0 := ne_of_gt hden_sub
+    have hne2 : w₀ ≠ 0 := ne_of_gt hw₀_pos
+    have hne3 : mu_prev ≠ 0 := ne_of_gt hmu_pos
+    have hne4 : t₀ / w₀ - lam ≠ 0 := by
+      have : t₀ / w₀ - lam = (t₀ - lam * w₀) / w₀ := by field_simp [hne2]
+      rw [this]; exact div_ne_zero hne1 hne2
+    field_simp [hne1, hne2, hne3, hne4]
+  rw [hlhs_eq, div_le_one (mul_pos hmu_pos hden_sub)]
+  have hrp1_cast : ((r + 1 : ℕ) : ℝ) = (r : ℝ) + 1 := by push_cast; ring
+  rw [hrp1_cast] at hg_mul
+  linarith
+
+/-- Pure Schur-complement + Cauchy–Schwarz quadratic lower bound:
+`∑_{p ∈ J} θ_p yz_p² ≤ (αsq - lam) y₀² + ∑_{p ∈ J} (c_p y₀ + yz_p)²`. -/
+private lemma schur_cs_quadratic_bound {M r : ℕ} {αsq lam : ℝ}
+    (hr : 1 ≤ r) (hΔ_pos : 0 < αsq - lam)
+    (J : Finset (Fin M)) (hJcard : J.card = r)
+    (c yz : Fin M → ℝ) (y₀ : ℝ) :
+    ∑ p ∈ J, ((αsq - lam) / (αsq - lam + (r : ℝ) * (c p) ^ 2)) * (yz p) ^ 2 ≤
+      (αsq - lam) * y₀ ^ 2 + ∑ p ∈ J, (c p * y₀ + yz p) ^ 2 := by
+  have hrR : (1 : ℝ) ≤ (r : ℝ) := Nat.one_le_cast.mpr hr
+  let θ : Fin M → ℝ := fun p => (αsq - lam) / (αsq - lam + (r : ℝ) * (c p) ^ 2)
   let D : ℝ := (αsq - lam) + ∑ p ∈ J, (c p) ^ 2
   have hD_pos : 0 < D := by
     have : 0 ≤ ∑ p ∈ J, (c p) ^ 2 := Finset.sum_nonneg fun p _ => sq_nonneg _
     linarith
-  let s : Fin (m - 1) → ℝ := fun p => (c p) ^ 2 + (αsq - lam) / (r : ℝ)
+  let s : Fin M → ℝ := fun p => (c p) ^ 2 + (αsq - lam) / (r : ℝ)
   have hs_pos : ∀ p, 0 < s p := fun p => by positivity
   have hs_sum : ∑ p ∈ J, s p = D := by
     dsimp only [s, D]
     rw [Finset.sum_add_distrib, Finset.sum_const, hJcard, nsmul_eq_mul]
     rw [mul_div_cancel₀ _ (by linarith : (r : ℝ) ≠ 0)]
     ring
-  -- Cauchy-Schwarz: (∑_{p ∈ J} c_p * yz_p)^2 ≤ D * ∑_{p ∈ J} (c_p^2 / s_p) * yz_p^2
   have hcs_schur : (∑ p ∈ J, c p * yz p) ^ 2 ≤ D * ∑ p ∈ J, ((c p) ^ 2 / s p) * (yz p) ^ 2 := by
-    let f : Fin (m - 1) → ℝ := fun p => Real.sqrt (s p)
-    let g : Fin (m - 1) → ℝ := fun p => c p * yz p / Real.sqrt (s p)
+    let f : Fin M → ℝ := fun p => Real.sqrt (s p)
+    let g : Fin M → ℝ := fun p => c p * yz p / Real.sqrt (s p)
     have hfg : ∑ p ∈ J, c p * yz p = ∑ p ∈ J, f p * g p := by
       apply Finset.sum_congr rfl
       intro p _
@@ -553,14 +408,14 @@ lemma large_row_schur_reduction {m r : ℕ} {lam mu_prev : ℝ}
           ≤ (∑ p ∈ J, (f p) ^ 2) * (∑ p ∈ J, (g p) ^ 2) := Finset.sum_mul_sq_le_sq_mul_sq J f g
       _ = D * ∑ p ∈ J, ((c p) ^ 2 / s p) * (yz p) ^ 2 := by
           have hf2 : ∑ p ∈ J, (f p) ^ 2 = D := by
-            rw [← hs_sum]; apply Finset.sum_congr rfl; intro p _; exact Real.sq_sqrt (le_of_lt (hs_pos p))
+            rw [← hs_sum]; apply Finset.sum_congr rfl
+            intro p _; exact Real.sq_sqrt (le_of_lt (hs_pos p))
           have hg2 : ∑ p ∈ J, (g p) ^ 2 = ∑ p ∈ J, ((c p) ^ 2 / s p) * (yz p) ^ 2 := by
             apply Finset.sum_congr rfl; intro p _
             dsimp only [g]
             rw [div_pow, mul_pow, Real.sq_sqrt (le_of_lt (hs_pos p))]
             ring
           rw [hf2, hg2]
-  -- Check: 1 - c_p^2 / s_p = θ p!
   have h1_sub : ∀ p ∈ J, (1 - (c p) ^ 2 / s p) * (yz p) ^ 2 = θ p * (yz p) ^ 2 := by
     intro p _
     congr 1
@@ -570,15 +425,13 @@ lemma large_row_schur_reduction {m r : ℕ} {lam mu_prev : ℝ}
     have hne3 : αsq - lam + (r : ℝ) * (c p) ^ 2 ≠ 0 := by positivity
     field_simp [hne1, hne2, hne3]
     ring
-  -- Completing the square in y₀:
-  -- αsq y₀² + ∑ (c_p y₀ + yz_p)² - lam y₀² = D * y₀² + 2 * B * y₀ + ∑ yz_p² ≥ ∑ yz_p² - B² / D ≥ ∑ θ_p yz_p²!
   let B : ℝ := ∑ p ∈ J, c p * yz p
   have hexp_sq :
-      (αsq * y₀ ^ 2 + ∑ p ∈ J, (c p * y₀ + yz p) ^ 2) - lam * y₀ ^ 2 =
+      (αsq - lam) * y₀ ^ 2 + ∑ p ∈ J, (c p * y₀ + yz p) ^ 2 =
       D * y₀ ^ 2 + 2 * B * y₀ + ∑ p ∈ J, (yz p) ^ 2 := by
     have hJ_exp : ∑ p ∈ J, (c p * y₀ + yz p) ^ 2 =
         (∑ p ∈ J, (c p) ^ 2) * y₀ ^ 2 + 2 * B * y₀ + ∑ p ∈ J, (yz p) ^ 2 := by
-      have : ∀ p : Fin (m - 1), (c p * y₀ + yz p) ^ 2 =
+      have : ∀ p : Fin M, (c p * y₀ + yz p) ^ 2 =
           (c p) ^ 2 * y₀ ^ 2 + 2 * (c p * yz p) * y₀ + (yz p) ^ 2 := fun p => by ring
       simp_rw [this, Finset.sum_add_distrib, ← Finset.sum_mul, ← Finset.mul_sum]
       rfl
@@ -599,6 +452,199 @@ lemma large_row_schur_reduction {m r : ℕ} {lam mu_prev : ℝ}
     intro p hp
     have := h1_sub p hp
     linarith
+  change ∑ p ∈ J, θ p * (yz p) ^ 2 ≤ _
+  linarith
+
+/-- **Core Lemma (Weighted Large-Row Schur-Complement Cauchy–Schwarz Reduction):**
+Given an `m`-row rank-`(r+1)` weighted frame (`r ≥ 1`, `m > r + 1`), if row `i₀` satisfies
+`t₀ := w i₀ ‖a i₀‖² ≥ gCjs λ (r+1) μ_prev (w i₀)` with `0 < λ < μ_prev ≤ 1`,
+and `GtzWeightedAt (m - 1) r μ_prev` holds, then there exists an `(r+1)`-subset `I` containing `i₀`
+whose unweighted Gram matrix dominates `λ • I_{r+1}`. -/
+lemma large_row_schur_reduction {m r : ℕ} {lam mu_prev : ℝ}
+    (hr : 1 ≤ r) (hm : r + 1 < m)
+    (hlam : 0 < lam) (hlt : lam < mu_prev) (hmu : mu_prev ≤ 1)
+    (hprev : GtzWeightedAt (m - 1) r mu_prev)
+    (a : Fin m → Fin (r + 1) → ℝ) (w : Fin m → ℝ)
+    (hframe : IsWeightedFrame m (r + 1) a w) (hw_sum_eq : ∑ i, w i = 1)
+    (i₀ : Fin m)
+    (hrow : gCjs lam (r + 1) mu_prev (w i₀) ≤ w i₀ * (∑ j : Fin (r + 1), (a i₀ j) ^ 2)) :
+    ∃ I : Finset (Fin m), I.card = r + 1 ∧
+      ∀ x : Fin (r + 1) → ℝ, lam * (∑ j, (x j) ^ 2) ≤ ∑ i ∈ I, (∑ j, a i j * x j) ^ 2 := by
+  classical
+  have hrp1 : 2 ≤ r + 1 := by omega
+  have hwi0_pos : 0 < w i₀ := hframe.1 i₀
+  have hwi0_lt1 : w i₀ < 1 := by
+    have hother : ∃ j : Fin m, j ≠ i₀ := by
+      have hm2 : 2 ≤ m := by omega
+      by_cases h0 : i₀ = ⟨0, by omega⟩
+      · refine ⟨⟨1, by omega⟩, fun heq => ?_⟩
+        rw [h0] at heq; exact absurd (congrArg Fin.val heq) (by norm_num)
+      · exact ⟨⟨0, by omega⟩, Ne.symm h0⟩
+    obtain ⟨j, hjne⟩ := hother
+    have hpair : w i₀ + w j ≤ ∑ k : Fin m, w k := by
+      have hsub : ({i₀, j} : Finset (Fin m)) ⊆ Finset.univ := Finset.subset_univ _
+      have hs := Finset.sum_le_sum_of_subset_of_nonneg hsub (fun k _ _ => le_of_lt (hframe.1 k))
+      rwa [Finset.sum_pair hjne.symm] at hs
+    linarith [hframe.1 j, hw_sum_eq]
+  set t₀ : ℝ := w i₀ * (∑ j : Fin (r + 1), (a i₀ j) ^ 2)
+  have ht0_gt : lam * w i₀ < t₀ :=
+    lt_of_lt_of_le (lam_mul_lt_gCjs hlam hlt hmu hrp1 hwi0_pos hwi0_lt1) hrow
+  have ht0_pos : 0 < t₀ := lt_trans (mul_pos hlam hwi0_pos) ht0_gt
+  set αsq : ℝ := ∑ j : Fin (r + 1), (a i₀ j) ^ 2
+  have hαsq_eq : αsq = t₀ / w i₀ := by
+    dsimp only [t₀, αsq]; field_simp [ne_of_gt hwi0_pos]
+  have hαsq_pos : 0 < αsq := by rw [hαsq_eq]; exact div_pos ht0_pos hwi0_pos
+  have hΔ_pos : 0 < αsq - lam := by
+    rw [hαsq_eq, sub_pos, lt_div_iff₀ hwi0_pos]; exact ht0_gt
+  obtain ⟨Q, b, _, hQmul, hQ_pres, hb_dot, hb_frame, hb0_0, hb0_tail⟩ :=
+    rotated_weighted_frame a w hframe i₀ hαsq_pos
+  change b i₀ 0 = Real.sqrt αsq at hb0_0
+  -- Reindex the m - 1 remaining indices (univ.erase i₀) via Fin (m - 1)
+  let rem : Finset (Fin m) := Finset.univ.erase i₀
+  have hrem_card : rem.card = m - 1 := by simp [rem]
+  let eqv : Fin (m - 1) ≃ rem := (Fintype.equivFinOfCardEq (by simp [hrem_card])).symm
+  let ι : Fin (m - 1) ↪ Fin m :=
+    ⟨fun p => (eqv p).val, fun p₁ p₂ h => eqv.injective (Subtype.ext h)⟩
+  have hι_ne : ∀ p : Fin (m - 1), ι p ≠ i₀ := fun p => (Finset.mem_erase.mp (eqv p).property).1
+  -- Define c_p = b (ι p) 0, y_p k = b (ι p) k.succ, and Schur-complement weights w_schur
+  let c : Fin (m - 1) → ℝ := fun p => b (ι p) 0
+  let ymat : Fin (m - 1) → Fin r → ℝ := fun p k => b (ι p) k.succ
+  let θ : Fin (m - 1) → ℝ := fun p => (αsq - lam) / (αsq - lam + (r : ℝ) * (c p) ^ 2)
+  have hθ_pos : ∀ p, 0 < θ p := fun p => div_pos hΔ_pos (by positivity)
+  let w_schur : Fin (m - 1) → ℝ := fun p => (lam / mu_prev) * w (ι p) / θ p
+  let a_schur : Fin (m - 1) → Fin r → ℝ := fun p k => Real.sqrt (mu_prev / lam * θ p) * ymat p k
+  -- Sum identity: ∑_p w(ι p) c_p^2 = 1 - t₀
+  have hsum_wc2 : ∑ p : Fin (m - 1), w (ι p) * (c p) ^ 2 = 1 - t₀ := by
+    have h0 := hb_frame.2.2 (Pi.single 0 1)
+    have hlhs : ∑ i : Fin m, w i * (b i 0) ^ 2 = 1 := by
+      have h1 : ∀ i : Fin m,
+          ∑ k : Fin (r + 1), b i k * (Pi.single 0 (1 : ℝ) : Fin (r + 1) → ℝ) k = b i 0 := by
+        intro i; simp [Pi.single_apply]
+      have h2 : ∑ k : Fin (r + 1), ((Pi.single 0 (1 : ℝ) : Fin (r + 1) → ℝ) k) ^ 2 = 1 := by
+        simp [Pi.single_apply]
+      simpa [h1, h2] using h0
+    have hsplit :=
+      Finset.add_sum_erase Finset.univ (fun i => w i * (b i 0) ^ 2) (Finset.mem_univ i₀)
+    have hrem_eq : ∑ p : Fin (m - 1), w (ι p) * (c p) ^ 2 = ∑ i ∈ rem, w i * (b i 0) ^ 2 := by
+      rw [← Finset.sum_coe_sort rem (fun i => w i * (b i 0) ^ 2)]
+      exact Equiv.sum_comp eqv (fun i : rem => w i.val * (b i.val 0) ^ 2)
+    have hi0_term : w i₀ * (b i₀ 0) ^ 2 = t₀ := by
+      rw [hb0_0, Real.sq_sqrt (le_of_lt hαsq_pos)]
+    linarith
+  have hsum_wrem : ∑ p : Fin (m - 1), w (ι p) = 1 - w i₀ := by
+    have hsplit := Finset.add_sum_erase Finset.univ w (Finset.mem_univ i₀)
+    have hrem_eq : ∑ p : Fin (m - 1), w (ι p) = ∑ i ∈ rem, w i := by
+      rw [← Finset.sum_coe_sort rem w]
+      exact Equiv.sum_comp eqv (fun i : rem => w i.val)
+    linarith
+  have hw_schur_sum : ∑ p : Fin (m - 1), w_schur p ≤ 1 :=
+    schur_weight_sum_le_one hlam hlt hwi0_pos ht0_gt hαsq_eq hΔ_pos hrow (fun p => w (ι p)) c
+      hsum_wrem hsum_wc2
+  -- Check (a_schur, w_schur) is a valid rank-r weighted frame!
+  have ha_schur_frame : IsWeightedFrame (m - 1) r a_schur w_schur := by
+    refine ⟨fun p =>
+        div_pos (mul_pos (div_pos hlam (lt_trans hlam hlt)) (hframe.1 (ι p))) (hθ_pos p),
+      hw_schur_sum, ?_⟩
+    intro z
+    let z_ext : Fin (r + 1) → ℝ := Fin.cons 0 z
+    have hz_frame := hb_frame.2.2 z_ext
+    have hterm_eq : ∀ p : Fin (m - 1),
+        w_schur p * (∑ k : Fin r, a_schur p k * z k) ^ 2 =
+          w (ι p) * (∑ k : Fin (r + 1), b (ι p) k * z_ext k) ^ 2 := by
+      intro p
+      have hdot : ∑ k : Fin (r + 1), b (ι p) k * z_ext k = ∑ k : Fin r, ymat p k * z k := by
+        rw [Fin.sum_univ_succ]; simp [z_ext, ymat]
+      have ha_dot : ∑ k : Fin r, a_schur p k * z k =
+          Real.sqrt (mu_prev / lam * θ p) * ∑ k : Fin r, ymat p k * z k := by
+        dsimp only [a_schur]; rw [Finset.mul_sum]; congr 1; ext k; ring
+      rw [hdot, ha_dot, mul_pow]
+      have hrad : 0 ≤ mu_prev / lam * θ p :=
+        le_of_lt (mul_pos (div_pos (lt_trans hlam hlt) hlam) (hθ_pos p))
+      rw [Real.sq_sqrt hrad]
+      dsimp only [w_schur]
+      have hne1 : lam ≠ 0 := ne_of_gt hlam
+      have hne2 : mu_prev ≠ 0 := ne_of_gt (lt_trans hlam hlt)
+      have hne3 : θ p ≠ 0 := ne_of_gt (hθ_pos p)
+      field_simp [hne1, hne2, hne3]
+    simp_rw [hterm_eq]
+    have hsum_rem : ∑ p : Fin (m - 1), w (ι p) * (∑ k : Fin (r + 1), b (ι p) k * z_ext k) ^ 2 =
+        ∑ i ∈ rem, w i * (∑ k : Fin (r + 1), b i k * z_ext k) ^ 2 := by
+      rw [← Finset.sum_coe_sort rem (fun i => w i * (∑ k : Fin (r + 1), b i k * z_ext k) ^ 2)]
+      exact Equiv.sum_comp eqv
+        (fun i : rem => w i.val * (∑ k : Fin (r + 1), b i.val k * z_ext k) ^ 2)
+    rw [hsum_rem]
+    have hi0_zero : w i₀ * (∑ k : Fin (r + 1), b i₀ k * z_ext k) ^ 2 = 0 := by
+      have : ∑ k : Fin (r + 1), b i₀ k * z_ext k = 0 := by
+        rw [Fin.sum_univ_succ]; simp [z_ext, hb0_tail]
+      simp [this]
+    have hsplit := Finset.add_sum_erase Finset.univ
+      (fun i => w i * (∑ k : Fin (r + 1), b i k * z_ext k) ^ 2) (Finset.mem_univ i₀)
+    have hnorm_ext : ∑ k : Fin (r + 1), (z_ext k) ^ 2 = ∑ k : Fin r, (z k) ^ 2 := by
+      rw [Fin.sum_univ_succ]; simp [z_ext]
+    linarith
+  obtain ⟨J, hJcard, hJbound⟩ := hprev a_schur w_schur ha_schur_frame
+  let I' : Finset (Fin m) := J.map ι
+  have hi0_not_I' : i₀ ∉ I' := by
+    simp only [I', Finset.mem_map]; rintro ⟨p, _, hp⟩; exact hι_ne p hp
+  let I : Finset (Fin m) := insert i₀ I'
+  have hI_card : I.card = r + 1 := by
+    rw [Finset.card_insert_of_notMem hi0_not_I', Finset.card_map, hJcard]
+  refine ⟨I, hI_card, ?_⟩
+  -- For any x : Fin (r+1) → ℝ, rotate y = Qᵀ *ᵥ x so ∑_j a_i j x_j = ∑_k b_i k y_k and ‖y‖² = ‖x‖²
+  intro x
+  let y : Fin (r + 1) → ℝ := Qᵀ.mulVec x
+  have hQy : Q.mulVec y = x := by
+    dsimp [y]; rw [Matrix.mulVec_mulVec, hQmul, Matrix.one_mulVec]
+  have hy_norm : ∑ k : Fin (r + 1), (y k) ^ 2 = ∑ j : Fin (r + 1), (x j) ^ 2 := by
+    rw [← hQ_pres y, hQy]
+  have hax_eq : ∀ i : Fin m, ∑ j : Fin (r + 1), a i j * x j = ∑ k : Fin (r + 1), b i k * y k := by
+    intro i; rw [hb_dot i y, hQy]
+  simp_rw [hax_eq, ← hy_norm]
+  let y₀ : ℝ := y 0
+  let z : Fin r → ℝ := fun k => y k.succ
+  have hy_split : ∑ k : Fin (r + 1), (y k) ^ 2 = y₀ ^ 2 + ∑ k : Fin r, (z k) ^ 2 := by
+    rw [Fin.sum_univ_succ]
+  rw [hy_split]
+  let yz : Fin (m - 1) → ℝ := fun p => ∑ k : Fin r, ymat p k * z k
+  have hI_sum : ∑ i ∈ I, (∑ k : Fin (r + 1), b i k * y k) ^ 2 =
+      αsq * y₀ ^ 2 + ∑ p ∈ J, (c p * y₀ + yz p) ^ 2 := by
+    rw [Finset.sum_insert hi0_not_I']
+    have h0_term : (∑ k : Fin (r + 1), b i₀ k * y k) ^ 2 = αsq * y₀ ^ 2 := by
+      have : ∑ k : Fin (r + 1), b i₀ k * y k = Real.sqrt αsq * y₀ := by
+        rw [Fin.sum_univ_succ]; simp [hb0_0, hb0_tail, y₀]
+      rw [this, mul_pow, Real.sq_sqrt (le_of_lt hαsq_pos)]
+    rw [h0_term]
+    congr 1
+    simp only [I', Finset.sum_map]
+    apply Finset.sum_congr rfl
+    intro p _
+    congr 1
+    rw [Fin.sum_univ_succ]
+  rw [hI_sum]
+  have hJ_θ : lam * ∑ k : Fin r, (z k) ^ 2 ≤ ∑ p ∈ J, θ p * (yz p) ^ 2 := by
+    have h1 := hJbound z
+    have hsum_eq : ∑ p ∈ J, (∑ k : Fin r, a_schur p k * z k) ^ 2 =
+        (mu_prev / lam) * ∑ p ∈ J, θ p * (yz p) ^ 2 := by
+      rw [Finset.mul_sum]
+      apply Finset.sum_congr rfl
+      intro p _
+      have ha_dot : ∑ k : Fin r, a_schur p k * z k = Real.sqrt (mu_prev / lam * θ p) * yz p := by
+        dsimp only [a_schur, yz]; rw [Finset.mul_sum]; congr 1; ext k; ring
+      have hrad : 0 ≤ mu_prev / lam * θ p :=
+        le_of_lt (mul_pos (div_pos (lt_trans hlam hlt) hlam) (hθ_pos p))
+      rw [ha_dot, mul_pow, Real.sq_sqrt hrad]
+      ring
+    rw [hsum_eq] at h1
+    have hmu_pos : 0 < mu_prev := lt_trans hlam hlt
+    have hmul : lam * (mu_prev * ∑ k : Fin r, (z k) ^ 2) ≤
+        lam * ((mu_prev / lam) * ∑ p ∈ J, θ p * (yz p) ^ 2) :=
+      mul_le_mul_of_nonneg_left h1 (le_of_lt hlam)
+    have hrhs_simp : lam * ((mu_prev / lam) * ∑ p ∈ J, θ p * (yz p) ^ 2) =
+        mu_prev * ∑ p ∈ J, θ p * (yz p) ^ 2 := by
+      field_simp [ne_of_gt hlam]
+    rw [hrhs_simp] at hmul
+    nlinarith
+  have hschur := schur_cs_quadratic_bound hr hΔ_pos J hJcard c yz y₀
   linarith
 
 /-- **Main Carathéodory–Jensen–Schur (CJS) Induction Step:**
@@ -644,12 +690,14 @@ theorem cjs_induction_step {r : ℕ} {lam mu_prev : ℝ}
       intro x
       rw [← hframe.2.2 x]
       congr 1; ext i
-      have hdot : ∑ j : Fin (r + 1), a_norm i j * x j = Real.sqrt Wtot * ∑ j : Fin (r + 1), a i j * x j := by
+      have hdot : ∑ j : Fin (r + 1), a_norm i j * x j =
+          Real.sqrt Wtot * ∑ j : Fin (r + 1), a i j * x j := by
         dsimp only [a_norm]; rw [Finset.mul_sum]; congr 1; ext j; ring
       rw [hdot, mul_pow, Real.sq_sqrt (le_of_lt hWtot_pos)]
       dsimp only [w_norm]; field_simp [ne_of_gt hWtot_pos]
     -- By Jensen + monotonicity, ∑ gCjs(w_norm i) ≤ m * gCjs(1/m) ≤ D * gCjs(1/D) ≤ r+1 = ∑ t_i!
-    have hsum_t : ∑ i : Fin m, w_norm i * (∑ j : Fin (r + 1), (a_norm i j) ^ 2) = ((r + 1 : ℕ) : ℝ) :=
+    have hsum_t :
+        ∑ i : Fin m, w_norm i * (∑ j : Fin (r + 1), (a_norm i j) ^ 2) = ((r + 1 : ℕ) : ℝ) :=
       sum_row_norm_sq_of_isWeightedFrame ha_norm_frame
     have hsum_g_le : ∑ i : Fin m, gCjs lam (r + 1) mu_prev (w_norm i) ≤
         ∑ i : Fin m, w_norm i * (∑ j : Fin (r + 1), (a_norm i j) ^ 2) := by
@@ -657,14 +705,16 @@ theorem cjs_induction_step {r : ℕ} {lam mu_prev : ℝ}
       calc
         ∑ i : Fin m, gCjs lam (r + 1) mu_prev (w_norm i)
             ≤ (m : ℝ) * gCjs lam (r + 1) mu_prev (1 / (m : ℝ)) :=
-              sum_gCjs_le_uniform hm_pos hlam hlt (by omega) w_norm (fun i => le_of_lt (ha_norm_frame.1 i)) hw_norm_sum
+              sum_gCjs_le_uniform hm_pos hlam hlt (by omega) w_norm
+                (fun i => le_of_lt (ha_norm_frame.1 i)) hw_norm_sum
         _ ≤ (((r + 1) * (r + 2) / 2 : ℕ) : ℝ) *
               gCjs lam (r + 1) mu_prev (1 / (((r + 1) * (r + 2) / 2 : ℕ) : ℝ)) :=
               uniform_gCjs_mono hm_pos hmD hlam hlt (by omega)
         _ ≤ ((r + 1 : ℕ) : ℝ) := hD_cond
     -- Pigeonhole: ∃ i₀ with gCjs(w_norm i₀) ≤ t_{i₀}
     have hex_i0 : ∃ i₀ : Fin m,
-        gCjs lam (r + 1) mu_prev (w_norm i₀) ≤ w_norm i₀ * (∑ j : Fin (r + 1), (a_norm i₀ j) ^ 2) := by
+        gCjs lam (r + 1) mu_prev (w_norm i₀) ≤
+          w_norm i₀ * (∑ j : Fin (r + 1), (a_norm i₀ j) ^ 2) := by
       by_contra hno
       push Not at hno
       have hlt_sum : ∑ i : Fin m, w_norm i * (∑ j : Fin (r + 1), (a_norm i j) ^ 2) <
@@ -673,7 +723,8 @@ theorem cjs_induction_step {r : ℕ} {lam mu_prev : ℝ}
       linarith
     obtain ⟨i₀, hi₀⟩ := hex_i0
     obtain ⟨I, hIcard, hIbound⟩ :=
-      large_row_schur_reduction hr hm_gt hlam hlt hmu (hprev (m - 1)) a_norm w_norm ha_norm_frame hw_norm_sum i₀ hi₀
+      large_row_schur_reduction hr hm_gt hlam hlt hmu (hprev (m - 1)) a_norm w_norm ha_norm_frame
+        hw_norm_sum i₀ hi₀
     refine ⟨I, hIcard, ?_⟩
     intro x
     have h1 := hIbound x
@@ -682,7 +733,8 @@ theorem cjs_induction_step {r : ℕ} {lam mu_prev : ℝ}
       rw [Finset.mul_sum]
       apply Finset.sum_congr rfl
       intro i _
-      have hdot : ∑ j : Fin (r + 1), a_norm i j * x j = Real.sqrt Wtot * ∑ j : Fin (r + 1), a i j * x j := by
+      have hdot : ∑ j : Fin (r + 1), a_norm i j * x j =
+          Real.sqrt Wtot * ∑ j : Fin (r + 1), a i j * x j := by
         dsimp only [a_norm]; rw [Finset.mul_sum]; congr 1; ext j; ring
       rw [hdot, mul_pow, Real.sq_sqrt (le_of_lt hWtot_pos)]
     rw [hscale] at h1
@@ -776,5 +828,7 @@ theorem gtz_unweighted_three {n : ℕ} (hn : 0 < n) (U : Matrix (Fin n) (Fin 3) 
   simpa [heq] using hinv y
 
 end GtzCjs
+
+end
 
 end Papers.gtz_cjs

@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
+Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real
+Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
 Hexagon 2612.02360v1 (2026), https://hexagonmath.org/2612.02360v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/gtz-cjs-lean/tree/e8d3de7dc00eb3821d77ee71b5626c04c36ce692
 -/
@@ -92,7 +93,8 @@ lemma isOrthonormalCols_iff_sum_sq {n r : ℕ} (U : Matrix (Fin n) (Fin r) ℝ) 
       have hadd := h (fun a => x a + y a)
       have hx := h x
       have hy := h y
-      have hlin : ∀ i : Fin n, ∑ a, U i a * (x a + y a) = (∑ a, U i a * x a) + (∑ a, U i a * y a) := by
+      have hlin : ∀ i : Fin n,
+          ∑ a, U i a * (x a + y a) = (∑ a, U i a * x a) + (∑ a, U i a * y a) := by
         intro i; rw [← Finset.sum_add_distrib]; congr 1; ext a; ring
       simp_rw [hlin] at hadd
       have hlhs : ∑ i : Fin n, ((∑ a, U i a * x a) + (∑ a, U i a * y a)) ^ 2 =
@@ -104,7 +106,8 @@ lemma isOrthonormalCols_iff_sum_sq {n r : ℕ} (U : Matrix (Fin n) (Fin r) ℝ) 
         simp_rw [this, Finset.sum_add_distrib, ← Finset.mul_sum]
       have hrhs : ∑ a : Fin r, (x a + y a) ^ 2 =
           (∑ a, (x a) ^ 2) + 2 * (∑ a, x a * y a) + (∑ a, (y a) ^ 2) := by
-        have : ∀ a : Fin r, (x a + y a) ^ 2 = (x a) ^ 2 + 2 * (x a * y a) + (y a) ^ 2 := fun a => by ring
+        have : ∀ a : Fin r, (x a + y a) ^ 2 =
+            (x a) ^ 2 + 2 * (x a * y a) + (y a) ^ 2 := fun a => by ring
         simp_rw [this, Finset.sum_add_distrib, ← Finset.mul_sum]
       linarith
     have := hpol (Pi.single j 1) (Pi.single k 1)
@@ -135,13 +138,14 @@ lemma nonsingular_and_inv_bound {r : ℕ} (B : Matrix (Fin r) (Fin r) ℝ) {μ :
     linarith [sq_eq_zero_iff.mp hterm]
   have hunit : IsUnit B.det := by
     rw [← Matrix.isUnit_iff_isUnit_det]
-    have hbij : Function.Bijective (Matrix.toLin' B) :=
+    have hbij : Function.Bijective (Matrix.mulVecLin B) :=
       ⟨hinj, LinearMap.injective_iff_surjective.mp hinj⟩
-    let e := LinearEquiv.ofBijective (Matrix.toLin' B) hbij
+    let e := LinearEquiv.ofBijective (Matrix.mulVecLin B) hbij
     let C : Matrix (Fin r) (Fin r) ℝ := LinearMap.toMatrix' e.symm.toLinearMap
     have hBC : B * C = 1 := by
       apply Matrix.toLin'.injective
-      rw [Matrix.toLin'_mul, Matrix.toLin'_one, Matrix.toLin'_toMatrix']
+      change Matrix.mulVecLin (B * C) = Matrix.mulVecLin 1
+      rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_one, LinearMap.mulVecLin_toMatrix']
       ext x; simp [e]
     exact isUnit_iff_exists_inv.mpr ⟨C, hBC⟩
   refine ⟨hunit, ?_⟩
@@ -153,7 +157,8 @@ lemma nonsingular_and_inv_bound {r : ℕ} (B : Matrix (Fin r) (Fin r) ℝ) {μ :
   rw [one_div, inv_mul_eq_div, le_div_iff₀' hμ]
   linarith
 
-/-- Bridge from `GtzWeightedAt n r μ` to the unweighted GTZ statement on `Matrix (Fin n) (Fin r) ℝ`. -/
+/-- Bridge from `GtzWeightedAt n r μ` to the unweighted GTZ statement on
+`Matrix (Fin n) (Fin r) ℝ`. -/
 theorem unweighted_of_gtzWeightedAt {n r : ℕ} {μ : ℝ} (hn : 0 < n) (hμ : 0 < μ)
     (hW : GtzWeightedAt n r μ) (U : Matrix (Fin n) (Fin r) ℝ) (hU : IsOrthonormalCols U) :
     ∃ e : Fin r ↪ Fin n,
@@ -170,7 +175,8 @@ theorem unweighted_of_gtzWeightedAt {n r : ℕ} {μ : ℝ} (hn : 0 < n) (hμ : 0
       have horth := (isOrthonormalCols_iff_sum_sq U).mp hU x
       calc
         ∑ i : Fin n, w i * (∑ j : Fin r, a i j * x j) ^ 2
-            = ∑ i : Fin n, ((1 : ℝ) / (n : ℝ)) * (Real.sqrt (n : ℝ) * ∑ j : Fin r, U i j * x j) ^ 2 := by
+            = ∑ i : Fin n,
+                ((1 : ℝ) / (n : ℝ)) * (Real.sqrt (n : ℝ) * ∑ j : Fin r, U i j * x j) ^ 2 := by
               congr 1; ext i; congr 2; rw [Finset.mul_sum]; congr 1; ext j; simp [a, mul_assoc]
         _ = ∑ i : Fin n, (∑ j : Fin r, U i j * x j) ^ 2 := by
               congr 1; ext i
@@ -179,7 +185,7 @@ theorem unweighted_of_gtzWeightedAt {n r : ℕ} {μ : ℝ} (hn : 0 < n) (hμ : 0
         _ = ∑ j : Fin r, (x j) ^ 2 := horth
   obtain ⟨I, hIcard, hIbound⟩ := hW a w hframe
   let eqv : Fin r ≃ I := (Fintype.equivFinOfCardEq (by simp [hIcard])).symm
-  let e : Fin r ↪ Fin n := ⟨fun k => (eqv k).1, fun k₁ k₂ h => eqv.injective (Subtype.ext h)⟩
+  let e : Fin r ↪ Fin n := ⟨fun k => (eqv k).val, fun k₁ k₂ h => eqv.injective (Subtype.ext h)⟩
   have hsub : ∀ x : Fin r → ℝ,
       (μ / (n : ℝ)) * (∑ j, (x j) ^ 2) ≤ ∑ i : Fin r, ((rowSubmatrix U e).mulVec x i) ^ 2 := by
     intro x
@@ -189,10 +195,11 @@ theorem unweighted_of_gtzWeightedAt {n r : ℕ} {μ : ℝ} (hn : 0 < n) (hμ : 0
       have hbij : ∑ i ∈ I, (∑ j : Fin r, a i j * x j) ^ 2 =
           ∑ k : Fin r, (∑ j : Fin r, a (e k) j * x j) ^ 2 := by
         rw [← Finset.sum_coe_sort I (fun i => (∑ j : Fin r, a i j * x j) ^ 2)]
-        exact (Equiv.sum_comp eqv (fun i : I => (∑ j : Fin r, a i.1 j * x j) ^ 2)).symm
+        exact (Equiv.sum_comp eqv (fun i : I => (∑ j : Fin r, a i.val j * x j) ^ 2)).symm
       rw [hbij, Finset.mul_sum]
       congr 1; ext k
-      have hrow : ∑ j : Fin r, a (e k) j * x j = Real.sqrt (n : ℝ) * ((rowSubmatrix U e).mulVec x k) := by
+      have hrow : ∑ j : Fin r, a (e k) j * x j =
+          Real.sqrt (n : ℝ) * ((rowSubmatrix U e).mulVec x k) := by
         rw [Matrix.mulVec, dotProduct, Finset.mul_sum]
         congr 1; ext j; simp [a, rowSubmatrix, mul_assoc]
       rw [hrow, mul_pow, Real.sq_sqrt (le_of_lt hnR)]
@@ -207,5 +214,7 @@ theorem unweighted_of_gtzWeightedAt {n r : ℕ} {μ : ℝ} (hn : 0 < n) (hμ : 0
   rwa [one_div_div] at hy
 
 end GtzCjs
+
+end
 
 end Papers.gtz_cjs

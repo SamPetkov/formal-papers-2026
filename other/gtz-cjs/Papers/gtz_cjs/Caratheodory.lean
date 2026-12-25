@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
+Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real
+Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
 Hexagon 2612.02360v1 (2026), https://hexagonmath.org/2612.02360v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/gtz-cjs-lean/tree/e8d3de7dc00eb3821d77ee71b5626c04c36ce692
 -/
@@ -20,7 +21,8 @@ public import Mathlib.Data.Fintype.BigOperators
 /-!
 # Caratheodory Frame Support Reduction
 
-Reduces any weighted isotropic frame in `R^r` to at most `r(r + 1) / 2` rows (`exists_reduced_weighted_frame`).
+Reduces any weighted isotropic frame in `R^r` to at most `r(r + 1) / 2` rows
+(`exists_reduced_weighted_frame`).
 -/
 
 namespace Papers.gtz_cjs
@@ -35,18 +37,19 @@ namespace GtzCjs
 abbrev SymIdx (r : ℕ) := { p : Fin r × Fin r // p.1 ≤ p.2 }
 
 lemma card_symIdx (r : ℕ) : Fintype.card (SymIdx r) = r * (r + 1) / 2 := by
-  have h1 : Fintype.card (SymIdx r) = ∑ j : Fin r, (r - j.1) := by
+  have h1 : Fintype.card (SymIdx r) = ∑ j : Fin r, (r - j.val) := by
     classical
     rw [Fintype.card_subtype]
-    have hfilt : ∀ j : Fin r, (Finset.univ.filter (fun k : Fin r => j ≤ k)).card = r - j.1 := by
+    have hfilt : ∀ j : Fin r, (Finset.univ.filter (fun k : Fin r => j ≤ k)).card = r - j.val := by
       intro j
       have hbij : Finset.univ.filter (fun k : Fin r => j ≤ k) =
-          (Finset.Ico j.1 r).attach.image (fun x => ⟨x.1, (Finset.mem_Ico.mp x.2).2⟩) := by
+          (Finset.Ico j.val r).attach.image
+            (fun x => ⟨x.val, (Finset.mem_Ico.mp x.property).2⟩) := by
         ext k
         simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_image,
           Finset.mem_attach, true_and, Subtype.exists, Finset.mem_Ico]
         constructor
-        · intro hk; exact ⟨k.1, ⟨hk, k.2⟩, rfl⟩
+        · intro hk; exact ⟨k.val, ⟨hk, k.isLt⟩, rfl⟩
         · rintro ⟨m, ⟨hm1, _⟩, rfl⟩; exact hm1
       rw [hbij, Finset.card_image_of_injective]
       · rw [Finset.card_attach, Nat.card_Ico]
@@ -65,11 +68,12 @@ lemma card_symIdx (r : ℕ) : Fintype.card (SymIdx r) = r * (r + 1) / 2 := by
             · intro j₁ _ j₂ _ hne
               simp only [Function.onFun, Finset.disjoint_left]
               intro ⟨a, b⟩ h1 h2
-              simp at h1 h2
-              exact hne (h1.2.trans h2.2.symm)
-      _ = ∑ j : Fin r, (r - j.1) := by congr 1; ext j; exact hfilt j
+              rcases Finset.mem_image.mp h1 with ⟨_, _, h1eq⟩
+              rcases Finset.mem_image.mp h2 with ⟨_, _, h2eq⟩
+              exact hne ((Prod.mk.inj h1eq).1.trans (Prod.mk.inj h2eq).1.symm)
+      _ = ∑ j : Fin r, (r - j.val) := by congr 1; ext j; exact hfilt j
   rw [h1]
-  have hsum : ∀ n : ℕ, ∑ j : Fin n, (n - j.1) = n * (n + 1) / 2 := by
+  have hsum : ∀ n : ℕ, ∑ j : Fin n, (n - j.val) = n * (n + 1) / 2 := by
     intro n
     induction n with
     | zero => simp
@@ -81,15 +85,15 @@ lemma card_symIdx (r : ℕ) : Fintype.card (SymIdx r) = r * (r + 1) / 2 := by
   exact hsum r
 
 /-- One step of Carathéodory row elimination: whenever `n > r(r+1)/2`, any `n`-row weighted frame
-eliminates at least one row to an `m`-row weighted frame (`m < n`) using a subset of the same atoms. -/
+eliminates at least one row to an `m`-row weighted frame (`m < n`) using a subset of atoms. -/
 lemma caratheodory_step {n r : ℕ} (hgt : r * (r + 1) / 2 < n)
     (a : Fin n → Fin r → ℝ) (w : Fin n → ℝ) (hframe : IsWeightedFrame n r a w) :
     ∃ (m : ℕ) (_ : m < n) (ι : Fin m ↪ Fin n) (w' : Fin m → ℝ),
       IsWeightedFrame m r (a ∘ ι) w' := by
   classical
-  -- Linear map Φ : (Fin n → ℝ) →ₗ[ℝ] (SymIdx r → ℝ), sending γ ↦ (∑ i, γ_i a_{i,j} a_{i,k})_{j ≤ k}
+  -- Linear map Φ : (Fin n → ℝ) →ₗ[ℝ] (SymIdx r → ℝ) sending γ ↦ (∑ i, γ_i a_{i,j} a_{i,k})
   let Φ : (Fin n → ℝ) →ₗ[ℝ] (SymIdx r → ℝ) :=
-    { toFun := fun γ p => ∑ i : Fin n, γ i * (a i p.1.1 * a i p.1.2)
+    { toFun := fun γ p => ∑ i : Fin n, γ i * (a i p.val.1 * a i p.val.2)
       map_add' := fun γ₁ γ₂ => by ext p; simp [add_mul, Finset.sum_add_distrib]
       map_smul' := fun c γ => by ext p; simp [mul_assoc, Finset.mul_sum] }
   have hfin_lt : Module.finrank ℝ (SymIdx r → ℝ) < Module.finrank ℝ (Fin n → ℝ) := by
@@ -116,7 +120,7 @@ lemma caratheodory_step {n r : ℕ} (hgt : r * (r + 1) / 2 < n)
     dsimp [γ]; split_ifs with h
     · exact h
     · simp only [Pi.neg_apply, Finset.sum_neg_distrib]; linarith
-  have hγ_ker : ∀ p : SymIdx r, ∑ i : Fin n, γ i * (a i p.1.1 * a i p.1.2) = 0 := by
+  have hγ_ker : ∀ p : SymIdx r, ∑ i : Fin n, γ i * (a i p.val.1 * a i p.val.2) = 0 := by
     intro p
     have hp := congr_fun hγ₀_ker p
     dsimp [Φ] at hp
@@ -190,14 +194,15 @@ lemma caratheodory_step {n r : ℕ} (hgt : r * (r + 1) / 2 < n)
       intro h; exact hi₀_not_S (h ▸ Finset.mem_univ i₀))
     simpa using Finset.card_lt_card hss
   let eqv : Fin S.card ≃ S := (Fintype.equivFinOfCardEq (by simp)).symm
-  let ι : Fin S.card ↪ Fin n := ⟨fun k => (eqv k).1, fun k₁ k₂ h => eqv.injective (Subtype.ext h)⟩
+  let ι : Fin S.card ↪ Fin n :=
+    ⟨fun k => (eqv k).val, fun k₁ k₂ h => eqv.injective (Subtype.ext h)⟩
   let w' : Fin S.card → ℝ := fun k => w_new (ι k)
   refine ⟨S.card, hS_lt, ι, w', ?_, ?_, ?_⟩
   · intro k
-    exact (Finset.mem_filter.mp (eqv k).2).2
+    exact (Finset.mem_filter.mp (eqv k).property).2
   · have hsum_S : ∑ k : Fin S.card, w' k = ∑ i ∈ S, w_new i := by
       rw [← Finset.sum_coe_sort S w_new]
-      exact Equiv.sum_comp eqv (fun i : S => w_new i.1)
+      exact Equiv.sum_comp eqv (fun i : S => w_new i.val)
     have hsum_all : ∑ i ∈ S, w_new i = ∑ i : Fin n, w_new i := by
       apply Finset.sum_subset (Finset.subset_univ S)
       intro i _ hiS
@@ -213,7 +218,7 @@ lemma caratheodory_step {n r : ℕ} (hgt : r * (r + 1) / 2 < n)
     have hsum_S : ∑ k : Fin S.card, w' k * (∑ j, (a ∘ ι) k j * x j) ^ 2 =
         ∑ i ∈ S, w_new i * (∑ j, a i j * x j) ^ 2 := by
       rw [← Finset.sum_coe_sort S (fun i => w_new i * (∑ j, a i j * x j) ^ 2)]
-      exact Equiv.sum_comp eqv (fun i : S => w_new i.1 * (∑ j, a i.1 j * x j) ^ 2)
+      exact Equiv.sum_comp eqv (fun i : S => w_new i.val * (∑ j, a i.val j * x j) ^ 2)
     have hsum_all : ∑ i ∈ S, w_new i * (∑ j, a i j * x j) ^ 2 =
         ∑ i : Fin n, w_new i * (∑ j, a i j * x j) ^ 2 := by
       apply Finset.sum_subset (Finset.subset_univ S)
@@ -236,7 +241,7 @@ theorem exists_reduced_weighted_frame :
         IsWeightedFrame m r (a ∘ ι) w' := by
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro r a w hframe
     by_cases hle : n ≤ r * (r + 1) / 2
     · exact ⟨n, hle, Function.Embedding.refl _, w, hframe⟩
@@ -258,5 +263,7 @@ theorem gtzWeightedAt_of_le_dimSym {r : ℕ} {μ : ℝ}
   simpa [Finset.sum_map, Function.comp] using h
 
 end GtzCjs
+
+end
 
 end Papers.gtz_cjs

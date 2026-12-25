@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
+Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real
+Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
 Hexagon 2612.02360v1 (2026), https://hexagonmath.org/2612.02360v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/gtz-cjs-lean/tree/e8d3de7dc00eb3821d77ee71b5626c04c36ce692
 -/
@@ -17,7 +18,8 @@ public import Papers.gtz_cjs.SchurCjs
 /-!
 # Orthogonal-Complement Duality and Unweighted Rank-3 / Corank-3 Bounds
 
-Transfers the weighted rank-3 bound to unweighted `n x 3` (`gtz_unweighted_three`) and `n x (n - 3)` (`gtz_unweighted_corank_three`) orthonormal-column matrices.
+Transfers the weighted rank-3 bound to unweighted `n x 3` (`gtz_unweighted_three`) and
+`n x (n - 3)` (`gtz_unweighted_corank_three`) orthonormal-column matrices.
 -/
 
 namespace Papers.gtz_cjs
@@ -185,14 +187,16 @@ lemma exists_orthonormal_complement :
           have h0 : QU a'.succ 0 * QU b'.succ 0 = 0 := by simp [hQU_col0]
           rw [h0, zero_add]
           have hcomp := congr_fun (congr_fun hW_sub_comp a') b'
-          simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply] at hcomp
+          simp only [Matrix.add_apply, Matrix.mul_apply, Matrix.transpose_apply,
+            Matrix.one_apply] at hcomp
           simpa [U_sub, W0, Fin.succ_inj] using hcomp
       refine ⟨W, ?_, ?_⟩
       · ext a b
         simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply,
           W, Matrix.submatrix_apply, id]
         have hQW : (Q * W0)ᵀ * (Q * W0) = 1 := by
-          rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Qᵀ, hQorth, Matrix.one_mul, hW0_orth]
+          rw [Matrix.transpose_mul, Matrix.mul_assoc, ← Matrix.mul_assoc Qᵀ, hQorth, Matrix.one_mul,
+            hW0_orth]
         have h := congr_fun (congr_fun hQW (Fin.cast (Nat.succ_sub_succ_eq_sub m r) a))
           (Fin.cast (Nat.succ_sub_succ_eq_sub m r) b)
         simp only [Matrix.mul_apply, Matrix.transpose_apply, Matrix.one_apply, Fin.ext_iff] at h
@@ -219,11 +223,12 @@ lemma exists_orthonormal_complement :
 If `U ∈ ℝ^{n × r}` and `W ∈ ℝ^{n × (n - r)}` satisfy `Uᵀ U = I_r`, `Wᵀ W = I_{n-r}`,
 and `U Uᵀ + W Wᵀ = I_n`, and `U_I` satisfies `‖U_I x‖² ≥ μ ‖x‖²` (`0 < μ ≤ 1`),
 then the complementary `(n - r) × (n - r)` submatrix `W_{Iᶜ}` satisfies `‖W_{Iᶜ} y‖² ≥ μ ‖y‖²`. -/
-theorem complement_submatrix_bound {n r : ℕ} (_hrn : r ≤ n) {μ : ℝ} (hμ : 0 < μ) (hμ1 : μ ≤ 1)
+theorem complement_submatrix_bound {n r : ℕ} {μ : ℝ} (hμ : 0 < μ) (hμ1 : μ ≤ 1)
     (U : Matrix (Fin n) (Fin r) ℝ) (W : Matrix (Fin n) (Fin (n - r)) ℝ)
     (hW : IsOrthonormalCols W) (hcomp : U * Uᵀ + W * Wᵀ = 1)
     (eI : Fin r ↪ Fin n)
-    (hUI : ∀ x : Fin r → ℝ, μ * ∑ j, (x j) ^ 2 ≤ ∑ i : Fin r, ((rowSubmatrix U eI).mulVec x i) ^ 2) :
+    (hUI : ∀ x : Fin r → ℝ,
+      μ * ∑ j, (x j) ^ 2 ≤ ∑ i : Fin r, ((rowSubmatrix U eI).mulVec x i) ^ 2) :
     ∃ eJ : Fin (n - r) ↪ Fin n,
       IsUnit (rowSubmatrix W eJ).det ∧
       ∀ y : Fin (n - r) → ℝ,
@@ -235,7 +240,8 @@ theorem complement_submatrix_bound {n r : ℕ} (_hrn : r ≤ n) {μ : ℝ} (hμ 
   have hJ_card : J.card = n - r := by
     rw [Finset.card_compl, Fintype.card_fin, hI_card]
   let eqvJ : Fin (n - r) ≃ J := (Fintype.equivFinOfCardEq (by simp [hJ_card])).symm
-  let eJ : Fin (n - r) ↪ Fin n := ⟨fun k => (eqvJ k).1, fun a b h => eqvJ.injective (Subtype.ext h)⟩
+  let eJ : Fin (n - r) ↪ Fin n :=
+    ⟨fun k => (eqvJ k).val, fun a b h => eqvJ.injective (Subtype.ext h)⟩
   -- Step 1: ‖U_Iᵀ v‖² ≥ μ ‖v‖²
   have hUIT : ∀ v : Fin r → ℝ, μ * ∑ i, (v i) ^ 2 ≤ ∑ j, ((rowSubmatrix U eI)ᵀ.mulVec v j) ^ 2 :=
     transpose_lower_bound (rowSubmatrix U eI) hμ hUI
@@ -258,17 +264,23 @@ theorem complement_submatrix_bound {n r : ℕ} (_hrn : r ≤ n) {μ : ℝ} (hμ 
       calc
         ∑ j : Fin r, (∑ a : Fin r, U (eI a) j * v a) ^ 2
             = ∑ j : Fin r, ∑ a : Fin r, ∑ b : Fin r, (U (eI a) j * U (eI b) j) * (v a * v b) := by
-              congr 1; ext j; rw [sq, Finset.sum_mul]; congr 1; ext a; rw [Finset.mul_sum]; congr 1; ext b; ring
+              congr 1; ext j; rw [sq, Finset.sum_mul]; congr 1; ext a
+              rw [Finset.mul_sum]; congr 1; ext b; ring
         _ = ∑ a : Fin r, ∑ b : Fin r, (∑ j : Fin r, U (eI a) j * U (eI b) j) * (v a * v b) := by
-              rw [Finset.sum_comm]; congr 1; ext a; rw [Finset.sum_comm]; congr 1; ext b; rw [Finset.sum_mul]
+              rw [Finset.sum_comm]; congr 1; ext a; rw [Finset.sum_comm]; congr 1; ext b
+              rw [Finset.sum_mul]
     have hexpW : ∑ k : Fin (n - r), (WIᵀ.mulVec v k) ^ 2 =
         ∑ a : Fin r, ∑ b : Fin r, (∑ k : Fin (n - r), W (eI a) k * W (eI b) k) * (v a * v b) := by
       calc
         ∑ k : Fin (n - r), (∑ a : Fin r, W (eI a) k * v a) ^ 2
-            = ∑ k : Fin (n - r), ∑ a : Fin r, ∑ b : Fin r, (W (eI a) k * W (eI b) k) * (v a * v b) := by
-              congr 1; ext k; rw [sq, Finset.sum_mul]; congr 1; ext a; rw [Finset.mul_sum]; congr 1; ext b; ring
-        _ = ∑ a : Fin r, ∑ b : Fin r, (∑ k : Fin (n - r), W (eI a) k * W (eI b) k) * (v a * v b) := by
-              rw [Finset.sum_comm]; congr 1; ext a; rw [Finset.sum_comm]; congr 1; ext b; rw [Finset.sum_mul]
+            = ∑ k : Fin (n - r), ∑ a : Fin r, ∑ b : Fin r,
+                (W (eI a) k * W (eI b) k) * (v a * v b) := by
+              congr 1; ext k; rw [sq, Finset.sum_mul]; congr 1; ext a
+              rw [Finset.mul_sum]; congr 1; ext b; ring
+        _ = ∑ a : Fin r, ∑ b : Fin r,
+              (∑ k : Fin (n - r), W (eI a) k * W (eI b) k) * (v a * v b) := by
+              rw [Finset.sum_comm]; congr 1; ext a; rw [Finset.sum_comm]; congr 1; ext b
+              rw [Finset.sum_mul]
     rw [hexpU, hexpW, ← Finset.sum_add_distrib]
     have hinner : ∀ a : Fin r,
         (∑ b : Fin r, (∑ j : Fin r, U (eI a) j * U (eI b) j) * (v a * v b)) +
@@ -294,7 +306,8 @@ theorem complement_submatrix_bound {n r : ℕ} (_hrn : r ≤ n) {μ : ℝ} (hμ 
     rect_upper_bound_of_transpose WI (sub_nonneg.mpr hμ1) hWIT_le
   -- Step 4: ‖W_J y‖² = ‖y‖² - ‖W_I y‖² ≥ μ ‖y‖²
   have hWJ_ge : ∀ y : Fin (n - r) → ℝ,
-      μ * ∑ k : Fin (n - r), (y k) ^ 2 ≤ ∑ i : Fin (n - r), ((rowSubmatrix W eJ).mulVec y i) ^ 2 := by
+      μ * ∑ k : Fin (n - r), (y k) ^ 2 ≤
+        ∑ i : Fin (n - r), ((rowSubmatrix W eJ).mulVec y i) ^ 2 := by
     intro y
     have htot := (isOrthonormalCols_iff_sum_sq W).mp hW y
     have hpart : ∑ l : Fin n, (∑ k : Fin (n - r), W l k * y k) ^ 2 =
@@ -303,12 +316,13 @@ theorem complement_submatrix_bound {n r : ℕ} (_hrn : r ≤ n) {μ : ℝ} (hμ 
       have hdisj : Disjoint I J := disjoint_compl_right
       have hunion : I ∪ J = Finset.univ := Finset.union_compl I
       rw [← Finset.sum_union hdisj, hunion]
-    have hsumI : ∑ l ∈ I, (∑ k : Fin (n - r), W l k * y k) ^ 2 = ∑ i : Fin r, (WI.mulVec y i) ^ 2 := by
+    have hsumI : ∑ l ∈ I, (∑ k : Fin (n - r), W l k * y k) ^ 2 =
+        ∑ i : Fin r, (WI.mulVec y i) ^ 2 := by
       simp only [I, Finset.sum_map]; rfl
     have hsumJ : ∑ l ∈ J, (∑ k : Fin (n - r), W l k * y k) ^ 2 =
         ∑ i : Fin (n - r), ((rowSubmatrix W eJ).mulVec y i) ^ 2 := by
       rw [← Finset.sum_coe_sort J (fun l => (∑ k : Fin (n - r), W l k * y k) ^ 2)]
-      exact (Equiv.sum_comp eqvJ (fun l : J => (∑ k : Fin (n - r), W l.1 k * y k) ^ 2)).symm
+      exact (Equiv.sum_comp eqvJ (fun l : J => (∑ k : Fin (n - r), W l.val k * y k) ^ 2)).symm
     have hle := hWI_le y
     linarith
   exact ⟨eJ, nonsingular_and_inv_bound (rowSubmatrix W eJ) hμ hWJ_ge⟩
@@ -355,7 +369,8 @@ theorem gtz_unweighted_corank_three {n : ℕ} (hn : 3 ≤ n) (W : Matrix (Fin n)
   have hμ_pos : 0 < lam3 / (n : ℝ) := div_pos hlam3_pos hnR
   have hμ_le1 : lam3 / (n : ℝ) ≤ 1 := by rw [div_le_one hnR]; linarith
   -- Extract eI for U with lower bound lam3 / n
-  obtain ⟨eI, hunitI, hinvI⟩ := unweighted_of_gtzWeightedAt hn_pos hlam3_pos (gtzWeightedAt_three_cjs n) U hU_orth
+  obtain ⟨eI, hunitI, hinvI⟩ :=
+    unweighted_of_gtzWeightedAt hn_pos hlam3_pos (gtzWeightedAt_three_cjs n) U hU_orth
   have hUI_lb : ∀ x : Fin 3 → ℝ,
       (lam3 / (n : ℝ)) * ∑ j, (x j) ^ 2 ≤ ∑ i : Fin 3, ((rowSubmatrix U eI).mulVec x i) ^ 2 := by
     intro x
@@ -368,7 +383,7 @@ theorem gtz_unweighted_corank_three {n : ℕ} (hn : 3 ≤ n) (W : Matrix (Fin n)
     rw [div_mul_eq_mul_div, div_le_iff₀ hnR]
     rw [div_mul_eq_mul_div, le_div_iff₀ hlam3_pos] at hy
     linarith
-  obtain ⟨eJ, hunitJ, hinvJ⟩ := complement_submatrix_bound hn hμ_pos hμ_le1 U W hW hcomp eI hUI_lb
+  obtain ⟨eJ, hunitJ, hinvJ⟩ := complement_submatrix_bound hμ_pos hμ_le1 U W hW hcomp eI hUI_lb
   refine ⟨eJ, hunitJ, ?_⟩
   intro y
   have h1 := hinvJ y
@@ -381,5 +396,7 @@ theorem gtz_unweighted_corank_three {n : ℕ} (hn : 3 ≤ n) (W : Matrix (Fin n)
   simpa [heq] using h1
 
 end GtzCjs
+
+end
 
 end Papers.gtz_cjs

@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
+Samuil Petkov, "Constructive Square-Root Upper Bounds for the Real
+Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six",
 Hexagon 2612.02360v1 (2026), https://hexagonmath.org/2612.02360v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/gtz-cjs-lean/tree/e8d3de7dc00eb3821d77ee71b5626c04c36ce692
 -/
@@ -72,7 +73,8 @@ lemma card_ge_rank_of_isWeightedFrame {n r : ℕ} {a : Fin n → Fin r → ℝ} 
     have hi : ∑ j : Fin r, a i j * x j = 0 := congr_fun hxker i
     simp [hi]
   have hall : ∀ j : Fin r, x j = 0 := fun j =>
-    sq_eq_zero_iff.mp ((Finset.sum_eq_zero_iff_of_nonneg fun k _ => sq_nonneg (x k)).mp hzero j (Finset.mem_univ j))
+    sq_eq_zero_iff.mp ((Finset.sum_eq_zero_iff_of_nonneg fun k _ => sq_nonneg (x k)).mp hzero j
+      (Finset.mem_univ j))
   exact hxne (funext hall)
 
 /-- Key `n = 3, r = 2` base case (Bonan Sun, arXiv:2611.34506 Section 2):
@@ -91,7 +93,8 @@ lemma gtzWeightedAt_two_of_eq_three : GtzWeightedAt 3 2 1 := by
     obtain ⟨j, hji⟩ := hother
     have hle : w i + w j ≤ ∑ k : Fin 3, w k := by
       have hpair : ({i, j} : Finset (Fin 3)) ⊆ Finset.univ := Finset.subset_univ _
-      have hsum_pair := Finset.sum_le_sum_of_subset_of_nonneg hpair (fun k _ _ => le_of_lt (hw_pos k))
+      have hsum_pair :=
+        Finset.sum_le_sum_of_subset_of_nonneg hpair (fun k _ _ => le_of_lt (hw_pos k))
       rwa [Finset.sum_pair hji.symm] at hsum_pair
     linarith [hw_pos j]
   -- Let u i j = sqrt(w i) * a i j. Find nonzero v ∈ ℝ^3 orthogonal to both columns of u.
@@ -155,7 +158,8 @@ lemma gtzWeightedAt_two_of_eq_three : GtzWeightedAt 3 2 1 := by
     have hsplit := Finset.add_sum_erase Finset.univ (fun i => v i * z i) (Finset.mem_univ k₀)
     change v k₀ * z k₀ + ∑ i ∈ I, v i * z i = ∑ i : Fin 3, v i * z i at hsplit
     linarith
-  -- Cauchy-Schwarz on I: (∑_{i ∈ I} v_i z_i)^2 ≤ (∑_{i ∈ I} w_i v_i^2/(1-w_i)) * (∑_{i ∈ I} (1-w_i)/w_i * z_i^2)
+  -- Cauchy-Schwarz on I:
+  -- `(∑_{i ∈ I} v_i z_i)^2 ≤ (∑_{i ∈ I} w_i v_i^2/(1-w_i)) * (∑_{i ∈ I} (1-w_i)/w_i * z_i^2)`
   have hcs : (v k₀ * z k₀) ^ 2 ≤
       (∑ i ∈ I, w i * (v i) ^ 2 / (1 - w i)) * (∑ i ∈ I, (1 - w i) / w i * (z i) ^ 2) := by
     rw [hvk0z, neg_sq]
@@ -218,7 +222,8 @@ lemma gtzWeightedAt_two_of_eq_three : GtzWeightedAt 3 2 1 := by
     linarith
   have hsecond_nonneg : 0 ≤ ∑ i ∈ I, (1 - w i) / w i * (z i) ^ 2 :=
     Finset.sum_nonneg fun i _ =>
-      mul_nonneg (div_nonneg (le_of_lt (sub_pos.mpr (hw_lt_one i))) (le_of_lt (hw_pos i))) (sq_nonneg _)
+      mul_nonneg
+        (div_nonneg (le_of_lt (sub_pos.mpr (hw_lt_one i))) (le_of_lt (hw_pos i))) (sq_nonneg _)
   have hzk0 : (z k₀) ^ 2 ≤ ∑ i ∈ I, (1 - w i) / w i * (z i) ^ 2 := by
     have hmul : (v k₀) ^ 2 * (z k₀) ^ 2 ≤ (v k₀) ^ 2 * ∑ i ∈ I, (1 - w i) / w i * (z i) ^ 2 := by
       calc
@@ -227,7 +232,8 @@ lemma gtzWeightedAt_two_of_eq_three : GtzWeightedAt 3 2 1 := by
         _ ≤ (v k₀) ^ 2 * (∑ i ∈ I, (1 - w i) / w i * (z i) ^ 2) :=
             mul_le_mul_of_nonneg_right hfirst hsecond_nonneg
     exact le_of_mul_le_mul_left hmul hvk₀_sq_pos
-  -- Finally, ∑_j x_j^2 = (z k₀)^2 + ∑_{i ∈ I} (z i)^2 ≤ ∑_{i ∈ I} (z i)^2 / w i = ∑_{i ∈ I} (a_i · x)^2!
+  -- Finally, `∑_j x_j^2 = (z k₀)^2 + ∑_{i ∈ I} (z i)^2 ≤ ∑_{i ∈ I} (z i)^2 / w i`
+  -- `= ∑_{i ∈ I} (a_i · x)^2`!
   have hsplit_z : ∑ i : Fin 3, (z i) ^ 2 = (z k₀) ^ 2 + ∑ i ∈ I, (z i) ^ 2 :=
     (Finset.add_sum_erase Finset.univ (fun i => (z i) ^ 2) (Finset.mem_univ k₀)).symm
   have hcombine : ∑ i ∈ I, (1 - w i) / w i * (z i) ^ 2 + ∑ i ∈ I, (z i) ^ 2 =
@@ -256,5 +262,7 @@ theorem gtzWeightedAt_two (n : ℕ) : GtzWeightedAt n 2 1 := by
   · exact gtzWeightedAt_two_of_eq_three a w hframe
 
 end GtzCjs
+
+end
 
 end Papers.gtz_cjs
