@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1), including F(2,3) = 6/5 and F(2,2) = 4/3",
+Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1),
+including F(2,3) = 6/5 and F(2,2) = 4/3",
 Hexagon 2611.00511v1 (2026), https://hexagonmath.org/2611.00511v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
+Adapted from:
+https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
 -/
 
 public import Papers.planar_data_selection_all_n.Basic
@@ -42,6 +44,7 @@ def IsSimplex3 (p : Fin 3 → ℝ) : Prop :=
 /-- An integer multiplicity triple `k ∈ ℤ_{≥ 0}^3` with `k_0 + k_1 + k_2 = n`,
 encoding the grid point `s = k / n ∈ G_n`. -/
 structure GridPoint (n : ℕ) where
+  /-- Nonnegative integer multiplicity triple summing to `n`. -/
   counts : Fin 3 → ℕ
   sum_counts : counts 0 + counts 1 + counts 2 = n
 
@@ -60,8 +63,11 @@ lemma GridPoint.sum_coord {n : ℕ} (hn : 1 ≤ n) (g : GridPoint n) :
 
 /-- A finitely supported probability distribution `λ` on `G_n`. -/
 structure GridDistribution (n : ℕ) where
+  /-- Number of atoms in the support of the distribution. -/
   atoms : ℕ
+  /-- Grid point associated with each atom. -/
   point : Fin atoms → GridPoint n
+  /-- Probability weight assigned to each atom. -/
   prob : Fin atoms → ℝ
   prob_nonneg : ∀ a : Fin atoms, 0 ≤ prob a
   sum_prob : ∑ a : Fin atoms, prob a = 1
@@ -84,6 +90,7 @@ def IsPSD3 (A : Fin 3 → Fin 3 → ℝ) : Prop :=
 on `G_n` placing zero probability on selections using zero-weight labels and satisfying
 `M_λ ⪯ r_n C_p`. -/
 structure Certificate (n : ℕ) (p : Fin 3 → ℝ) where
+  /-- Underlying finitely supported probability distribution on `G_n`. -/
   dist : GridDistribution n
   padding : ∀ a : Fin dist.atoms, ∀ i : Fin 3,
     p i = 0 → 0 < (dist.point a).counts i → dist.prob a = 0
@@ -91,6 +98,7 @@ structure Certificate (n : ℕ) (p : Fin 3 → ℝ) where
 
 /-- An exact certificate for `(n, p)` (Equation `(5)`): `M_λ = r_n C_p`. -/
 structure ExactCertificate (n : ℕ) (p : Fin 3 → ℝ) where
+  /-- Underlying finitely supported probability distribution on `G_n`. -/
   dist : GridDistribution n
   padding : ∀ a : Fin dist.atoms, ∀ i : Fin 3,
     p i = 0 → 0 < (dist.point a).counts i → dist.prob a = 0
@@ -196,6 +204,32 @@ lemma selectionMean_gridSelection_snd {n : ℕ} (g : GridPoint n) (v : Fin 3 →
   ring
 
 /-! ### Lemma 2 (`lem:extract`, Extraction) -/
+
+private lemma exists_atom_le_of_expectation_le {m : ℕ} {prob err : Fin m → ℝ} {B : ℝ}
+    (hprob_nn : ∀ a, 0 ≤ prob a) (hprob_sum : ∑ a : Fin m, prob a = 1)
+    (hExp_le : ∑ a : Fin m, prob a * err a ≤ B) :
+    ∃ a : Fin m, 0 < prob a ∧ err a ≤ B := by
+  by_contra hnone
+  have hstrict : ∀ a : Fin m, 0 < prob a → B < err a := by
+    intro a hpos; by_contra hle; exact hnone ⟨a, hpos, by linarith⟩
+  have hex_pos : ∃ a : Fin m, 0 < prob a := by
+    by_contra hzero_all
+    have h0 : ∀ a : Fin m, prob a = 0 := fun a => by
+      have hnotpos : ¬ (0 < prob a) := fun h => hzero_all ⟨a, h⟩
+      linarith [hprob_nn a]
+    have hsum0 : ∑ a : Fin m, prob a = 0 := Finset.sum_eq_zero fun a _ => h0 a
+    linarith
+  obtain ⟨a0, ha0⟩ := hex_pos
+  have hlt_sum : ∑ a : Fin m, prob a * B < ∑ a : Fin m, prob a * err a := by
+    refine Finset.sum_lt_sum ?_
+      ⟨a0, Finset.mem_univ a0, mul_lt_mul_of_pos_left (hstrict a0 ha0) ha0⟩
+    intro a _
+    by_cases hpa : 0 < prob a
+    · exact le_of_lt (mul_lt_mul_of_pos_left (hstrict a hpa) hpa)
+    · have hpa0 : prob a = 0 := by linarith [hprob_nn a]
+      rw [hpa0, zero_mul, zero_mul]
+  rw [← Finset.sum_mul, hprob_sum, one_mul] at hlt_sum
+  linarith
 
 /-- Lemma 2 (`lem:extract`, Extraction): if a certificate exists for `(n, p)`, then
 `q_n(P) ≤ r_n V(P)`. -/
@@ -368,35 +402,8 @@ theorem extract_selection {n : ℕ} (hn : 1 ≤ n)
       refine Finset.sum_congr rfl fun j _ => by ring
     linarith
   -- Some atom `a` with positive probability attains `err a ≤ r_n V(P)`.
-  have hexists : ∃ a : Fin cert.dist.atoms,
-      0 < cert.dist.prob a ∧ err a ≤ rConst n * P.variance := by
-    by_contra hnone
-    have hstrict : ∀ a : Fin cert.dist.atoms,
-        0 < cert.dist.prob a → rConst n * P.variance < err a := by
-      intro a hpos
-      by_contra hle
-      exact hnone ⟨a, hpos, by linarith⟩
-    have hex_pos : ∃ a : Fin cert.dist.atoms, 0 < cert.dist.prob a := by
-      by_contra hzero_all
-      have h0 : ∀ a : Fin cert.dist.atoms, cert.dist.prob a = 0 := by
-        intro a
-        have hnotpos : ¬ (0 < cert.dist.prob a) := fun h => hzero_all ⟨a, h⟩
-        linarith [cert.dist.prob_nonneg a]
-      have hsum0 : ∑ a : Fin cert.dist.atoms, cert.dist.prob a = 0 :=
-        Finset.sum_eq_zero fun a _ => h0 a
-      linarith [cert.dist.sum_prob]
-    obtain ⟨a0, ha0⟩ := hex_pos
-    have hlt_sum : ∑ a : Fin cert.dist.atoms, cert.dist.prob a * (rConst n * P.variance) <
-        ∑ a : Fin cert.dist.atoms, cert.dist.prob a * err a := by
-      refine Finset.sum_lt_sum ?_ ⟨a0, Finset.mem_univ a0, mul_lt_mul_of_pos_left (hstrict a0 ha0) ha0⟩
-      intro a _
-      by_cases hpa : 0 < cert.dist.prob a
-      · exact le_of_lt (mul_lt_mul_of_pos_left (hstrict a hpa) hpa)
-      · have hpa0 : cert.dist.prob a = 0 := by linarith [cert.dist.prob_nonneg a]
-        rw [hpa0, zero_mul, zero_mul]
-    rw [← Finset.sum_mul, cert.dist.sum_prob, one_mul] at hlt_sum
-    linarith
-  obtain ⟨a, ha_pos, ha_le⟩ := hexists
+  obtain ⟨a, ha_pos, ha_le⟩ :=
+    exists_atom_le_of_expectation_le cert.dist.prob_nonneg cert.dist.sum_prob hExp_le
   have hlegal : ∀ k : Fin n, gridSelection (cert.dist.point a) v k ∈ P.supp := by
     refine gridSelection_mem ?_
     intro i hcnt
@@ -542,5 +549,7 @@ lemma exists_perm_antitone (p : Fin 3 → ℝ) :
       · exact ⟨Equiv.refl (Fin 3), h21, h10⟩
 
 end PlanarDataSelection
+
+end
 
 end Papers.planar_data_selection_all_n

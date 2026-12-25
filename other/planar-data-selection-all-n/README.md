@@ -7,7 +7,7 @@
 - **Source paper:** Samuil Petkov, *The planar data-selection constants F(2,n) = 2n/(2n-1), including F(2,3) = 6/5 and F(2,2) = 4/3*, Hexagon `2611.00511v1` (2026), <https://hexagonmath.org/2611.00511v1>.
 - **Source license:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 - **Companion repository:** <https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81>.
-- **Port status:** Static-checked (`period_ci.py check-static` exit 0); Cloud Lean 4 `v4.37.0` `lake build` + `leanchecker` verification pending (originated on `v4.31.0`).
+- **Changes made in this port:** Converted to Lean 4 `v4.37.0` and the `PaperLib` module layout under `Papers.planar_data_selection_all_n`, updated Mathlib `v4.37.0` API names and linter compliance, and excluded raw manuscripts and auxiliary scripts from Git.
 
 ## Main Results
 

@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1), including F(2,3) = 6/5 and F(2,2) = 4/3",
+Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1),
+including F(2,3) = 6/5 and F(2,2) = 4/3",
 Hexagon 2611.00511v1 (2026), https://hexagonmath.org/2611.00511v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
+Adapted from:
+https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
 -/
 
 public import Papers.planar_data_selection_all_n.Basic
@@ -52,7 +54,7 @@ lemma odd_int_sq_ge_one (j : ℕ) : (1 : ℝ) ≤ (2 * (j : ℝ) - 1) ^ 2 := by
 
 /-! ### Proposition 10 (`prop:lower`): Extremal examples for every `n ≥ 2` -/
 
-/-- The extremal multiset `D_n` consisting of `2n - 1` copies of `(0, 0)` and one copy of `(1, 0)`. -/
+/-- The extremal multiset `D_n` with `2n - 1` copies of `(0, 0)` and one copy of `(1, 0)`. -/
 def extremalMultiset (n : ℕ) : Multiset Point :=
   ((1, 0) : Point) ::ₘ Multiset.replicate (2 * n - 1) (0, 0)
 
@@ -191,7 +193,7 @@ theorem prop_lower {n : ℕ} (hn : 2 ≤ n) :
     ring
   have hrat : lossRatio (extremalMultiset n) n = (2 * (n : ℝ)) / (2 * (n : ℝ) - 1) := by
     unfold lossRatio
-    rw [if_neg (ne_of_gt (extremalMultiset_optLoss_pos hn)), hdiv]
+    rw [ite_eq_right (ne_of_gt (extremalMultiset_optLoss_pos hn)), hdiv]
   exact ⟨hmul, hdiv, hrat⟩
 
 /-- Explicit numbers for `n = 3` (`V = 5/36`, `L_D^*(3) = 1/6`, ratio `6/5`). -/
@@ -286,9 +288,9 @@ lemma noncollinearSix_selection_loss_ge (x : Fin 3 → Point)
         ∑ k : Fin 3, ((1 : ℝ) - if x k = (-5, -1) then (6 : ℝ) else 0) := by
       refine Finset.sum_congr rfl fun k _ => ?_
       rcases hmem k with h | h | h
-      · rw [h, if_neg hne1]; norm_num
-      · rw [h, if_pos rfl]; norm_num
-      · rw [h, if_neg hne2]; norm_num
+      · rw [h, ite_eq_right hne1]; norm_num
+      · rw [h, ite_eq_left rfl]; norm_num
+      · rw [h, ite_eq_right hne2]; norm_num
     rw [h1, Finset.sum_sub_distrib, ← Finset.sum_filter]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, k3]
     norm_num
@@ -298,9 +300,9 @@ lemma noncollinearSix_selection_loss_ge (x : Fin 3 → Point)
         ∑ k : Fin 3, ((-1 : ℝ) + if x k = (1, 5) then (6 : ℝ) else 0) := by
       refine Finset.sum_congr rfl fun k _ => ?_
       rcases hmem k with h | h | h
-      · rw [h, if_pos rfl]; norm_num
-      · rw [h, if_neg hne3]; norm_num
-      · rw [h, if_neg hne4]; norm_num
+      · rw [h, ite_eq_left rfl]; norm_num
+      · rw [h, ite_eq_right hne3]; norm_num
+      · rw [h, ite_eq_right hne4]; norm_num
     rw [h2, Finset.sum_add_distrib, ← Finset.sum_filter]
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, k2]
     norm_num
@@ -358,7 +360,7 @@ theorem noncollinearSix_ratio :
     norm_num
   have hrat : lossRatio noncollinearSix 3 = 6 / 5 := by
     unfold lossRatio
-    rw [if_neg (by rw [hopt]; norm_num), hdiv]
+    rw [ite_eq_right (by rw [hopt]; norm_num), hdiv]
   exact ⟨hopt, hsel, hdiv, hrat⟩
 
 /-! ### Remark 2: Higher-dimensional extension of Lemma 7 and counting gap of Lemma 8 -/
@@ -544,5 +546,7 @@ theorem floor_sum_lower_bound_general (d n : ℕ) (hn : 2 ≤ n)
   exact hsum_lt
 
 end PlanarDataSelection
+
+end
 
 end Papers.planar_data_selection_all_n

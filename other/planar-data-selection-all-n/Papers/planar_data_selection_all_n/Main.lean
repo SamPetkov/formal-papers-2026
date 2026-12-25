@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1), including F(2,3) = 6/5 and F(2,2) = 4/3",
+Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1),
+including F(2,3) = 6/5 and F(2,2) = 4/3",
 Hexagon 2611.00511v1 (2026), https://hexagonmath.org/2611.00511v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
+Adapted from:
+https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
 -/
 
 public import Papers.planar_data_selection_all_n.SupportReduction
@@ -84,9 +86,9 @@ theorem lossRatio_le_all (n : ℕ) (hn : 2 ≤ n) (D : Multiset Point) (hD : D �
     lossRatio D n ≤ (2 * (n : ℝ)) / (2 * (n : ℝ) - 1) := by
   unfold lossRatio
   by_cases hV0 : optLoss D = 0
-  · rw [if_pos hV0, ← one_add_rConst hn]
+  · rw [ite_eq_left hV0, ← one_add_rConst hn]
     linarith [rConst_pos hn]
-  · rw [if_neg hV0]
+  · rw [ite_eq_right hV0]
     have hVpos : 0 < optLoss D := lt_of_le_of_ne (optLoss_nonneg D hD) (Ne.symm hV0)
     rw [div_le_iff₀ hVpos]
     exact upper_bound_all n hn D hD
@@ -103,7 +105,7 @@ theorem isGreatest_lossRatio (n : ℕ) (hn : 2 ≤ n) :
 theorem F2_eq (n : ℕ) (hn : 2 ≤ n) :
     F2 n = (2 * (n : ℝ)) / (2 * (n : ℝ) - 1) := by
   have h := isGreatest_lossRatio n hn
-  exact IsLUB.csSup_eq h.isLUB ⟨_, h.1⟩
+  exact IsLUB.sSup_eq h.isLUB
 
 /-- Theorem 1 (`thm:all`): For every `n ≥ 2`, every nonempty finite multiset `D ⊂ ℝ²`
 satisfies `L_D^*(n) ≤ (2n / (2n - 1)) L_D^*`, with equality for `2n - 1` copies of `(0, 0)`
@@ -145,5 +147,7 @@ theorem theorem_two :
   exact h
 
 end PlanarDataSelection
+
+end
 
 end Papers.planar_data_selection_all_n

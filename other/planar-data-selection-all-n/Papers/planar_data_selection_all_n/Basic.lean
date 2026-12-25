@@ -7,12 +7,14 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1), including F(2,3) = 6/5 and F(2,2) = 4/3",
+Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1),
+including F(2,3) = 6/5 and F(2,2) = 4/3",
 Hexagon 2611.00511v1 (2026), https://hexagonmath.org/2611.00511v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
+Adapted from:
+https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
 -/
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Algebra.Order.Archimedean.Real.Basic
 public import Mathlib.Data.Multiset.Count
 public import Mathlib.Data.Finset.Dedup
@@ -231,7 +233,9 @@ noncomputable def F2 (n : ℕ) : ℝ :=
 
 /-- A finitely supported probability law `P` on `ℝ²` with exact support `supp`. -/
 structure ProbLaw where
+  /-- Exact finite support of the probability law. -/
   supp : Finset Point
+  /-- Pointwise probability mass function. -/
   weight : Point → ℝ
   weight_pos : ∀ z ∈ supp, 0 < weight z
   weight_eq_zero : ∀ z, z ∉ supp → weight z = 0
@@ -245,7 +249,7 @@ lemma weight_nonneg (P : ProbLaw) (z : Point) : 0 ≤ P.weight z := by
   · rw [P.weight_eq_zero z hz]
 
 lemma supp_nonempty (P : ProbLaw) : P.supp.Nonempty := by
-  rw [Finset.nonempty_iff_ne_empty]
+  rw [← Finset.ne_empty_iff_nonempty]
   intro hemp
   have h := P.sum_weight
   rw [hemp, Finset.sum_empty] at h
@@ -332,15 +336,15 @@ lemma exists_isLeast_selectionSqErrs (P : ProbLaw) (n : ℕ) :
   let T : Finset (Fin n → P.supp) := Finset.univ
   have hT : T.Nonempty := ⟨fun _ => ⟨z0, hz0⟩, Finset.mem_univ _⟩
   obtain ⟨yMin, _, hyMin⟩ :=
-    Finset.exists_min_image T (fun y => sqDist (selectionMean (fun k => (y k).1)) P.mean) hT
-  refine ⟨sqDist (selectionMean (fun k => (yMin k).1)) P.mean, ?_, ?_⟩
-  · exact ⟨fun k => (yMin k).1, fun k => (yMin k).2, rfl⟩
+    Finset.exists_min_image T (fun y => sqDist (selectionMean (fun k => (y k).val)) P.mean) hT
+  refine ⟨sqDist (selectionMean (fun k => (yMin k).val)) P.mean, ?_, ?_⟩
+  · exact ⟨fun k => (yMin k).val, fun k => (yMin k).property, rfl⟩
   · rintro r ⟨x, hx, rfl⟩
     exact hyMin (fun k => ⟨x k, hx k⟩) (Finset.mem_univ _)
 
 theorem qn_isLeast (P : ProbLaw) (n : ℕ) : IsLeast (P.selectionSqErrs n) (P.qn n) := by
   obtain ⟨r, hr⟩ := P.exists_isLeast_selectionSqErrs n
-  have hEq : P.qn n = r := IsGLB.csInf_eq hr.isGLB ⟨r, hr.1⟩
+  have hEq : P.qn n = r := IsGLB.sInf_eq hr.isGLB
   rw [hEq]
   exact hr
 
@@ -426,7 +430,7 @@ theorem isLeast_multisetLoss (D : Multiset Point) (hD : D ≠ 0) :
 theorem optLoss_eq_multisetVar (D : Multiset Point) (hD : D ≠ 0) :
     optLoss D = multisetVar D := by
   have h := isLeast_multisetLoss D hD
-  exact IsGLB.csInf_eq h.isGLB ⟨multisetVar D, h.1⟩
+  exact IsGLB.sInf_eq h.isGLB
 
 lemma optLoss_nonneg (D : Multiset Point) (hD : D ≠ 0) : 0 ≤ optLoss D := by
   rw [optLoss_eq_multisetVar D hD, ← ProbLaw.ofMultiset_variance D hD]
@@ -460,7 +464,7 @@ theorem isLeast_selectionLosses (D : Multiset Point) (hD : D ≠ 0) (n : ℕ) :
 theorem optSelectionLoss_eq_var_add_qn (D : Multiset Point) (hD : D ≠ 0) (n : ℕ) :
     optSelectionLoss D n = multisetVar D + (ProbLaw.ofMultiset D hD).qn n := by
   have h := isLeast_selectionLosses D hD n
-  exact IsGLB.csInf_eq h.isGLB ⟨_, h.1⟩
+  exact IsGLB.sInf_eq h.isGLB
 
 lemma optSelectionLoss_le_of_selection (D : Multiset Point) (hD : D ≠ 0) {n : ℕ}
     (x : Fin n → Point) (hx : ∀ k : Fin n, x k ∈ D) :
@@ -488,5 +492,7 @@ theorem ratio_le_iff_qn_le {n : ℕ} (hn : 2 ≤ n) (D : Multiset Point) (hD : D
   constructor <;> intro h <;> linarith
 
 end PlanarDataSelection
+
+end
 
 end Papers.planar_data_selection_all_n

@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1), including F(2,3) = 6/5 and F(2,2) = 4/3",
+Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1),
+including F(2,3) = 6/5 and F(2,2) = 4/3",
 Hexagon 2611.00511v1 (2026), https://hexagonmath.org/2611.00511v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
+Adapted from:
+https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
 -/
 
 public import Papers.planar_data_selection_all_n.Certificates
@@ -328,5 +330,7 @@ theorem exists_certificate (n : ℕ) (hn : 2 ≤ n) (p : Fin 3 → ℝ) (hp : Is
   exact ⟨triangleCertificate n hn p hp k hk hbound⟩
 
 end PlanarDataSelection
+
+end
 
 end Papers.planar_data_selection_all_n

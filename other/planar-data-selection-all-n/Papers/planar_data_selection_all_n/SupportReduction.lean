@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1), including F(2,3) = 6/5 and F(2,2) = 4/3",
+Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1),
+including F(2,3) = 6/5 and F(2,2) = 4/3",
 Hexagon 2611.00511v1 (2026), https://hexagonmath.org/2611.00511v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
+Adapted from:
+https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
 -/
 
 public import Papers.planar_data_selection_all_n.Basic
@@ -87,11 +89,13 @@ lemma exists_affine_dep_four (z0 z1 z2 z3 : Point) :
         · dsimp only [x1] at hx1_eq; linarith
         · dsimp only [y1] at hy1_eq; linarith
 
-/-- One Carathéodory-type reduction step: if `|supp P| ≥ 4`, there is a probability law `P'`
-with strictly smaller support contained in `supp P`, the same mean, and variance at most `V(P)`. -/
-lemma reduce_step (P : ProbLaw) (hcard : 4 ≤ P.supp.card) :
-    ∃ P' : ProbLaw, P'.supp ⊆ P.supp ∧ P'.supp.card < P.supp.card ∧
-      P'.mean = P.mean ∧ P'.variance ≤ P.variance := by
+/-- Extract four distinct support points and a nonpositive-second-moment affine dependence. -/
+private lemma exists_four_dep (P : ProbLaw) (hcard : 4 ≤ P.supp.card) :
+    ∃ (z : Fin 4 → Point) (u : Fin 4 → ℝ),
+      (∀ r : Fin 4, z r ∈ P.supp) ∧ Function.Injective z ∧
+      (∃ r : Fin 4, u r ≠ 0) ∧ (∑ r : Fin 4, u r = 0) ∧
+      (∑ r : Fin 4, u r * (z r).1 = 0) ∧ (∑ r : Fin 4, u r * (z r).2 = 0) ∧
+      ∑ r : Fin 4, u r * sqNorm (z r) ≤ 0 := by
   classical
   -- Select four distinct points in `P.supp`.
   obtain ⟨z0, hz0⟩ := Finset.card_pos.mp (by omega : 0 < P.supp.card)
@@ -191,6 +195,15 @@ lemma reduce_step (P : ProbLaw) (hcard : 4 ≤ P.supp.card) :
         -1 * v0 * sqNorm z0 + -1 * v1 * sqNorm z1 + -1 * v2 * sqNorm z2 + -1 * v3 * sqNorm z3
           = -Jval := by dsimp only [Jval]; ring
         _ ≤ 0 := by linarith
+  exact ⟨z, u, hz_mem, hz_inj, hu_ne, hu_sum, hu_x, hu_y, hu_J⟩
+
+/-- One Carathéodory-type reduction step: if `|supp P| ≥ 4`, there is a probability law `P'`
+with strictly smaller support contained in `supp P`, the same mean, and variance at most `V(P)`. -/
+lemma reduce_step (P : ProbLaw) (hcard : 4 ≤ P.supp.card) :
+    ∃ P' : ProbLaw, P'.supp ⊆ P.supp ∧ P'.supp.card < P.supp.card ∧
+      P'.mean = P.mean ∧ P'.variance ≤ P.variance := by
+  classical
+  obtain ⟨z, u, hz_mem, hz_inj, hu_ne, hu_sum, hu_x, hu_y, hu_J⟩ := exists_four_dep P hcard
   -- Choose the maximal step `t0 > 0` keeping all weights nonnegative.
   let negIdx : Finset (Fin 4) := Finset.univ.filter (fun r => u r < 0)
   have hneg_nonempty : negIdx.Nonempty := by
@@ -423,7 +436,7 @@ theorem exists_three_point_rep (P : ProbLaw) (hcard : P.supp.card ≤ 3) :
     · exact hsum_all Prod.fst
     · exact hsum_all Prod.snd
     · exact hsum_all (fun z => sqDist z P.mean)
-  · obtain ⟨v1, hv1'⟩ := Finset.nonempty_iff_ne_empty.mpr h1
+  · obtain ⟨v1, hv1'⟩ := Finset.ne_empty_iff_nonempty.mp h1
     have ⟨hv10, hv1⟩ := Finset.mem_erase.mp hv1'
     let s2 := s1.erase v1
     have hs2_card : s2.card = s1.card - 1 := Finset.card_erase_of_mem hv1'
@@ -465,7 +478,7 @@ theorem exists_three_point_rep (P : ProbLaw) (hcard : P.supp.card ≤ 3) :
       · exact hsum_all Prod.fst
       · exact hsum_all Prod.snd
       · exact hsum_all (fun z => sqDist z P.mean)
-    · obtain ⟨v2, hv2'⟩ := Finset.nonempty_iff_ne_empty.mpr h2
+    · obtain ⟨v2, hv2'⟩ := Finset.ne_empty_iff_nonempty.mp h2
       have ⟨hv21, hv2_s1⟩ := Finset.mem_erase.mp hv2'
       have ⟨hv20, hv2⟩ := Finset.mem_erase.mp hv2_s1
       let s3 := s2.erase v2
@@ -518,5 +531,7 @@ theorem exists_three_point_rep (P : ProbLaw) (hcard : P.supp.card ≤ 3) :
       · exact hsum_all (fun z => sqDist z P.mean)
 
 end PlanarDataSelection
+
+end
 
 end Papers.planar_data_selection_all_n

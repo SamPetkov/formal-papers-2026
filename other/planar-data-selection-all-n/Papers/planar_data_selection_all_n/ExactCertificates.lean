@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1), including F(2,3) = 6/5 and F(2,2) = 4/3",
+Samuil Petkov, "The planar data-selection constants F(2,n) = 2n/(2n-1),
+including F(2,3) = 6/5 and F(2,2) = 4/3",
 Hexagon 2611.00511v1 (2026), https://hexagonmath.org/2611.00511v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
+Adapted from:
+https://github.com/SamPetkov/planar-data-selection-all-n/tree/e7feaec15656d1e3704c0f9da50b3b687ec2eb81
 -/
 
 public import Papers.planar_data_selection_all_n.Certificates
@@ -120,23 +122,26 @@ noncomputable def cornerCertificate (n : ℕ) (hn : 2 ≤ n) (p : Fin 3 → ℝ)
     refine exact_of_moments dist p c ?_ ?_
     · intro i
       fin_cases i
-      · simp [firstMoment, dist, g0, g1, g2, GridPoint.coord, rConst, c, κ,
-          Fin.sum_univ_three]
+      · simp only [firstMoment, dist, g0, g1, g2, GridPoint.coord, rConst, c, κ,
+          Fin.sum_univ_three, Fin.zero_eta, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two,
+          ↓reduceIte]
         rw [hnm1, hp2]
         generalize hd_eq : 2 * (n : ℝ) - 1 = d
         have hd : d ≠ 0 := by rw [← hd_eq]; exact hden
         field_simp
         rw [← hd_eq]
         ring
-      · simp [firstMoment, dist, g0, g1, g2, GridPoint.coord, rConst, c, κ,
-          Fin.sum_univ_three]
+      · simp only [firstMoment, dist, g0, g1, g2, GridPoint.coord, rConst, c, κ,
+          Fin.sum_univ_three, Fin.mk_one, Fin.isValue, Fin.val_zero, Fin.val_one, Fin.val_two,
+          Fin.one_eq_zero_iff, Nat.reduceAdd, OfNat.ofNat_ne_one, ↓reduceIte]
         generalize hd_eq : 2 * (n : ℝ) - 1 = d
         have hd : d ≠ 0 := by rw [← hd_eq]; exact hden
         field_simp
         rw [← hd_eq]
         ring
-      · simp [firstMoment, dist, g0, g1, g2, GridPoint.coord, rConst, c, κ,
-          Fin.sum_univ_three]
+      · simp only [firstMoment, dist, g0, g1, g2, GridPoint.coord, rConst, c, κ,
+          Fin.sum_univ_three, Fin.reduceFinMk, Fin.isValue, Fin.val_zero, Fin.val_one,
+          Fin.val_two, Fin.reduceEq, ↓reduceIte]
         generalize hd_eq : 2 * (n : ℝ) - 1 = d
         have hd : d ≠ 0 := by rw [← hd_eq]; exact hden
         field_simp
@@ -144,14 +149,17 @@ noncomputable def cornerCertificate (n : ℕ) (hn : 2 ≤ n) (p : Fin 3 → ℝ)
         ring
     · intro i j
       fin_cases i <;> fin_cases j <;>
-        simp [rawSecondMoment, dist, g0, g1, g2, GridPoint.coord, rConst, c, κ,
-          Fin.sum_univ_three] <;>
-        (try rw [hnm1]
-         try rw [hp2]
+        (simp only [rawSecondMoment, dist, g0, g1, g2, GridPoint.coord, rConst, c, κ,
+           Fin.sum_univ_three, Fin.zero_eta, Fin.mk_one, Fin.reduceFinMk, Fin.isValue,
+           Fin.val_zero, Fin.val_one, Fin.val_two, Fin.zero_eq_one_iff, Fin.one_eq_zero_iff,
+           Fin.reduceEq, Nat.reduceAdd, OfNat.ofNat_ne_one, ↓reduceIte]
+         try rw [hnm1]
+         rw [hp2]
          generalize hd_eq : 2 * (n : ℝ) - 1 = d
          have hd : d ≠ 0 := by rw [← hd_eq]; exact hden
          field_simp
-         all_goals (rw [← hd_eq]; ring))
+         rw [← hd_eq]
+         ring)
 
 /-- Lemma 5 (`lem:central`, Central certificate, `n = 3`): if `p_0 ≥ p_1 ≥ p_2` and
 `p_1 ≥ 1 / 6`, then the four-atom distribution on `(1,1,1)/3`, `(1,2,0)/3`, `(2,1,0)/3`,
@@ -273,5 +281,7 @@ theorem prop_cover {n : ℕ} (hn : n = 2 ∨ n = 3) (p : Fin 3 → ℝ) (hp : Is
   · exact exists_exact_certificate_three p hp
 
 end PlanarDataSelection
+
+end
 
 end Papers.planar_data_selection_all_n

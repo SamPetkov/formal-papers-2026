@@ -135,7 +135,7 @@
    "configFile": "lakefile.toml"
   }
  ],
- "name": "«other-planar-data-selection-all-n»",
+ "name": "«planar-data-selection-all-n»",
  "lakeDir": ".lake",
  "fixedToolchain": false
 }
