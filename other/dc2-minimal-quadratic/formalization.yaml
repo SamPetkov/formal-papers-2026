@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "dc2-minimal-quadratic"
+  description: "Lean 4 formalization of quadratic-momentum Weyl algebra constructions and polynomial/Poisson map counterexamples (Hexagon 2612.01605v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Minimal Quadratic-Momentum Counterexamples to the Two-Dimensional Dixmier Conjecture, Four-Variable Jacobian Conjecture, and Poisson Conjecture with Full Lean 4 Kernel Verification"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01605v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01605v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/dc2-minimal-quadratic-lean"
+    name: "dc2-minimal-quadratic-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/dc2-minimal-quadratic-lean/tree/229390567419b8235d1faf576741d85e2b8f08cc"
+    note: "Author's companion Lean 4.36.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout; long files split below 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Complete Lean 4 formalization of the quadratic-momentum second Weyl algebra endomorphism over every characteristic-zero field K (quotient presentation RingQuot of FreeAlgebra), localized involution non-surjectivity witness, PBW normal-ordering injectivity and exact support/degree certificates, classical-limit Jacobian/Poisson map collision and non-invertibility theorems, and linear-momentum reduction to JC_2."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.dc2_minimal_quadratic.DC2Minimal.not_dixmier_conjecture_2"
+      file: "Papers/dc2_minimal_quadratic/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.dc2_minimal_quadratic.DC2Minimal.not_jacobian_conjecture_4"
+      file: "Papers/dc2_minimal_quadratic/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.dc2_minimal_quadratic.DC2Minimal.not_poisson_conjecture_2"
+      file: "Papers/dc2_minimal_quadratic/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.dc2_minimal_quadratic.DC2Minimal.linear_momentum_reduces_to_JC2"
+      file: "Papers/dc2_minimal_quadratic/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.dc2_minimal_quadratic.DC2Minimal.dc2CounterexampleEnd_not_surjective"
+      file: "Papers/dc2_minimal_quadratic/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.dc2_minimal_quadratic.DC2Minimal.dc2CounterexampleEnd_pbw_certificates"
+      file: "Papers/dc2_minimal_quadratic/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Skew-field extension hypothesis and quotient presentation"
+      kind: "scope"
+      summary: "The Lean construction uses the RingQuot presentation of A_2(K) over a characteristic-zero field K. The skew-field statement dc2CounterexampleEnd_not_skewField_surjective takes an extending involution on D as an explicit hypothesis; the linear-momentum comparison uses the specific degree pattern formalized in linear_momentum_reduces_to_JC2."
+      source_location: "Main theorems and Section 4"
+
+review:
+  status: "unchecked"
+  notes: "Staged from the author's published v4.36.0 companion repository and verified with PaperLib period_ci.py check-static; Cloud Lean 4 v4.37.0 lake build and leanchecker replay pending."
