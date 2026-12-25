@@ -1,0 +1,18 @@
+name = "other-wide-partition-q4"
+defaultTargets = ["Papers_wide_partition_q4"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+weak.linter.mathlibStandardSet = true
+weak.linter.style.longFile = 1500
+
+[[require]]
+name = "PaperLib"
+git = "https://github.com/google-deepmind/formal-papers.git"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "Papers_wide_partition_q4"
+roots = []
+globs = ["Papers.wide_partition_q4.+"]
