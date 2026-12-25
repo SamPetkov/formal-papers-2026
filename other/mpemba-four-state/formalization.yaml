@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "mpemba-four-state"
+  description: "Lean 4 formalization of a four-state Markovian Mpemba effect in which every AFG triplet test fails strictly (Hexagon 2611.00660v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "A four-state Markovian Mpemba effect in which every triplet test fails"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2611.00660v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2611.00660v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/mpemba-four-state"
+    name: "mpemba-four-state"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/mpemba-four-state/tree/4638978a16eae23d28af9d8b85bddec8dd6d419d"
+    note: "Author's companion Lean 4.31.0 formalization staged for Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Complete unconditional formalization of Theorem 1 (full parameter family U > 0, tau > 0, 0 < eps <= 1e-6), Remark 2 (sign and non-monotonicity of slow left eigenvector), Theorem 3 (robust witness + diagnostics), Proposition 4 (rational witness for all U > 0), Lemma 5 (general N-level monotone no-Mpemba theorem), and Lemma 6 (general N-level exact elimination identity preserving detailed balance), using 128-bit kernel-checked interval arithmetic with zero native_decide."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.mpemba_four_state.MpembaFourState.theorem1_main"
+      file: "Papers/mpemba_four_state/Theorem1.lean"
+      sorry_count: 0
+    - declaration: "Papers.mpemba_four_state.MpembaFourState.remark2_sign_and_nonmonotone"
+      file: "Papers/mpemba_four_state/Theorem1.lean"
+      sorry_count: 0
+    - declaration: "Papers.mpemba_four_state.MpembaFourState.theorem3_robust"
+      file: "Papers/mpemba_four_state/Theorem3.lean"
+      sorry_count: 0
+    - declaration: "Papers.mpemba_four_state.MpembaFourState.proposition4_rational"
+      file: "Papers/mpemba_four_state/Proposition4.lean"
+      sorry_count: 0
+    - declaration: "Papers.mpemba_four_state.MpembaFourState.lemma5_monotone_no_mpemba"
+      file: "Papers/mpemba_four_state/Mechanism.lean"
+      sorry_count: 0
+    - declaration: "Papers.mpemba_four_state.MpembaFourState.lemma6_elimination_identity"
+      file: "Papers/mpemba_four_state/Mechanism.lean"
+      sorry_count: 0
+
+review:
+  status: "unchecked"
+  notes: "Staged from the author's published v4.31.0 companion repository and verified with PaperLib period_ci.py check-static; Cloud Lean 4 v4.37.0 lake build and leanchecker replay pending (v4.31.0 -> v4.37.0 Mathlib API adjustments may be needed during Cloud build)."
