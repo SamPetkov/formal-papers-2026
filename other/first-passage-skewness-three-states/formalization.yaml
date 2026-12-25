@@ -1,0 +1,70 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "first-passage-skewness-three-states"
+  description: "Lean 4 formalization of the sharp fixed-affinity lower bound min{s(A), s(A/2), s(A/3)} for entropy first-passage skewness in a three-state Markov ring (Hexagon 2611.00566v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "A sharp lower bound for entropy first-passage skewness in a three-state Markov ring"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2611.00566v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2611.00566v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/first-passage-skewness-three-states"
+    name: "first-passage-skewness-three-states"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/first-passage-skewness-three-states/tree/010e6ca1e68bab62ab75ab7411cd29762554695e"
+    note: "Author's companion Lean 4.31.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Complete unconditional formalization of Theorem 1 (universal lower bound min{s(A), s(A/2), s(A/3)} <= S(Q) and exact fixed-affinity infimum sInf = envelope A over positive-affinity three-state rings) and Sections 3-6 (tilted and ladder determinants, real symmetric Hermitian tilts and Ilyushechkin 7-square discriminant SOS, spectral outer region, unconditional j_2 > 0, both endpoint reductions, homogeneous attainment, one-stage and two-stage sharpness families, and coarse outer-region counterexample), plus deterministic Section 2 inputs (lifted potential, threshold periodicity, stationary flux, and order-3 implicit-cubic/inverse-CGF identities)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.first_passage_skewness_three_states.FirstPassageSkewness.skewness_ge_envelope"
+      file: "Papers/first_passage_skewness_three_states/EndpointReduction.lean"
+      sorry_count: 0
+    - declaration: "Papers.first_passage_skewness_three_states.FirstPassageSkewness.isGLB_skewnessSet"
+      file: "Papers/first_passage_skewness_three_states/Sharpness.lean"
+      sorry_count: 0
+    - declaration: "Papers.first_passage_skewness_three_states.FirstPassageSkewness.sInf_skewnessSet"
+      file: "Papers/first_passage_skewness_three_states/Sharpness.lean"
+      sorry_count: 0
+    - declaration: "Papers.first_passage_skewness_three_states.FirstPassageSkewness.homogeneousRates_skewness"
+      file: "Papers/first_passage_skewness_three_states/Sharpness.lean"
+      sorry_count: 0
+    - declaration: "Papers.first_passage_skewness_three_states.FirstPassageSkewness.oneStageRates_tendsto"
+      file: "Papers/first_passage_skewness_three_states/Sharpness.lean"
+      sorry_count: 0
+    - declaration: "Papers.first_passage_skewness_three_states.FirstPassageSkewness.twoStageRates_tendsto"
+      file: "Papers/first_passage_skewness_three_states/Sharpness.lean"
+      sorry_count: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.31.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
