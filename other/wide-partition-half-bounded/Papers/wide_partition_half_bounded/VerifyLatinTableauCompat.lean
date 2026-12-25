@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
+Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau
+Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
 Hexagon 2612.01620v1 (2026), https://hexagonmath.org/2612.01620v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
+Adapted from:
+https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
 Contains Apache-2.0 compatibility definitions adapted from google-deepmind/formal-conjectures.
 -/
 
@@ -30,14 +32,19 @@ Conjectures Authors, Apache-2.0) in the `FormalConjecturesMirror` namespace so t
 Palomar package remains self-contained on `leanprover/lean4:v4.36.0` without pulling an
 incompatible Lean 4.27 dependency, and proves directly:
 
-1. `FormalConjecturesMirror.YoungDiagram.toSimpleGraph μ = HalfBoundedWPC.YoungDiagram.toSimpleGraph μ` (`rfl`)
-2. `FormalConjecturesMirror.SimpleGraph.indepNumK G k = HalfBoundedWPC.SimpleGraph.indepNumK G k` (`rfl`)
-3. `HalfBoundedWPC.SimpleGraph.CDSColorable G ↔ FormalConjecturesMirror.SimpleGraph.CDSColorable (G := G)`
+1. `FormalConjecturesMirror.YoungDiagram.toSimpleGraph μ =
+HalfBoundedWPC.YoungDiagram.toSimpleGraph μ` (`rfl`)
+2. `FormalConjecturesMirror.SimpleGraph.indepNumK G k = HalfBoundedWPC.SimpleGraph.indepNumK G k`
+(`rfl`)
+3. `HalfBoundedWPC.SimpleGraph.CDSColorable G ↔ FormalConjecturesMirror.SimpleGraph.CDSColorable (G
+:= G)`
    (bridging `∑ i ∈ Finset.range k` and `∑ i < k` via `Nat.Iio_eq_range`)
 4. `LatinTableauConjecture_half_bounded`: Exact verbatim resolution of
    `FormalConjectures/Paper/LatinTableau.lean`'s goal `μ.toSimpleGraph.CDSColorable` for EVERY
    Young diagram `μ` (arbitrary number `q ≥ 1` of distinct part sizes) with `μ ▷eq μ'` and
-   `μ₁ ≤ 2 * μ_ℓ` (and symmetrically for `μ.transpose` in `LatinTableauConjecture_half_bounded_transpose`).
+   `μ₁ ≤ 2 *
+       μ_ℓ` (and symmetrically for `μ.transpose` in
+           `LatinTableauConjecture_half_bounded_transpose`).
 5. Concrete verbatim `q = 6` and `q = 7` witnesses (`LatinTableau_q6_beyond_vlach`,
    `LatinTableau_q7_beyond_vlach`) strictly beyond Wu–Peng's Dec 5, 2026 `q ≤ 5` / Vlach barrier
    (`doi:10.5281/zenodo.24833809`).
@@ -67,7 +74,7 @@ noncomputable def SimpleGraph.indepNumK {V : Type*} (G : SimpleGraph V) (k : ℕ
   sSup {n | ∃ f : Fin k → Set V, (∀ i, G.IsIndepSet (f i)) ∧ (⋃ i, f i).ncard = n}
 
 /-- Verbatim Apache-2.0 copy of `SimpleGraph.CDSColorable` from `FormalConjecturesForMathlib`. -/
-def SimpleGraph.CDSColorable {α : Type*} [Fintype α] {G : SimpleGraph α} : Prop :=
+def SimpleGraph.CDSColorable {α : Type*} {G : SimpleGraph α} : Prop :=
   ∃ (C : G.Coloring Nat), ∀ k : Nat,
     ∑ i < k, (C.colorClass i).ncard = SimpleGraph.indepNumK G k
 
@@ -83,7 +90,7 @@ theorem indepNumK_defeq {V : Type*} (G : SimpleGraph V) (k : ℕ) :
     FormalConjecturesMirror.SimpleGraph.indepNumK G k =
       HalfBoundedWPC.SimpleGraph.indepNumK G k := rfl
 
-theorem CDSColorable_iff {α : Type*} [Fintype α] (G : SimpleGraph α) :
+theorem CDSColorable_iff {α : Type*} (G : SimpleGraph α) :
     HalfBoundedWPC.SimpleGraph.CDSColorable G ↔
       FormalConjecturesMirror.SimpleGraph.CDSColorable (G := G) := by
   unfold HalfBoundedWPC.SimpleGraph.CDSColorable FormalConjecturesMirror.SimpleGraph.CDSColorable
@@ -120,21 +127,25 @@ theorem LatinTableauConjecture_half_bounded_transpose (μ : YoungDiagram)
 /-- **Concrete Verbatim `q = 6` Witness Strictly Beyond Wu–Peng (`q ≤ 5`) / Vlach Barrier:**
 `(10, 9, 8, 7, 6, 5, 5)` satisfies `distinctRowLengths = 6` and `CDSColorable`. -/
 theorem LatinTableau_q6_beyond_vlach :
-    HalfBoundedWPC.distinctRowLengths HalfBoundedWPC.shape_q6_beyond_vlach = 6 ∧
+    HalfBoundedWPC.distinctRowLengths HalfBoundedWPC.shapeQ6BeyondVlach = 6 ∧
     FormalConjecturesMirror.SimpleGraph.CDSColorable
-      (G := FormalConjecturesMirror.YoungDiagram.toSimpleGraph HalfBoundedWPC.shape_q6_beyond_vlach) :=
+      (G := FormalConjecturesMirror.YoungDiagram.toSimpleGraph
+          HalfBoundedWPC.shapeQ6BeyondVlach) :=
   ⟨HalfBoundedWPC.witness_q6_beyond_vlach.1,
     (CDSColorable_iff _).mp HalfBoundedWPC.witness_q6_beyond_vlach.2.2.2.2⟩
 
 /-- **Concrete Verbatim `q = 7` Witness Strictly Beyond Wu–Peng (`q ≤ 5`) / Vlach Barrier:**
 `(12, 11, 10, 9, 8, 7, 6, 6, 6)` satisfies `distinctRowLengths = 7` and `CDSColorable`. -/
 theorem LatinTableau_q7_beyond_vlach :
-    HalfBoundedWPC.distinctRowLengths HalfBoundedWPC.shape_q7_beyond_vlach = 7 ∧
+    HalfBoundedWPC.distinctRowLengths HalfBoundedWPC.shapeQ7BeyondVlach = 7 ∧
     FormalConjecturesMirror.SimpleGraph.CDSColorable
-      (G := FormalConjecturesMirror.YoungDiagram.toSimpleGraph HalfBoundedWPC.shape_q7_beyond_vlach) :=
+      (G := FormalConjecturesMirror.YoungDiagram.toSimpleGraph
+          HalfBoundedWPC.shapeQ7BeyondVlach) :=
   ⟨HalfBoundedWPC.witness_q7_beyond_vlach.1,
     (CDSColorable_iff _).mp HalfBoundedWPC.witness_q7_beyond_vlach.2.2.2.2⟩
 
 end FormalConjecturesCompat
+
+end
 
 end Papers.wide_partition_half_bounded

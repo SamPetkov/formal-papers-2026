@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
+Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau
+Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
 Hexagon 2612.01620v1 (2026), https://hexagonmath.org/2612.01620v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
+Adapted from:
+https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
 -/
 
 public import Papers.wide_partition_half_bounded.Spec
@@ -105,7 +107,8 @@ lemma rowLen_eq_zero_of_ge_colLen (μ : YoungDiagram) {i : ℕ} (hi : μ.colLen 
   have hlt : i < μ.colLen 0 := YoungDiagram.mem_iff_lt_colLen.mp hmem
   omega
 
-/-- Conjugate prefix sum identity: `∑_{j < a} μ.colLen j = ∑_{i < μ.colLen 0} min (μ.rowLen i) a`. -/
+/-- Conjugate prefix sum identity: `∑_{j < a} μ.colLen j = ∑_{i < μ.colLen 0} min (μ.rowLen i) a`.
+-/
 lemma sum_colLen_eq_sum_min_rowLen (μ : YoungDiagram) (a : ℕ) :
     ∑ j ∈ Finset.range a, μ.colLen j =
       ∑ i ∈ Finset.range (μ.colLen 0), min (μ.rowLen i) a := by
@@ -151,7 +154,8 @@ lemma sum_colLen_eq_sum_min_rowLen (μ : YoungDiagram) (a : ℕ) :
           rw [Finset.mem_range, lt_min_iff] at hj
           refine ⟨(i, j), ?_, rfl⟩
           exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr
-            ⟨(YoungDiagram.mem_cells (i, j)).mpr (YoungDiagram.mem_iff_lt_rowLen.mpr hj.1), hj.2⟩, rfl⟩
+            ⟨(YoungDiagram.mem_cells (i, j)).mpr (YoungDiagram.mem_iff_lt_rowLen.mpr hj.1),
+                hj.2⟩, rfl⟩
       rw [hbij, Finset.card_range]
     · intro i₁ _ i₂ _ hne
       dsimp only [Function.onFun]
@@ -184,8 +188,10 @@ def transposeGraphIso (μ : YoungDiagram) :
       ⟨b.val.swap, by simp [YoungDiagram.mem_transpose]⟩ ∧
       ((a.val.swap.1 = b.val.swap.1 ∨ a.val.swap.2 = b.val.swap.2) ∨
        (b.val.swap.1 = a.val.swap.1 ∨ b.val.swap.2 = a.val.swap.2))) ↔
-      (¬ a = b ∧ ((a.val.1 = b.val.1 ∨ a.val.2 = b.val.2) ∨ (b.val.1 = a.val.1 ∨ b.val.2 = a.val.2)))
-    have hswap : (⟨a.val.swap, by simp [YoungDiagram.mem_transpose]⟩ : YoungDiagram.Cell μ.transpose) =
+      (¬ a = b ∧ ((a.val.1 = b.val.1 ∨ a.val.2 = b.val.2) ∨ (b.val.1 = a.val.1 ∨ b.val.2 =
+          a.val.2)))
+    have hswap : (⟨a.val.swap,
+        by simp [YoungDiagram.mem_transpose]⟩ : YoungDiagram.Cell μ.transpose) =
         ⟨b.val.swap, by simp [YoungDiagram.mem_transpose]⟩ ↔ a = b := by
       constructor
       · intro h; exact Subtype.ext (Prod.swap_injective (congrArg Subtype.val h))
@@ -218,7 +224,7 @@ theorem indepNumK_congr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
       exact hf i hx' hy' (fun h => hxy (congrArg e.symm h)) (e.symm.map_rel_iff.mp hadj)
     · rw [← Set.image_iUnion, Set.ncard_image_of_injective _ e.symm.injective, hcard]
 
-theorem CDSColorable_congr {V W : Type*} [Fintype V] [Fintype W]
+theorem CDSColorable_congr {V W : Type*}
     {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     SimpleGraph.CDSColorable G ↔ SimpleGraph.CDSColorable H := by
   constructor
@@ -288,7 +294,8 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
       · rw [Finset.card_range, Finset.card_image_of_injOn]
         · exact hrowCard.ge
         · intro c₁ hc₁ c₂ hc₂ heq
-          simp only [Finset.mem_coe, rowCells, Finset.mem_filter, Finset.mem_univ, true_and] at hc₁ hc₂
+          simp only [Finset.mem_coe, rowCells, Finset.mem_filter, Finset.mem_univ,
+              true_and] at hc₁ hc₂
           exact hrow_inj c₁ c₂ (hc₁.trans hc₂.symm) heq
     have hfilt_eq :
         (Finset.univ.filter fun c : YoungDiagram.Cell μ => c.val.1 = r ∧ f c < k) =
@@ -300,7 +307,8 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
       simp only [Finset.mem_coe, Finset.mem_filter, rowCells, Finset.mem_univ, true_and] at hc₁ hc₂
       exact hrow_inj c₁ c₂ (hc₁.1.trans hc₂.1.symm) heq
     rw [← Finset.card_image_of_injOn hinj]
-    have himg2 : (rowCells.filter (fun c => f c < k)).image f = Finset.range (min k (μ.rowLen r)) := by
+    have himg2 : (rowCells.filter (fun c => f c < k)).image f =
+        Finset.range (min k (μ.rowLen r)) := by
       ext y
       simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_range, lt_min_iff]
       constructor
@@ -316,14 +324,17 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
   have hsum_color :
       ∑ i ∈ Finset.range k, (C.colorClass i).ncard =
         ∑ r ∈ Finset.range (μ.colLen 0), min k (μ.rowLen r) := by
-    have h1 : ∀ i, (C.colorClass i).ncard = (Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i).card := by
+    have h1 : ∀ i, (C.colorClass i).ncard =
+        (Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i).card := by
       intro i
       have : C.colorClass i = ↑(Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) := by
-        ext c; change f c = i ↔ c ∈ (Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i); simp
+        ext c; change f c = i ↔ c ∈ (Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i)
+        simp
       rw [this, Set.ncard_coe_finset]
     simp_rw [h1]
     rw [← Finset.card_biUnion]
-    · have hunion : (Finset.range k).biUnion (fun i => Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) =
+    · have hunion : (Finset.range k).biUnion (fun i => Finset.univ.filter fun c :
+          YoungDiagram.Cell μ => f c = i) =
           Finset.univ.filter fun c : YoungDiagram.Cell μ => f c < k := by
         ext c; simp
       rw [hunion]
@@ -331,7 +342,8 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
           (Finset.range (μ.colLen 0)).biUnion
             (fun r => Finset.univ.filter fun c : YoungDiagram.Cell μ => c.val.1 = r ∧ f c < k) := by
         ext c
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion, Finset.mem_range]
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion,
+            Finset.mem_range]
         exact ⟨fun h => ⟨c.val.1, cell_fst_lt_colLen μ c, rfl, h⟩, fun ⟨_, _, _, h⟩ => h⟩
       rw [hpart, Finset.card_biUnion]
       · exact Finset.sum_congr rfl fun r hr => hrow_bij r (Finset.mem_range.mp hr)
@@ -356,7 +368,8 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
         let U : Finset (YoungDiagram.Cell μ) := (⋃ i, S i).toFinset
         have hncard : (⋃ i, S i).ncard = U.card := by rw [Set.ncard_eq_toFinset_card']
         rw [hncard]
-        have hpart : U = (Finset.range (μ.colLen 0)).biUnion (fun r => U.filter fun c => c.val.1 = r) := by
+        have hpart : U =
+            (Finset.range (μ.colLen 0)).biUnion (fun r => U.filter fun c => c.val.1 = r) := by
           ext c
           simp only [Finset.mem_biUnion, Finset.mem_range, Finset.mem_filter]
           exact ⟨fun hc => ⟨c.val.1, cell_fst_lt_colLen μ c, hc, rfl⟩, fun ⟨_, _, hc, _⟩ => hc⟩
@@ -365,16 +378,19 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
           rw [le_min_iff]
           constructor
           · have hsub : U.filter (fun c => c.val.1 = r) ⊆
-                Finset.univ.biUnion (fun i : Fin k => (S i).toFinset.filter fun c => c.val.1 = r) := by
+                Finset.univ.biUnion (fun i : Fin k => (S i).toFinset.filter fun c => c.val.1 =
+                    r) := by
               intro c hc
               simp only [Finset.mem_filter, U, Set.mem_toFinset, Set.mem_iUnion] at hc
               rcases hc.1 with ⟨i, hi⟩
               exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i,
                 Finset.mem_filter.mpr ⟨Set.mem_toFinset.mpr hi, hc.2⟩⟩
             calc (U.filter (fun c => c.val.1 = r)).card
-                ≤ (Finset.univ.biUnion (fun i : Fin k => (S i).toFinset.filter fun c => c.val.1 = r)).card :=
+                ≤ (Finset.univ.biUnion (fun i : Fin k => (S i).toFinset.filter fun c => c.val.1 =
+                    r)).card :=
                   Finset.card_le_card hsub
-              _ ≤ ∑ i : Fin k, ((S i).toFinset.filter fun c => c.val.1 = r).card := Finset.card_biUnion_le
+              _ ≤ ∑ i : Fin k, ((S i).toFinset.filter fun c => c.val.1 = r).card :=
+                    Finset.card_biUnion_le
               _ ≤ ∑ _i : Fin k, 1 := by
                   refine Finset.sum_le_sum fun i _ => ?_
                   rw [Finset.card_le_one]
@@ -411,15 +427,18 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
           have hy' : f y = i.val := hy
           exact C.valid hadj (hx'.trans hy'.symm)
         · have hunion : (⋃ i : Fin k, C.colorClass i.val) =
-              ↑((Finset.range k).biUnion fun i => Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) := by
+              ↑((Finset.range k).biUnion fun i => Finset.univ.filter fun c : YoungDiagram.Cell μ
+                  => f c = i) := by
             ext c
             simp only [Set.mem_iUnion, Finset.mem_coe, Finset.mem_biUnion, Finset.mem_range,
               Finset.mem_filter, Finset.mem_univ, true_and]
             exact ⟨fun ⟨i, hi⟩ => ⟨i.val, i.isLt, hi⟩, fun ⟨i, hik, hi⟩ => ⟨⟨i, hik⟩, hi⟩⟩
           rw [hunion, Set.ncard_coe_finset, Finset.card_biUnion]
           · refine Finset.sum_congr rfl fun i _ => ?_
-            have : C.colorClass i = ↑(Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) := by
-              ext c; change f c = i ↔ c ∈ (Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i); simp
+            have : C.colorClass i = ↑(Finset.univ.filter fun c : YoungDiagram.Cell μ => f c =
+                i) := by
+              ext c
+              change f c = i ↔ c ∈ (Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i); simp
             rw [this, Set.ncard_coe_finset]
           · intro i₁ _ i₂ _ hne
             dsimp only [Function.onFun]
@@ -441,9 +460,12 @@ theorem IsLatin.dominates_transpose {μ : YoungDiagram} (hL : IsLatin μ) :
   intro a
   let S : Finset (YoungDiagram.Cell μ) := Finset.univ.filter fun c => c.val.2 < a
   have hS_lhs : ∑ j ∈ Finset.range a, μ.transpose.rowLen j = S.card := by
-    have hpart : S = (Finset.range a).biUnion fun j => Finset.univ.filter fun c : YoungDiagram.Cell μ => c.val.2 = j := by
+    have hpart : S =
+        (Finset.range a).biUnion fun j => Finset.univ.filter fun c : YoungDiagram.Cell μ =>
+            c.val.2 = j := by
       ext c
-      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion, Finset.mem_range]
+      simp only [S, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion,
+          Finset.mem_range]
       exact ⟨fun h => ⟨c.val.2, h, rfl⟩, fun ⟨_, hlt', heq⟩ => heq ▸ hlt'⟩
     rw [hpart, Finset.card_biUnion]
     · refine Finset.sum_congr rfl fun j _ => ?_
@@ -462,7 +484,8 @@ theorem IsLatin.dominates_transpose {μ : YoungDiagram} (hL : IsLatin μ) :
       intro c h1 h2
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at h1 h2
       exact hne (h1.symm.trans h2)
-  have hS_part : S.card = ∑ col ∈ Finset.range (μ.rowLen 0), (S.filter fun c => f c = col).card := by
+  have hS_part : S.card = ∑ col ∈ Finset.range (μ.rowLen 0), (S.filter fun c => f c =
+      col).card := by
     rw [← Finset.card_biUnion]
     · congr 1; ext c
       simp only [Finset.mem_biUnion, Finset.mem_range, Finset.mem_filter]
@@ -478,19 +501,22 @@ theorem IsLatin.dominates_transpose {μ : YoungDiagram} (hL : IsLatin μ) :
     intro col _
     rw [le_min_iff]
     constructor
-    · have hinj : Set.InjOn (fun c : YoungDiagram.Cell μ => c.val.1) (S.filter fun c => f c = col) := by
+    · have hinj : Set.InjOn (fun c : YoungDiagram.Cell μ => c.val.1) (S.filter fun c => f c =
+          col) := by
         intro c₁ h1 c₂ h2 heq
         simp only [Finset.mem_coe, Finset.mem_filter] at h1 h2
         exact hrow_inj c₁ c₂ heq (h1.2.trans h2.2.symm)
       rw [← Finset.card_image_of_injOn hinj]
-      have hsub : (S.filter fun c => f c = col).image (fun c => c.val.1) ⊆ Finset.range (μ.colLen col) := by
+      have hsub : (S.filter fun c => f c =
+          col).image (fun c => c.val.1) ⊆ Finset.range (μ.colLen col) := by
         intro r hr
         rcases Finset.mem_image.mp hr with ⟨c, hc, rfl⟩
         have hfc : col < μ.rowLen c.val.1 := (Finset.mem_filter.mp hc).2 ▸ hlt c
         rw [Finset.mem_range, ← YoungDiagram.mem_iff_lt_colLen, YoungDiagram.mem_iff_lt_rowLen]
         exact hfc
       exact le_trans (Finset.card_le_card hsub) (Finset.card_range _).le
-    · have hinj : Set.InjOn (fun c : YoungDiagram.Cell μ => c.val.2) (S.filter fun c => f c = col) := by
+    · have hinj : Set.InjOn (fun c : YoungDiagram.Cell μ => c.val.2) (S.filter fun c => f c =
+          col) := by
         intro c₁ h1 c₂ h2 heq
         simp only [Finset.mem_coe, Finset.mem_filter] at h1 h2
         exact hcol_inj c₁ c₂ heq (h1.2.trans h2.2.symm)
@@ -508,7 +534,8 @@ theorem IsLatin.dominates_transpose {μ : YoungDiagram} (hL : IsLatin μ) :
 
 private lemma sublist_exists_strictMono_getElem {α : Type*} :
     ∀ {l₁ l₂ : List α}, l₁.Sublist l₂ →
-      ∃ σ : Fin l₁.length → Fin l₂.length, StrictMono σ ∧ ∀ i : Fin l₁.length, l₂[(σ i).val] = l₁[i.val]
+      ∃ σ : Fin l₁.length → Fin l₂.length, StrictMono σ ∧ ∀ i : Fin l₁.length, l₂[(σ i).val] =
+          l₁[i.val]
   | _, _, .slnil => ⟨fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
   | _, _ :: _, .cons _ h => by
     obtain ⟨σ, hmono, hget⟩ := sublist_exists_strictMono_getElem h
@@ -611,10 +638,14 @@ theorem dominance_two_prefix_bound {ell : ℕ} (lam : Fin ell → ℕ) (a b : �
   set S : Finset (Fin ell) := Finset.univ.filter (fun i : Fin ell => i.val < a)
   set T : Finset (Fin ell) := Finset.univ.filter (fun i : Fin ell => ¬ i.val < a)
   have hsplit_lam : (∑ i : Fin ell, lam i) = (∑ i ∈ S, lam i) + (∑ i ∈ T, lam i) := by
-    simpa [S, T] using (Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin ell => i.val < a) lam).symm
+    simpa [S,
+        T] using (Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin ell => i.val <
+            a) lam).symm
   have hsplit_b : (∑ i : Fin ell, min (lam i) b) =
       (∑ i ∈ S, min (lam i) b) + (∑ i ∈ T, min (lam i) b) := by
-    simpa [S, T] using (Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin ell => i.val < a) (fun i => min (lam i) b)).symm
+    simpa [S,
+        T] using (Finset.sum_filter_add_sum_filter_not Finset.univ (fun i : Fin ell => i.val <
+            a) (fun i => min (lam i) b)).symm
   have hT : (∑ i ∈ T, min (lam i) b) ≤ ∑ i ∈ T, lam i :=
     Finset.sum_le_sum (fun i _ => Nat.min_le_left (lam i) b)
   have hS_le : (∑ i ∈ S, min (lam i) b) ≤ S.card * b := by
@@ -678,151 +709,199 @@ theorem galvin_list_size_gt_p (k p rt ru : ℤ)
 -- SECTION 3: STEP 6 — LEFT-BLOCK KŐNIG COMPLETION (SHARED BY CASE 0 & MAIN CASE)
 -- ============================================================================
 
-lemma left_block_completion (μ : YoungDiagram) (ell n k m : ℕ)
-    (hell_eq : ell = μ.colLen 0) (hn_eq : n = μ.rowLen 0)
-    (hk_eq : k = μ.rowLen (ell - 1)) (hm_eq : m = n - k)
-    (hell_pos : 0 < ell)
+private lemma leftBlockEL_row_card (μ : YoungDiagram) (ell n k m : ℕ)
+    (hn_eq : n = μ.rowLen 0) (hk_eq : k = μ.rowLen (ell - 1)) (hm_eq : m = n - k)
     (fR : Fin ell × Fin m → ℕ)
     (hfR_lt : ∀ e ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val),
       fR e < μ.rowLen e.1.val)
-    (hfR_row : ∀ e₁ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val),
+    (hfR_row : ∀ e₁ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val <
+        μ.rowLen e.1.val),
       ∀ e₂ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val),
       e₁.1 = e₂.1 → fR e₁ = fR e₂ → e₁ = e₂)
-    (hfR_col : ∀ e₁ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val),
+    (i : Fin ell) :
+    let R_edges : Finset (Fin ell × Fin m) :=
+      Finset.univ.filter fun e => k + e.2.val < μ.rowLen e.1.val
+    let E_L : Finset (Fin ell × Fin n) :=
+      Finset.univ.filter fun p =>
+        p.2.val < μ.rowLen p.1.val ∧ ¬ ∃ u : Fin m, (p.1, u) ∈ R_edges ∧ fR (p.1, u) = p.2.val
+    (E_L.filter fun p => p.1 = i).card = k := by
+  classical
+  intro R_edges E_L
+  have hk_le_row : k ≤ μ.rowLen i.val := hk_eq ▸ rowLen_le_of_le μ (by omega)
+  have hrow_le_n : μ.rowLen i.val ≤ n := hn_eq ▸ rowLen_le_of_le μ (Nat.zero_le _)
+  let allS : Finset (Fin n) := Finset.univ.filter fun s : Fin n => s.val < μ.rowLen i.val
+  let usedR : Finset (Fin ell × Fin m) := R_edges.filter fun e => e.1 = i
+  let usedS : Finset (Fin n) :=
+      allS.filter fun s => ∃ u : Fin m, (i, u) ∈ R_edges ∧ fR (i, u) = s.val
+  have hallS_card : allS.card = μ.rowLen i.val := by
+    have hbij : allS.card = (Finset.range (μ.rowLen i.val)).card := by
+      refine Finset.card_bij (fun s _ => s.val) ?_ ?_ ?_
+      · intro s hs; exact Finset.mem_range.mpr (Finset.mem_filter.mp hs).2
+      · intro s₁ _ s₂ _ h; exact Fin.ext h
+      · intro x hx
+        have hxn : x < n := lt_of_lt_of_le (Finset.mem_range.mp hx) hrow_le_n
+        exact ⟨⟨x, hxn⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_range.mp hx⟩, rfl⟩
+    rw [hbij, Finset.card_range]
+  have husedR_card : usedR.card = μ.rowLen i.val - k := by
+    have hbij : usedR.card = (Finset.range (μ.rowLen i.val - k)).card := by
+      refine Finset.card_bij (fun e _ => e.2.val) ?_ ?_ ?_
+      · intro e he
+        rcases Finset.mem_filter.mp he with ⟨heR, hei⟩
+        have hlt : k + e.2.val < μ.rowLen e.1.val := (Finset.mem_filter.mp heR).2
+        rw [hei] at hlt
+        rw [Finset.mem_range]; omega
+      · intro e₁ h1 e₂ h2 heq
+        have hi1 := (Finset.mem_filter.mp h1).2
+        have hi2 := (Finset.mem_filter.mp h2).2
+        exact Prod.ext (hi1.trans hi2.symm) (Fin.ext heq)
+      · intro x hx
+        rw [Finset.mem_range] at hx
+        have hxm : x < m := by omega
+        refine ⟨(i, ⟨x, hxm⟩), ?_, rfl⟩
+        exact Finset.mem_filter.mpr
+          ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp only; omega⟩, rfl⟩
+    rw [hbij, Finset.card_range]
+  have husedS_card : usedS.card = usedR.card := by
+    symm
+    refine Finset.card_bij (fun e he => ⟨fR e,
+        lt_of_lt_of_le (hfR_lt e (Finset.mem_filter.mp he).1)
+          (hn_eq ▸ rowLen_le_of_le μ (Nat.zero_le _))⟩) ?_ ?_ ?_
+    · intro e he
+      rcases Finset.mem_filter.mp he with ⟨heR, hei⟩
+      refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, ?_⟩
+      · dsimp only; rw [← hei]; exact hfR_lt e heR
+      · refine ⟨e.2, ?_, ?_⟩
+        · rw [← hei]; exact heR
+        · cases e; dsimp only at hei ⊢; subst hei; rfl
+    · intro e₁ h1 e₂ h2 hEq
+      have heq_val : fR e₁ = fR e₂ := congrArg Fin.val hEq
+      exact hfR_row e₁ (Finset.mem_filter.mp h1).1 e₂ (Finset.mem_filter.mp h2).1
+        ((Finset.mem_filter.mp h1).2.trans (Finset.mem_filter.mp h2).2.symm) heq_val
+    · intro s hs
+      rcases Finset.mem_filter.mp hs with ⟨_, u, huR, hfu⟩
+      exact ⟨(i, u), Finset.mem_filter.mpr ⟨huR, rfl⟩, Fin.ext hfu⟩
+  have hEL_bij : (E_L.filter fun p => p.1 = i).card = (allS \ usedS).card := by
+    refine Finset.card_bij (fun p _ => p.2) ?_ ?_ ?_
+    · intro p hp
+      rcases Finset.mem_filter.mp hp with ⟨hpL, hpi⟩
+      rcases Finset.mem_filter.mp hpL with ⟨_, hlt_r, hnot⟩
+      rw [hpi] at hlt_r hnot
+      exact Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt_r⟩,
+        fun h => hnot (Finset.mem_filter.mp h).2⟩
+    · intro p₁ h1 p₂ h2 h2eq
+      exact Prod.ext ((Finset.mem_filter.mp h1).2.trans (Finset.mem_filter.mp h2).2.symm) h2eq
+    · intro s hs
+      rcases Finset.mem_sdiff.mp hs with ⟨hsA, hsNot⟩
+      have hlt_r := (Finset.mem_filter.mp hsA).2
+      have hnot : ¬ ∃ u : Fin m, (i, u) ∈ R_edges ∧ fR (i, u) = s.val :=
+        fun h => hsNot (Finset.mem_filter.mpr ⟨hsA, h⟩)
+      exact ⟨(i, s), Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt_r,
+          hnot⟩, rfl⟩, rfl⟩
+  have hsub : usedS ⊆ allS := Finset.filter_subset _ allS
+  rw [hEL_bij, Finset.card_sdiff_of_subset hsub, hallS_card, husedS_card, husedR_card]
+  omega
+
+private lemma leftBlockEL_col_le (μ : YoungDiagram) (ell n k m : ℕ)
+    (hell_eq : ell = μ.colLen 0)
+    (fR : Fin ell × Fin m → ℕ)
+    (hfR_lt : ∀ e ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val),
+      fR e < μ.rowLen e.1.val)
+    (hfR_row : ∀ e₁ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val <
+        μ.rowLen e.1.val),
+      ∀ e₂ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val),
+      e₁.1 = e₂.1 → fR e₁ = fR e₂ → e₁ = e₂)
+    (hsym_cap : ∀ s : Fin n,
+      μ.colLen s.val - ((Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val <
+          μ.rowLen e.1.val).filter fun e => fR e = s.val).card ≤ k)
+    (s : Fin n) :
+    let R_edges : Finset (Fin ell × Fin m) :=
+      Finset.univ.filter fun e => k + e.2.val < μ.rowLen e.1.val
+    let E_L : Finset (Fin ell × Fin n) :=
+      Finset.univ.filter fun p =>
+        p.2.val < μ.rowLen p.1.val ∧ ¬ ∃ u : Fin m, (p.1, u) ∈ R_edges ∧ fR (p.1, u) = p.2.val
+    (E_L.filter fun p => p.2 = s).card ≤ k := by
+  classical
+  intro R_edges E_L
+  let allI : Finset (Fin ell) := Finset.univ.filter fun i : Fin ell => s.val < μ.rowLen i.val
+  let usedI : Finset (Fin ell) :=
+      allI.filter fun i => ∃ u : Fin m, (i, u) ∈ R_edges ∧ fR (i, u) = s.val
+  have hallI_card : allI.card = μ.colLen s.val := by
+    have hcol_le : μ.colLen s.val ≤ ell := hell_eq ▸ colLen_le_of_le μ (Nat.zero_le _)
+    have hbij : allI.card = (Finset.range (μ.colLen s.val)).card := by
+      refine Finset.card_bij (fun i _ => i.val) ?_ ?_ ?_
+      · intro i hi
+        rw [Finset.mem_range, ← YoungDiagram.mem_iff_lt_colLen, YoungDiagram.mem_iff_lt_rowLen]
+        exact (Finset.mem_filter.mp hi).2
+      · intro i₁ _ i₂ _ h; exact Fin.ext h
+      · intro r hr
+        rw [Finset.mem_range] at hr
+        have hrl : r < ell := lt_of_lt_of_le hr hcol_le
+        have hsr : s.val < μ.rowLen r := by
+          rw [← YoungDiagram.mem_iff_lt_rowLen, YoungDiagram.mem_iff_lt_colLen]; exact hr
+        exact ⟨⟨r, hrl⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsr⟩, rfl⟩
+    rw [hbij, Finset.card_range]
+  have husedI_card : usedI.card = (R_edges.filter fun e => fR e = s.val).card := by
+    symm
+    refine Finset.card_bij (fun e _ => e.1) ?_ ?_ ?_
+    · intro e he
+      rcases Finset.mem_filter.mp he with ⟨heR, hfe⟩
+      refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, ⟨e.2, heR,
+          hfe⟩⟩
+      rw [← hfe]; exact hfR_lt e heR
+    · intro e₁ h1 e₂ h2 h1eq
+      exact hfR_row e₁ (Finset.mem_filter.mp h1).1 e₂ (Finset.mem_filter.mp h2).1 h1eq
+        ((Finset.mem_filter.mp h1).2.trans (Finset.mem_filter.mp h2).2.symm)
+    · intro i hi
+      rcases Finset.mem_filter.mp hi with ⟨_, u, huR, hfu⟩
+      exact ⟨(i, u), Finset.mem_filter.mpr ⟨huR, hfu⟩, rfl⟩
+  have hEL_bij : (E_L.filter fun p => p.2 = s).card = (allI \ usedI).card := by
+    refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
+    · intro p hp
+      rcases Finset.mem_filter.mp hp with ⟨hpL, hps⟩
+      rcases Finset.mem_filter.mp hpL with ⟨_, hlt_r, hnot⟩
+      rw [hps] at hlt_r hnot
+      exact Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt_r⟩,
+        fun h => hnot (Finset.mem_filter.mp h).2⟩
+    · intro p₁ h1 p₂ h2 h1eq
+      exact Prod.ext h1eq ((Finset.mem_filter.mp h1).2.trans (Finset.mem_filter.mp h2).2.symm)
+    · intro i hi
+      rcases Finset.mem_sdiff.mp hi with ⟨hiA, hiNot⟩
+      have hlt_r := (Finset.mem_filter.mp hiA).2
+      have hnot : ¬ ∃ u : Fin m, (i, u) ∈ R_edges ∧ fR (i, u) = s.val :=
+        fun h => hiNot (Finset.mem_filter.mpr ⟨hiA, h⟩)
+      exact ⟨(i, s), Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt_r,
+          hnot⟩, rfl⟩, rfl⟩
+  rw [hEL_bij, Finset.card_sdiff_of_subset (Finset.filter_subset _ allI), hallI_card, husedI_card]
+  exact hsym_cap s
+
+lemma left_block_completion (μ : YoungDiagram) (ell n k m : ℕ)
+    (hell_eq : ell = μ.colLen 0) (hn_eq : n = μ.rowLen 0)
+    (hk_eq : k = μ.rowLen (ell - 1)) (hm_eq : m = n - k)
+    (fR : Fin ell × Fin m → ℕ)
+    (hfR_lt : ∀ e ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val),
+      fR e < μ.rowLen e.1.val)
+    (hfR_row : ∀ e₁ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val <
+        μ.rowLen e.1.val),
+      ∀ e₂ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val),
+      e₁.1 = e₂.1 → fR e₁ = fR e₂ → e₁ = e₂)
+    (hfR_col : ∀ e₁ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val <
+        μ.rowLen e.1.val),
       ∀ e₂ ∈ (Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val),
       e₁.2 = e₂.2 → fR e₁ = fR e₂ → e₁ = e₂)
     (hsym_cap : ∀ s : Fin n,
-      μ.colLen s.val - ((Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val < μ.rowLen e.1.val).filter fun e => fR e = s.val).card ≤ k) :
+      μ.colLen s.val - ((Finset.univ.filter fun e : Fin ell × Fin m => k + e.2.val <
+          μ.rowLen e.1.val).filter fun e => fR e = s.val).card ≤ k) :
     IsLatin μ := by
   classical
   let R_edges : Finset (Fin ell × Fin m) :=
     Finset.univ.filter fun e => k + e.2.val < μ.rowLen e.1.val
-  have hk_le_row : ∀ i : Fin ell, k ≤ μ.rowLen i.val := fun i =>
-    hk_eq ▸ rowLen_le_of_le μ (by omega)
-  have hrow_le_n : ∀ i : Fin ell, μ.rowLen i.val ≤ n := fun i =>
-    hn_eq ▸ rowLen_le_of_le μ (Nat.zero_le _)
   let E_L : Finset (Fin ell × Fin n) :=
     Finset.univ.filter fun p =>
       p.2.val < μ.rowLen p.1.val ∧ ¬ ∃ u : Fin m, (p.1, u) ∈ R_edges ∧ fR (p.1, u) = p.2.val
-  have hEL_row_card : ∀ i : Fin ell, (E_L.filter fun p => p.1 = i).card = k := by
-    intro i
-    let allS : Finset (Fin n) := Finset.univ.filter fun s : Fin n => s.val < μ.rowLen i.val
-    let usedR : Finset (Fin ell × Fin m) := R_edges.filter fun e => e.1 = i
-    let usedS : Finset (Fin n) := allS.filter fun s => ∃ u : Fin m, (i, u) ∈ R_edges ∧ fR (i, u) = s.val
-    have hallS_card : allS.card = μ.rowLen i.val := by
-      have hbij : allS.card = (Finset.range (μ.rowLen i.val)).card := by
-        refine Finset.card_bij (fun s _ => s.val) ?_ ?_ ?_
-        · intro s hs; exact Finset.mem_range.mpr (Finset.mem_filter.mp hs).2
-        · intro s₁ _ s₂ _ h; exact Fin.ext h
-        · intro x hx
-          have hxn : x < n := lt_of_lt_of_le (Finset.mem_range.mp hx) (hrow_le_n i)
-          exact ⟨⟨x, hxn⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Finset.mem_range.mp hx⟩, rfl⟩
-      rw [hbij, Finset.card_range]
-    have husedR_card : usedR.card = μ.rowLen i.val - k := by
-      have hbij : usedR.card = (Finset.range (μ.rowLen i.val - k)).card := by
-        refine Finset.card_bij (fun e _ => e.2.val) ?_ ?_ ?_
-        · intro e he
-          rcases Finset.mem_filter.mp he with ⟨heR, hei⟩
-          have hlt : k + e.2.val < μ.rowLen e.1.val := (Finset.mem_filter.mp heR).2
-          rw [hei] at hlt
-          rw [Finset.mem_range]; omega
-        · intro e₁ h1 e₂ h2 heq
-          have hi1 := (Finset.mem_filter.mp h1).2
-          have hi2 := (Finset.mem_filter.mp h2).2
-          exact Prod.ext (hi1.trans hi2.symm) (Fin.ext heq)
-        · intro x hx
-          rw [Finset.mem_range] at hx
-          have hxm : x < m := by have := hrow_le_n i; omega
-          refine ⟨(i, ⟨x, hxm⟩), ?_, rfl⟩
-          exact Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, by dsimp only; omega⟩, rfl⟩
-      rw [hbij, Finset.card_range]
-    have husedS_card : usedS.card = usedR.card := by
-      symm
-      refine Finset.card_bij (fun e he => ⟨fR e, lt_of_lt_of_le (hfR_lt e (Finset.mem_filter.mp he).1) (hrow_le_n e.1)⟩) ?_ ?_ ?_
-      · intro e he
-        rcases Finset.mem_filter.mp he with ⟨heR, hei⟩
-        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, ?_⟩
-        · dsimp only; rw [← hei]; exact hfR_lt e heR
-        · refine ⟨e.2, ?_, ?_⟩
-          · rw [← hei]; exact heR
-          · cases e; dsimp only at hei ⊢; subst hei; rfl
-      · intro e₁ h1 e₂ h2 hEq
-        have heq_val : fR e₁ = fR e₂ := congrArg Fin.val hEq
-        exact hfR_row e₁ (Finset.mem_filter.mp h1).1 e₂ (Finset.mem_filter.mp h2).1
-          ((Finset.mem_filter.mp h1).2.trans (Finset.mem_filter.mp h2).2.symm) heq_val
-      · intro s hs
-        rcases Finset.mem_filter.mp hs with ⟨_, u, huR, hfu⟩
-        exact ⟨(i, u), Finset.mem_filter.mpr ⟨huR, rfl⟩, Fin.ext hfu⟩
-    have hEL_bij : (E_L.filter fun p => p.1 = i).card = (allS \ usedS).card := by
-      refine Finset.card_bij (fun p _ => p.2) ?_ ?_ ?_
-      · intro p hp
-        rcases Finset.mem_filter.mp hp with ⟨hpL, hpi⟩
-        rcases Finset.mem_filter.mp hpL with ⟨_, hlt_r, hnot⟩
-        rw [hpi] at hlt_r hnot
-        exact Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt_r⟩,
-          fun h => hnot (Finset.mem_filter.mp h).2⟩
-      · intro p₁ h1 p₂ h2 h2eq
-        exact Prod.ext ((Finset.mem_filter.mp h1).2.trans (Finset.mem_filter.mp h2).2.symm) h2eq
-      · intro s hs
-        rcases Finset.mem_sdiff.mp hs with ⟨hsA, hsNot⟩
-        have hlt_r := (Finset.mem_filter.mp hsA).2
-        have hnot : ¬ ∃ u : Fin m, (i, u) ∈ R_edges ∧ fR (i, u) = s.val :=
-          fun h => hsNot (Finset.mem_filter.mpr ⟨hsA, h⟩)
-        exact ⟨(i, s), Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt_r, hnot⟩, rfl⟩, rfl⟩
-    have hsub : usedS ⊆ allS := Finset.filter_subset _ allS
-    rw [hEL_bij, Finset.card_sdiff_of_subset hsub, hallS_card, husedS_card, husedR_card]
-    have := hk_le_row i
-    omega
-  have hEL_col_le : ∀ s : Fin n, (E_L.filter fun p => p.2 = s).card ≤ k := by
-    intro s
-    let allI : Finset (Fin ell) := Finset.univ.filter fun i : Fin ell => s.val < μ.rowLen i.val
-    let usedI : Finset (Fin ell) := allI.filter fun i => ∃ u : Fin m, (i, u) ∈ R_edges ∧ fR (i, u) = s.val
-    have hallI_card : allI.card = μ.colLen s.val := by
-      have hcol_le : μ.colLen s.val ≤ ell := hell_eq ▸ colLen_le_of_le μ (Nat.zero_le _)
-      have hbij : allI.card = (Finset.range (μ.colLen s.val)).card := by
-        refine Finset.card_bij (fun i _ => i.val) ?_ ?_ ?_
-        · intro i hi
-          rw [Finset.mem_range, ← YoungDiagram.mem_iff_lt_colLen, YoungDiagram.mem_iff_lt_rowLen]
-          exact (Finset.mem_filter.mp hi).2
-        · intro i₁ _ i₂ _ h; exact Fin.ext h
-        · intro r hr
-          rw [Finset.mem_range] at hr
-          have hrl : r < ell := lt_of_lt_of_le hr hcol_le
-          have hsr : s.val < μ.rowLen r := by
-            rw [← YoungDiagram.mem_iff_lt_rowLen, YoungDiagram.mem_iff_lt_colLen]; exact hr
-          exact ⟨⟨r, hrl⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsr⟩, rfl⟩
-      rw [hbij, Finset.card_range]
-    have husedI_card : usedI.card = (R_edges.filter fun e => fR e = s.val).card := by
-      symm
-      refine Finset.card_bij (fun e _ => e.1) ?_ ?_ ?_
-      · intro e he
-        rcases Finset.mem_filter.mp he with ⟨heR, hfe⟩
-        refine Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩, ⟨e.2, heR, hfe⟩⟩
-        rw [← hfe]; exact hfR_lt e heR
-      · intro e₁ h1 e₂ h2 h1eq
-        exact hfR_row e₁ (Finset.mem_filter.mp h1).1 e₂ (Finset.mem_filter.mp h2).1 h1eq
-          ((Finset.mem_filter.mp h1).2.trans (Finset.mem_filter.mp h2).2.symm)
-      · intro i hi
-        rcases Finset.mem_filter.mp hi with ⟨_, u, huR, hfu⟩
-        exact ⟨(i, u), Finset.mem_filter.mpr ⟨huR, hfu⟩, rfl⟩
-    have hEL_bij : (E_L.filter fun p => p.2 = s).card = (allI \ usedI).card := by
-      refine Finset.card_bij (fun p _ => p.1) ?_ ?_ ?_
-      · intro p hp
-        rcases Finset.mem_filter.mp hp with ⟨hpL, hps⟩
-        rcases Finset.mem_filter.mp hpL with ⟨_, hlt_r, hnot⟩
-        rw [hps] at hlt_r hnot
-        exact Finset.mem_sdiff.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt_r⟩,
-          fun h => hnot (Finset.mem_filter.mp h).2⟩
-      · intro p₁ h1 p₂ h2 h1eq
-        exact Prod.ext h1eq ((Finset.mem_filter.mp h1).2.trans (Finset.mem_filter.mp h2).2.symm)
-      · intro i hi
-        rcases Finset.mem_sdiff.mp hi with ⟨hiA, hiNot⟩
-        have hlt_r := (Finset.mem_filter.mp hiA).2
-        have hnot : ¬ ∃ u : Fin m, (i, u) ∈ R_edges ∧ fR (i, u) = s.val :=
-          fun h => hiNot (Finset.mem_filter.mpr ⟨hiA, h⟩)
-        exact ⟨(i, s), Finset.mem_filter.mpr ⟨Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt_r, hnot⟩, rfl⟩, rfl⟩
-    rw [hEL_bij, Finset.card_sdiff_of_subset (Finset.filter_subset _ allI), hallI_card, husedI_card]
-    exact hsym_cap s
+  have hEL_row_card : ∀ i : Fin ell, (E_L.filter fun p => p.1 = i).card = k := fun i =>
+    leftBlockEL_row_card μ ell n k m hn_eq hk_eq hm_eq fR hfR_lt hfR_row i
+  have hEL_col_le : ∀ s : Fin n, (E_L.filter fun p => p.2 = s).card ≤ k := fun s =>
+    leftBlockEL_col_le μ ell n k m hell_eq fR hfR_lt hfR_row hsym_cap s
   obtain ⟨c_L, hcL_lt, hcL_row, hcL_col⟩ :=
     konig_edge_coloring E_L k (fun i => (hEL_row_card i).le) hEL_col_le
   have hL_surj : ∀ (i : Fin ell) (j : ℕ), j < k →
@@ -849,7 +928,8 @@ lemma left_block_completion (μ : YoungDiagram) (ell n k m : ℕ)
     fun i j hj => (Classical.choose_spec (hL_surj i j hj)).1
   have hleft_col : ∀ i j hj, c_L (i, leftSym i j hj) = j :=
     fun i j hj => (Classical.choose_spec (hL_surj i j hj)).2
-  have hcell_ell : ∀ c : YoungDiagram.Cell μ, c.val.1 < ell := fun c => hell_eq ▸ cell_fst_lt_colLen μ c
+  have hcell_ell : ∀ c : YoungDiagram.Cell μ, c.val.1 < ell :=
+      fun c => hell_eq ▸ cell_fst_lt_colLen μ c
   have hcell_n : ∀ c : YoungDiagram.Cell μ, c.val.2 < n := fun c => hn_eq ▸ cell_snd_lt_rowLen μ c
   let f : YoungDiagram.Cell μ → ℕ := fun c =>
     let i : Fin ell := ⟨c.val.1, hcell_ell c⟩
@@ -943,5 +1023,7 @@ lemma left_block_completion (μ : YoungDiagram) (ell n k m : ℕ)
       exact Subtype.ext (Prod.ext h1eq hc)
 
 end HalfBoundedWPC
+
+end
 
 end Papers.wide_partition_half_bounded

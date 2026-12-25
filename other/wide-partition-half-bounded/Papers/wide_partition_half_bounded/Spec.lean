@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
+Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau
+Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
 Hexagon 2612.01620v1 (2026), https://hexagonmath.org/2612.01620v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
+Adapted from:
+https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
 -/
 
 public import Mathlib.Combinatorics.Young.YoungDiagram
@@ -34,7 +36,7 @@ Exact canonical mathematical definitions shared between the public theorem and t
 - The exact factor-of-2 sharpness family `sharpnessDiagram k = ((2k+1)^k, k^{k+1})`.
 - Continuous rectangle-wideness (`gPlus`, `rectWidePhi`, `IsContinuousRectWide`) and the
   case-split-free closed-form `C(q+1, 2)` characterization (`IsQuadraticClosedFormWide`).
-- Concrete beyond-Vlach (`q ≥ 6`) shapes `shape_q6_beyond_vlach` and `shape_q7_beyond_vlach`.
+- Concrete beyond-Vlach (`q ≥ 6`) shapes `shapeQ6BeyondVlach` and `shapeQ7BeyondVlach`.
 -/
 
 namespace Papers.wide_partition_half_bounded
@@ -67,7 +69,7 @@ noncomputable def SimpleGraph.indepNumK {V : Type*} (G : SimpleGraph V) (k : ℕ
 
 /-- A finite graph is CDS-colorable if it admits a proper `ℕ`-coloring whose first `k`
 color classes achieve `indepNumK G k` for every `k : ℕ`. -/
-def SimpleGraph.CDSColorable {α : Type*} [Fintype α] (G : SimpleGraph α) : Prop :=
+def SimpleGraph.CDSColorable {α : Type*} (G : SimpleGraph α) : Prop :=
   ∃ (C : G.Coloring Nat), ∀ k : Nat,
     ∑ i ∈ Finset.range k, (C.colorClass i).ncard = SimpleGraph.indepNumK G k
 
@@ -121,7 +123,8 @@ def sharpnessRowLens (k : ℕ) : List ℕ :=
 
 lemma sharpnessRowLens_sorted (k : ℕ) : (sharpnessRowLens k).SortedGE := by
   rw [List.sortedGE_iff_pairwise, sharpnessRowLens, List.pairwise_append]
-  refine ⟨List.pairwise_replicate.mpr (Or.inr le_rfl), List.pairwise_replicate.mpr (Or.inr le_rfl), ?_⟩
+  refine ⟨List.pairwise_replicate.mpr (Or.inr le_rfl),
+      List.pairwise_replicate.mpr (Or.inr le_rfl), ?_⟩
   intro a ha b hb
   rw [List.mem_replicate] at ha hb
   omega
@@ -147,15 +150,18 @@ def IsQuadraticClosedFormWide (μ : YoungDiagram) : Prop :=
   ∀ s₁ ∈ μ.rowLens, ∀ s₂ ∈ μ.rowLens, s₂ ≤ s₁ → rectWidePhi μ (s₁ : ℝ) (s₂ : ℝ) ≤ 0
 
 /-- Concrete `q = 6` half-bounded partition `(10, 9, 8, 7, 6, 5, 5)` (`|λ| = 50`, `λ₁ = 10 = 2 λ₇`),
-strictly beyond Wu–Peng's December 2026 `q ≤ 5` / Vlach lifting barrier (`10.5281/zenodo.24833809`). -/
-def shape_q6_beyond_vlach : YoungDiagram :=
+strictly beyond Wu–Peng's December 2026 `q ≤ 5` / Vlach lifting barrier
+(`10.5281/zenodo.24833809`). -/
+def shapeQ6BeyondVlach : YoungDiagram :=
   YoungDiagram.ofRowLens [10, 9, 8, 7, 6, 5, 5] (by decide)
 
 /-- Concrete `q = 7` half-bounded partition `(12, 11, 10, 9, 8, 7, 6, 6, 6)` (`|λ| = 75`,
 `λ₁ = 12 = 2 λ₉`), strictly beyond Wu–Peng's `q ≤ 5` / Vlach barrier. -/
-def shape_q7_beyond_vlach : YoungDiagram :=
+def shapeQ7BeyondVlach : YoungDiagram :=
   YoungDiagram.ofRowLens [12, 11, 10, 9, 8, 7, 6, 6, 6] (by decide)
 
 end HalfBoundedWPC
+
+end
 
 end Papers.wide_partition_half_bounded

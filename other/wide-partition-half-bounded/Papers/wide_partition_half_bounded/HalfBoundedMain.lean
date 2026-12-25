@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
+Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau
+Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
 Hexagon 2612.01620v1 (2026), https://hexagonmath.org/2612.01620v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
+Adapted from:
+https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
 -/
 
 public import Papers.wide_partition_half_bounded.HalfBoundedMainHelpers
@@ -17,7 +19,8 @@ public import Papers.wide_partition_half_bounded.HalfBoundedMainHelpers
 /-!
 # All-q Half-Bounded Wide Partition, Latin Tableau, Sharpness, and Beyond-Vlach Witnesses
 
-Main theorems (`half_bounded_isLatin`, `half_bounded_isWide`, `half_bounded_CDSColorable`, `sharpness_factor_of_2`, `wideness_quadratic_closed_form_equiv`, and `q = 6, 7` witnesses).
+Main theorems (`half_bounded_isLatin`, `half_bounded_isWide`, `half_bounded_CDSColorable`,
+`sharpness_factor_of_2`, `wideness_quadratic_closed_form_equiv`, and `q = 6, 7` witnesses).
 -/
 
 namespace Papers.wide_partition_half_bounded
@@ -27,6 +30,52 @@ namespace Papers.wide_partition_half_bounded
 open Finset BigOperators
 
 namespace HalfBoundedWPC
+
+/-- Case 0 (`ell ≤ k`, squarish subcase): two applications of Kőnig's Theorem. -/
+private lemma half_bounded_isLatin_case0 (μ : YoungDiagram) (ell n k m : ℕ)
+    (hell_eq : ell = μ.colLen 0) (hn_eq : n = μ.rowLen 0)
+    (hk_eq : k = μ.rowLen (ell - 1)) (hm_eq : m = n - k)
+    (hm_le_k : m ≤ k) (hcase0 : ell ≤ k) : IsLatin μ := by
+  classical
+  let R_edges : Finset (Fin ell × Fin m) :=
+    Finset.univ.filter fun e => k + e.2.val < μ.rowLen e.1.val
+  have hR_row : ∀ i : Fin ell, (R_edges.filter fun e => e.1 = i).card ≤ k := by
+    intro i
+    have hinj : Set.InjOn (Prod.snd : Fin ell × Fin m → Fin m)
+        ↑(R_edges.filter fun e => e.1 = i) := by
+      intro e₁ h1 e₂ h2 h2eq
+      have h1' := (Finset.mem_filter.mp (Finset.mem_coe.mp h1)).2
+      have h2' := (Finset.mem_filter.mp (Finset.mem_coe.mp h2)).2
+      exact Prod.ext (h1'.trans h2'.symm) h2eq
+    calc (R_edges.filter fun e => e.1 = i).card
+        = ((R_edges.filter fun e => e.1 = i).image Prod.snd).card :=
+            (Finset.card_image_of_injOn hinj).symm
+      _ ≤ (Finset.univ : Finset (Fin m)).card := Finset.card_le_card (Finset.subset_univ _)
+      _ = m := by simp
+      _ ≤ k := hm_le_k
+  have hR_col : ∀ u : Fin m, (R_edges.filter fun e => e.2 = u).card ≤ k := by
+    intro u
+    have hinj : Set.InjOn (Prod.fst : Fin ell × Fin m → Fin ell)
+        ↑(R_edges.filter fun e => e.2 = u) := by
+      intro e₁ h1 e₂ h2 h1eq
+      have h1' := (Finset.mem_filter.mp (Finset.mem_coe.mp h1)).2
+      have h2' := (Finset.mem_filter.mp (Finset.mem_coe.mp h2)).2
+      exact Prod.ext h1eq (h1'.trans h2'.symm)
+    calc (R_edges.filter fun e => e.2 = u).card
+        = ((R_edges.filter fun e => e.2 = u).image Prod.fst).card :=
+            (Finset.card_image_of_injOn hinj).symm
+      _ ≤ (Finset.univ : Finset (Fin ell)).card := Finset.card_le_card (Finset.subset_univ _)
+      _ = ell := by simp
+      _ ≤ k := hcase0
+  obtain ⟨cR, hcR_lt, hcR_row, hcR_col⟩ := konig_edge_coloring R_edges k hR_row hR_col
+  apply left_block_completion μ ell n k m hell_eq hn_eq hk_eq hm_eq cR
+  · intro e he
+    exact lt_of_lt_of_le (hcR_lt e he) (hk_eq ▸ rowLen_le_of_le μ (by omega))
+  · exact hcR_row
+  · exact hcR_col
+  · intro s
+    have hcol_le : μ.colLen s.val ≤ ell := hell_eq ▸ colLen_le_of_le μ (Nat.zero_le _)
+    omega
 
 /-- **Theorem A1 (Main Unconditional All-$q$ Half-Bounded Wide Partition & Latin Tableau Theorem):**
 For EVERY Young diagram `μ` (arbitrary number `q ≥ 1` of distinct part sizes) satisfying
@@ -52,40 +101,7 @@ theorem half_bounded_isLatin (μ : YoungDiagram)
   let R_edges : Finset (Fin ell × Fin m) :=
     Finset.univ.filter fun e => k + e.2.val < μ.rowLen e.1.val
   by_cases hcase0 : ell ≤ k
-  · -- **Case 0 (`ell ≤ k`, squarish subcase):** two applications of Kőnig's Theorem!
-    have hR_row : ∀ i : Fin ell, (R_edges.filter fun e => e.1 = i).card ≤ k := by
-      intro i
-      have hinj : Set.InjOn (Prod.snd : Fin ell × Fin m → Fin m) ↑(R_edges.filter fun e => e.1 = i) := by
-        intro e₁ h1 e₂ h2 h2eq
-        have h1' := (Finset.mem_filter.mp (Finset.mem_coe.mp h1)).2
-        have h2' := (Finset.mem_filter.mp (Finset.mem_coe.mp h2)).2
-        exact Prod.ext (h1'.trans h2'.symm) h2eq
-      calc (R_edges.filter fun e => e.1 = i).card
-          = ((R_edges.filter fun e => e.1 = i).image Prod.snd).card := (Finset.card_image_of_injOn hinj).symm
-        _ ≤ (Finset.univ : Finset (Fin m)).card := Finset.card_le_card (Finset.subset_univ _)
-        _ = m := by simp
-        _ ≤ k := hm_le_k
-    have hR_col : ∀ u : Fin m, (R_edges.filter fun e => e.2 = u).card ≤ k := by
-      intro u
-      have hinj : Set.InjOn (Prod.fst : Fin ell × Fin m → Fin ell) ↑(R_edges.filter fun e => e.2 = u) := by
-        intro e₁ h1 e₂ h2 h1eq
-        have h1' := (Finset.mem_filter.mp (Finset.mem_coe.mp h1)).2
-        have h2' := (Finset.mem_filter.mp (Finset.mem_coe.mp h2)).2
-        exact Prod.ext h1eq (h1'.trans h2'.symm)
-      calc (R_edges.filter fun e => e.2 = u).card
-          = ((R_edges.filter fun e => e.2 = u).image Prod.fst).card := (Finset.card_image_of_injOn hinj).symm
-        _ ≤ (Finset.univ : Finset (Fin ell)).card := Finset.card_le_card (Finset.subset_univ _)
-        _ = ell := by simp
-        _ ≤ k := hcase0
-    obtain ⟨cR, hcR_lt, hcR_row, hcR_col⟩ := konig_edge_coloring R_edges k hR_row hR_col
-    apply left_block_completion μ ell n k m hell_eq hn_eq hk_eq hm_eq hell_pos cR
-    · intro e he
-      exact lt_of_lt_of_le (hcR_lt e he) (hk_eq ▸ rowLen_le_of_le μ (by omega))
-    · exact hcR_row
-    · exact hcR_col
-    · intro s
-      have hcol_le : μ.colLen s.val ≤ ell := hell_eq ▸ colLen_le_of_le μ (Nat.zero_le _)
-      omega
+  · exact half_bounded_isLatin_case0 μ ell n k m hell_eq hn_eq hk_eq hm_eq hm_le_k hcase0
   · -- **Main Case (`k < ell ≤ n ≤ 2k`):** Steps 1–6!
     have hk_lt_ell : k < ell := Nat.lt_of_not_ge hcase0
     set p := μ.rowLen k - k with hp_eq
@@ -109,13 +125,15 @@ theorem half_bounded_isLatin (μ : YoungDiagram)
       rw [Finset.card_sdiff_of_subset hZ_sub_R]; omega
     have hblue_row : ∀ i : Fin ell, (G_blue.filter fun e => e.1 = i).card ≤ k := by
       intro i
-      have hinj : Set.InjOn (Prod.snd : Fin ell × Fin m → Fin m) ↑(G_blue.filter fun e => e.1 = i) := by
+      have hinj : Set.InjOn (Prod.snd : Fin ell × Fin m → Fin m) ↑(G_blue.filter fun e => e.1 =
+          i) := by
         intro e₁ h1 e₂ h2 h2eq
         have h1' := (Finset.mem_filter.mp (Finset.mem_coe.mp h1)).2
         have h2' := (Finset.mem_filter.mp (Finset.mem_coe.mp h2)).2
         exact Prod.ext (h1'.trans h2'.symm) h2eq
       calc (G_blue.filter fun e => e.1 = i).card
-          = ((G_blue.filter fun e => e.1 = i).image Prod.snd).card := (Finset.card_image_of_injOn hinj).symm
+          = ((G_blue.filter fun e => e.1 = i).image Prod.snd).card :=
+              (Finset.card_image_of_injOn hinj).symm
         _ ≤ (Finset.univ : Finset (Fin m)).card := Finset.card_le_card (Finset.subset_univ _)
         _ = m := by simp
         _ ≤ k := hm_le_k
@@ -123,15 +141,18 @@ theorem half_bounded_isLatin (μ : YoungDiagram)
       intro u
       have hRu_card : (R_edges.filter fun e => e.2 = u).card = μ.colLen (k + u.val) := by
         have hcol_le : μ.colLen (k + u.val) ≤ ell := hell_eq ▸ colLen_le_of_le μ (Nat.zero_le _)
-        have hbij : (R_edges.filter fun e => e.2 = u).card = (Finset.range (μ.colLen (k + u.val))).card := by
+        have hbij : (R_edges.filter fun e => e.2 = u).card =
+            (Finset.range (μ.colLen (k + u.val))).card := by
           refine Finset.card_bij (fun e _ => e.1.val) ?_ ?_ ?_
           · intro e he
             rcases Finset.mem_filter.mp he with ⟨heR, heu⟩
             have hlt : k + e.2.val < μ.rowLen e.1.val := (Finset.mem_filter.mp heR).2
             rw [heu] at hlt
-            rw [Finset.mem_range, ← YoungDiagram.mem_iff_lt_colLen, YoungDiagram.mem_iff_lt_rowLen]; exact hlt
+            rw [Finset.mem_range, ← YoungDiagram.mem_iff_lt_colLen,
+                YoungDiagram.mem_iff_lt_rowLen]; exact hlt
           · intro e₁ h1 e₂ h2 h1eq
-            exact Prod.ext (Fin.ext h1eq) ((Finset.mem_filter.mp h1).2.trans (Finset.mem_filter.mp h2).2.symm)
+            exact Prod.ext (Fin.ext h1eq) ((Finset.mem_filter.mp h1).2.trans
+                (Finset.mem_filter.mp h2).2.symm)
           · intro r' hr'
             rw [Finset.mem_range] at hr'
             have hlt_r : k + u.val < μ.rowLen r' := by
@@ -141,7 +162,8 @@ theorem half_bounded_isLatin (μ : YoungDiagram)
         rw [hbij, Finset.card_range]
       have hsplit : (G_blue.filter fun e => e.2 = u).card + (Z_edges.filter fun e => e.2 = u).card =
           (R_edges.filter fun e => e.2 = u).card := by
-        have hdisj : Disjoint (G_blue.filter fun e => e.2 = u) (Z_edges.filter fun e => e.2 = u) := by
+        have hdisj : Disjoint (G_blue.filter fun e => e.2 = u) (Z_edges.filter fun e => e.2 =
+            u) := by
           rw [Finset.disjoint_left]
           intro e he1 he2
           exact (Finset.mem_sdiff.mp (Finset.mem_filter.mp he1).1).2 (Finset.mem_filter.mp he2).1
@@ -160,38 +182,50 @@ theorem half_bounded_isLatin (μ : YoungDiagram)
         rw [← Finset.card_union_of_disjoint hdisj, hunion]
       by_cases hup : u.val < p
       · have hZu : μ.colLen (k + u.val) - k ≤ (Z_edges.filter fun e => e.2 = u).card := by
-          have heq : (Z_edges.filter fun e => e.2 = u) = Z_edges.filter fun z => z.2.val = u.val := by
+          have heq : (Z_edges.filter fun e => e.2 = u) = Z_edges.filter fun z => z.2.val =
+              u.val := by
             ext z; simp [Fin.ext_iff]
           rw [heq]; exact hred_col_cnt ⟨u.val, hup⟩
         have hku := hh_tall ⟨u.val, hup⟩
         omega
       · have hshort := hh_short u.val (Nat.le_of_not_lt hup)
         omega
-    obtain ⟨cB, hcB_prop, _, hcB_ge⟩ := de_werra_equitable_edge_coloring G_blue k hk_pos hblue_row hblue_col
+    obtain ⟨cB, hcB_prop, _, hcB_ge⟩ :=
+        de_werra_equitable_edge_coloring G_blue k hblue_row hblue_col
     -- Step 6: Combine Red + Blue and complete the Left Block!
     let fR : Fin ell × Fin m → ℕ := fun z => if z ∈ Z_edges then redSym z else cB z
-    apply left_block_completion μ ell n k m hell_eq hn_eq hk_eq hm_eq hell_pos fR
+    apply left_block_completion μ ell n k m hell_eq hn_eq hk_eq hm_eq fR
     · intro z hz
       dsimp only [fR]; split_ifs with hZ
       · exact (hred_bounds z hZ).2
-      · exact lt_of_lt_of_le (hcB_prop.1 z (Finset.mem_sdiff.mpr ⟨hz, hZ⟩)) (hk_eq ▸ rowLen_le_of_le μ (by omega))
+      · exact lt_of_lt_of_le (hcB_prop.1 z (Finset.mem_sdiff.mpr ⟨hz,
+            hZ⟩)) (hk_eq ▸ rowLen_le_of_le μ (by omega))
     · intro z₁ h1 z₂ h2 hr hfeq
       dsimp only [fR] at hfeq
-      by_cases hZ1 : z₁ ∈ Z_edges <;> by_cases hZ2 : z₂ ∈ Z_edges <;> simp only [hZ1, hZ2, ↓reduceIte] at hfeq
+      by_cases hZ1 : z₁ ∈ Z_edges <;> by_cases hZ2 : z₂ ∈ Z_edges <;> simp only [hZ1, hZ2,
+          ↓reduceIte] at hfeq
       · exact hred_row_inj z₁ hZ1 z₂ hZ2 hr hfeq
-      · have := (hred_bounds z₁ hZ1).1; have := hcB_prop.1 z₂ (Finset.mem_sdiff.mpr ⟨h2, hZ2⟩); omega
-      · have := (hred_bounds z₂ hZ2).1; have := hcB_prop.1 z₁ (Finset.mem_sdiff.mpr ⟨h1, hZ1⟩); omega
-      · exact hcB_prop.2.1 z₁ (Finset.mem_sdiff.mpr ⟨h1, hZ1⟩) z₂ (Finset.mem_sdiff.mpr ⟨h2, hZ2⟩) hr hfeq
+      · have := (hred_bounds z₁ hZ1).1; have := hcB_prop.1 z₂ (Finset.mem_sdiff.mpr ⟨h2, hZ2⟩)
+        omega
+      · have := (hred_bounds z₂ hZ2).1; have := hcB_prop.1 z₁ (Finset.mem_sdiff.mpr ⟨h1, hZ1⟩)
+        omega
+      · exact hcB_prop.2.1 z₁ (Finset.mem_sdiff.mpr ⟨h1, hZ1⟩) z₂ (Finset.mem_sdiff.mpr ⟨h2,
+            hZ2⟩) hr hfeq
     · intro z₁ h1 z₂ h2 hc hfeq
       dsimp only [fR] at hfeq
-      by_cases hZ1 : z₁ ∈ Z_edges <;> by_cases hZ2 : z₂ ∈ Z_edges <;> simp only [hZ1, hZ2, ↓reduceIte] at hfeq
+      by_cases hZ1 : z₁ ∈ Z_edges <;> by_cases hZ2 : z₂ ∈ Z_edges <;> simp only [hZ1, hZ2,
+          ↓reduceIte] at hfeq
       · exact hred_col_inj z₁ hZ1 z₂ hZ2 hc hfeq
-      · have := (hred_bounds z₁ hZ1).1; have := hcB_prop.1 z₂ (Finset.mem_sdiff.mpr ⟨h2, hZ2⟩); omega
-      · have := (hred_bounds z₂ hZ2).1; have := hcB_prop.1 z₁ (Finset.mem_sdiff.mpr ⟨h1, hZ1⟩); omega
-      · exact hcB_prop.2.2 z₁ (Finset.mem_sdiff.mpr ⟨h1, hZ1⟩) z₂ (Finset.mem_sdiff.mpr ⟨h2, hZ2⟩) hc hfeq
+      · have := (hred_bounds z₁ hZ1).1; have := hcB_prop.1 z₂ (Finset.mem_sdiff.mpr ⟨h2, hZ2⟩)
+        omega
+      · have := (hred_bounds z₂ hZ2).1; have := hcB_prop.1 z₁ (Finset.mem_sdiff.mpr ⟨h1, hZ1⟩)
+        omega
+      · exact hcB_prop.2.2 z₁ (Finset.mem_sdiff.mpr ⟨h1, hZ1⟩) z₂ (Finset.mem_sdiff.mpr ⟨h2,
+            hZ2⟩) hc hfeq
     · intro s
       by_cases hsk : s.val < k
-      · have hsub : G_blue.filter (fun z => cB z = s.val) ⊆ R_edges.filter (fun z => fR z = s.val) := by
+      · have hsub : G_blue.filter (fun z => cB z = s.val) ⊆ R_edges.filter (fun z => fR z =
+            s.val) := by
           intro z hz
           rcases Finset.mem_filter.mp hz with ⟨hzB, hcz⟩
           rcases Finset.mem_sdiff.mp hzB with ⟨hzR, hzNotZ⟩
@@ -207,7 +241,8 @@ theorem half_bounded_isLatin (μ : YoungDiagram)
       · have hks : k ≤ s.val := Nat.le_of_not_lt hsk
         by_cases htp : s.val - k < p
         · let t : Fin p := ⟨s.val - k, htp⟩
-          have hsub : Z_edges.filter (fun z => redSym z = k + t.val) ⊆ R_edges.filter (fun z => fR z = s.val) := by
+          have hsub : Z_edges.filter (fun z => redSym z =
+              k + t.val) ⊆ R_edges.filter (fun z => fR z = s.val) := by
             intro z hz
             rcases Finset.mem_filter.mp hz with ⟨hzZ, hrs⟩
             refine Finset.mem_filter.mpr ⟨hZ_sub_R hzZ, ?_⟩
@@ -235,7 +270,8 @@ For every half-bounded Young diagram `μ` (`λ₁ ≤ 2 λ_ℓ`),
 theorem half_bounded_equiv (μ : YoungDiagram) (hhalf : IsHalfBounded μ) :
     (Dominates μ μ.transpose ↔ IsWide μ) ∧ (IsWide μ ↔ IsLatin μ) := by
   refine ⟨⟨fun hd => half_bounded_isWide μ hd hhalf, fun hw => hw.isSuffixWide.dominates_transpose⟩,
-    ⟨fun hw => half_bounded_isLatin μ hw.isSuffixWide.dominates_transpose hhalf, fun hL => hL.isWide⟩⟩
+    ⟨fun hw => half_bounded_isLatin μ hw.isSuffixWide.dominates_transpose hhalf,
+        fun hL => hL.isWide⟩⟩
 
 /-- **Theorem A1 (`CDSColorable` — Row Form):** Every half-bounded dominant Young diagram has
 a CDS-colorable rook graph (`SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph μ)`). -/
@@ -257,21 +293,26 @@ theorem half_bounded_transpose_CDSColorable (μ : YoungDiagram)
 -- ============================================================================
 
 lemma sharpnessDiagram_rowLen (k i : ℕ) :
-    (sharpnessDiagram k).rowLen i = if i < k then 2 * k + 1 else if i < 2 * k + 1 then k else 0 := by
+    (sharpnessDiagram k).rowLen i =
+        if i < k then 2 * k + 1 else if i < 2 * k + 1 then k else 0 := by
   rw [sharpnessDiagram, rowLen_ofRowLens_eq_getD]
   unfold sharpnessRowLens
   by_cases h1 : i < k
-  · have hlen : i < (List.replicate k (2 * k + 1) ++ List.replicate (k + 1) k).length := by simp; omega
+  · have hlen : i < (List.replicate k (2 * k + 1) ++ List.replicate (k + 1) k).length := by
+      simp; omega
     have hl : i < (List.replicate k (2 * k + 1)).length := by simp [h1]
     rw [ite_eq_left h1, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen, Option.getD_some,
       List.getElem_append_left hl, List.getElem_replicate]
   · rw [ite_eq_right h1]
     by_cases h2 : i < 2 * k + 1
-    · have hlen : i < (List.replicate k (2 * k + 1) ++ List.replicate (k + 1) k).length := by simp; omega
+    · have hlen : i < (List.replicate k (2 * k + 1) ++ List.replicate (k + 1) k).length := by
+        simp; omega
       have hr : (List.replicate k (2 * k + 1)).length ≤ i := by simp; omega
-      rw [ite_eq_left h2, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen, Option.getD_some,
+      rw [ite_eq_left h2, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen,
+          Option.getD_some,
         List.getElem_append_right hr, List.getElem_replicate]
-    · have hge : (List.replicate k (2 * k + 1) ++ List.replicate (k + 1) k).length ≤ i := by simp; omega
+    · have hge : (List.replicate k (2 * k + 1) ++ List.replicate (k + 1) k).length ≤ i := by
+        simp; omega
       rw [ite_eq_right h2, List.getD_eq_getElem?_getD, List.getElem?_eq_none hge, Option.getD_none]
 
 /-- `sharpnessDiagram k` is exact self-conjugate (`λ^(k) = (λ^(k))'`). -/
@@ -331,7 +372,8 @@ theorem sharpness_factor_of_2 (k : ℕ) (hk : 1 ≤ k) :
       rw [h1, h2, List.nil_append]
     let μ_suf := YoungDiagram.ofRowLens ((sharpnessDiagram k).rowLens.filter (· ≤ k))
       (List.sortedGE_iff_pairwise.mpr
-        ((List.sortedGE_iff_pairwise.mp (sharpnessDiagram k).rowLens_sorted).sublist List.filter_sublist))
+        ((List.sortedGE_iff_pairwise.mp (sharpnessDiagram k).rowLens_sorted).sublist
+            List.filter_sublist))
     have hrow_s : ∀ i, μ_suf.rowLen i = if i < k + 1 then k else 0 := by
       intro i
       dsimp only [μ_suf]
@@ -341,7 +383,8 @@ theorem sharpness_factor_of_2 (k : ℕ) (hk : 1 ≤ k) :
         rw [ite_eq_left hi, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlen,
           Option.getD_some, List.getElem_replicate]
       · have hge : (List.replicate (k + 1) k).length ≤ i := by simp; omega
-        rw [ite_eq_right hi, List.getD_eq_getElem?_getD, List.getElem?_eq_none hge, Option.getD_none]
+        rw [ite_eq_right hi, List.getD_eq_getElem?_getD, List.getElem?_eq_none hge,
+            Option.getD_none]
     have hcol_s : ∀ j, j < k → μ_suf.colLen j = k + 1 := by
       intro j hj
       apply le_antisymm
@@ -362,7 +405,8 @@ theorem sharpness_factor_of_2 (k : ℕ) (hk : 1 ≤ k) :
       have heq : ∀ i ∈ Finset.range k, μ_suf.rowLen i = k := fun i hi => by
         rw [hrow_s, ite_eq_left (by rw [Finset.mem_range] at hi; omega)]
       rw [Finset.sum_congr rfl heq, Finset.sum_const, Finset.card_range, smul_eq_mul]
-    change ∑ j ∈ Finset.range k, μ_suf.transpose.rowLen j ≤ ∑ i ∈ Finset.range k, μ_suf.rowLen i at hdom_k
+    change ∑ j ∈ Finset.range k, μ_suf.transpose.rowLen j ≤
+        ∑ i ∈ Finset.range k, μ_suf.rowLen i at hdom_k
     rw [hlhs, hrhs] at hdom_k
     nlinarith
   refine ⟨hrow0, hcol0, hlast, sharpnessDiagram_self_conjugate k, sharpnessDiagram_dominates k,
@@ -446,7 +490,8 @@ private lemma rectWidePhi_le_zero_of_nodes (μ : YoungDiagram) (b : ℝ) (hb : 0
   · have hsum_eq : ∑ i ∈ Finset.range (μ.colLen 0), gPlus (μ.rowLen i : ℝ) a b =
         ∑ i ∈ Finset.range (μ.colLen 0), gPlus (μ.rowLen i : ℝ) (μ.rowLen 0 : ℝ) b := by
       refine Finset.sum_congr rfl fun i _ => ?_
-      have hi_le : (μ.rowLen i : ℝ) ≤ (μ.rowLen 0 : ℝ) := by exact_mod_cast rowLen_le_of_le μ (Nat.zero_le i)
+      have hi_le : (μ.rowLen i : ℝ) ≤ (μ.rowLen 0 : ℝ) := by
+        exact_mod_cast rowLen_le_of_le μ (Nat.zero_le i)
       unfold gPlus
       rw [min_eq_left (le_trans hi_le ha_big), min_eq_left hi_le]
     have h0 := hnodes (μ.rowLen 0) hrow0_mem
@@ -464,11 +509,13 @@ private lemma rectWidePhi_le_zero_of_nodes (μ : YoungDiagram) (b : ℝ) (hb : 0
         exact hnodes s hs
     have h0S : (0 : ℝ) ∈ S := Finset.mem_insert_self _ _
     have htopS : (μ.rowLen 0 : ℝ) ∈ S :=
-      Finset.mem_insert_of_mem (List.mem_toFinset.mpr (List.mem_map.mpr ⟨μ.rowLen 0, hrow0_mem, rfl⟩))
+      Finset.mem_insert_of_mem (List.mem_toFinset.mpr (List.mem_map.mpr ⟨μ.rowLen 0, hrow0_mem,
+          rfl⟩))
     let S_le := S.filter fun x => x ≤ a
     let S_ge := S.filter fun y => a ≤ y
     have hSle_ne : S_le.Nonempty := ⟨0, Finset.mem_filter.mpr ⟨h0S, ha⟩⟩
-    have hSge_ne : S_ge.Nonempty := ⟨(μ.rowLen 0 : ℝ), Finset.mem_filter.mpr ⟨htopS, le_of_lt ha_big⟩⟩
+    have hSge_ne : S_ge.Nonempty :=
+        ⟨(μ.rowLen 0 : ℝ), Finset.mem_filter.mpr ⟨htopS, le_of_lt ha_big⟩⟩
     let x := S_le.max' hSle_ne
     let y := S_ge.min' hSge_ne
     have hx_mem : x ∈ S_le := Finset.max'_mem S_le hSle_ne
@@ -500,7 +547,8 @@ private lemma rectWidePhi_le_zero_of_nodes (μ : YoungDiagram) (b : ℝ) (hb : 0
         have hno : (μ.rowLen i : ℝ) ≤ x ∨ y ≤ (μ.rowLen i : ℝ) := by
           by_cases hle : (μ.rowLen i : ℝ) ≤ a
           · exact Or.inl (Finset.le_max' S_le _ (Finset.mem_filter.mpr ⟨hi_mem, hle⟩))
-          · exact Or.inr (Finset.min'_le S_ge _ (Finset.mem_filter.mpr ⟨hi_mem, le_of_lt (lt_of_not_ge hle)⟩))
+          · exact Or.inr (Finset.min'_le S_ge _ (Finset.mem_filter.mpr ⟨hi_mem,
+                le_of_lt (lt_of_not_ge hle)⟩))
         exact gPlus_convex_interval (μ.rowLen i : ℝ) x y a b hxy_lt hxa hay hno
       have ha_eq : a = (1 - t) * x + t * y := by
         have hdiv : t * (y - x) = a - x := div_mul_cancel₀ (a - x) (ne_of_gt hden)
@@ -520,12 +568,14 @@ private lemma suffix_dom_to_rectWidePhi_le (μ ν : YoungDiagram) (s₁ s₂ M e
   have hdom_s1 : (∑ i : Fin ell_ν, min (ν.rowLen i.val) s₁) ≤
       ∑ i ∈ Finset.univ.filter (fun i : Fin ell_ν => i.val < s₁), ν.rowLen i.val := by
     have hd := hdom_ν s₁
-    have hlhs : ∑ j ∈ Finset.range s₁, ν.transpose.rowLen j = ∑ i : Fin ell_ν, min (ν.rowLen i.val) s₁ := by
+    have hlhs : ∑ j ∈ Finset.range s₁, ν.transpose.rowLen j =
+        ∑ i : Fin ell_ν, min (ν.rowLen i.val) s₁ := by
       simp_rw [YoungDiagram.rowLen_transpose]
       rw [sum_colLen_eq_sum_min_rowLen, ← hell_ν, ← Fin.sum_univ_eq_sum_range]
     have hrhs : ∑ i ∈ Finset.range s₁, ν.rowLen i =
         ∑ i ∈ Finset.univ.filter (fun i : Fin ell_ν => i.val < s₁), ν.rowLen i.val := by
-      have hsub : ∑ i ∈ Finset.range s₁, ν.rowLen i = ∑ i ∈ Finset.range (min ell_ν s₁), ν.rowLen i := by
+      have hsub : ∑ i ∈ Finset.range s₁, ν.rowLen i =
+          ∑ i ∈ Finset.range (min ell_ν s₁), ν.rowLen i := by
         by_cases hle : s₁ ≤ ell_ν
         · rw [min_eq_right hle]
         · rw [min_eq_left (Nat.le_of_not_le hle)]
@@ -534,10 +584,14 @@ private lemma suffix_dom_to_rectWidePhi_le (μ ν : YoungDiagram) (s₁ s₂ M e
           rw [Finset.mem_range] at hi
           exact rowLen_eq_zero_of_ge_colLen ν (by omega)
       rw [hsub]
-      refine Finset.sum_bij (fun i hi => ⟨i, lt_of_lt_of_le (Finset.mem_range.mp hi) (min_le_left _ _)⟩) ?_ ?_ ?_ (fun _ _ => rfl)
-      · intro i hi; exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, lt_of_lt_of_le (Finset.mem_range.mp hi) (min_le_right _ _)⟩
+      refine Finset.sum_bij (fun i hi => ⟨i,
+          lt_of_lt_of_le (Finset.mem_range.mp hi) (min_le_left _ _)⟩) ?_ ?_ ?_ (fun _ _ => rfl)
+      · intro i hi
+        exact Finset.mem_filter.mpr ⟨Finset.mem_univ _,
+            lt_of_lt_of_le (Finset.mem_range.mp hi) (min_le_right _ _)⟩
       · intro i₁ _ i₂ _ heq; exact congrArg Fin.val heq
-      · intro i hi; exact ⟨i.val, Finset.mem_range.mpr (lt_min i.isLt (Finset.mem_filter.mp hi).2), Fin.ext rfl⟩
+      · intro i hi
+        exact ⟨i.val, Finset.mem_range.mpr (lt_min i.isLt (Finset.mem_filter.mp hi).2), Fin.ext rfl⟩
     rw [hlhs, hrhs] at hd; exact hd
   have htwo := dominance_two_prefix_bound (fun i : Fin ell_ν => ν.rowLen i.val) s₁ s₂ hdom_s1
   have hsum_list : ∑ i ∈ Finset.range (μ.colLen 0), gPlus (μ.rowLen i : ℝ) (s₁ : ℝ) (s₂ : ℝ) =
@@ -559,21 +613,28 @@ private lemma suffix_dom_to_rectWidePhi_le (μ ν : YoungDiagram) (s₁ s₂ M e
         · simp [hr, ih]
         · have hg0 : gPlus (r : ℝ) (s₁ : ℝ) (s₂ : ℝ) = 0 := by
             unfold gPlus
-            have h1 : min (r : ℝ) (s₁ : ℝ) = (s₁ : ℝ) := min_eq_right (by exact_mod_cast (show s₁ ≤ r by omega))
-            have h2 : min (r : ℝ) (s₂ : ℝ) = (s₂ : ℝ) := min_eq_right (by exact_mod_cast (show s₂ ≤ r by omega))
+            have h1 : min (r : ℝ) (s₁ : ℝ) = (s₁ : ℝ) :=
+                min_eq_right (by exact_mod_cast (show s₁ ≤ r by omega))
+            have h2 : min (r : ℝ) (s₂ : ℝ) = (s₂ : ℝ) :=
+                min_eq_right (by exact_mod_cast (show s₂ ≤ r by omega))
             rw [h1, h2]
-            have hle : (s₁ : ℝ) + (s₂ : ℝ) ≤ (r : ℝ) := by exact_mod_cast (show s₁ + s₂ ≤ r by omega)
+            have hle : (s₁ : ℝ) + (s₂ : ℝ) ≤ (r : ℝ) := by
+              exact_mod_cast (show s₁ + s₂ ≤ r by omega)
             exact max_eq_left (by linarith)
           simp [hr, hg0, ih]
     exact hgen μ.rowLens
   have hν_sum : ((μ.rowLens.filter (· ≤ M)).map fun r : ℕ => gPlus (r : ℝ) (s₁ : ℝ) (s₂ : ℝ)).sum =
-      ∑ i : Fin ell_ν, ((min (ν.rowLen i.val) s₁ : ℝ) + (min (ν.rowLen i.val) s₂ : ℝ) - (ν.rowLen i.val : ℝ)) := by
-    have hofFn : (∑ i : Fin ell_ν, ((min (ν.rowLen i.val) s₁ : ℝ) + (min (ν.rowLen i.val) s₂ : ℝ) - (ν.rowLen i.val : ℝ))) =
-        (List.ofFn fun i : Fin ell_ν => ((min (ν.rowLen i.val) s₁ : ℝ) + (min (ν.rowLen i.val) s₂ : ℝ) - (ν.rowLen i.val : ℝ))).sum :=
+      ∑ i : Fin ell_ν, ((min (ν.rowLen i.val) s₁ : ℝ) +
+          (min (ν.rowLen i.val) s₂ : ℝ) - (ν.rowLen i.val : ℝ)) := by
+    have hofFn : (∑ i : Fin ell_ν, ((min (ν.rowLen i.val) s₁ : ℝ) +
+        (min (ν.rowLen i.val) s₂ : ℝ) - (ν.rowLen i.val : ℝ))) =
+        (List.ofFn fun i : Fin ell_ν => ((min (ν.rowLen i.val) s₁ : ℝ) +
+            (min (ν.rowLen i.val) s₂ : ℝ) - (ν.rowLen i.val : ℝ))).sum :=
       List.sum_ofFn.symm
     rw [← hrl_ν, hofFn]
     have hlen_eq : (ν.rowLens.map fun r : ℕ => gPlus (r : ℝ) (s₁ : ℝ) (s₂ : ℝ)).length =
-        (List.ofFn fun i : Fin ell_ν => ((min (ν.rowLen i.val) s₁ : ℝ) + (min (ν.rowLen i.val) s₂ : ℝ) - (ν.rowLen i.val : ℝ))).length := by
+        (List.ofFn fun i : Fin ell_ν => ((min (ν.rowLen i.val) s₁ : ℝ) +
+            (min (ν.rowLen i.val) s₂ : ℝ) - (ν.rowLen i.val : ℝ))).length := by
       rw [List.length_map, List.length_ofFn, ν.length_rowLens, ← hell_ν]
     refine congrArg List.sum (List.ext_getElem hlen_eq fun i h1 h2 => ?_)
     simp only [List.getElem_map, List.getElem_ofFn]
@@ -585,10 +646,13 @@ private lemma suffix_dom_to_rectWidePhi_le (μ ν : YoungDiagram) (s₁ s₂ M e
       exact of_decide_eq_true (List.mem_filter.mp hmem).2
     have hnonneg : (ν.rowLen i : ℕ) ≤ min (ν.rowLen i) s₁ + min (ν.rowLen i) s₂ := by omega
     unfold gPlus
-    have hmin1 : min (ν.rowLen i : ℝ) (s₁ : ℝ) = ((min (ν.rowLen i) s₁ : ℕ) : ℝ) := by exact_mod_cast rfl
-    have hmin2 : min (ν.rowLen i : ℝ) (s₂ : ℝ) = ((min (ν.rowLen i) s₂ : ℕ) : ℝ) := by exact_mod_cast rfl
+    have hmin1 : min (ν.rowLen i : ℝ) (s₁ : ℝ) = ((min (ν.rowLen i) s₁ : ℕ) : ℝ) := by
+      exact_mod_cast rfl
+    have hmin2 : min (ν.rowLen i : ℝ) (s₂ : ℝ) = ((min (ν.rowLen i) s₂ : ℕ) : ℝ) := by
+      exact_mod_cast rfl
     rw [hmin1, hmin2, max_eq_right]
-    have hnn : ((ν.rowLen i : ℕ) : ℝ) ≤ ((min (ν.rowLen i) s₁ : ℕ) : ℝ) + ((min (ν.rowLen i) s₂ : ℕ) : ℝ) := by
+    have hnn : ((ν.rowLen i : ℕ) : ℝ) ≤
+        ((min (ν.rowLen i) s₁ : ℕ) : ℝ) + ((min (ν.rowLen i) s₂ : ℕ) : ℝ) := by
       exact_mod_cast hnonneg
     linarith
   unfold rectWidePhi
@@ -622,7 +686,8 @@ theorem wideness_quadratic_closed_form_equiv (μ : YoungDiagram) :
         ((List.sortedGE_iff_pairwise.mp μ.rowLens_sorted).sublist List.filter_sublist)
     have hpos_filt : ∀ x ∈ μ.rowLens.filter (· ≤ M), 0 < x := fun x hx =>
       μ.pos_of_mem_rowLens x (List.mem_of_mem_filter hx)
-    have hrl_ν : (YoungDiagram.ofRowLens (μ.rowLens.filter (· ≤ M)) hsort).rowLens = μ.rowLens.filter (· ≤ M) :=
+    have hrl_ν : (YoungDiagram.ofRowLens (μ.rowLens.filter (· ≤ M)) hsort).rowLens =
+        μ.rowLens.filter (· ≤ M) :=
       YoungDiagram.rowLens_ofRowLens_eq_self hpos_filt
     exact suffix_dom_to_rectWidePhi_le μ (YoungDiagram.ofRowLens (μ.rowLens.filter (· ≤ M)) hsort)
       s₁ s₂ M _ rfl hs1_pos hs2_pos hrl_ν rfl (hSW M)
@@ -644,13 +709,15 @@ theorem wideness_quadratic_closed_form_equiv (μ : YoungDiagram) :
     have hpos_w : ∀ x ∈ w, 0 < x := fun x hx => μ.pos_of_mem_rowLens x (hw.subset hx)
     have hrl_ν : ν.rowLens = w := YoungDiagram.rowLens_ofRowLens_eq_self hpos_w
     have hlen_ν : ν.colLen 0 = w.length := by rw [← ν.length_rowLens, hrl_ν]
-    have hlhs : ∑ j ∈ Finset.range a, ν.transpose.rowLen j = ∑ i ∈ Finset.range w.length, min (ν.rowLen i) a := by
+    have hlhs : ∑ j ∈ Finset.range a, ν.transpose.rowLen j =
+        ∑ i ∈ Finset.range w.length, min (ν.rowLen i) a := by
       simp_rw [YoungDiagram.rowLen_transpose]
       rw [sum_colLen_eq_sum_min_rowLen, hlen_ν]
     rw [hlhs]
     by_cases ha_big : w.length < a
     · calc ∑ i ∈ Finset.range w.length, min (ν.rowLen i) a
-          ≤ ∑ i ∈ Finset.range w.length, ν.rowLen i := Finset.sum_le_sum fun i _ => Nat.min_le_left _ _
+          ≤ ∑ i ∈ Finset.range w.length, ν.rowLen i :=
+              Finset.sum_le_sum fun i _ => Nat.min_le_left _ _
         _ ≤ ∑ i ∈ Finset.range a, ν.rowLen i :=
             Finset.sum_le_sum_of_subset (Finset.range_mono (le_of_lt ha_big))
     · have ha_le : a ≤ w.length := Nat.le_of_not_lt ha_big
@@ -659,7 +726,8 @@ theorem wideness_quadratic_closed_form_equiv (μ : YoungDiagram) :
       let b : ℕ := ν.rowLen (a - 1)
       have hsplit : ∑ i ∈ Finset.range w.length, (min (ν.rowLen i) a : ℝ) -
           ∑ i ∈ Finset.range a, (ν.rowLen i : ℝ) ≤
-          (∑ i ∈ Finset.range w.length, gPlus (ν.rowLen i : ℝ) (a : ℝ) (b : ℝ)) - (a : ℝ) * (b : ℝ) := by
+          (∑ i ∈ Finset.range w.length, gPlus (ν.rowLen i : ℝ) (a : ℝ) (b : ℝ)) -
+              (a : ℝ) * (b : ℝ) := by
         have hpart1 : ∑ i ∈ Finset.range w.length, (min (ν.rowLen i) a : ℝ) =
             (∑ i ∈ Finset.range a, (min (ν.rowLen i) a : ℝ)) +
             ∑ i ∈ (Finset.range w.length).filter (fun i => a ≤ i), (min (ν.rowLen i) a : ℝ) := by
@@ -673,7 +741,8 @@ theorem wideness_quadratic_closed_form_equiv (μ : YoungDiagram) :
           rw [hlt_eq, hge_eq] at h; exact h
         have hpart2 : ∑ i ∈ Finset.range w.length, gPlus (ν.rowLen i : ℝ) (a : ℝ) (b : ℝ) =
             (∑ i ∈ Finset.range a, gPlus (ν.rowLen i : ℝ) (a : ℝ) (b : ℝ)) +
-            ∑ i ∈ (Finset.range w.length).filter (fun i => a ≤ i), gPlus (ν.rowLen i : ℝ) (a : ℝ) (b : ℝ) := by
+            ∑ i ∈ (Finset.range w.length).filter (fun i => a ≤
+                i), gPlus (ν.rowLen i : ℝ) (a : ℝ) (b : ℝ) := by
           have h := (Finset.sum_filter_add_sum_filter_not (Finset.range w.length) (fun i => i < a)
             (fun i => gPlus (ν.rowLen i : ℝ) (a : ℝ) (b : ℝ))).symm
           have hlt_eq : (Finset.range w.length).filter (fun i => i < a) = Finset.range a := by
@@ -691,23 +760,30 @@ theorem wideness_quadratic_closed_form_equiv (μ : YoungDiagram) :
           have hia : i ≤ a - 1 := by rw [Finset.mem_range] at hi; omega
           have hble : b ≤ ν.rowLen i := rowLen_le_of_le ν hia
           unfold gPlus
-          have hm1 : min (ν.rowLen i : ℝ) (a : ℝ) = ((min (ν.rowLen i) a : ℕ) : ℝ) := by exact_mod_cast rfl
+          have hm1 : min (ν.rowLen i : ℝ) (a : ℝ) = ((min (ν.rowLen i) a : ℕ) : ℝ) := by
+            exact_mod_cast rfl
           have hm2 : min (ν.rowLen i : ℝ) (b : ℝ) = (b : ℝ) := min_eq_right (by exact_mod_cast hble)
           rw [hm1, hm2]
           have hmax : ((min (ν.rowLen i) a : ℕ) : ℝ) + (b : ℝ) - (ν.rowLen i : ℝ) ≤
-              max 0 (((min (ν.rowLen i) a : ℕ) : ℝ) + (b : ℝ) - (ν.rowLen i : ℝ)) := le_max_right _ _
+              max 0 (((min (ν.rowLen i) a : ℕ) : ℝ) + (b : ℝ) - (ν.rowLen i : ℝ)) :=
+                  le_max_right _ _
           linarith
-        have hbot : ∑ i ∈ (Finset.range w.length).filter (fun i => a ≤ i), (min (ν.rowLen i) a : ℝ) ≤
-            ∑ i ∈ (Finset.range w.length).filter (fun i => a ≤ i), gPlus (ν.rowLen i : ℝ) (a : ℝ) (b : ℝ) := by
+        have hbot : ∑ i ∈ (Finset.range w.length).filter (fun i => a ≤
+            i), (min (ν.rowLen i) a : ℝ) ≤
+            ∑ i ∈ (Finset.range w.length).filter (fun i => a ≤
+                i), gPlus (ν.rowLen i : ℝ) (a : ℝ) (b : ℝ) := by
           refine Finset.sum_le_sum fun i hi => ?_
           have hai : a - 1 ≤ i := by have := (Finset.mem_filter.mp hi).2; omega
           have hle_b : ν.rowLen i ≤ b := rowLen_le_of_le ν hai
           unfold gPlus
-          have hm1 : min (ν.rowLen i : ℝ) (a : ℝ) = ((min (ν.rowLen i) a : ℕ) : ℝ) := by exact_mod_cast rfl
-          have hm2 : min (ν.rowLen i : ℝ) (b : ℝ) = (ν.rowLen i : ℝ) := min_eq_left (by exact_mod_cast hle_b)
+          have hm1 : min (ν.rowLen i : ℝ) (a : ℝ) = ((min (ν.rowLen i) a : ℕ) : ℝ) := by
+            exact_mod_cast rfl
+          have hm2 : min (ν.rowLen i : ℝ) (b : ℝ) = (ν.rowLen i : ℝ) :=
+              min_eq_left (by exact_mod_cast hle_b)
           rw [hm1, hm2]
           have hmax : ((min (ν.rowLen i) a : ℕ) : ℝ) + (ν.rowLen i : ℝ) - (ν.rowLen i : ℝ) ≤
-              max 0 (((min (ν.rowLen i) a : ℕ) : ℝ) + (ν.rowLen i : ℝ) - (ν.rowLen i : ℝ)) := le_max_right _ _
+              max 0 (((min (ν.rowLen i) a : ℕ) : ℝ) + (ν.rowLen i : ℝ) - (ν.rowLen i : ℝ)) :=
+                  le_max_right _ _
           linarith
         rw [Finset.sum_sub_distrib] at htop
         linarith
@@ -794,32 +870,33 @@ private lemma colLen_ofRowLens_eq_countP (w : List ℕ) (hw : w.SortedGE) (j : �
         have hnot0 : i' + 1 ∉ (if j < a then ({0} : Finset ℕ) else ∅) := by split_ifs <;> simp
         simp only [hnot0, false_or, Nat.succ_eq_add_one, Nat.add_right_cancel_iff, exists_eq_right,
           Nat.add_lt_add_iff_right, List.getD_cons_succ]
-    rw [hsplit, Finset.card_union_of_disjoint, Finset.card_image_of_injective _ Nat.succ_injective, ih]
+    rw [hsplit, Finset.card_union_of_disjoint,
+        Finset.card_image_of_injective _ Nat.succ_injective, ih]
     · by_cases h : j < a <;> simp [h, Nat.add_comm]
     · rw [Finset.disjoint_left]; intro x hx1 hx2
       rcases Finset.mem_image.mp hx2 with ⟨i, _, rfl⟩
       split_ifs at hx1 <;> simp at hx1
 
 theorem witness_q6_beyond_vlach :
-    distinctRowLengths shape_q6_beyond_vlach = 6 ∧
-    IsHalfBounded shape_q6_beyond_vlach ∧
-    Dominates shape_q6_beyond_vlach shape_q6_beyond_vlach.transpose ∧
-    IsLatin shape_q6_beyond_vlach ∧
-    SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_q6_beyond_vlach) := by
+    distinctRowLengths shapeQ6BeyondVlach = 6 ∧
+    IsHalfBounded shapeQ6BeyondVlach ∧
+    Dominates shapeQ6BeyondVlach shapeQ6BeyondVlach.transpose ∧
+    IsLatin shapeQ6BeyondVlach ∧
+    SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shapeQ6BeyondVlach) := by
   have hpos : ∀ x ∈ ([10, 9, 8, 7, 6, 5, 5] : List ℕ), 0 < x := by decide
-  have hrl : shape_q6_beyond_vlach.rowLens = [10, 9, 8, 7, 6, 5, 5] :=
+  have hrl : shapeQ6BeyondVlach.rowLens = [10, 9, 8, 7, 6, 5, 5] :=
     YoungDiagram.rowLens_ofRowLens_eq_self hpos
-  have hq : distinctRowLengths shape_q6_beyond_vlach = 6 := by
+  have hq : distinctRowLengths shapeQ6BeyondVlach = 6 := by
     unfold distinctRowLengths; rw [hrl]; decide
-  have hcol0 : shape_q6_beyond_vlach.colLen 0 = 7 :=
+  have hcol0 : shapeQ6BeyondVlach.colLen 0 = 7 :=
     colLen0_ofRowLens [10, 9, 8, 7, 6, 5, 5] (by decide) hpos
-  have hhalf : IsHalfBounded shape_q6_beyond_vlach := by
+  have hhalf : IsHalfBounded shapeQ6BeyondVlach := by
     rw [isHalfBounded_iff_last _ (by rw [hcol0]; omega), hcol0]
-    simp only [shape_q6_beyond_vlach, rowLen_ofRowLens_eq_getD]
+    simp only [shapeQ6BeyondVlach, rowLen_ofRowLens_eq_getD]
     decide
-  have hdom : Dominates shape_q6_beyond_vlach shape_q6_beyond_vlach.transpose := by
+  have hdom : Dominates shapeQ6BeyondVlach shapeQ6BeyondVlach.transpose := by
     intro a
-    simp_rw [YoungDiagram.rowLen_transpose, shape_q6_beyond_vlach,
+    simp_rw [YoungDiagram.rowLen_transpose, shapeQ6BeyondVlach,
       colLen_ofRowLens_eq_countP, rowLen_ofRowLens_eq_getD]
     by_cases ha : a ≤ 10
     · interval_cases a <;> decide
@@ -837,35 +914,37 @@ theorem witness_q6_beyond_vlach :
         Finset.sum_le_sum_of_subset (Finset.range_mono hgt)
       rw [hlhs]
       exact le_trans (by decide) hrhs
-  have hL := half_bounded_isLatin shape_q6_beyond_vlach hdom hhalf
+  have hL := half_bounded_isLatin shapeQ6BeyondVlach hdom hhalf
   exact ⟨hq, hhalf, hdom, hL, hL.to_CDSColorable⟩
 
 theorem witness_q7_beyond_vlach :
-    distinctRowLengths shape_q7_beyond_vlach = 7 ∧
-    IsHalfBounded shape_q7_beyond_vlach ∧
-    Dominates shape_q7_beyond_vlach shape_q7_beyond_vlach.transpose ∧
-    IsLatin shape_q7_beyond_vlach ∧
-    SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_q7_beyond_vlach) := by
+    distinctRowLengths shapeQ7BeyondVlach = 7 ∧
+    IsHalfBounded shapeQ7BeyondVlach ∧
+    Dominates shapeQ7BeyondVlach shapeQ7BeyondVlach.transpose ∧
+    IsLatin shapeQ7BeyondVlach ∧
+    SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shapeQ7BeyondVlach) := by
   have hpos : ∀ x ∈ ([12, 11, 10, 9, 8, 7, 6, 6, 6] : List ℕ), 0 < x := by decide
-  have hrl : shape_q7_beyond_vlach.rowLens = [12, 11, 10, 9, 8, 7, 6, 6, 6] :=
+  have hrl : shapeQ7BeyondVlach.rowLens = [12, 11, 10, 9, 8, 7, 6, 6, 6] :=
     YoungDiagram.rowLens_ofRowLens_eq_self hpos
-  have hq : distinctRowLengths shape_q7_beyond_vlach = 7 := by
+  have hq : distinctRowLengths shapeQ7BeyondVlach = 7 := by
     unfold distinctRowLengths; rw [hrl]; decide
-  have hcol0 : shape_q7_beyond_vlach.colLen 0 = 9 :=
+  have hcol0 : shapeQ7BeyondVlach.colLen 0 = 9 :=
     colLen0_ofRowLens [12, 11, 10, 9, 8, 7, 6, 6, 6] (by decide) hpos
-  have hhalf : IsHalfBounded shape_q7_beyond_vlach := by
+  have hhalf : IsHalfBounded shapeQ7BeyondVlach := by
     rw [isHalfBounded_iff_last _ (by rw [hcol0]; omega), hcol0]
-    simp only [shape_q7_beyond_vlach, rowLen_ofRowLens_eq_getD]
+    simp only [shapeQ7BeyondVlach, rowLen_ofRowLens_eq_getD]
     decide
-  have hdom : Dominates shape_q7_beyond_vlach shape_q7_beyond_vlach.transpose := by
+  have hdom : Dominates shapeQ7BeyondVlach shapeQ7BeyondVlach.transpose := by
     intro a
-    simp_rw [YoungDiagram.rowLen_transpose, shape_q7_beyond_vlach,
+    simp_rw [YoungDiagram.rowLen_transpose, shapeQ7BeyondVlach,
       colLen_ofRowLens_eq_countP, rowLen_ofRowLens_eq_getD]
     by_cases ha : a ≤ 12
     · interval_cases a <;> decide
     · have hgt : 12 ≤ a := by omega
-      have hlhs : ∑ i ∈ Finset.range a, [12, 11, 10, 9, 8, 7, 6, 6, 6].countP (fun r => decide (i < r)) =
-          ∑ i ∈ Finset.range 12, [12, 11, 10, 9, 8, 7, 6, 6, 6].countP (fun r => decide (i < r)) := by
+      have hlhs : ∑ i ∈ Finset.range a, [12, 11, 10, 9, 8, 7, 6, 6,
+          6].countP (fun r => decide (i < r)) =
+          ∑ i ∈ Finset.range 12, [12, 11, 10, 9, 8, 7, 6, 6, 6].countP (fun r => decide (i <
+              r)) := by
         symm; refine Finset.sum_subset (Finset.range_mono hgt) fun i _ hi => ?_
         rw [Finset.mem_range] at hi
         rw [List.countP_eq_zero]; intro x hx
@@ -877,9 +956,11 @@ theorem witness_q7_beyond_vlach :
         Finset.sum_le_sum_of_subset (Finset.range_mono hgt)
       rw [hlhs]
       exact le_trans (by decide) hrhs
-  have hL := half_bounded_isLatin shape_q7_beyond_vlach hdom hhalf
+  have hL := half_bounded_isLatin shapeQ7BeyondVlach hdom hhalf
   exact ⟨hq, hhalf, hdom, hL, hL.to_CDSColorable⟩
 
 end HalfBoundedWPC
+
+end
 
 end Papers.wide_partition_half_bounded

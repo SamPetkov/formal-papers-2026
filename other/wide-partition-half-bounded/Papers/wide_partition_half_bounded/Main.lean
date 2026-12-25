@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
+Samuil Petkov, "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau
+Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell",
 Hexagon 2612.01620v1 (2026), https://hexagonmath.org/2612.01620v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
+Adapted from:
+https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d
 -/
 
 public import Papers.wide_partition_half_bounded.HalfBoundedMain
@@ -71,21 +73,23 @@ theorem wideness_quadratic_closed_form_equiv (μ : YoungDiagram) :
   HalfBoundedWPC.wideness_quadratic_closed_form_equiv μ
 
 theorem witness_q6_beyond_vlach :
-    distinctRowLengths shape_q6_beyond_vlach = 6 ∧
-    IsHalfBounded shape_q6_beyond_vlach ∧
-    Dominates shape_q6_beyond_vlach shape_q6_beyond_vlach.transpose ∧
-    IsLatin shape_q6_beyond_vlach ∧
-    SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_q6_beyond_vlach) :=
+    distinctRowLengths shapeQ6BeyondVlach = 6 ∧
+    IsHalfBounded shapeQ6BeyondVlach ∧
+    Dominates shapeQ6BeyondVlach shapeQ6BeyondVlach.transpose ∧
+    IsLatin shapeQ6BeyondVlach ∧
+    SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shapeQ6BeyondVlach) :=
   HalfBoundedWPC.witness_q6_beyond_vlach
 
 theorem witness_q7_beyond_vlach :
-    distinctRowLengths shape_q7_beyond_vlach = 7 ∧
-    IsHalfBounded shape_q7_beyond_vlach ∧
-    Dominates shape_q7_beyond_vlach shape_q7_beyond_vlach.transpose ∧
-    IsLatin shape_q7_beyond_vlach ∧
-    SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_q7_beyond_vlach) :=
+    distinctRowLengths shapeQ7BeyondVlach = 7 ∧
+    IsHalfBounded shapeQ7BeyondVlach ∧
+    Dominates shapeQ7BeyondVlach shapeQ7BeyondVlach.transpose ∧
+    IsLatin shapeQ7BeyondVlach ∧
+    SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shapeQ7BeyondVlach) :=
   HalfBoundedWPC.witness_q7_beyond_vlach
 
 end WidePartitionHalfBounded
+
+end
 
 end Papers.wide_partition_half_bounded

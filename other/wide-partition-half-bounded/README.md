@@ -7,7 +7,7 @@
 - **Source paper:** Samuil Petkov, *A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell*, Hexagon `2612.01620v1` (2026), <https://hexagonmath.org/2612.01620v1>.
 - **Source license:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 - **Companion repository:** <https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d> (Apache-2.0).
-- **Port status:** Static-checked (`period_ci.py check-static` exit 0); Cloud Lean 4 `v4.37.0` `lake build` + `leanchecker` verification pending.
+- **Port status:** Verified on Lean 4 `v4.37.0` (`lake build`, `leanchecker`, `period_ci.py check-static`, `period_ci.py audit`, and `#print axioms`).
 
 ## Main Results
 

@@ -70,5 +70,5 @@ status:
       sorry_count: 0
 
 review:
-  status: "unchecked"
-  notes: "Staged from the author's published v4.36.0 companion repository and verified with PaperLib period_ci.py check-static; Cloud Lean 4 v4.37.0 lake build and leanchecker replay pending."
+  status: "agent-reviewed"
+  notes: "Ported from the author's v4.36.0 companion repository to Lean 4 v4.37.0 and verified with lake build, period_ci.py check-static, period_ci.py audit (8/8 modules, 630 declarations), leanchecker replay, and #print axioms."
