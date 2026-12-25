@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "rota-2sum-rank5"
+  description: "Lean 4 formalization of matroid two-sum gluing and rank <= 5 Rota basis theorems (Hexagon 2612.01721v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and All Rank-Five Matroids Without Three-Connected Simplification"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01721v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01721v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/rota-2sum-rank5-lean"
+    name: "rota-2sum-rank5-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/rota-2sum-rank5-lean/tree/7da42aa3642cb3119ff633caa0c3a49606685cbc"
+    note: "Author's companion Lean 4.36.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout; long files split below 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Unconditional Lean 4 proofs of general-rank matroid two-sum pinned cyclic-band gluing (Theorem B1), rank <= 3 pinned cyclic bands (Theorem B2), and Rota's basis conjecture for all two-sums and direct sums of rank <= 3 matroids (Corollaries B2a-B2b). Rank-4 (Theorem B3, Corollary B3a) and non-3-connected rank-5 (Corollary B3b) theorems are proved with zero custom axioms, taking the five finite CNF-UNSAT certificates (Rank4LratBundle) and finite Oxley 8.3.1 2-separation decomposition (OxleyThm831Finite) as explicit theorem hypotheses."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.rota_2sum_rank5.Rota2Sum.twoSum_satisfiesRota"
+      file: "Papers/rota_2sum_rank5/Matroid2SumTheoremB1.lean"
+      sorry_count: 0
+    - declaration: "Papers.rota_2sum_rank5.Rota2Sum.rank3_pinned_cyclic_band"
+      file: "Papers/rota_2sum_rank5/Rank3PinnedBands.lean"
+      sorry_count: 0
+    - declaration: "Papers.rota_2sum_rank5.Rota2Sum.corollary_B2a_twoSum_rank_le_three_rota"
+      file: "Papers/rota_2sum_rank5/CorollariesB2.lean"
+      sorry_count: 0
+    - declaration: "Papers.rota_2sum_rank5.Rota2Sum.corollary_B2b_sigma_rank_le_three_rota"
+      file: "Papers/rota_2sum_rank5/CorollariesB2.lean"
+      sorry_count: 0
+    - declaration: "Papers.rota_2sum_rank5.Rota2Sum.corollary_B3a_twoSum_rank_le_four_rota"
+      file: "Papers/rota_2sum_rank5/Rank5Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.rota_2sum_rank5.Rota2Sum.corollary_B3b_rank5_non3connected_rota"
+      file: "Papers/rota_2sum_rank5/Rank5Main.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Explicit hypotheses for rank-4 certificates and Oxley 8.3.1 decomposition"
+      kind: "scope"
+      summary: "While Theorem B1, Theorem B2, and Corollaries B2a-B2b are completely unconditional in Lean, Theorem B3 and Corollary B3a take Rank4LratBundle (five finite rank-4 CNF-UNSAT assertions checked via external LRAT traces) as an explicit hypothesis, and Corollary B3b additionally takes OxleyThm831Finite as an explicit hypothesis. Zero custom axioms are declared."
+      source_location: "Theorem B3, Corollaries B3a-B3b"
+
+review:
+  status: "unchecked"
+  notes: "Staged from the author's published v4.36.0 companion repository and verified with PaperLib period_ci.py check-static; Cloud Lean 4 v4.37.0 lake build and leanchecker replay pending."
