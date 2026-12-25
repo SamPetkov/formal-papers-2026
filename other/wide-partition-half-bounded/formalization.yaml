@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "wide-partition-half-bounded"
+  description: "Lean 4 formalization of the all-q half-bounded wide partition and Latin tableau theorem (Hexagon 2612.01620v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "A Purely Analytic All-q Resolution of the Wide Partition and Latin Tableau Conjectures Under the Half-Bounded Aspect Condition lambda_1 <= 2 lambda_ell"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01620v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01620v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean"
+    name: "wide-partition-all-q-half-bounded-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/wide-partition-all-q-half-bounded-lean/tree/c14a02711b030abaffffe286fa503c0ce4554f2d"
+    note: "Author's companion Lean 4.36.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout; long files split below 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-conjectures"
+    name: "formal-conjectures"
+    relationship: "adapts"
+    note: "VerifyLatinTableauCompat.lean mirrors Apache-2.0 rook-graph and CDSColorable definitions from FormalConjectures/Paper/LatinTableau.lean."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Complete unconditional proof of the Wide Partition and Latin Tableau conjectures for all Young diagrams with arbitrary number q >= 1 of distinct part sizes satisfying dominance and the half-bounded aspect condition lambda_1 <= 2 lambda_ell, including self-contained Konig, de Werra, and Galvin coloring engines, factor-of-2 sharpness family, closed-form quadratic wideness equivalence, and concrete q = 6, 7 witnesses."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.wide_partition_half_bounded.WidePartitionHalfBounded.half_bounded_isLatin"
+      file: "Papers/wide_partition_half_bounded/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.wide_partition_half_bounded.WidePartitionHalfBounded.half_bounded_isWide"
+      file: "Papers/wide_partition_half_bounded/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.wide_partition_half_bounded.WidePartitionHalfBounded.half_bounded_CDSColorable"
+      file: "Papers/wide_partition_half_bounded/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.wide_partition_half_bounded.WidePartitionHalfBounded.half_bounded_equiv"
+      file: "Papers/wide_partition_half_bounded/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.wide_partition_half_bounded.WidePartitionHalfBounded.sharpness_factor_of_2"
+      file: "Papers/wide_partition_half_bounded/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.wide_partition_half_bounded.WidePartitionHalfBounded.wideness_quadratic_closed_form_equiv"
+      file: "Papers/wide_partition_half_bounded/Main.lean"
+      sorry_count: 0
+
+review:
+  status: "unchecked"
+  notes: "Staged from the author's published v4.36.0 companion repository and verified with PaperLib period_ci.py check-static; Cloud Lean 4 v4.37.0 lake build and leanchecker replay pending."
