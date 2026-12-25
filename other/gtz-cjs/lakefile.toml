@@ -1,0 +1,18 @@
+name = "other-gtz-cjs"
+defaultTargets = ["Papers_gtz_cjs"]
+
+[leanOptions]
+autoImplicit = false
+warningAsError = true
+weak.linter.mathlibStandardSet = true
+weak.linter.style.longFile = 1500
+
+[[require]]
+name = "PaperLib"
+git = "https://github.com/google-deepmind/formal-papers.git"
+rev = "v4.37.0"
+
+[[lean_lib]]
+name = "Papers_gtz_cjs"
+roots = []
+globs = ["Papers.gtz_cjs.+"]

@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "gtz-cjs"
+  description: "Lean 4 formalization of constructive square-root GTZ submatrix selection bounds at ranks 3 through 6 (Hexagon 2612.02360v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Constructive Square-Root Upper Bounds for the Real Goreinov-Tyrtyshnikov-Zamarashkin Conjecture at Ranks Three through Six"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.02360v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.02360v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/gtz-cjs-lean"
+    name: "gtz-cjs-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/gtz-cjs-lean/tree/e8d3de7dc00eb3821d77ee71b5626c04c36ce692"
+    note: "Author's companion Lean 4.33.1 formalization staged for Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Complete unconditional formalization of the Caratheodory support reduction, rank-two weighted base bound, Schur-complement CJS induction through rank six, and orthogonal-complement duality giving unweighted rank-3 and corank-3 inverse-norm bounds with constant sqrt((9 + sqrt 41) / 12) sqrt(n)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.gtz_cjs.GtzCjs.exists_reduced_weighted_frame"
+      file: "Papers/gtz_cjs/Caratheodory.lean"
+      sorry_count: 0
+    - declaration: "Papers.gtz_cjs.GtzCjs.gtzWeightedAt_two"
+      file: "Papers/gtz_cjs/RankTwo.lean"
+      sorry_count: 0
+    - declaration: "Papers.gtz_cjs.GtzCjs.gtzWeightedAt_three_cjs"
+      file: "Papers/gtz_cjs/SchurCjs.lean"
+      sorry_count: 0
+    - declaration: "Papers.gtz_cjs.GtzCjs.gtzWeightedAt_six_cjs"
+      file: "Papers/gtz_cjs/SchurCjs.lean"
+      sorry_count: 0
+    - declaration: "Papers.gtz_cjs.GtzCjs.gtz_unweighted_three"
+      file: "Papers/gtz_cjs/SchurCjs.lean"
+      sorry_count: 0
+    - declaration: "Papers.gtz_cjs.GtzCjs.gtz_unweighted_corank_three"
+      file: "Papers/gtz_cjs/Duality.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Pointwise quadratic norm form and Section 5 scope"
+      kind: "scope"
+      summary: "The unweighted rank-3 and corank-3 bounds are formulated as pointwise squared Euclidean norm inequalities for all vectors y. The sharper Section 5 constant 1.132672 and exploratory Section 7 calculations remain outside this Lean development."
+      source_location: "Introduction and Sections 5, 7"
+
+review:
+  status: "unchecked"
+  notes: "Staged from the author's published v4.33.1 companion repository and verified with PaperLib period_ci.py check-static; Cloud Lean 4 v4.37.0 lake build and leanchecker replay pending (v4.33.1 -> v4.37.0 Mathlib API adjustments may be needed during Cloud build)."
