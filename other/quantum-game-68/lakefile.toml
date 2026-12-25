@@ -15,7 +15,6 @@ weak.linter.flexible = true
 weak.linter.mathlibStandardSet = true
 weak.linter.sorryStatement = true
 weak.linter.structurePropField = true
-weak.linter.style.header = false
 weak.linter.style.longFile = 1500
 weak.linter.style.longFileDefValue = 1500
 

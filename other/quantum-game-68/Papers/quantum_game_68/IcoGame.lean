@@ -1,8 +1,10 @@
-/-
-Copyright 2026 Samuil Petkov
-Released under Apache 2.0 license as described in the file LICENSE.
--/
 module
+
+/-
+Copyright (c) 2026 Samuil Petkov. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Samuil Petkov
+-/
 
 /- Source paper attribution (adapted work):
 Samuil Petkov, "Perfect Play with 68 Copies of a Bound-Entangled Two-Qutrit State",
