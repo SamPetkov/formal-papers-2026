@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -28,6 +30,7 @@ namespace Papers.wide_partition_q4
 namespace WidePartitionQ4.Cert
 open M4
 
+/-- Scaled-by-6 Theorem-5 certificates for the first 56 constant Gale cuts. -/
 def constCutCerts0 : List BranchCert := [
   .t5 [],
   .t5 [],
@@ -88,6 +91,7 @@ def constCutCerts0 : List BranchCert := [
 ]
 theorem constCuts_ok_0 : checkBranchZip rect32Form (constCuts.take 56) constCutCerts0 = true := by rfl
 
+/-- Scaled-by-6 Theorem-5 certificates for the remaining 56 constant Gale cuts. -/
 def constCutCerts1 : List BranchCert := [
   .t5 [],
   .t5 [],
@@ -148,6 +152,7 @@ def constCutCerts1 : List BranchCert := [
 ]
 theorem constCuts_ok_1 : checkBranchZip rect32Form (constCuts.drop 56) constCutCerts1 = true := by rfl
 
+/-- Scaled-by-6 Theorem-5 certificates for the 48 off-diagonal Gale differences. -/
 def offDiagCerts : List BranchCert := [
   .t5 [],
   .t5 [],
@@ -201,5 +206,7 @@ def offDiagCerts : List BranchCert := [
 theorem offDiagDiffs_ok : checkBranchZip rect32Form offDiagDiffs offDiagCerts = true := by rfl
 
 end WidePartitionQ4.Cert
+
+end
 
 end Papers.wide_partition_q4

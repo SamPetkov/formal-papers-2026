@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -19,14 +21,16 @@ public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.FinCases
 
 /-!
-# Module 4: Theorem 3 — Exact Fourier–Motzkin Reduction $\mathcal{B}_4^{\mathrm{sym}} \neq \emptyset \iff H_{24}$
+# Module 4: Theorem 3 — Exact Fourier–Motzkin Reduction `B₄^sym ≠ ∅ ↔ H₂₄`
 
 Proves completely over `ℚ` (zero external hypotheses):
 1. `H24Holds L U r`: the 24 symmetric Hoffman inequalities for a `3 × 3` symmetric box-constrained
    transportation problem on `Fin 3 × Fin 3` (indices `0, 1, 2` corresponding to blocks `2, 3, 4`).
 2. `fourier_motzkin_H24`: `H24Holds L U r` (with symmetric `L, U`) implies there exists a
-   symmetric rational matrix `S : Fin 3 → Fin 3 → ℚ` with row/column sums `r` and `L u v ≤ S u v ≤ U u v`.
-3. `H24_necessary`: Conversely, existence of any feasible `S : Fin 3 → Fin 3 → ℚ` implies `H24Holds L U r`.
+   symmetric rational matrix `S : Fin 3 → Fin 3 → ℚ` with row/column sums `r` and
+   `L u v ≤ S u v ≤ U u v`.
+3. `H24_necessary`: Conversely, existence of any feasible `S : Fin 3 → Fin 3 → ℚ` implies
+   `H24Holds L U r`.
 -/
 
 namespace Papers.wide_partition_q4
@@ -89,7 +93,7 @@ theorem fourier_motzkin_H24 {L U : Fin 3 → Fin 3 → ℚ} {r : Fin 3 → ℚ}
   let UB3 := U 0 0 - r 0 + r 1 + U 0 2 - L 1 1
   let UB4 := U 0 0 - r 0 + r 2 + U 0 1 - L 2 2
   let UB5 := (U 0 0 - r 0 + r 1 + r 2 - L 1 1 - L 2 2) / 2
-  -- All 36 pairwise inequalities `LBᵢ ≤ UBⱼ` follow by linear combinations of `H24Holds` (weights ∈ {0, 1/2, 1}):
+  -- All 36 pairwise inequalities `LBᵢ ≤ UBⱼ` follow from `H24Holds` (weights ∈ {0, 1/2, 1}):
   have h00 : LB0 ≤ UB0 := by dsimp [LB0, UB0]; linarith [h.box_12]
   have h01 : LB0 ≤ UB1 := by dsimp [LB0, UB1]; linarith [h.rowL_1]
   have h02 : LB0 ≤ UB2 := by dsimp [LB0, UB2]; linarith [h.rowL_2]
@@ -131,7 +135,8 @@ theorem fourier_motzkin_H24 {L U : Fin 3 → Fin 3 → ℚ} {r : Fin 3 → ℚ}
   have hb_L0 : LB0 ≤ b := le_trans (le_trans (le_max_left _ _) (le_max_left _ _)) (le_max_left _ _)
   have hb_L1 : LB1 ≤ b := le_trans (le_trans (le_max_right _ _) (le_max_left _ _)) (le_max_left _ _)
   have hb_L2 : LB2 ≤ b := le_trans (le_trans (le_max_left _ _) (le_max_right _ _)) (le_max_left _ _)
-  have hb_L3 : LB3 ≤ b := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) (le_max_left _ _)
+  have hb_L3 : LB3 ≤ b :=
+    le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) (le_max_left _ _)
   have hb_L4 : LB4 ≤ b := le_trans (le_max_left _ _) (le_max_right _ _)
   have hb_L5 : LB5 ≤ b := le_trans (le_max_right _ _) (le_max_right _ _)
   have hb_U0 : b ≤ UB0 := max_le (max_le (max_le h00 h10) (max_le h20 h30)) (max_le h40 h50)
@@ -244,7 +249,8 @@ theorem fourier_motzkin_H24 {L U : Fin 3 → Fin 3 → ℚ} {r : Fin 3 → ℚ}
     · exact hc1
     · exact hc3
 
-/-- **Theorem 3 (Necessity):** Every feasible matrix `S` in `B₄` satisfies all 24 inequalities of `H₂₄`. -/
+/-- **Theorem 3 (Necessity):** Every feasible matrix `S` in `B₄` satisfies all 24 inequalities
+of `H₂₄`. -/
 theorem H24_necessary {L U : Fin 3 → Fin 3 → ℚ} {r : Fin 3 → ℚ}
     (hL_sym : ∀ u v, L u v = L v u)
     (hU_sym : ∀ u v, U u v = U v u)
@@ -277,5 +283,7 @@ theorem H24_necessary {L U : Fin 3 → Fin 3 → ℚ} {r : Fin 3 → ℚ}
   }
 
 end WidePartitionQ4
+
+end
 
 end Papers.wide_partition_q4

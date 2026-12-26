@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -35,45 +37,80 @@ inductive M4
 
 open M4
 
+/-- Decode a natural number `0..15` into the corresponding 4-bit mask `M4`. -/
 def M4.fromNat : Nat → M4
   | 0 => m0 | 1 => m1 | 2 => m2 | 3 => m3
   | 4 => m4 | 5 => m5 | 6 => m6 | 7 => m7
   | 8 => m8 | 9 => m9 | 10 => m10 | 11 => m11
   | 12 => m12 | 13 => m13 | 14 => m14 | _ => m15
 
+/-- Bit `0` of a 4-bit mask. -/
 def b0 : M4 → Bool | m1|m3|m5|m7|m9|m11|m13|m15 => true | _ => false
+/-- Bit `1` of a 4-bit mask. -/
 def b1 : M4 → Bool | m2|m3|m6|m7|m10|m11|m14|m15 => true | _ => false
+/-- Bit `2` of a 4-bit mask. -/
 def b2 : M4 → Bool | m4|m5|m6|m7|m12|m13|m14|m15 => true | _ => false
+/-- Bit `3` of a 4-bit mask. -/
 def b3 : M4 → Bool | m8|m9|m10|m11|m12|m13|m14|m15 => true | _ => false
 
+/-- Indicator (`0` or `1`) of bit `0` of a 4-bit mask. -/
 def n0 : M4 → Nat | m1|m3|m5|m7|m9|m11|m13|m15 => 1 | _ => 0
+/-- Indicator (`0` or `1`) of bit `1` of a 4-bit mask. -/
 def n1 : M4 → Nat | m2|m3|m6|m7|m10|m11|m14|m15 => 1 | _ => 0
+/-- Indicator (`0` or `1`) of bit `2` of a 4-bit mask. -/
 def n2 : M4 → Nat | m4|m5|m6|m7|m12|m13|m14|m15 => 1 | _ => 0
+/-- Indicator (`0` or `1`) of bit `3` of a 4-bit mask. -/
 def n3 : M4 → Nat | m8|m9|m10|m11|m12|m13|m14|m15 => 1 | _ => 0
 
+/-- Subset test `a ⊆ b` for 4-bit masks. -/
 def sub4 (a b : M4) : Bool :=
   (!b0 a || b0 b) && (!b1 a || b1 b) && (!b2 a || b2 b) && (!b3 a || b3 b)
 
+/-- Test whether mask `a` is supported on `{1, 2, 3}`. -/
 def lay1 (a : M4) : Bool := !b0 a
+/-- Test whether mask `a` is supported on `{2, 3}`. -/
 def lay2 (a : M4) : Bool := !b0 a && !b1 a
+/-- Test whether mask `a` is supported on `{3}`. -/
 def lay3 (a : M4) : Bool := !b0 a && !b1 a && !b2 a
 
+/-- Test whether rectangle `a × b` is contained in the boolean matrix with rows `r0..r3`. -/
 def rectSub (a b r0 r1 r2 r3 : M4) : Bool :=
   (!b0 a || sub4 b r0) && (!b1 a || sub4 b r1) &&
   (!b2 a || sub4 b r2) && (!b3 a || sub4 b r3)
 
+/-- Accumulate `mu * ((ba ? 1 : 0) + (bb ? 1 : 0) - 1)` into `acc`. -/
 def addMu (mu : Int) (ba bb : Bool) (acc : Int) : Int :=
   if ba then (if bb then acc + mu else acc) else (if bb then acc else acc - mu)
 
 /-- Canonical `q = 4` quadratic-minus-linear form:
 `∑_{0 ≤ u ≤ v ≤ 3} w_{uv} d_u d_v - ∑_{0 ≤ t ≤ u ≤ 3} c_{tu} m_t d_u`. -/
 structure Form where
-  (w00 w01 w02 w03 w11 w12 w13 w22 w23 w33 : Int)
-  (c00 c01 c02 c03 c11 c12 c13 c22 c23 c33 : Int)
+  /-- Coefficient of `d_0^2`. -/ w00 : Int
+  /-- Coefficient of `d_0 d_1`. -/ w01 : Int
+  /-- Coefficient of `d_0 d_2`. -/ w02 : Int
+  /-- Coefficient of `d_0 d_3`. -/ w03 : Int
+  /-- Coefficient of `d_1^2`. -/ w11 : Int
+  /-- Coefficient of `d_1 d_2`. -/ w12 : Int
+  /-- Coefficient of `d_1 d_3`. -/ w13 : Int
+  /-- Coefficient of `d_2^2`. -/ w22 : Int
+  /-- Coefficient of `d_2 d_3`. -/ w23 : Int
+  /-- Coefficient of `d_3^2`. -/ w33 : Int
+  /-- Coefficient of `-m_0 d_0`. -/ c00 : Int
+  /-- Coefficient of `-m_0 d_1`. -/ c01 : Int
+  /-- Coefficient of `-m_0 d_2`. -/ c02 : Int
+  /-- Coefficient of `-m_0 d_3`. -/ c03 : Int
+  /-- Coefficient of `-m_1 d_1`. -/ c11 : Int
+  /-- Coefficient of `-m_1 d_2`. -/ c12 : Int
+  /-- Coefficient of `-m_1 d_3`. -/ c13 : Int
+  /-- Coefficient of `-m_2 d_2`. -/ c22 : Int
+  /-- Coefficient of `-m_2 d_3`. -/ c23 : Int
+  /-- Coefficient of `-m_3 d_3`. -/ c33 : Int
   deriving DecidableEq, Repr
 
+/-- The identically zero `Form`. -/
 def Form.zero : Form := ⟨0,0,0,0,0,0,0,0,0,0, 0,0,0,0,0,0,0,0,0,0⟩
 
+/-- Componentwise sum of two `Form`s. -/
 def Form.add (x y : Form) : Form :=
   ⟨x.w00 + y.w00, x.w01 + y.w01, x.w02 + y.w02, x.w03 + y.w03,
    x.w11 + y.w11, x.w12 + y.w12, x.w13 + y.w13,
@@ -82,6 +119,7 @@ def Form.add (x y : Form) : Form :=
    x.c11 + y.c11, x.c12 + y.c12, x.c13 + y.c13,
    x.c22 + y.c22, x.c23 + y.c23, x.c33 + y.c33⟩
 
+/-- Componentwise difference of two `Form`s. -/
 def Form.sub (x y : Form) : Form :=
   ⟨x.w00 - y.w00, x.w01 - y.w01, x.w02 - y.w02, x.w03 - y.w03,
    x.w11 - y.w11, x.w12 - y.w12, x.w13 - y.w13,
@@ -90,6 +128,7 @@ def Form.sub (x y : Form) : Form :=
    x.c11 - y.c11, x.c12 - y.c12, x.c13 - y.c13,
    x.c22 - y.c22, x.c23 - y.c23, x.c33 - y.c33⟩
 
+/-- Scalar multiple `k • x` of a `Form`. -/
 def Form.scale (k : Int) (x : Form) : Form :=
   ⟨k * x.w00, k * x.w01, k * x.w02, k * x.w03,
    k * x.w11, k * x.w12, k * x.w13,
@@ -106,6 +145,7 @@ def rForm : Nat → Form
   | 1 => { Form.zero with c12 := -1, c22 := -1 }
   | _ => { Form.zero with c13 := -1, c23 := -1, c33 := -1 }
 
+/-- Sum `rForm 0 + rForm 1 + rForm 2`, evaluating to `TVal d m`. -/
 def TForm : Form := Form.add (Form.add (rForm 0) (rForm 1)) (rForm 2)
 
 /-- `dProdForm u v` (`u, v ∈ {0, 1, 2}` for blocks `{1, 2, 3}`): evaluates to `d_{u+1} * d_{v+1}`. -/
@@ -120,7 +160,7 @@ def dProdForm : Nat → Nat → Form
   | 2, 1 => { Form.zero with w23 := 1 }
   | _, _ => { Form.zero with w33 := 1 }
 
-/-- `galeForm am bm` (`am, bm : M4`): evaluates identically to `galeRHS d m A B`! -/
+/-- `galeForm am bm` (`am, bm : M4`): evaluates identically to `galeRHS d m A B`. -/
 def galeForm (am bm : M4) : Form :=
   let a0 := n0 am; let a1 := n1 am; let a2 := n2 am; let a3 := n3 am
   let b0v := n0 bm; let b1v := n1 bm; let b2v := n2 bm; let b3v := n3 bm
@@ -140,15 +180,18 @@ def galeForm (am bm : M4) : Form :=
     c03 := (a3 : Int) + (b3v : Int) - 1
     c11 := 0, c12 := 0, c13 := 0, c22 := 0, c23 := 0, c33 := 0 }
 
+/-- Complete enumeration of all 16 4-bit masks `M4`. -/
 def allM4 : List M4 := [m0,m1,m2,m3,m4,m5,m6,m7,m8,m9,m10,m11,m12,m13,m14,m15]
 
 /-- Restriction of `am : M4` to `{1, 2, 3}` as a list of indices in `{0, 1, 2}`. -/
 def restr3 (am : M4) : List Nat :=
   (if b1 am then [0] else []) ++ (if b2 am then [1] else []) ++ (if b3 am then [2] else [])
 
+/-- Unique element of `{0, 1, 2}` missing from a 2-element list `s`. -/
 def compl1 (s : List Nat) : Nat :=
   if !(0 ∈ s) then 0 else if !(1 ∈ s) then 1 else 2
 
+/-- Sum of `rForm u` over `u ∈ s`. -/
 def sumRForm : List Nat → Form
   | [] => Form.zero
   | u :: rest => Form.add (rForm u) (sumRForm rest)
@@ -165,8 +208,7 @@ def constCuts : List Form :=
       else if bp.length == 3 then [Form.sub g (sumRForm ap)]
       else []
 
-/-- Exact list of all raw upper-bound forms on `S₂(u, v)` (`u, v ∈ {0, 1, 2}`),
-including `D_{uv}`, below-layer bounds, and `ab11`/`ab22` Gale cuts. -/
+/-- Below-layer upper-bound forms on `S₂(u, v)` (`u, v ∈ {0, 1, 2}`). -/
 def belowHi (u v : Nat) : List Form :=
   match u, v with
   | 0, 1 => [{ Form.zero with c12 := -1 }]  -- m_2 d_3
@@ -175,6 +217,7 @@ def belowHi (u v : Nat) : List Form :=
   | 2, 0 => [{ Form.zero with c13 := -1 }]
   | _, _ => []
 
+/-- Below-layer negated lower-bound forms on `S₂(u, v)` (`u, v ∈ {0, 1, 2}`). -/
 def belowNlo (u v : Nat) : List Form :=
   match u, v with
   | 1, 1 => [{ Form.zero with c22 := 1, c23 := -1 }]                  -- -(m_3 (d_3 - d_4))
@@ -182,6 +225,7 @@ def belowNlo (u v : Nat) : List Form :=
              { Form.zero with c33 := 1, c23 := 1, c22 := -1 }]        -- -(m_4 d_4 + m_3 (d_4 - d_3))
   | _, _ => []
 
+/-- Gale upper-bound forms on `S₂(u, v)` arising from `ab11`/`ab22` cuts. -/
 def galeHi (u v : Nat) : List Form :=
   allM4.flatMap fun am =>
     allM4.flatMap fun bm =>
@@ -193,6 +237,7 @@ def galeHi (u v : Nat) : List Form :=
         [Form.add (Form.add (Form.sub g TForm) (rForm u)) (rForm v)]
       else []
 
+/-- Gale negated lower-bound forms on `S₂(u, v)` arising from `ab12`/`ab21` cuts. -/
 def galeNlo (u v : Nat) : List Form :=
   allM4.flatMap fun am =>
     allM4.flatMap fun bm =>
@@ -203,9 +248,11 @@ def galeNlo (u v : Nat) : List Form :=
       else if ap.length == 2 && bp == [v] && compl1 ap == u then [Form.sub g (rForm v)]
       else []
 
+/-- All raw upper-bound forms on `S₂(u, v)` (`D_{uv}`, below-layer, and Gale). -/
 def rawHiAll (u v : Nat) : List Form :=
   [dProdForm u v] ++ belowHi u v ++ galeHi u v
 
+/-- All raw negated lower-bound forms on `S₂(u, v)` (`0`, below-layer, and Gale). -/
 def rawNloAll (u v : Nat) : List Form :=
   [Form.zero] ++ belowNlo u v ++ galeNlo u v
 
@@ -216,11 +263,16 @@ def dedupForms : List Form → List Form
     let r := dedupForms rest
     if x ∈ r then r else x :: r
 
+/-- Tail-recursive helper for `dedupKeepOrder`. -/
+def dedupKeepOrderGo (seen acc : List Form) : List Form → List Form
+  | [] => acc.reverse
+  | x :: rest =>
+    if x ∈ seen then dedupKeepOrderGo seen acc rest
+    else dedupKeepOrderGo (x :: seen) (x :: acc) rest
+
+/-- Deduplicate a list of forms preserving first-occurrence order. -/
 def dedupKeepOrder (xs : List Form) : List Form :=
-  let rec go (seen acc : List Form) : List Form → List Form
-    | [] => acc.reverse
-    | x :: rest => if x ∈ seen then go seen acc rest else go (x :: seen) (x :: acc) rest
-  go [] [] xs
+  dedupKeepOrderGo [] [] xs
 
 /-- Reduced active upper bounds `hiMin u v` (drops off-diagonal `ab11`/`ab22` bounds). -/
 def hiMin (u v : Nat) : List Form :=
@@ -240,13 +292,16 @@ def offDiagDiffs : List Form :=
 
 /-! ### Exact Cartesian Branch Generators for All 24 Symmetric Hoffman Families -/
 
+/-- Cartesian sum `a + b + extra` over `l1 × l2`. -/
 def cart2 (l1 l2 : List Form) (extra : Form) : List Form :=
   l1.flatMap fun a => l2.map fun b => Form.add (Form.add a b) extra
 
+/-- Cartesian sum `a + b + c + extra` over `l1 × l2 × l3`. -/
 def cart3 (l1 l2 l3 : List Form) (extra : Form) : List Form :=
   l1.flatMap fun a => l2.flatMap fun b => l3.map fun c =>
     Form.add (Form.add (Form.add a b) c) extra
 
+/-- Weighted Cartesian sum `a + m2 • b + m3 • c + d + extra` over `l1 × l2 × l3 × l4`. -/
 def cart4 (l1 l2 l3 l4 : List Form) (m2 m3 : Int) (extra : Form) : List Form :=
   l1.flatMap fun a => l2.flatMap fun b => l3.flatMap fun c => l4.map fun d =>
     Form.add (Form.add (Form.add (Form.add a (Form.scale m2 b)) (Form.scale m3 c)) d) extra
@@ -290,6 +345,7 @@ def famBranches : Nat → List Form
 
 /-! ### Kernel-Verified Structural Properties of `rawHiAll`, `rawNloAll`, `hiMin`, `nloMin` -/
 
+/-- Decidable list inclusion test `xs ⊆ ys` for `Form` lists. -/
 def subsetForms (xs ys : List Form) : Bool := xs.all fun x => decide (x ∈ ys)
 
 theorem rawHiAll_sym_ok :
@@ -320,9 +376,25 @@ theorem offDiagDiffs_len_ok : offDiagDiffs.length == 48 := by rfl
 /-- One Theorem-5 atom scaled by `6`: `lam`, `mu0..3 ≤ lam`, `E` as 4 row masks `r0..r3`,
 and layer sub-rectangles `(a_t, b_t)` (`t = 0..3`). -/
 structure Atom6 where
-  (lam mu0 mu1 mu2 mu3 : Nat)
-  (r0 r1 r2 r3 a0 b0 a1 b1 a2 b2 a3 b3 : M4)
+  /-- Outer weight multiplier `λ`. -/ lam : Nat
+  /-- Layer-0 weight `μ₀ ≤ λ`. -/ mu0 : Nat
+  /-- Layer-1 weight `μ₁ ≤ λ`. -/ mu1 : Nat
+  /-- Layer-2 weight `μ₂ ≤ λ`. -/ mu2 : Nat
+  /-- Layer-3 weight `μ₃ ≤ λ`. -/ mu3 : Nat
+  /-- Row `0` mask of the boolean matrix `E`. -/ r0 : M4
+  /-- Row `1` mask of the boolean matrix `E`. -/ r1 : M4
+  /-- Row `2` mask of the boolean matrix `E`. -/ r2 : M4
+  /-- Row `3` mask of the boolean matrix `E`. -/ r3 : M4
+  /-- Layer-0 row subset mask `A₀`. -/ a0 : M4
+  /-- Layer-0 column subset mask `B₀`. -/ b0 : M4
+  /-- Layer-1 row subset mask `A₁`. -/ a1 : M4
+  /-- Layer-1 column subset mask `B₁`. -/ b1 : M4
+  /-- Layer-2 row subset mask `A₂`. -/ a2 : M4
+  /-- Layer-2 column subset mask `B₂`. -/ b2 : M4
+  /-- Layer-3 row subset mask `A₃`. -/ a3 : M4
+  /-- Layer-3 column subset mask `B₃`. -/ b3 : M4
 
+/-- Tail-recursive accumulator verifying a list of `Atom6` certificates against `6 • f`. -/
 def checkAtomsAcc (f : Form) :
     List Atom6 →
     Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat → Nat →
@@ -364,32 +436,44 @@ def checkAtomsAcc (f : Form) :
         (addMu m2i (b3 a.a2) (b3 a.b2) c23) (addMu m3i (b3 a.a3) (b3 a.b3) c33)
     else false
 
+/-- Pure-kernel scaled-by-6 Theorem-5 atom certificate checker for `Form`. -/
 def checkAtoms (f : Form) (as : List Atom6) : Bool :=
   checkAtomsAcc f as 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
 
 /-! ### Pure-Kernel 32 Continuous-Rectangle Farkas Sub-Cone Checker -/
 
+/-- Integer 4-vector representing a linear functional `v0 d_0 + v1 d_1 + v2 d_2 + v3 d_3`. -/
 structure Vec4 where
-  (v0 v1 v2 v3 : Int)
+  /-- Coefficient of `d_0`. -/ v0 : Int
+  /-- Coefficient of `d_1`. -/ v1 : Int
+  /-- Coefficient of `d_2`. -/ v2 : Int
+  /-- Coefficient of `d_3`. -/ v3 : Int
   deriving DecidableEq, Repr
 
+/-- Zero `Vec4`. -/
 def Vec4.zero : Vec4 := ⟨0, 0, 0, 0⟩
+/-- Componentwise sum of two `Vec4`s. -/
 def Vec4.add (a b : Vec4) : Vec4 := ⟨a.v0 + b.v0, a.v1 + b.v1, a.v2 + b.v2, a.v3 + b.v3⟩
+/-- Componentwise difference of two `Vec4`s. -/
 def Vec4.sub (a b : Vec4) : Vec4 := ⟨a.v0 - b.v0, a.v1 - b.v1, a.v2 - b.v2, a.v3 - b.v3⟩
+/-- Scalar multiple of a `Vec4`. -/
 def Vec4.scale (k : Int) (a : Vec4) : Vec4 := ⟨k * a.v0, k * a.v1, k * a.v2, k * a.v3⟩
 
+/-- Standard basis vector `e_i` in `ℤ⁴` (`i = 0..3`). -/
 def eVec : Nat → Vec4
   | 0 => ⟨1, 0, 0, 0⟩
   | 1 => ⟨0, 1, 0, 0⟩
   | 2 => ⟨0, 0, 1, 0⟩
   | _ => ⟨0, 0, 0, 1⟩
 
+/-- Suffix-sum vector `s_t = ∑_{u ≥ t} e_u` in `ℤ⁴` (`t = 0..3`). -/
 def sVec : Nat → Vec4
   | 0 => ⟨1, 1, 1, 1⟩
   | 1 => ⟨0, 1, 1, 1⟩
   | 2 => ⟨0, 0, 1, 1⟩
   | _ => ⟨0, 0, 0, 1⟩
 
+/-- Coefficient vector `(c_{t,0}, c_{t,1}, c_{t,2}, c_{t,3})` of layer `t` in `f`. -/
 def formLayerVec (f : Form) : Nat → Vec4
   | 0 => ⟨f.c00, f.c01, f.c02, f.c03⟩
   | 1 => ⟨0, f.c11, f.c12, f.c13⟩
@@ -412,15 +496,15 @@ def quadProd (w : Int) (a b : Vec4) : Form :=
 
 /-- A continuous-rectangle specification `(weight, aVec, bVec)` with `weight > 0`. -/
 structure RectTerm where
-  w : Nat
-  a : Vec4
-  b : Vec4
+  /-- Nonnegative integer rectangle weight. -/ w : Nat
+  /-- Left dimension vector `a(d)`. -/ a : Vec4
+  /-- Right dimension vector `b(d)`. -/ b : Vec4
 
 /-- A linear covering cone and its exact pair of rectangles. -/
 structure RectCone where
-  coneIneqs : List Vec4
-  r1 : RectTerm
-  r2 : RectTerm
+  /-- Cone-defining linear inequalities `h · d ≥ 0`. -/ coneIneqs : List Vec4
+  /-- First continuous rectangle term. -/ r1 : RectTerm
+  /-- Second continuous rectangle term. -/ r2 : RectTerm
 
 /-- Exact covering cones for Family I (`isSq2 = true`, 3 cones) and Family II (`isSq2 = false`, 2 cones),
 given permutation indices `(xi, yi, zi)` of `{1, 2, 3}`. -/
@@ -467,9 +551,10 @@ def linCombVec4 : List Nat → List Vec4 → Vec4 → Vec4
   `isEmpty = false`: `∑ y_k h_k ≤ 60 * diff` componentwise (using `d_i > 0`, implies `diff · d ≥ 0`)
   `isEmpty = true`:  `∑ y_k h_k < 0` in all 4 coordinates (using `d_i > 0`, implies cone is empty!) -/
 structure SubCert where
-  isEmpty : Bool
-  ys : List Nat
+  /-- Whether this certificate witnesses emptiness of the sub-cone. -/ isEmpty : Bool
+  /-- Nonnegative Farkas multipliers paired with the sub-cone inequalities. -/ ys : List Nat
 
+/-- Verify a single sub-cone Farkas certificate `sc` for `diff` under `ineqs`. -/
 def checkSubCert (ineqs : List Vec4) (diff : Vec4) (sc : SubCert) : Bool :=
   if sc.ys.length != ineqs.length then false
   else
@@ -480,23 +565,24 @@ def checkSubCert (ineqs : List Vec4) (diff : Vec4) (sc : SubCert) : Bool :=
       decide (acc.v0 ≤ 60 * diff.v0) && decide (acc.v1 ≤ 60 * diff.v1) &&
       decide (acc.v2 ≤ 60 * diff.v2) && decide (acc.v3 ≤ 60 * diff.v3)
 
+/-- Recursive inner loop checking sub-cones `idx..24` for `checkLayer25`. -/
+def checkLayer25.go (cone : RectCone) (target st : Vec4) (idx : Nat) : List SubCert → Bool
+  | [] => idx == 25
+  | sc :: rest =>
+    if idx ≥ 25 then false
+    else
+      let p1 := idx / 5
+      let p2 := idx % 5
+      let (v1, c1) := pieceOf st cone.r1.a cone.r1.b p1
+      let (v2, c2) := pieceOf st cone.r2.a cone.r2.b p2
+      let val := Vec4.add (Vec4.scale cone.r1.w v1) (Vec4.scale cone.r2.w v2)
+      let diff := Vec4.sub val target
+      let ineqs := cone.coneIneqs ++ c1 ++ c2
+      if checkSubCert ineqs diff sc then checkLayer25.go cone target st (idx + 1) rest else false
+
 /-- Check all 25 `(p1, p2) ∈ {0..4} × {0..4}` sub-cones for one `(cone, layer t)`. -/
 def checkLayer25 (cone : RectCone) (t : Nat) (target : Vec4) (certs : List SubCert) : Bool :=
-  let st := sVec t
-  let rec go (idx : Nat) : List SubCert → Bool
-    | [] => idx == 25
-    | sc :: rest =>
-      if idx ≥ 25 then false
-      else
-        let p1 := idx / 5
-        let p2 := idx % 5
-        let (v1, c1) := pieceOf st cone.r1.a cone.r1.b p1
-        let (v2, c2) := pieceOf st cone.r2.a cone.r2.b p2
-        let val := Vec4.add (Vec4.scale cone.r1.w v1) (Vec4.scale cone.r2.w v2)
-        let diff := Vec4.sub val target
-        let ineqs := cone.coneIneqs ++ c1 ++ c2
-        if checkSubCert ineqs diff sc then go (idx + 1) rest else false
-  go 0 certs
+  checkLayer25.go cone target (sVec t) 0 certs
 
 /-- Check that `r1.w * a1 * b1 + r2.w * a2 * b2` equals `f`'s quadratic part `W_sym` identically! -/
 def checkConeArea (f : Form) (cone : RectCone) : Bool :=
@@ -517,15 +603,16 @@ def checkRectCone (f : Form) (cone : RectCone) (layers : List (List SubCert)) : 
       checkLayer25 cone 3 (formLayerVec f 3) l3
     | _ => false
 
+/-- Recursive inner loop checking each cone certificate in `checkRectBranch`. -/
+def checkRectBranch.go (f : Form) : List RectCone → List (List (List SubCert)) → Bool
+  | [], [] => true
+  | c :: cs, l :: ls => if checkRectCone f c l then checkRectBranch.go f cs ls else false
+  | _, _ => false
+
 /-- Check a full continuous-rectangle branch across all cones of its family. -/
 def checkRectBranch (f : Form) (isSq2 : Bool) (xi yi zi : Nat)
     (coneCerts : List (List (List SubCert))) : Bool :=
-  let cones := familyCones isSq2 xi yi zi
-  let rec go : List RectCone → List (List (List SubCert)) → Bool
-    | [], [] => true
-    | c :: cs, l :: ls => if checkRectCone f c l then go cs ls else false
-    | _, _ => false
-  go cones coneCerts
+  checkRectBranch.go f (familyCones isSq2 xi yi zi) coneCerts
 
 /-! ### Branch Certificate Sum Type and Slice Zip-Checker -/
 
@@ -551,11 +638,13 @@ def sliceList {α : Type} (xs : List α) (start len : Nat) : List α :=
 
 /-! ### Leaf Decomposition of `famBranches` (max leaf size ≤ 81, zero `drop`/`take`) -/
 
+/-- Index-`i` slice of a 3-factor Cartesian branch family `cart3`. -/
 def leafC3 (l1 l2 l3 : List Form) (extra : Form) (i : Nat) : List Form :=
   match l1[i]? with
   | some a => l2.flatMap fun b => l3.map fun c => Form.add (Form.add (Form.add a b) c) extra
   | none => []
 
+/-- Index-`(i, j)` slice of a 4-factor Cartesian branch family `cart4`. -/
 def leafC4 (l1 l2 l3 l4 : List Form) (m2 m3 : Int) (extra : Form) (i j : Nat) : List Form :=
   match l1[i]?, l2[j]? with
   | some a, some b =>
@@ -564,6 +653,7 @@ def leafC4 (l1 l2 l3 l4 : List Form) (m2 m3 : Int) (extra : Form) (i j : Nat) : 
       Form.add (Form.add (Form.add ab (Form.scale m3 c)) d) extra
   | _, _ => []
 
+/-- First leaf-index bound for Hoffman family `fam ∈ {0..23}`. -/
 def famDim1 : Nat → Nat
   | 0 | 1 | 2 | 3 | 4 | 5 => 1
   | 6  => (hiMin 0 0).length
@@ -586,6 +676,7 @@ def famDim1 : Nat → Nat
   | 23 => (hiMin 2 2).length
   | _  => 0
 
+/-- Second leaf-index bound for Hoffman family `fam ∈ {0..23}`. -/
 def famDim2 : Nat → Nat
   | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 => 1
   | 12 => (hiMin 1 2).length
@@ -602,6 +693,7 @@ def famDim2 : Nat → Nat
   | 23 => (hiMin 2 0).length
   | _  => 0
 
+/-- Leaf `(i, j)` of Hoffman family `fam ∈ {0..23}`. -/
 def famLeaf (fam i j : Nat) : List Form :=
   match fam with
   | 0  => if i == 0 && j == 0 then famBranches 0 else []
@@ -637,5 +729,7 @@ def famLeaf (fam i j : Nat) : List Form :=
   | _  => []
 
 end WidePartitionQ4.Cert
+
+end
 
 end Papers.wide_partition_q4

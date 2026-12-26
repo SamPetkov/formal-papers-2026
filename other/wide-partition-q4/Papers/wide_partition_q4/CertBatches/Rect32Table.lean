@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -26,6 +28,7 @@ namespace Papers.wide_partition_q4
 
 namespace WidePartitionQ4.Cert
 
+/-- Lookup table for the 32 continuous-rectangle branch forms. -/
 def rect32Form : Nat → Option Form
   | 0 => some ⟨0,0,0,0,1,2,0,2,2,0,-1,1,1,-1,0,2,0,2,0,0⟩
   | 1 => some ⟨0,0,0,0,1,0,2,0,2,2,-1,1,-1,1,0,0,2,0,2,2⟩
@@ -61,6 +64,7 @@ def rect32Form : Nat → Option Form
   | 31 => some ⟨0,0,2,0,0,0,0,2,2,1,0,-2,2,0,-1,1,1,2,0,1⟩
   | _ => none
 
+/-- Metadata `(isSq2, xi, yi, zi)` for each of the 32 continuous-rectangle branches. -/
 def rect32Meta : Nat → Option (Bool × Nat × Nat × Nat)
   | 0 => some (true, 2, 1, 3)
   | 1 => some (true, 3, 1, 2)
@@ -97,5 +101,7 @@ def rect32Meta : Nat → Option (Bool × Nat × Nat × Nat)
   | _ => none
 
 end WidePartitionQ4.Cert
+
+end
 
 end Papers.wide_partition_q4

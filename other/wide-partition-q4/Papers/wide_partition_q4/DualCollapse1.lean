@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -20,7 +22,8 @@ public import Mathlib.Tactic.FieldSimp
 /-!
 # Theorem 4 (Suffix-Wide -> Rect-Wide) and Theorem 5 Part 1 (Universal 0-1 Dual Collapse)
 
-First half of `DualCollapseAndQ3`: `rectG`, Theorem 4, and the convex-hull/staircase foundation for Theorem 5.
+First half of `DualCollapseAndQ3`: `rectG`, Theorem 4, and the convex-hull/staircase foundation
+for Theorem 5.
 -/
 
 namespace Papers.wide_partition_q4
@@ -33,6 +36,7 @@ namespace WidePartitionQ4
 
 /-! ### Rectangle Function `rectG` -/
 
+/-- Rectangle overlap kernel `max 0 (min a s + min b s - s)`. -/
 def rectG (s a b : ℚ) : ℚ := max 0 (min a s + min b s - s)
 
 lemma rectG_nonneg (s a b : ℚ) : 0 ≤ rectG s a b := le_max_left _ _
@@ -157,7 +161,8 @@ lemma colLen_eq_count_gt (μ : YoungDiagram) (k : ℕ) :
       exact ⟨lt_of_lt_of_le hi (μ.colLen_anti 0 k (Nat.zero_le k)), hi⟩
   rw [hset, Finset.card_range]
 
-/-- Conjugate profile identity: `diagProf μ.transpose x = ∑_{i < μ.colLen 0} min x (μ.rowLen i)` for all `0 ≤ x : ℚ`. -/
+/-- Conjugate profile identity: `diagProf μ.transpose x = ∑_{i < μ.colLen 0} min x (μ.rowLen i)`
+for all `0 ≤ x : ℚ`. -/
 lemma diagProf_transpose_eq_sum_min (μ : YoungDiagram) {x : ℚ} (hx : 0 ≤ x) :
     diagProf μ.transpose x = ∑ i ∈ Finset.range (μ.colLen 0), min x (μ.rowLen i : ℚ) := by
   unfold diagProf
@@ -174,12 +179,13 @@ lemma diagProf_transpose_eq_sum_min (μ : YoungDiagram) {x : ℚ} (hx : 0 ≤ x)
   rw [h1, h2, Finset.mul_sum, ← Finset.sum_add_distrib]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases hlt : k < μ.rowLen i
-  · rw [if_pos hlt, mul_one]
+  · rw [ite_eq_left hlt, mul_one]
     have hle1 : (k : ℚ) + 1 ≤ (μ.rowLen i : ℚ) := by exact_mod_cast hlt
     have hmin1 : min x (μ.rowLen i : ℚ) = x := min_eq_left (le_of_lt (lt_of_lt_of_le hxk1 hle1))
-    have hmin2 : min (k : ℚ) (μ.rowLen i : ℚ) = (k : ℚ) := min_eq_left (by exact_mod_cast le_of_lt hlt)
+    have hmin2 : min (k : ℚ) (μ.rowLen i : ℚ) = (k : ℚ) :=
+      min_eq_left (by exact_mod_cast le_of_lt hlt)
     rw [hmin1, hmin2]; ring
-  · rw [if_neg hlt, mul_zero, add_zero]
+  · rw [ite_eq_right hlt, mul_zero, add_zero]
     have hle : μ.rowLen i ≤ k := not_lt.mp hlt
     have hle_q : (μ.rowLen i : ℚ) ≤ x := le_trans (by exact_mod_cast hle) hkx
     have hle_k : (μ.rowLen i : ℚ) ≤ (k : ℚ) := by exact_mod_cast hle
@@ -192,7 +198,8 @@ lemma sum_range_add_Ico (f : ℕ → ℚ) {a b : ℕ} (h : a ≤ b) :
   · rw [Finset.disjoint_left]; intro i hi1 hi2
     simp only [Finset.mem_range, Finset.mem_Ico] at hi1 hi2; omega
 
-/-- Concavity slope bound for `diagProf ν`: if `ν.rowLen i > b` for `i < R` and `ν.rowLen i ≤ b` for `i ≥ R`,
+/-- Concavity slope bound for `diagProf ν`: if `ν.rowLen i > b` for `i < R` and
+`ν.rowLen i ≤ b` for `i ≥ R`,
 then `diagProf ν a - diagProf ν R ≤ (a - R) * b` for all `0 ≤ a : ℚ`. -/
 lemma diagProf_slope_bound (ν : YoungDiagram) (b : ℚ) (R : ℕ)
     (hgt : ∀ i < R, b < (ν.rowLen i : ℚ))
@@ -231,7 +238,8 @@ lemma diagProf_slope_bound (ν : YoungDiagram) (b : ℚ) (R : ℕ)
         (∑ i ∈ Finset.range k, (ν.rowLen i : ℚ)) + (ν.rowLen k : ℚ) +
         ∑ i ∈ Finset.Ico (k + 1) R, (ν.rowLen i : ℚ) := by
       rw [← sum_range_add_Ico _ hk1R, Finset.sum_range_succ]
-    have hsum_ge : ((R : ℚ) - ((k : ℚ) + 1)) * b ≤ ∑ i ∈ Finset.Ico (k + 1) R, (ν.rowLen i : ℚ) := by
+    have hsum_ge :
+        ((R : ℚ) - ((k : ℚ) + 1)) * b ≤ ∑ i ∈ Finset.Ico (k + 1) R, (ν.rowLen i : ℚ) := by
       calc ((R : ℚ) - ((k : ℚ) + 1)) * b
           = ((Finset.Ico (k + 1) R).card : ℚ) * b := by
             rw [Nat.card_Ico, Nat.cast_sub hk1R]; push_cast; ring
@@ -344,7 +352,8 @@ theorem suffixWide_rectWide_diag {μ : YoungDiagram} (hsw : IsSuffixWide μ)
     have hleM : ν.rowLen i ≤ M := of_decide_eq_true (List.mem_filter.mp hmem).2
     exact (hM_iff _ hpos).mpr hleM
   have hlhs_lin : (∑ i ∈ Finset.range (ν.colLen 0), rectG (ν.rowLen i : ℚ) a b) =
-      diagProf ν.transpose a + diagProf ν.transpose b - ∑ i ∈ Finset.range (ν.colLen 0), (ν.rowLen i : ℚ) := by
+      diagProf ν.transpose a + diagProf ν.transpose b -
+        ∑ i ∈ Finset.range (ν.colLen 0), (ν.rowLen i : ℚ) := by
     rw [diagProf_transpose_eq_sum_min ν ha, diagProf_transpose_eq_sum_min ν hb,
       ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun i hi => ?_
@@ -356,7 +365,8 @@ theorem suffixWide_rectWide_diag {μ : YoungDiagram} (hsw : IsSuffixWide μ)
     · rw [min_eq_left h1, min_eq_left h2]; linarith
     · rw [min_eq_left h1, min_eq_right h2]; linarith
     · rw [min_eq_right h1, min_eq_left h2]; linarith
-    · rw [min_eq_right h1, min_eq_right h2]; have : (0 : ℚ) ≤ (ν.rowLen i : ℚ) := Nat.cast_nonneg _; linarith
+    · rw [min_eq_right h1, min_eq_right h2]
+      have : (0 : ℚ) ≤ (ν.rowLen i : ℚ) := Nat.cast_nonneg _; linarith
   rw [hlhs_lin]
   -- Step 3: Let `R := #{i < ν.colLen 0 | b < ν.rowLen i}`
   let S_R := (Finset.range (ν.colLen 0)).filter fun i => b < (ν.rowLen i : ℚ)
@@ -421,7 +431,8 @@ theorem suffixWide_rectWide_diag {μ : YoungDiagram} (hsw : IsSuffixWide μ)
         Finset.sum_congr rfl fun i hi => by
           rw [min_eq_left (le_of_lt (hR_gt i (Finset.mem_range.mp hi)))]
       rw [this, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
-    have hpart2 : ∑ i ∈ Finset.Ico R (ν.colLen 0), ((ν.rowLen i : ℚ) - min b (ν.rowLen i : ℚ)) = 0 := by
+    have hpart2 :
+        ∑ i ∈ Finset.Ico R (ν.colLen 0), ((ν.rowLen i : ℚ) - min b (ν.rowLen i : ℚ)) = 0 := by
       refine Finset.sum_eq_zero fun i hi => ?_
       rw [min_eq_right (hR_le i (Finset.mem_Ico.mp hi).1), sub_self]
     have hR_prof : diagProf ν (R : ℚ) = ∑ i ∈ Finset.range R, (ν.rowLen i : ℚ) := by
@@ -461,7 +472,8 @@ theorem suffixWide_implies_rectWide {q : ℕ} (d m : Fin q → ℕ) (hd : ∀ u,
 /-! ### Theorem 5: Universal 0-1 Dual Collapse (Steps 2–3 over `ℚ`, All `q ≥ 1`) -/
 
 /-- A valid continuous staircase `Y : List (ℚ × ℚ)` has positive outer corners
-with strictly increasing widths `A₁ < ... < Aₚ` and strictly decreasing heights `B₁ > ... > Bₚ > 0`. -/
+with strictly increasing widths `A₁ < ... < Aₚ` and strictly decreasing heights
+`B₁ > ... > Bₚ > 0`. -/
 def ValidStair (Y : List (ℚ × ℚ)) : Prop :=
   (∀ p ∈ Y, 0 < p.1 ∧ 0 < p.2) ∧
   Y.Pairwise (fun p q => p.1 < q.1 ∧ q.2 < p.2)
@@ -534,7 +546,8 @@ lemma stairMaxG_transpose (s : ℚ) (Y : List (ℚ × ℚ)) :
     have hle := rectG_le_stairMaxG (s := s) hp
     simpa [rectG_comm] using hle
 
-/-- Helper: `stairArea (Y ++ [(A, B)])` formula for proving `stairArea (stairTranspose Y) = stairArea Y`. -/
+/-- Helper: `stairArea (Y ++ [(A, B)])` formula for proving
+`stairArea (stairTranspose Y) = stairArea Y`. -/
 lemma stairArea_append_singleton (Y : List (ℚ × ℚ)) (hY : Y ≠ []) (A B : ℚ) :
     stairArea (Y ++ [(A, B)]) = stairArea Y + (A - (Y.getLast hY).1) * B := by
   induction Y with
@@ -598,7 +611,7 @@ lemma corner_elim_ineq {s A₁ A₂ B₁ B₂ : ℚ}
     have h3 : rectG s A₂ B₂ = max 0 s := by
       unfold rectG; rw [min_eq_right (by linarith), min_eq_right (by linarith)]; ring_nf
     rw [h1, h2, h3]; linarith
-  · push_neg at hs1
+  · push Not at hs1
     by_cases hs2 : s ≤ B₂
     · -- Case 2: `A₁ < s ≤ B₂`
       have h1 : rectG s A₁ B₁ = A₁ := by
@@ -617,7 +630,7 @@ lemma corner_elim_ineq {s A₁ A₂ B₁ B₂ : ℚ}
       rw [h1, h2, h3]
       have hle : A₁ ≤ min A₂ s := le_min (le_of_lt hA) (le_of_lt hs1)
       nlinarith
-    · push_neg at hs2
+    · push Not at hs2
       by_cases hs3 : s ≤ B₁
       · -- Case 3: `B₂ < s ≤ B₁`
         have h1 : rectG s A₁ B₁ = A₁ := by
@@ -634,7 +647,7 @@ lemma corner_elim_ineq {s A₁ A₂ B₁ B₂ : ℚ}
           have h3 : 0 ≤ rectG s A₂ B₂ := rectG_nonneg _ _ _
           rw [h2]; nlinarith
         · -- Subcase 3b: `s < A₂`
-          push_neg at hsA2
+          push Not at hsA2
           have h2 : rectG s A₂ B₁ = s := by
             unfold rectG
             rw [min_eq_right (le_of_lt hsA2), min_eq_right hs3, add_sub_cancel_right]
@@ -646,7 +659,7 @@ lemma corner_elim_ineq {s A₁ A₂ B₁ B₂ : ℚ}
             rw [this]; exact max_eq_right (by linarith)
           rw [h2, h3]; nlinarith
       · -- Case 4: `B₁ < s`
-        push_neg at hs3
+        push Not at hs3
         by_cases hsum : A₁ + B₁ ≤ s
         · have h1 : rectG s A₁ B₁ = 0 := by
             unfold rectG
@@ -656,7 +669,7 @@ lemma corner_elim_ineq {s A₁ A₂ B₁ B₂ : ℚ}
           have h2 := rectG_nonneg s A₂ B₁
           have h3 := rectG_nonneg s A₂ B₂
           nlinarith
-        · push_neg at hsum
+        · push Not at hsum
           have h1 : rectG s A₁ B₁ = A₁ + B₁ - s := by
             unfold rectG
             rw [min_eq_left (by linarith), min_eq_left (le_of_lt hs3)]
@@ -671,7 +684,7 @@ lemma corner_elim_ineq {s A₁ A₂ B₁ B₂ : ℚ}
             have h3 : 0 ≤ rectG s A₂ B₂ := rectG_nonneg _ _ _
             nlinarith
           · -- Subcase 4b: `s < A₂`
-            push_neg at hsA2
+            push Not at hsA2
             have h2 : rectG s A₂ B₁ = B₁ := by
               unfold rectG
               rw [min_eq_right (le_of_lt hsA2), min_eq_left (le_of_lt hs3)]
@@ -719,7 +732,7 @@ theorem stair_corner_elim {q : ℕ} (s m : Fin q → ℚ) (hm : ∀ t, 0 ≤ m t
         · simp at hlen
         · by_cases hAB : A₁ ≤ B₂
           · exact hmain _ hlen hY (fun _ _ _ _ _ heq => by cases heq; exact hAB)
-          · push_neg at hAB
+          · push Not at hAB
             -- Transpose `Y`: first two elements of `stairTranspose Y` satisfy `A'₁ ≤ B'₂`!
             rw [← stairArea_transpose]
             simp_rw [← stairMaxG_transpose _ ((A₁, B₁) :: (A₂, B₂) :: rest)]
@@ -733,7 +746,8 @@ theorem stair_corner_elim {q : ℕ} (s m : Fin q → ℚ) (hm : ∀ t, 0 ≤ m t
                 simpa [stairTranspose] using this
               have hmem1 : (B₁', A₁') ∈ (A₂, B₂) :: rest := by
                 have hlast : (A₁', B₁') ∈ ((A₂, B₂) :: rest).map Prod.swap := by
-                  have h1 : (((A₁, B₁) :: (A₂, B₂) :: rest).map Prod.swap).getLast (by simp) = (A₁', B₁') := by
+                  have h1 : (((A₁, B₁) :: (A₂, B₂) :: rest).map Prod.swap).getLast (by simp) =
+                      (A₁', B₁') := by
                     simp [hrev]
                   rw [← h1]
                   have h2 : (((A₁, B₁) :: (A₂, B₂) :: rest).map Prod.swap).getLast (by simp) =
@@ -797,7 +811,8 @@ theorem stair_corner_elim {q : ℕ} (s m : Fin q → ℚ) (hm : ∀ t, 0 ≤ m t
         have hA2_pos : 0 < A₂ := hpos2.1
         have hθ0 : 0 ≤ θ := le_of_lt (div_pos hpos1.1 hA2_pos)
         have hθ1 : θ ≤ 1 := le_of_lt ((div_lt_one hA2_pos).mpr hpair12.1)
-        have hAreaZ : stairArea ((A₁, B₁) :: (A₂, B₂) :: rest) = A₁ * (B₁ - B₂) + stairArea Ym := rfl
+        have hAreaZ :
+            stairArea ((A₁, B₁) :: (A₂, B₂) :: rest) = A₁ * (B₁ - B₂) + stairArea Ym := rfl
         have hAreaYp : stairArea Yp = A₂ * (B₁ - B₂) + stairArea Ym := by
           cases rest with
           | nil => simp only [Yp, Ym, stairArea]; ring
@@ -834,7 +849,8 @@ theorem stair_corner_elim {q : ℕ} (s m : Fin q → ℚ) (hm : ∀ t, 0 ≤ m t
               · exact le_trans (rectG_mono le_rfl (le_of_lt hpair12.2))
                   (rectG_le_stairMaxG (p := (A₂, B₁)) List.mem_cons_self)
               · exact rectG_le_stairMaxG (List.mem_cons_of_mem _ hrest)
-            have hle : stairMaxG (s t) Ym ≤ θ * stairMaxG (s t) Yp + (1 - θ) * stairMaxG (s t) Ym := by
+            have hle :
+                stairMaxG (s t) Ym ≤ θ * stairMaxG (s t) Yp + (1 - θ) * stairMaxG (s t) Ym := by
               have : θ * stairMaxG (s t) Ym ≤ θ * stairMaxG (s t) Yp :=
                 mul_le_mul_of_nonneg_left hmono hθ0
               linarith
@@ -856,5 +872,7 @@ theorem stair_corner_elim {q : ℕ} (s m : Fin q → ℚ) (hm : ∀ t, 0 ≤ m t
           _ = stairArea ((A₁, B₁) :: (A₂, B₂) :: rest) := hArea_conv
 
 end WidePartitionQ4
+
+end
 
 end Papers.wide_partition_q4

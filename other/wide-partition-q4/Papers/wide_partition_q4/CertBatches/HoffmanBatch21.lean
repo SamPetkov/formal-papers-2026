@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -28,7 +30,8 @@ namespace Papers.wide_partition_q4
 namespace WidePartitionQ4.Cert
 open M4
 
-def hcert_17_6_0 : List BranchCert := [
+/-- Hoffman branch certificates for family `17`, leaf `(6, 0)`. -/
+def hcertF17I6J0 : List BranchCert := [
   .t5 [⟨6,6,6,6,6,m9,m0,m0,m9,m9,m9,m8,m8,m8,m8,m8,m8⟩],
   .t5 [⟨6,6,6,0,6,m9,m0,m0,m9,m9,m9,m8,m8,m0,m0,m8,m8⟩],
   .t5 [⟨6,6,6,6,6,m9,m0,m10,m9,m8,m9,m12,m8,m12,m8,m8,m8⟩],
@@ -84,9 +87,10 @@ def hcert_17_6_0 : List BranchCert := [
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m15,m0,m15,m0,m5,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m13,m0,m13,m13,m13,m13,m12,m12,m12,m12,m8,m8⟩],
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨6,6,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m15,m0,m15,m0,m5,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m13,m0,m13,m13,m13,m13,m12,m12,m12,m12,m8,m8⟩]
 ]
-theorem hok_17_6_0 : checkBranchZip rect32Form (famLeaf 17 6 0) hcert_17_6_0 = true := by rfl
+theorem hok_17_6_0 : checkBranchZip rect32Form (famLeaf 17 6 0) hcertF17I6J0 = true := by rfl
 
-def hcert_17_6_1 : List BranchCert := [
+/-- Hoffman branch certificates for family `17`, leaf `(6, 1)`. -/
+def hcertF17I6J1 : List BranchCert := [
   .t5 [⟨6,6,6,6,6,m9,m12,m0,m9,m8,m9,m10,m8,m8,m8,m8,m8⟩],
   .t5 [⟨6,6,6,0,6,m9,m12,m0,m9,m8,m9,m10,m8,m0,m0,m8,m8⟩],
   .t5 [⟨6,6,6,6,6,m9,m12,m10,m9,m8,m8,m14,m8,m12,m8,m8,m8⟩],
@@ -142,9 +146,10 @@ def hcert_17_6_1 : List BranchCert := [
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m15,m0,m15,m0,m5,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m0,m0,m15,m15,m12,m15,m12,m14,m12,m12,m8,m8⟩],
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨6,6,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m0,m0,m15,m0,m4,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m15,m0,m15,m15,m13,m15,m12,m14,m12,m12,m8,m8⟩]
 ]
-theorem hok_17_6_1 : checkBranchZip rect32Form (famLeaf 17 6 1) hcert_17_6_1 = true := by rfl
+theorem hok_17_6_1 : checkBranchZip rect32Form (famLeaf 17 6 1) hcertF17I6J1 = true := by rfl
 
-def hcert_17_6_2 : List BranchCert := [
+/-- Hoffman branch certificates for family `17`, leaf `(6, 2)`. -/
+def hcertF17I6J2 : List BranchCert := [
   .t5 [⟨6,6,6,6,6,m9,m13,m0,m9,m9,m9,m10,m8,m8,m8,m8,m8⟩],
   .t5 [⟨6,6,6,0,6,m9,m13,m0,m9,m9,m9,m10,m8,m0,m0,m8,m8⟩],
   .t5 [⟨6,6,6,6,6,m9,m13,m10,m9,m8,m9,m14,m8,m12,m8,m8,m8⟩],
@@ -200,9 +205,10 @@ def hcert_17_6_2 : List BranchCert := [
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m15,m0,m15,m0,m5,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m15,m0,m15,m15,m13,m15,m12,m14,m12,m12,m8,m8⟩],
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨6,6,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m15,m0,m15,m0,m5,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m15,m0,m15,m15,m13,m15,m12,m14,m12,m12,m8,m8⟩]
 ]
-theorem hok_17_6_2 : checkBranchZip rect32Form (famLeaf 17 6 2) hcert_17_6_2 = true := by rfl
+theorem hok_17_6_2 : checkBranchZip rect32Form (famLeaf 17 6 2) hcertF17I6J2 = true := by rfl
 
-def hcert_17_6_3 : List BranchCert := [
+/-- Hoffman branch certificates for family `17`, leaf `(6, 3)`. -/
+def hcertF17I6J3 : List BranchCert := [
   .t5 [⟨6,6,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,6,m0,m0,m0,m11,m8,m11,m8,m10,m8,m8,m8,m8⟩],
   .t5 [⟨6,6,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,0,6,m0,m0,m0,m11,m8,m11,m8,m10,m0,m0,m8,m8⟩],
   .t5 [⟨6,6,6,6,6,m12,m12,m0,m12,m11,m12,m10,m12,m8,m12,m8,m8⟩],
@@ -258,9 +264,10 @@ def hcert_17_6_3 : List BranchCert := [
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨6,6,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m0,m0,m15,m0,m4,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m15,m0,m15,m15,m13,m15,m12,m14,m12,m12,m8,m8⟩],
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨12,12,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m15,m0,m15,m0,m5,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m0,m0,m15,m15,m12,m15,m12,m14,m12,m12,m8,m8⟩]
 ]
-theorem hok_17_6_3 : checkBranchZip rect32Form (famLeaf 17 6 3) hcert_17_6_3 = true := by rfl
+theorem hok_17_6_3 : checkBranchZip rect32Form (famLeaf 17 6 3) hcertF17I6J3 = true := by rfl
 
-def hcert_17_6_4 : List BranchCert := [
+/-- Hoffman branch certificates for family `17`, leaf `(6, 4)`. -/
+def hcertF17I6J4 : List BranchCert := [
   .t5 [⟨6,6,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,6,m11,m0,m0,m11,m9,m11,m8,m10,m8,m8,m8,m8⟩],
   .t5 [⟨6,6,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,0,6,m11,m0,m0,m11,m9,m11,m8,m10,m0,m0,m8,m8⟩],
   .t5 [⟨6,6,6,6,6,m13,m13,m0,m13,m11,m13,m10,m12,m8,m12,m8,m8⟩],
@@ -316,9 +323,10 @@ def hcert_17_6_4 : List BranchCert := [
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨6,6,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m15,m0,m15,m0,m5,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m15,m0,m15,m15,m13,m15,m12,m14,m12,m12,m8,m8⟩],
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨12,12,0,0,0,m13,m0,m0,m0,m1,m13,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,0,m15,m0,m15,m0,m5,m15,m4,m14,m4,m12,m0,m0⟩,⟨6,6,6,6,6,m15,m0,m15,m15,m13,m15,m12,m14,m12,m12,m8,m8⟩]
 ]
-theorem hok_17_6_4 : checkBranchZip rect32Form (famLeaf 17 6 4) hcert_17_6_4 = true := by rfl
+theorem hok_17_6_4 : checkBranchZip rect32Form (famLeaf 17 6 4) hcertF17I6J4 = true := by rfl
 
-def hcert_18_0_0 : List BranchCert := [
+/-- Hoffman branch certificates for family `18`, leaf `(0, 0)`. -/
+def hcertF18I0J0 : List BranchCert := [
   .t5 [⟨6,0,6,0,0,m0,m10,m0,m0,m0,m0,m2,m10,m0,m0,m0,m0⟩],
   .t5 [⟨6,6,6,6,6,m0,m2,m6,m2,m4,m6,m14,m2,m0,m0,m0,m0⟩],
   .t5 [⟨6,6,6,6,6,m0,m2,m7,m2,m4,m7,m14,m2,m0,m0,m0,m0⟩],
@@ -374,9 +382,10 @@ def hcert_18_0_0 : List BranchCert := [
   .t5 [⟨6,0,6,0,0,m0,m14,m0,m0,m0,m0,m2,m14,m0,m0,m0,m0⟩,⟨6,6,6,6,6,m15,m0,m0,m15,m9,m15,m8,m14,m8,m12,m8,m8⟩],
   .t5 [⟨6,6,0,0,0,m9,m0,m0,m0,m1,m9,m0,m0,m0,m0,m0,m0⟩,⟨6,6,6,6,6,m15,m15,m0,m15,m11,m15,m10,m14,m8,m12,m8,m8⟩]
 ]
-theorem hok_18_0_0 : checkBranchZip rect32Form (famLeaf 18 0 0) hcert_18_0_0 = true := by rfl
+theorem hok_18_0_0 : checkBranchZip rect32Form (famLeaf 18 0 0) hcertF18I0J0 = true := by rfl
 
-def hcert_18_0_1 : List BranchCert := [
+/-- Hoffman branch certificates for family `18`, leaf `(0, 1)`. -/
+def hcertF18I0J1 : List BranchCert := [
   .t5 [⟨6,0,6,0,0,m0,m2,m0,m0,m0,m0,m2,m2,m0,m0,m0,m0⟩],
   .t5 [⟨6,6,6,0,0,m0,m2,m6,m0,m4,m6,m6,m2,m0,m0,m0,m0⟩],
   .t5 [⟨6,6,6,0,0,m0,m2,m7,m0,m4,m7,m6,m2,m0,m0,m0,m0⟩],
@@ -432,9 +441,10 @@ def hcert_18_0_1 : List BranchCert := [
   .t5 [⟨6,6,6,6,6,m9,m11,m11,m9,m11,m9,m6,m10,m12,m8,m8,m8⟩],
   .t5 [⟨6,6,0,0,0,m11,m0,m0,m0,m1,m11,m0,m0,m0,m0,m0,m0⟩,⟨3,0,3,0,0,m0,m6,m0,m0,m0,m0,m2,m6,m0,m0,m0,m0⟩,⟨3,3,3,0,0,m15,m15,m0,m0,m3,m15,m2,m14,m0,m0,m0,m0⟩,⟨3,3,3,3,3,m0,m0,m0,m15,m8,m15,m8,m14,m8,m12,m8,m8⟩,⟨3,3,0,3,3,m13,m0,m0,m13,m9,m13,m0,m0,m8,m12,m8,m8⟩]
 ]
-theorem hok_18_0_1 : checkBranchZip rect32Form (famLeaf 18 0 1) hcert_18_0_1 = true := by rfl
+theorem hok_18_0_1 : checkBranchZip rect32Form (famLeaf 18 0 1) hcertF18I0J1 = true := by rfl
 
-def hcert_18_1_0 : List BranchCert := [
+/-- Hoffman branch certificates for family `18`, leaf `(1, 0)`. -/
+def hcertF18I1J0 : List BranchCert := [
   .t5 [⟨6,6,6,0,0,m0,m10,m0,m0,m2,m2,m2,m10,m0,m0,m0,m0⟩],
   .t5 [⟨6,6,6,0,0,m0,m14,m0,m0,m2,m14,m2,m14,m0,m0,m0,m0⟩],
   .t5 [⟨6,6,6,0,0,m0,m14,m0,m0,m2,m14,m2,m14,m0,m0,m0,m0⟩],
@@ -490,9 +500,10 @@ def hcert_18_1_0 : List BranchCert := [
   .t5 [⟨6,6,6,6,6,m0,m15,m0,m15,m10,m15,m10,m14,m8,m12,m8,m8⟩],
   .t5 [⟨6,6,6,6,6,m15,m15,m0,m15,m11,m15,m10,m14,m8,m12,m8,m8⟩]
 ]
-theorem hok_18_1_0 : checkBranchZip rect32Form (famLeaf 18 1 0) hcert_18_1_0 = true := by rfl
+theorem hok_18_1_0 : checkBranchZip rect32Form (famLeaf 18 1 0) hcertF18I1J0 = true := by rfl
 
-def hcert_18_1_1 : List BranchCert := [
+/-- Hoffman branch certificates for family `18`, leaf `(1, 1)`. -/
+def hcertF18I1J1 : List BranchCert := [
   .t5 [⟨6,6,6,0,0,m0,m2,m0,m0,m2,m2,m2,m2,m0,m0,m0,m0⟩],
   .t5 [⟨6,6,6,0,0,m0,m2,m6,m0,m6,m2,m6,m2,m0,m0,m0,m0⟩],
   .t5 [⟨6,6,6,0,0,m0,m2,m7,m0,m6,m2,m6,m2,m0,m0,m0,m0⟩],
@@ -548,8 +559,10 @@ def hcert_18_1_1 : List BranchCert := [
   .t5 [⟨6,6,6,6,6,m9,m11,m11,m9,m2,m11,m6,m10,m12,m8,m8,m8⟩],
   .t5 [⟨6,6,6,0,0,m15,m15,m0,m0,m3,m15,m2,m14,m0,m0,m0,m0⟩,⟨6,0,0,6,6,m0,m0,m0,m12,m0,m0,m0,m0,m8,m12,m8,m8⟩]
 ]
-theorem hok_18_1_1 : checkBranchZip rect32Form (famLeaf 18 1 1) hcert_18_1_1 = true := by rfl
+theorem hok_18_1_1 : checkBranchZip rect32Form (famLeaf 18 1 1) hcertF18I1J1 = true := by rfl
 
 end WidePartitionQ4.Cert
+
+end
 
 end Papers.wide_partition_q4

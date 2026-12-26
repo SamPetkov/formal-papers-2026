@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -44,14 +46,14 @@ theorem wide_partition_block_q4 (d m : Fin 4 → ℕ) (hd : ∀ u, 0 < d u)
   obtain ⟨hL_sym, hU_sym, hconst, hL_zero, hU_cap, hbelow_L, hbelow_U, hgale_bounds, hH24⟩ :=
     Cert.q4_certificates_imply_H24 d m hd hsw
   have hS_rat := fourier_motzkin_H24
-    (L := fun u v => (Cert.L_mat d m u v : ℚ))
-    (U := fun u v => (Cert.U_mat d m u v : ℚ))
+    (L := fun u v => (Cert.lMat d m u v : ℚ))
+    (U := fun u v => (Cert.uMat d m u v : ℚ))
     (r := fun u => (rVal d m u : ℚ))
-    (fun u v => by dsimp only; exact_mod_cast hL_sym u v)
-    (fun u v => by dsimp only; exact_mod_cast hU_sym u v)
+    (fun u v => by exact_mod_cast hL_sym u v)
+    (fun u v => by exact_mod_cast hU_sym u v)
     hH24
   obtain ⟨X, hX_zero, hX_row, hX_col, hX_cap⟩ :=
-    box_collapse_q4 d m hconst (Cert.L_mat d m) (Cert.U_mat d m)
+    box_collapse_q4 d m hconst (Cert.lMat d m) (Cert.uMat d m)
       hL_zero hU_cap hbelow_L hbelow_U hgale_bounds hS_rat
   exact allocation_implies_latin d m hd X hX_zero hX_row hX_col hX_cap
 
@@ -88,7 +90,8 @@ private lemma exists_strictDec_cover_list {q : ℕ} (L : List ℕ)
     split_ifs with hj hi hi
     · omega
     · omega
-    · have hle : L[j.val - r]'(by omega) ≤ L.headD 0 := list_getElem_le_headD L hpair (j.val - r) (by omega)
+    · have hle : L[j.val - r]'(by omega) ≤ L.headD 0 :=
+        list_getElem_le_headD L hpair (j.val - r) (by omega)
       have hpos_r : 0 < r - i.val := by omega
       dsimp [top]
       exact Nat.lt_of_le_of_lt hle (Nat.lt_add_of_pos_right hpos_r)
@@ -120,8 +123,9 @@ private lemma list_eq_of_perm_sortedGE {l₁ l₂ : List ℕ}
   have hp2 : l₂.Pairwise (· ≥ ·) := List.sortedGE_iff_pairwise.mp h2
   exact hp.eq_of_pairwise (fun a b _ _ h12 h21 => le_antisymm h21 h12) hp1 hp2
 
-/-- Any Young diagram `μ` with `distinctRowLengths μ ≤ q` admits an exact `Fin q` block representation
-`blockYoungDiagram d m = μ` with all block widths `d u > 0` (unused dummy blocks have `m t = 0`). -/
+/-- Any Young diagram `μ` with `distinctRowLengths μ ≤ q` admits an exact `Fin q` block
+representation `blockYoungDiagram d m = μ` with all block widths `d u > 0`
+(unused dummy blocks have `m t = 0`). -/
 theorem exists_block_rep_of_distinctRowLengths_le {q : ℕ} (μ : YoungDiagram)
     (hq : distinctRowLengths μ ≤ q) :
     ∃ (d m : Fin q → ℕ), (∀ u, 0 < d u) ∧ blockYoungDiagram d m = μ := by
@@ -150,7 +154,7 @@ theorem exists_block_rep_of_distinctRowLengths_le {q : ℕ} (μ : YoungDiagram)
     intro u
     dsimp [d]
     split_ifs with h
-    · have hlt : s ⟨u.val + 1, h⟩ < s u := hs_dec u ⟨u.val + 1, h⟩ (by simp [Fin.lt_def])
+    · have hlt : s ⟨u.val + 1, h⟩ < s u := hs_dec u ⟨u.val + 1, h⟩ (Nat.lt_succ_self _)
       omega
     · exact hs_pos u
   have hblockSize : ∀ t : Fin q, blockSize d t = s t := by
@@ -191,7 +195,7 @@ theorem exists_block_rep_of_distinctRowLengths_le {q : ℕ} (μ : YoungDiagram)
             intro u
             by_cases hut : u = t
             · subst hut
-              have hnot : ¬ (t' ≤ u) := by simp [t', Fin.le_def]
+              have hnot : ¬ (t' ≤ u) := Nat.not_le.mpr (Nat.lt_succ_self _)
               simp [hnot]
             · by_cases htu : t ≤ u
               · have ht'u : t' ≤ u := by
@@ -206,7 +210,7 @@ theorem exists_block_rep_of_distinctRowLengths_le {q : ℕ} (μ : YoungDiagram)
           simp_rw [hterm, Finset.sum_add_distrib]
           simp only [Finset.sum_ite_eq', Finset.mem_univ, ↓reduceIte]
         rw [hsplit, hrec]
-        have hlt_s : s t' < s t := hs_dec t t' (by simp [t', Fin.lt_def])
+        have hlt_s : s t' < s t := hs_dec t t' (Nat.lt_succ_self _)
         dsimp [d]
         simp only [hlt_q, ↓reduceDIte]
         change s t - s t' + s t' = s t
@@ -300,7 +304,8 @@ theorem latin_tableau_conjecture_col_q_le_4 (μ : YoungDiagram) (hw : IsSuffixWi
   (wide_partition_conjecture_q_le_4 μ.transpose hw hq).transpose_to_CDSColorable
 
 /-- **Main Theorem F (Purely Analytic `q ≤ 3` — Zero Computer Certificates):**
-Reproves Allsop–Kotlar–Wanless (2026) completely analytically via Theorem 5 (`wide_partition_q3_analytic`). -/
+Reproves Allsop–Kotlar–Wanless (2026) completely analytically via Theorem 5
+(`wide_partition_q3_analytic`). -/
 theorem wide_partition_conjecture_q_le_3_analytic (μ : YoungDiagram) (hw : IsSuffixWide μ)
     (hq : distinctRowLengths μ ≤ 3) : IsLatin μ := by
   obtain ⟨d, m, hd, heq⟩ := exists_block_rep_of_distinctRowLengths_le μ hq
@@ -314,7 +319,8 @@ theorem latin_tableau_conjecture_q_le_3_analytic (μ : YoungDiagram) (hw : IsSuf
 
 /-! ### Part 4: Six `q = 4` Shapes from Daugherty et al. (`arXiv:2610.29291`) -/
 
-/-- Decidable exact checker for dominance of a concrete sorted positive row-length list over its conjugate. -/
+/-- Decidable exact checker for dominance of a sorted positive row-length list over its
+conjugate. -/
 def checkDomList (w : List ℕ) : Bool :=
   let maxK := w.headD 0
   (List.range (maxK + 1)).all fun k =>
@@ -346,7 +352,8 @@ private lemma sum_range_rowLen_eq_take (ν : YoungDiagram) (k : ℕ) :
   rw [← h1 ν.rowLens k]
   refine Finset.sum_congr rfl fun i _ => ?_
   by_cases hi : i < ν.rowLens.length
-  · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some, YoungDiagram.get_rowLens]
+  · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi, Option.getD_some,
+      YoungDiagram.get_rowLens]
   · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (not_lt.mp hi), Option.getD_none]
     rw [YoungDiagram.length_rowLens] at hi
     by_contra hne
@@ -399,7 +406,8 @@ private lemma colLen_eq_filter_length (ν : YoungDiagram) (j : ℕ) :
     · rintro ⟨_, hlt⟩
       exact YoungDiagram.mem_iff_lt_colLen.mp (YoungDiagram.mem_iff_lt_rowLen.mpr hlt)
     · intro hi
-      exact ⟨lt_of_lt_of_le hi hcol_le, YoungDiagram.mem_iff_lt_rowLen.mp (YoungDiagram.mem_iff_lt_colLen.mpr hi)⟩
+      exact ⟨lt_of_lt_of_le hi hcol_le,
+        YoungDiagram.mem_iff_lt_rowLen.mp (YoungDiagram.mem_iff_lt_colLen.mpr hi)⟩
   rw [hset, Finset.card_range]
 
 private lemma checkDomList_sound (w : List ℕ) (hsort : w.SortedGE) (hpos : ∀ x ∈ w, 0 < x)
@@ -433,11 +441,13 @@ private lemma checkDomList_sound (w : List ℕ) (hsort : w.SortedGE) (hpos : ∀
     rw [sum_range_rowLen_eq_take, hrowLens]
     have hcol_sum : ∑ j ∈ Finset.range k, ν.colLen j =
         ((List.range k).map fun j => (w.filter fun r => decide (j < r)).length).sum := by
-      have hlist : ∀ (n : ℕ) (f : ℕ → ℕ), ∑ j ∈ Finset.range n, f j = ((List.range n).map f).sum := by
+      have hlist : ∀ (n : ℕ) (f : ℕ → ℕ),
+          ∑ j ∈ Finset.range n, f j = ((List.range n).map f).sum := by
         intro n f
         induction n with
         | zero => simp
-        | succ n ih => rw [Finset.sum_range_succ, List.range_succ, List.map_append, List.sum_append, ih]; simp
+        | succ n ih =>
+          rw [Finset.sum_range_succ, List.range_succ, List.map_append, List.sum_append, ih]; simp
       rw [hlist]
       congr 1; apply List.map_congr_left
       intro j _; rw [colLen_eq_filter_length, hrowLens]
@@ -447,7 +457,8 @@ private lemma checkDomList_sound (w : List ℕ) (hsort : w.SortedGE) (hpos : ∀
   by_cases hk : k ≤ w.headD 0
   · exact hchk_le k hk
   · have hge : w.headD 0 ≤ k := by omega
-    have hcol_eq : ∑ j ∈ Finset.range k, ν.colLen j = ∑ j ∈ Finset.range (w.headD 0), ν.colLen j := by
+    have hcol_eq :
+        ∑ j ∈ Finset.range k, ν.colLen j = ∑ j ∈ Finset.range (w.headD 0), ν.colLen j := by
       have hsplit : Finset.range k = Finset.range (w.headD 0) ∪ Finset.Ico (w.headD 0) k := by
         ext j; simp only [Finset.mem_range, Finset.mem_union, Finset.mem_Ico]; omega
       rw [hsplit, Finset.sum_union]
@@ -456,7 +467,8 @@ private lemma checkDomList_sound (w : List ℕ) (hsort : w.SortedGE) (hpos : ∀
         rw [hzero, add_zero]
       · rw [Finset.disjoint_left]; intro j h1 h2
         simp only [Finset.mem_range, Finset.mem_Ico] at h1 h2; omega
-    have hrow_mono : ∑ i ∈ Finset.range (w.headD 0), ν.rowLen i ≤ ∑ i ∈ Finset.range k, ν.rowLen i :=
+    have hrow_mono :
+        ∑ i ∈ Finset.range (w.headD 0), ν.rowLen i ≤ ∑ i ∈ Finset.range k, ν.rowLen i :=
       Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono hge) (fun _ _ _ => Nat.zero_le _)
     rw [hcol_eq]
     exact le_trans (hchk_le (w.headD 0) le_rfl) hrow_mono
@@ -523,38 +535,46 @@ theorem concrete_shape_latin_and_CDS (w : List ℕ) (hsort : w.SortedGE) (hpos :
 
 -- Six `q = 4` wide shapes from Daugherty et al. (`arXiv:2610.29291`, Oct 21, 2026, p. 12):
 
-def shape_6_5_4_3_3 : YoungDiagram := YoungDiagram.ofRowLens [6, 5, 4, 3, 3] (by decide)
-def shape_8_7_5_4_4_4 : YoungDiagram := YoungDiagram.ofRowLens [8, 7, 5, 4, 4, 4] (by decide)
-def shape_8_6_5_5_4_4 : YoungDiagram := YoungDiagram.ofRowLens [8, 6, 5, 5, 4, 4] (by decide)
-def shape_7_6_6_5_4_4 : YoungDiagram := YoungDiagram.ofRowLens [7, 6, 6, 5, 4, 4] (by decide)
-def shape_7_7_6_4_4_2_2 : YoungDiagram := YoungDiagram.ofRowLens [7, 7, 6, 4, 4, 2, 2] (by decide)
-def shape_7_7_5_5_4_2_2 : YoungDiagram := YoungDiagram.ofRowLens [7, 7, 5, 5, 4, 2, 2] (by decide)
+/-- Young diagram `(6, 5, 4, 3, 3)` (`n = 21`). -/
+def shape65433 : YoungDiagram := YoungDiagram.ofRowLens [6, 5, 4, 3, 3] (by decide)
+/-- Young diagram `(8, 7, 5, 4, 4, 4)`. -/
+def shape875444 : YoungDiagram := YoungDiagram.ofRowLens [8, 7, 5, 4, 4, 4] (by decide)
+/-- Young diagram `(8, 6, 5, 5, 4, 4)`. -/
+def shape865544 : YoungDiagram := YoungDiagram.ofRowLens [8, 6, 5, 5, 4, 4] (by decide)
+/-- Young diagram `(7, 6, 6, 5, 4, 4)`. -/
+def shape766544 : YoungDiagram := YoungDiagram.ofRowLens [7, 6, 6, 5, 4, 4] (by decide)
+/-- Young diagram `(7, 7, 6, 4, 4, 2, 2)`. -/
+def shape7764422 : YoungDiagram := YoungDiagram.ofRowLens [7, 7, 6, 4, 4, 2, 2] (by decide)
+/-- Young diagram `(7, 7, 5, 5, 4, 2, 2)`. -/
+def shape7755422 : YoungDiagram := YoungDiagram.ofRowLens [7, 7, 5, 5, 4, 2, 2] (by decide)
 
 /-- The benchmark shape `(6, 5, 4, 3, 3)` (`n = 21`) from `arXiv:2610.29291`. -/
 theorem openShape_6_5_4_3_3_settled :
-    IsLatin shape_6_5_4_3_3 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_6_5_4_3_3) :=
+    IsLatin shape65433 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape65433) :=
   concrete_shape_latin_and_CDS [6, 5, 4, 3, 3] (by decide) (by decide) rfl (by decide)
 
 theorem openShape_8_7_5_4_4_4_settled :
-    IsLatin shape_8_7_5_4_4_4 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_8_7_5_4_4_4) :=
+    IsLatin shape875444 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape875444) :=
   concrete_shape_latin_and_CDS [8, 7, 5, 4, 4, 4] (by decide) (by decide) rfl (by decide)
 
 theorem openShape_8_6_5_5_4_4_settled :
-    IsLatin shape_8_6_5_5_4_4 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_8_6_5_5_4_4) :=
+    IsLatin shape865544 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape865544) :=
   concrete_shape_latin_and_CDS [8, 6, 5, 5, 4, 4] (by decide) (by decide) rfl (by decide)
 
 theorem openShape_7_6_6_5_4_4_settled :
-    IsLatin shape_7_6_6_5_4_4 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_7_6_6_5_4_4) :=
+    IsLatin shape766544 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape766544) :=
   concrete_shape_latin_and_CDS [7, 6, 6, 5, 4, 4] (by decide) (by decide) rfl (by decide)
 
 theorem openShape_7_7_6_4_4_2_2_settled :
-    IsLatin shape_7_7_6_4_4_2_2 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_7_7_6_4_4_2_2) :=
+    IsLatin shape7764422 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape7764422) :=
   concrete_shape_latin_and_CDS [7, 7, 6, 4, 4, 2, 2] (by decide) (by decide) rfl (by decide)
 
 theorem openShape_7_7_5_5_4_2_2_settled :
-    IsLatin shape_7_7_5_5_4_2_2 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape_7_7_5_5_4_2_2) :=
+    IsLatin shape7755422 ∧ SimpleGraph.CDSColorable (YoungDiagram.toSimpleGraph shape7755422) :=
   concrete_shape_latin_and_CDS [7, 7, 5, 5, 4, 2, 2] (by decide) (by decide) rfl (by decide)
 
 end WidePartitionQ4
+
+end
 
 end Papers.wide_partition_q4

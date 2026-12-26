@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -37,15 +39,18 @@ open M4
 
 /-! ### Semantics of `M4`, `Vec4`, and `Form` -/
 
+/-- Extract bit `i : Fin 4` from a 4-bit mask `x : M4`. -/
 def bitOf (x : M4) : Fin 4 → Bool
   | ⟨0, _⟩ => b0 x
   | ⟨1, _⟩ => b1 x
   | ⟨2, _⟩ => b2 x
   | ⟨3, _⟩ => b3 x
 
+/-- Convert a 4-bit mask `x : M4` to its subset of `Fin 4`. -/
 def maskToFinset (x : M4) : Finset (Fin 4) :=
   Finset.univ.filter fun i => bitOf x i = true
 
+/-- Boolean adjacency predicate encoded by four row masks `r0..r3 : M4`. -/
 def edgeOf (r0 r1 r2 r3 : M4) (u v : Fin 4) : Bool :=
   match u with
   | ⟨0, _⟩ => bitOf r0 v
@@ -53,6 +58,7 @@ def edgeOf (r0 r1 r2 r3 : M4) (u v : Fin 4) : Bool :=
   | ⟨2, _⟩ => bitOf r2 v
   | ⟨3, _⟩ => bitOf r3 v
 
+/-- Encode a subset `A : Finset (Fin 4)` as a 4-bit mask `M4`. -/
 def maskOfFinset (A : Finset (Fin 4)) : M4 :=
   M4.fromNat
     ((if (0 : Fin 4) ∈ A then 1 else 0) +
@@ -60,27 +66,36 @@ def maskOfFinset (A : Finset (Fin 4)) : M4 :=
      (if (2 : Fin 4) ∈ A then 4 else 0) +
      (if (3 : Fin 4) ∈ A then 8 else 0))
 
+/-- Evaluate a `Vec4` linear functional on `d : Fin 4 → ℚ`. -/
 def evalVec4 (v : Vec4) (d : Fin 4 → ℚ) : ℚ :=
   (v.v0 : ℚ) * d 0 + (v.v1 : ℚ) * d 1 + (v.v2 : ℚ) * d 2 + (v.v3 : ℚ) * d 3
 
+/-- Evaluate the quadratic part `∑ w_{uv} d_u d_v` of a `Form` over `ℚ`. -/
 def quadPart (f : Form) (d : Fin 4 → ℚ) : ℚ :=
-  (f.w00 : ℚ) * (d 0 * d 0) + (f.w01 : ℚ) * (d 0 * d 1) + (f.w02 : ℚ) * (d 0 * d 2) + (f.w03 : ℚ) * (d 0 * d 3) +
+  (f.w00 : ℚ) * (d 0 * d 0) + (f.w01 : ℚ) * (d 0 * d 1) +
+  (f.w02 : ℚ) * (d 0 * d 2) + (f.w03 : ℚ) * (d 0 * d 3) +
   (f.w11 : ℚ) * (d 1 * d 1) + (f.w12 : ℚ) * (d 1 * d 2) + (f.w13 : ℚ) * (d 1 * d 3) +
   (f.w22 : ℚ) * (d 2 * d 2) + (f.w23 : ℚ) * (d 2 * d 3) + (f.w33 : ℚ) * (d 3 * d 3)
 
+/-- Evaluate the linear part `∑ c_{tu} m_t d_u` of a `Form` over `ℚ`. -/
 def linPart (f : Form) (d m : Fin 4 → ℚ) : ℚ :=
-  (f.c00 : ℚ) * (m 0 * d 0) + (f.c01 : ℚ) * (m 0 * d 1) + (f.c02 : ℚ) * (m 0 * d 2) + (f.c03 : ℚ) * (m 0 * d 3) +
+  (f.c00 : ℚ) * (m 0 * d 0) + (f.c01 : ℚ) * (m 0 * d 1) +
+  (f.c02 : ℚ) * (m 0 * d 2) + (f.c03 : ℚ) * (m 0 * d 3) +
   (f.c11 : ℚ) * (m 1 * d 1) + (f.c12 : ℚ) * (m 1 * d 2) + (f.c13 : ℚ) * (m 1 * d 3) +
   (f.c22 : ℚ) * (m 2 * d 2) + (f.c23 : ℚ) * (m 2 * d 3) + (f.c33 : ℚ) * (m 3 * d 3)
 
+/-- Evaluate `quadPart f d - linPart f d m` over `ℚ`. -/
 def evalForm (f : Form) (d m : Fin 4 → ℚ) : ℚ :=
   quadPart f d - linPart f d m
 
+/-- Exact integer evaluation of a `Form` on natural block parameters `(d, m)`. -/
 def evalFormZ (f : Form) (d m : Fin 4 → ℕ) : ℤ :=
-  f.w00 * ((d 0 : ℤ) * d 0) + f.w01 * ((d 0 : ℤ) * d 1) + f.w02 * ((d 0 : ℤ) * d 2) + f.w03 * ((d 0 : ℤ) * d 3) +
+  f.w00 * ((d 0 : ℤ) * d 0) + f.w01 * ((d 0 : ℤ) * d 1) +
+  f.w02 * ((d 0 : ℤ) * d 2) + f.w03 * ((d 0 : ℤ) * d 3) +
   f.w11 * ((d 1 : ℤ) * d 1) + f.w12 * ((d 1 : ℤ) * d 2) + f.w13 * ((d 1 : ℤ) * d 3) +
   f.w22 * ((d 2 : ℤ) * d 2) + f.w23 * ((d 2 : ℤ) * d 3) + f.w33 * ((d 3 : ℤ) * d 3) -
-  (f.c00 * ((m 0 : ℤ) * d 0) + f.c01 * ((m 0 : ℤ) * d 1) + f.c02 * ((m 0 : ℤ) * d 2) + f.c03 * ((m 0 : ℤ) * d 3) +
+  (f.c00 * ((m 0 : ℤ) * d 0) + f.c01 * ((m 0 : ℤ) * d 1) +
+   f.c02 * ((m 0 : ℤ) * d 2) + f.c03 * ((m 0 : ℤ) * d 3) +
    f.c11 * ((m 1 : ℤ) * d 1) + f.c12 * ((m 1 : ℤ) * d 2) + f.c13 * ((m 1 : ℤ) * d 3) +
    f.c22 * ((m 2 : ℤ) * d 2) + f.c23 * ((m 2 : ℤ) * d 3) + f.c33 * ((m 3 : ℤ) * d 3))
 
@@ -139,16 +154,20 @@ lemma evalVec4_sVec (t : Fin 4) (d : Fin 4 → ℚ) :
     evalVec4 (sVec t.val) d = ∑ u : Fin 4, if t ≤ u then d u else 0 := by
   rw [Fin.sum_univ_four]
   match t with
-  | ⟨0, _⟩ => unfold evalVec4 sVec; simp [Fin.le_def]
-  | ⟨1, _⟩ => unfold evalVec4 sVec; simp [Fin.le_def]
-  | ⟨2, _⟩ => unfold evalVec4 sVec; simp [Fin.le_def]
-  | ⟨3, _⟩ => unfold evalVec4 sVec; simp [Fin.le_def]
+  | ⟨0, _⟩ => unfold evalVec4 sVec; simp
+  | ⟨1, _⟩ => unfold evalVec4 sVec; simp
+  | ⟨2, _⟩ => unfold evalVec4 sVec; simp
+  | ⟨3, _⟩ => unfold evalVec4 sVec; simp
 
 lemma linPart_eq_sum_formLayerVec (f : Form) (d m : Fin 4 → ℚ) :
     linPart f d m = ∑ t : Fin 4, m t * evalVec4 (formLayerVec f t.val) d := by
   rw [Fin.sum_univ_four]
   unfold linPart evalVec4 formLayerVec
-  change _ = m 0 * _ + m 1 * _ + m 2 * _ + m 3 * ((0 : ℤ) * d 0 + (0 : ℤ) * d 1 + (0 : ℤ) * d 2 + (f.c33 : ℚ) * d 3)
+  change _ =
+    m 0 * ((f.c00 : ℚ) * d 0 + (f.c01 : ℚ) * d 1 + (f.c02 : ℚ) * d 2 + (f.c03 : ℚ) * d 3) +
+    m 1 * ((0 : ℤ) * d 0 + (f.c11 : ℚ) * d 1 + (f.c12 : ℚ) * d 2 + (f.c13 : ℚ) * d 3) +
+    m 2 * ((0 : ℤ) * d 0 + (0 : ℤ) * d 1 + (f.c22 : ℚ) * d 2 + (f.c23 : ℚ) * d 3) +
+    m 3 * ((0 : ℤ) * d 0 + (0 : ℤ) * d 1 + (0 : ℤ) * d 2 + (f.c33 : ℚ) * d 3)
   push_cast
   ring
 
@@ -269,7 +288,8 @@ private lemma mul_mul_le_max {mu lam mt x : ℚ} (hmu0 : 0 ≤ mu) (hmu : mu ≤
     _ = mu * (mt * max 0 x) := by ring
     _ ≤ lam * (mt * max 0 x) := mul_le_mul_of_nonneg_right hmu (mul_nonneg hmt (le_max_left 0 x))
 
-private lemma inactive_mu_zero {mu : ℕ} {a b : M4} (h : ¬ (!(mu == 0 || (a == m0 && b == m0))) = true) :
+private lemma inactive_mu_zero {mu : ℕ} {a b : M4}
+    (h : ¬ (!(mu == 0 || (a == m0 && b == m0))) = true) :
     ((if a == m0 && b == m0 then (0 : ℤ) else (mu : ℤ) : ℤ) : ℚ) = 0 := by
   simp only [Bool.not_eq_true', Bool.not_eq_false, Bool.or_eq_true, beq_iff_eq] at h
   split_ifs with hc
@@ -285,8 +305,8 @@ private lemma edgeArea_eq (r0 r1 r2 r3 : M4) (d : Fin 4 → ℚ) :
       (n1 r1 : ℚ) * (d 1 * d 1) + ((n2 r1 : ℚ) + n1 r2) * (d 1 * d 2) +
       ((n3 r1 : ℚ) + n1 r3) * (d 1 * d 3) + (n2 r2 : ℚ) * (d 2 * d 2) +
       ((n3 r2 : ℚ) + n2 r3) * (d 2 * d 3) + (n3 r3 : ℚ) * (d 3 * d 3) := by
-  rw [Fin.sum_univ_four]
-  simp only [Fin.sum_univ_four, edgeOf, bitOf, ite_bool_eq_bq_mul, n0_bq, n1_bq, n2_bq, n3_bq]
+  simp_rw [Fin.sum_univ_four, ite_bool_eq_bq_mul]
+  simp only [edgeOf, bitOf, n0_bq, n1_bq, n2_bq, n3_bq]
   ring
 
 private def pick4 {α : Type*} (x0 x1 x2 x3 : α) : Fin 4 → α
@@ -295,6 +315,12 @@ private def pick4 {α : Type*} (x0 x1 x2 x3 : α) : Fin 4 → α
   | ⟨2, _⟩ => x2
   | ⟨3, _⟩ => x3
 
+private lemma mem_if_empty {α : Type*} {p : Prop} [Decidable p] {s : Finset α} {x : α}
+    (h : x ∈ if p then s else ∅) : p ∧ x ∈ s := by
+  split_ifs at h with hp
+  · exact ⟨hp, h⟩
+  · simp at h
+
 /-- One valid `Atom6` yields a valid nonnegative quadratic-minus-linear inequality via Theorem 5. -/
 private lemma atom6_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (hm : ∀ t, 0 ≤ m t)
     (hrect : ∀ a b : ℚ, 0 ≤ a → 0 ≤ b →
@@ -302,9 +328,12 @@ private lemma atom6_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (hm : ∀ 
     (a : Atom6)
     (hmu0 : a.mu0 ≤ a.lam) (hmu1 : a.mu1 ≤ a.lam) (hmu2 : a.mu2 ≤ a.lam) (hmu3 : a.mu3 ≤ a.lam)
     (hok0 : a.mu0 == 0 || (a.a0 == m0 && a.b0 == m0) || rectSub a.a0 a.b0 a.r0 a.r1 a.r2 a.r3)
-    (hok1 : a.mu1 == 0 || (a.a1 == m0 && a.b1 == m0) || (lay1 a.a1 && lay1 a.b1 && rectSub a.a1 a.b1 a.r0 a.r1 a.r2 a.r3))
-    (hok2 : a.mu2 == 0 || (a.a2 == m0 && a.b2 == m0) || (lay2 a.a2 && lay2 a.b2 && rectSub a.a2 a.b2 a.r0 a.r1 a.r2 a.r3))
-    (hok3 : a.mu3 == 0 || (a.a3 == m0 && a.b3 == m0) || (lay3 a.a3 && lay3 a.b3 && rectSub a.a3 a.b3 a.r0 a.r1 a.r2 a.r3)) :
+    (hok1 : a.mu1 == 0 || (a.a1 == m0 && a.b1 == m0) ||
+      (lay1 a.a1 && lay1 a.b1 && rectSub a.a1 a.b1 a.r0 a.r1 a.r2 a.r3))
+    (hok2 : a.mu2 == 0 || (a.a2 == m0 && a.b2 == m0) ||
+      (lay2 a.a2 && lay2 a.b2 && rectSub a.a2 a.b2 a.r0 a.r1 a.r2 a.r3))
+    (hok3 : a.mu3 == 0 || (a.a3 == m0 && a.b3 == m0) ||
+      (lay3 a.a3 && lay3 a.b3 && rectSub a.a3 a.b3 a.r0 a.r1 a.r2 a.r3)) :
     let m0i : ℤ := if a.a0 == m0 && a.b0 == m0 then 0 else a.mu0
     let m1i : ℤ := if a.a1 == m0 && a.b1 == m0 then 0 else a.mu1
     let m2i : ℤ := if a.a2 == m0 && a.b2 == m0 then 0 else a.mu2
@@ -339,60 +368,44 @@ private lemma atom6_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (hm : ∀ 
   let A3 : Finset (Fin 4) := if act3 then maskToFinset a.a3 else ∅
   let B3 : Finset (Fin 4) := if act3 then maskToFinset a.b3 else ∅
   have hact0_sub : act0 = true → rectSub a.a0 a.b0 a.r0 a.r1 a.r2 a.r3 = true := by
-    intro ha; simp only [act0, Bool.not_eq_true'] at ha; simp [ha] at hok0; exact hok0
-  have hact1_sub : act1 = true → lay1 a.a1 = true ∧ lay1 a.b1 = true ∧ rectSub a.a1 a.b1 a.r0 a.r1 a.r2 a.r3 = true := by
-    intro ha; simp only [act1, Bool.not_eq_true'] at ha; simp [ha] at hok1; exact ⟨hok1.1.1, hok1.1.2, hok1.2⟩
-  have hact2_sub : act2 = true → lay2 a.a2 = true ∧ lay2 a.b2 = true ∧ rectSub a.a2 a.b2 a.r0 a.r1 a.r2 a.r3 = true := by
-    intro ha; simp only [act2, Bool.not_eq_true'] at ha; simp [ha] at hok2; exact ⟨hok2.1.1, hok2.1.2, hok2.2⟩
-  have hact3_sub : act3 = true → lay3 a.a3 = true ∧ lay3 a.b3 = true ∧ rectSub a.a3 a.b3 a.r0 a.r1 a.r2 a.r3 = true := by
-    intro ha; simp only [act3, Bool.not_eq_true'] at ha; simp [ha] at hok3; exact ⟨hok3.1.1, hok3.1.2, hok3.2⟩
+    intro ha; simp only [act0, Bool.not_eq_true'] at ha; simpa [ha] using hok0
+  have hact1_sub : act1 = true →
+      lay1 a.a1 = true ∧ lay1 a.b1 = true ∧ rectSub a.a1 a.b1 a.r0 a.r1 a.r2 a.r3 = true := by
+    intro ha; simp only [act1, Bool.not_eq_true'] at ha
+    simp only [ha, Bool.false_or, Bool.and_eq_true] at hok1; exact ⟨hok1.1.1, hok1.1.2, hok1.2⟩
+  have hact2_sub : act2 = true →
+      lay2 a.a2 = true ∧ lay2 a.b2 = true ∧ rectSub a.a2 a.b2 a.r0 a.r1 a.r2 a.r3 = true := by
+    intro ha; simp only [act2, Bool.not_eq_true'] at ha
+    simp only [ha, Bool.false_or, Bool.and_eq_true] at hok2; exact ⟨hok2.1.1, hok2.1.2, hok2.2⟩
+  have hact3_sub : act3 = true →
+      lay3 a.a3 = true ∧ lay3 a.b3 = true ∧ rectSub a.a3 a.b3 a.r0 a.r1 a.r2 a.r3 = true := by
+    intro ha; simp only [act3, Bool.not_eq_true'] at ha
+    simp only [ha, Bool.false_or, Bool.and_eq_true] at hok3; exact ⟨hok3.1.1, hok3.1.2, hok3.2⟩
   have hT5 := dual_collapse_01 d m hd hm hrect (edgeOf a.r0 a.r1 a.r2 a.r3)
     (pick4 A0 A1 A2 A3) (pick4 B0 B1 B2 B3)
     (fun t u hu => match t with
       | ⟨0, _⟩ => Fin.zero_le u
-      | ⟨1, _⟩ => by
-        dsimp [pick4, A1] at hu; split_ifs at hu with h1
-        · exact lay1_sound (hact1_sub h1).1 u hu
-        · simp at hu
-      | ⟨2, _⟩ => by
-        dsimp [pick4, A2] at hu; split_ifs at hu with h2
-        · exact lay2_sound (hact2_sub h2).1 u hu
-        · simp at hu
-      | ⟨3, _⟩ => by
-        dsimp [pick4, A3] at hu; split_ifs at hu with h3
-        · exact lay3_sound (hact3_sub h3).1 u hu
-        · simp at hu)
+      | ⟨1, _⟩ => let ⟨h1, hu⟩ := mem_if_empty hu; lay1_sound (hact1_sub h1).1 u hu
+      | ⟨2, _⟩ => let ⟨h2, hu⟩ := mem_if_empty hu; lay2_sound (hact2_sub h2).1 u hu
+      | ⟨3, _⟩ => let ⟨h3, hu⟩ := mem_if_empty hu; lay3_sound (hact3_sub h3).1 u hu)
     (fun t v hv => match t with
       | ⟨0, _⟩ => Fin.zero_le v
-      | ⟨1, _⟩ => by
-        dsimp [pick4, B1] at hv; split_ifs at hv with h1
-        · exact lay1_sound (hact1_sub h1).2.1 v hv
-        · simp at hv
-      | ⟨2, _⟩ => by
-        dsimp [pick4, B2] at hv; split_ifs at hv with h2
-        · exact lay2_sound (hact2_sub h2).2.1 v hv
-        · simp at hv
-      | ⟨3, _⟩ => by
-        dsimp [pick4, B3] at hv; split_ifs at hv with h3
-        · exact lay3_sound (hact3_sub h3).2.1 v hv
-        · simp at hv)
+      | ⟨1, _⟩ => let ⟨h1, hv⟩ := mem_if_empty hv; lay1_sound (hact1_sub h1).2.1 v hv
+      | ⟨2, _⟩ => let ⟨h2, hv⟩ := mem_if_empty hv; lay2_sound (hact2_sub h2).2.1 v hv
+      | ⟨3, _⟩ => let ⟨h3, hv⟩ := mem_if_empty hv; lay3_sound (hact3_sub h3).2.1 v hv)
     (fun t u hu v hv => match t with
-      | ⟨0, _⟩ => by
-        dsimp [pick4, A0, B0] at hu hv; split_ifs at hu hv with h0
-        · exact rectSub_sound (hact0_sub h0) u hu v hv
-        · simp at hu
-      | ⟨1, _⟩ => by
-        dsimp [pick4, A1, B1] at hu hv; split_ifs at hu hv with h1
-        · exact rectSub_sound (hact1_sub h1).2.2 u hu v hv
-        · simp at hu
-      | ⟨2, _⟩ => by
-        dsimp [pick4, A2, B2] at hu hv; split_ifs at hu hv with h2
-        · exact rectSub_sound (hact2_sub h2).2.2 u hu v hv
-        · simp at hu
-      | ⟨3, _⟩ => by
-        dsimp [pick4, A3, B3] at hu hv; split_ifs at hu hv with h3
-        · exact rectSub_sound (hact3_sub h3).2.2 u hu v hv
-        · simp at hu)
+      | ⟨0, _⟩ =>
+        let ⟨h0, hu⟩ := mem_if_empty hu; let ⟨_, hv⟩ := mem_if_empty hv
+        rectSub_sound (hact0_sub h0) u hu v hv
+      | ⟨1, _⟩ =>
+        let ⟨h1, hu⟩ := mem_if_empty hu; let ⟨_, hv⟩ := mem_if_empty hv
+        rectSub_sound (hact1_sub h1).2.2 u hu v hv
+      | ⟨2, _⟩ =>
+        let ⟨h2, hu⟩ := mem_if_empty hu; let ⟨_, hv⟩ := mem_if_empty hv
+        rectSub_sound (hact2_sub h2).2.2 u hu v hv
+      | ⟨3, _⟩ =>
+        let ⟨h3, hu⟩ := mem_if_empty hu; let ⟨_, hv⟩ := mem_if_empty hv
+        rectSub_sound (hact3_sub h3).2.2 u hu v hv)
   rw [edgeArea_eq, Fin.sum_univ_four] at hT5
   have hlam : (0 : ℚ) ≤ (a.lam : ℚ) := Nat.cast_nonneg _
   have hT5_mul := mul_le_mul_of_nonneg_left hT5 hlam
@@ -410,7 +423,8 @@ private lemma atom6_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (hm : ∀ 
        ((if b1 a.a0 then 1 else 0) + (if b1 a.b0 then 1 else 0) - 1) * d 1 +
        ((if b2 a.a0 then 1 else 0) + (if b2 a.b0 then 1 else 0) - 1) * d 2 +
        ((if b3 a.a0 then 1 else 0) + (if b3 a.b0 then 1 else 0) - 1) * d 3) ≤
-      (a.lam : ℚ) * (m 0 * max 0 ((∑ u ∈ A0, d u) + (∑ v ∈ B0, d v) - ∑ u : Fin 4, if (0 : Fin 4) ≤ u then d u else 0)) := by
+      (a.lam : ℚ) * (m 0 * max 0
+        ((∑ u ∈ A0, d u) + (∑ v ∈ B0, d v) - ∑ u : Fin 4, if (0 : Fin 4) ≤ u then d u else 0)) := by
     by_cases hact : act0 = true
     · have hnz : ¬ (a.a0 == m0 && a.b0 == m0) = true := by
         simp only [act0, Bool.not_eq_true', Bool.or_eq_false_iff] at hact; simp [hact.2]
@@ -422,36 +436,40 @@ private lemma atom6_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (hm : ∀ 
           ((if b0 a.a0 = true then d 0 else 0) + (if b1 a.a0 = true then d 1 else 0) +
            (if b2 a.a0 = true then d 2 else 0) + (if b3 a.a0 = true then d 3 else 0)) +
           ((if b0 a.b0 = true then d 0 else 0) + (if b1 a.b0 = true then d 1 else 0) +
-           (if b2 a.b0 = true then d 2 else 0) + (if b3 a.b0 = true then d 3 else 0)) - (d 0 + d 1 + d 2 + d 3) := by ring
-      rw [hlin]
-      exact mul_mul_le_max (by positivity) (by exact_mod_cast hmu0) (hm 0)
+           (if b2 a.b0 = true then d 2 else 0) + (if b3 a.b0 = true then d 3 else 0)) -
+          (d 0 + d 1 + d 2 + d 3) := by ring
+      rw [hlin]; exact mul_mul_le_max (by positivity) (by exact_mod_cast hmu0) (hm 0)
     · rw [inactive_mu_zero hact, zero_mul, zero_mul]
       exact mul_nonneg hlam (mul_nonneg (hm 0) (le_max_left _ _))
   have hL1 : ((if a.a1 == m0 && a.b1 == m0 then (0 : ℤ) else a.mu1 : ℤ) : ℚ) * m 1 *
       (((if b1 a.a1 then (1 : ℚ) else 0) + (if b1 a.b1 then 1 else 0) - 1) * d 1 +
        ((if b2 a.a1 then 1 else 0) + (if b2 a.b1 then 1 else 0) - 1) * d 2 +
        ((if b3 a.a1 then 1 else 0) + (if b3 a.b1 then 1 else 0) - 1) * d 3) ≤
-      (a.lam : ℚ) * (m 1 * max 0 ((∑ u ∈ A1, d u) + (∑ v ∈ B1, d v) - ∑ u : Fin 4, if (1 : Fin 4) ≤ u then d u else 0)) := by
+      (a.lam : ℚ) * (m 1 * max 0
+        ((∑ u ∈ A1, d u) + (∑ v ∈ B1, d v) - ∑ u : Fin 4, if (1 : Fin 4) ≤ u then d u else 0)) := by
     by_cases hact : act1 = true
     · have hnz : ¬ (a.a1 == m0 && a.b1 == m0) = true := by
         simp only [act1, Bool.not_eq_true', Bool.or_eq_false_iff] at hact; simp [hact.2]
       have hlay := hact1_sub hact
       have ha0 : b0 a.a1 = false := by simpa [lay1] using hlay.1
       have hb0 : b0 a.b1 = false := by simpa [lay1] using hlay.2.1
-      simp only [hnz, ↓reduceIte, A1, B1, hact, sum_maskToFinset, ha0, hb0, Bool.false_eq_true, zero_add, hs1, bool_sub_mul]
+      simp only [hnz, ↓reduceIte, A1, B1, hact, sum_maskToFinset, ha0, hb0, Bool.false_eq_true,
+        zero_add, hs1, bool_sub_mul]
       have hlin : ((if b1 a.a1 = true then d 1 else 0) + (if b1 a.b1 = true then d 1 else 0) - d 1 +
           ((if b2 a.a1 = true then d 2 else 0) + (if b2 a.b1 = true then d 2 else 0) - d 2) +
           ((if b3 a.a1 = true then d 3 else 0) + (if b3 a.b1 = true then d 3 else 0) - d 3)) =
-          ((if b1 a.a1 = true then d 1 else 0) + (if b2 a.a1 = true then d 2 else 0) + (if b3 a.a1 = true then d 3 else 0)) +
-          ((if b1 a.b1 = true then d 1 else 0) + (if b2 a.b1 = true then d 2 else 0) + (if b3 a.b1 = true then d 3 else 0)) - (d 1 + d 2 + d 3) := by ring
-      rw [hlin]
-      exact mul_mul_le_max (by positivity) (by exact_mod_cast hmu1) (hm 1)
+          ((if b1 a.a1 = true then d 1 else 0) + (if b2 a.a1 = true then d 2 else 0) +
+           (if b3 a.a1 = true then d 3 else 0)) +
+          ((if b1 a.b1 = true then d 1 else 0) + (if b2 a.b1 = true then d 2 else 0) +
+           (if b3 a.b1 = true then d 3 else 0)) - (d 1 + d 2 + d 3) := by ring
+      rw [hlin]; exact mul_mul_le_max (by positivity) (by exact_mod_cast hmu1) (hm 1)
     · rw [inactive_mu_zero hact, zero_mul, zero_mul]
       exact mul_nonneg hlam (mul_nonneg (hm 1) (le_max_left _ _))
   have hL2 : ((if a.a2 == m0 && a.b2 == m0 then (0 : ℤ) else a.mu2 : ℤ) : ℚ) * m 2 *
       (((if b2 a.a2 then (1 : ℚ) else 0) + (if b2 a.b2 then 1 else 0) - 1) * d 2 +
        ((if b3 a.a2 then 1 else 0) + (if b3 a.b2 then 1 else 0) - 1) * d 3) ≤
-      (a.lam : ℚ) * (m 2 * max 0 ((∑ u ∈ A2, d u) + (∑ v ∈ B2, d v) - ∑ u : Fin 4, if (2 : Fin 4) ≤ u then d u else 0)) := by
+      (a.lam : ℚ) * (m 2 * max 0
+        ((∑ u ∈ A2, d u) + (∑ v ∈ B2, d v) - ∑ u : Fin 4, if (2 : Fin 4) ≤ u then d u else 0)) := by
     by_cases hact : act2 = true
     · have hnz : ¬ (a.a2 == m0 && a.b2 == m0) = true := by
         simp only [act2, Bool.not_eq_true', Bool.or_eq_false_iff] at hact; simp [hact.2]
@@ -463,29 +481,37 @@ private lemma atom6_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (hm : ∀ 
       have hlin : ((if b2 a.a2 = true then d 2 else 0) + (if b2 a.b2 = true then d 2 else 0) - d 2 +
           ((if b3 a.a2 = true then d 3 else 0) + (if b3 a.b2 = true then d 3 else 0) - d 3)) =
           ((if b2 a.a2 = true then d 2 else 0) + (if b3 a.a2 = true then d 3 else 0)) +
-          ((if b2 a.b2 = true then d 2 else 0) + (if b3 a.b2 = true then d 3 else 0)) - (d 2 + d 3) := by ring
-      rw [hlin]
-      exact mul_mul_le_max (by positivity) (by exact_mod_cast hmu2) (hm 2)
+          ((if b2 a.b2 = true then d 2 else 0) + (if b3 a.b2 = true then d 3 else 0)) -
+          (d 2 + d 3) := by ring
+      rw [hlin]; exact mul_mul_le_max (by positivity) (by exact_mod_cast hmu2) (hm 2)
     · rw [inactive_mu_zero hact, zero_mul, zero_mul]
       exact mul_nonneg hlam (mul_nonneg (hm 2) (le_max_left _ _))
   have hL3 : ((if a.a3 == m0 && a.b3 == m0 then (0 : ℤ) else a.mu3 : ℤ) : ℚ) * m 3 *
       (((if b3 a.a3 then (1 : ℚ) else 0) + (if b3 a.b3 then 1 else 0) - 1) * d 3) ≤
-      (a.lam : ℚ) * (m 3 * max 0 ((∑ u ∈ A3, d u) + (∑ v ∈ B3, d v) - ∑ u : Fin 4, if (3 : Fin 4) ≤ u then d u else 0)) := by
+      (a.lam : ℚ) * (m 3 * max 0
+        ((∑ u ∈ A3, d u) + (∑ v ∈ B3, d v) - ∑ u : Fin 4, if (3 : Fin 4) ≤ u then d u else 0)) := by
     by_cases hact : act3 = true
     · have hnz : ¬ (a.a3 == m0 && a.b3 == m0) = true := by
         simp only [act3, Bool.not_eq_true', Bool.or_eq_false_iff] at hact; simp [hact.2]
       have hlay := hact3_sub hact
-      have ha012 : (b0 a.a3 = false ∧ b1 a.a3 = false) ∧ b2 a.a3 = false := by simpa [lay3] using hlay.1
-      have hb012 : (b0 a.b3 = false ∧ b1 a.b3 = false) ∧ b2 a.b3 = false := by simpa [lay3] using hlay.2.1
+      have ha012 : (b0 a.a3 = false ∧ b1 a.a3 = false) ∧ b2 a.a3 = false := by
+        simpa [lay3] using hlay.1
+      have hb012 : (b0 a.b3 = false ∧ b1 a.b3 = false) ∧ b2 a.b3 = false := by
+        simpa [lay3] using hlay.2.1
       simp only [hnz, ↓reduceIte, A3, B3, hact, sum_maskToFinset, ha012.1.1, ha012.1.2, ha012.2,
         hb012.1.1, hb012.1.2, hb012.2, Bool.false_eq_true, zero_add, hs3, bool_sub_mul]
       exact mul_mul_le_max (by positivity) (by exact_mod_cast hmu3) (hm 3)
     · rw [inactive_mu_zero hact, zero_mul, zero_mul]
       exact mul_nonneg hlam (mul_nonneg (hm 3) (le_max_left _ _))
-  change (a.lam : ℚ) * (m 0 * max 0 ((∑ u ∈ A0, d u) + (∑ v ∈ B0, d v) - ∑ u : Fin 4, if (0 : Fin 4) ≤ u then d u else 0) +
-      m 1 * max 0 ((∑ u ∈ A1, d u) + (∑ v ∈ B1, d v) - ∑ u : Fin 4, if (1 : Fin 4) ≤ u then d u else 0) +
-      m 2 * max 0 ((∑ u ∈ A2, d u) + (∑ v ∈ B2, d v) - ∑ u : Fin 4, if (2 : Fin 4) ≤ u then d u else 0) +
-      m 3 * max 0 ((∑ u ∈ A3, d u) + (∑ v ∈ B3, d v) - ∑ u : Fin 4, if (3 : Fin 4) ≤ u then d u else 0)) ≤ _ at hT5_mul
+  change (a.lam : ℚ) *
+      (m 0 * max 0 ((∑ u ∈ A0, d u) + (∑ v ∈ B0, d v) -
+          ∑ u : Fin 4, if (0 : Fin 4) ≤ u then d u else 0) +
+       m 1 * max 0 ((∑ u ∈ A1, d u) + (∑ v ∈ B1, d v) -
+          ∑ u : Fin 4, if (1 : Fin 4) ≤ u then d u else 0) +
+       m 2 * max 0 ((∑ u ∈ A2, d u) + (∑ v ∈ B2, d v) -
+          ∑ u : Fin 4, if (2 : Fin 4) ≤ u then d u else 0) +
+       m 3 * max 0 ((∑ u ∈ A3, d u) + (∑ v ∈ B3, d v) -
+          ∑ u : Fin 4, if (3 : Fin 4) ≤ u then d u else 0)) ≤ _ at hT5_mul
   linarith only [hT5_mul, hL0, hL1, hL2, hL3]
 
 private lemma checkAtomsAcc_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (hm : ∀ t, 0 ≤ m t)
@@ -495,10 +521,12 @@ private lemma checkAtomsAcc_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (h
     ∀ (as : List Atom6)
       (w00 w01 w02 w03 w11 w12 w13 w22 w23 w33 : ℕ)
       (c00 c01 c02 c03 c11 c12 c13 c22 c23 c33 : ℤ),
-      ((c00 : ℚ) * (m 0 * d 0) + (c01 : ℚ) * (m 0 * d 1) + (c02 : ℚ) * (m 0 * d 2) + (c03 : ℚ) * (m 0 * d 3) +
+      ((c00 : ℚ) * (m 0 * d 0) + (c01 : ℚ) * (m 0 * d 1) +
+       (c02 : ℚ) * (m 0 * d 2) + (c03 : ℚ) * (m 0 * d 3) +
        (c11 : ℚ) * (m 1 * d 1) + (c12 : ℚ) * (m 1 * d 2) + (c13 : ℚ) * (m 1 * d 3) +
        (c22 : ℚ) * (m 2 * d 2) + (c23 : ℚ) * (m 2 * d 3) + (c33 : ℚ) * (m 3 * d 3) ≤
-       (w00 : ℚ) * (d 0 * d 0) + (w01 : ℚ) * (d 0 * d 1) + (w02 : ℚ) * (d 0 * d 2) + (w03 : ℚ) * (d 0 * d 3) +
+       (w00 : ℚ) * (d 0 * d 0) + (w01 : ℚ) * (d 0 * d 1) +
+       (w02 : ℚ) * (d 0 * d 2) + (w03 : ℚ) * (d 0 * d 3) +
        (w11 : ℚ) * (d 1 * d 1) + (w12 : ℚ) * (d 1 * d 2) + (w13 : ℚ) * (d 1 * d 3) +
        (w22 : ℚ) * (d 2 * d 2) + (w23 : ℚ) * (d 2 * d 3) + (w33 : ℚ) * (d 3 * d 3)) →
       checkAtomsAcc f as w00 w01 w02 w03 w11 w12 w13 w22 w23 w33
@@ -510,8 +538,8 @@ private lemma checkAtomsAcc_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (h
     intro w00 w01 w02 w03 w11 w12 w13 w22 w23 w33 c00 c01 c02 c03 c11 c12 c13 c22 c23 c33 hinv hchk
     unfold checkAtomsAcc at hchk
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hchk
-    rcases hchk with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hw00, hw01⟩, hw02⟩, hw03⟩, hw11⟩, hw12⟩, hw13⟩, hw22⟩, hw23⟩, hw33⟩,
-      hc00⟩, hc01⟩, hc02⟩, hc03⟩, hc11⟩, hc12⟩, hc13⟩, hc22⟩, hc23⟩, hc33⟩
+    rcases hchk with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hw00, hw01⟩, hw02⟩, hw03⟩, hw11⟩, hw12⟩, hw13⟩, hw22⟩,
+      hw23⟩, hw33⟩, hc00⟩, hc01⟩, hc02⟩, hc03⟩, hc11⟩, hc12⟩, hc13⟩, hc22⟩, hc23⟩, hc33⟩
     have q00 : (w00 : ℚ) ≤ 6 * (f.w00 : ℚ) := by exact_mod_cast hw00
     have q01 : (w01 : ℚ) ≤ 6 * (f.w01 : ℚ) := by exact_mod_cast hw01
     have q02 : (w02 : ℚ) ≤ 6 * (f.w02 : ℚ) := by exact_mod_cast hw02
@@ -534,9 +562,11 @@ private lemma checkAtomsAcc_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (h
     have r33 : 6 * (f.c33 : ℚ) ≤ (c33 : ℚ) := by exact_mod_cast hc33
     have hd0 := le_of_lt (hd 0); have hd1 := le_of_lt (hd 1)
     have hd2 := le_of_lt (hd 2); have hd3 := le_of_lt (hd 3)
-    have hq_le : (w00 : ℚ) * (d 0 * d 0) + (w01 : ℚ) * (d 0 * d 1) + (w02 : ℚ) * (d 0 * d 2) + (w03 : ℚ) * (d 0 * d 3) +
+    have hq_le : (w00 : ℚ) * (d 0 * d 0) + (w01 : ℚ) * (d 0 * d 1) +
+        (w02 : ℚ) * (d 0 * d 2) + (w03 : ℚ) * (d 0 * d 3) +
         (w11 : ℚ) * (d 1 * d 1) + (w12 : ℚ) * (d 1 * d 2) + (w13 : ℚ) * (d 1 * d 3) +
-        (w22 : ℚ) * (d 2 * d 2) + (w23 : ℚ) * (d 2 * d 3) + (w33 : ℚ) * (d 3 * d 3) ≤ 6 * quadPart f d := by
+        (w22 : ℚ) * (d 2 * d 2) + (w23 : ℚ) * (d 2 * d 3) +
+        (w33 : ℚ) * (d 3 * d 3) ≤ 6 * quadPart f d := by
       unfold quadPart
       have p00 := mul_le_mul_of_nonneg_right q00 (mul_nonneg hd0 hd0)
       have p01 := mul_le_mul_of_nonneg_right q01 (mul_nonneg hd0 hd1)
@@ -550,7 +580,8 @@ private lemma checkAtomsAcc_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (h
       have p33 := mul_le_mul_of_nonneg_right q33 (mul_nonneg hd3 hd3)
       linarith only [p00, p01, p02, p03, p11, p12, p13, p22, p23, p33]
     have hl_le : 6 * linPart f d m ≤
-        (c00 : ℚ) * (m 0 * d 0) + (c01 : ℚ) * (m 0 * d 1) + (c02 : ℚ) * (m 0 * d 2) + (c03 : ℚ) * (m 0 * d 3) +
+        (c00 : ℚ) * (m 0 * d 0) + (c01 : ℚ) * (m 0 * d 1) +
+        (c02 : ℚ) * (m 0 * d 2) + (c03 : ℚ) * (m 0 * d 3) +
         (c11 : ℚ) * (m 1 * d 1) + (c12 : ℚ) * (m 1 * d 2) + (c13 : ℚ) * (m 1 * d 3) +
         (c22 : ℚ) * (m 2 * d 2) + (c23 : ℚ) * (m 2 * d 3) + (c33 : ℚ) * (m 3 * d 3) := by
       unfold linPart
@@ -592,19 +623,24 @@ private lemma checkAtomsAcc_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (h
           ((addMu m2i (b2 a.a2) (b2 a.b2) c22 : ℤ) : ℚ) * (m 2 * d 2) +
           ((addMu m2i (b3 a.a2) (b3 a.b2) c23 : ℤ) : ℚ) * (m 2 * d 3) +
           ((addMu m3i (b3 a.a3) (b3 a.b3) c33 : ℤ) : ℚ) * (m 3 * d 3) =
-          ((c00 : ℚ) * (m 0 * d 0) + (c01 : ℚ) * (m 0 * d 1) + (c02 : ℚ) * (m 0 * d 2) + (c03 : ℚ) * (m 0 * d 3) +
+          ((c00 : ℚ) * (m 0 * d 0) + (c01 : ℚ) * (m 0 * d 1) +
+           (c02 : ℚ) * (m 0 * d 2) + (c03 : ℚ) * (m 0 * d 3) +
            (c11 : ℚ) * (m 1 * d 1) + (c12 : ℚ) * (m 1 * d 2) + (c13 : ℚ) * (m 1 * d 3) +
            (c22 : ℚ) * (m 2 * d 2) + (c23 : ℚ) * (m 2 * d 3) + (c33 : ℚ) * (m 3 * d 3)) +
-          ((m0i : ℚ) * m 0 * (((if b0 a.a0 then (1 : ℚ) else 0) + (if b0 a.b0 then 1 else 0) - 1) * d 0 +
-                             ((if b1 a.a0 then 1 else 0) + (if b1 a.b0 then 1 else 0) - 1) * d 1 +
-                             ((if b2 a.a0 then 1 else 0) + (if b2 a.b0 then 1 else 0) - 1) * d 2 +
-                             ((if b3 a.a0 then 1 else 0) + (if b3 a.b0 then 1 else 0) - 1) * d 3) +
-           (m1i : ℚ) * m 1 * (((if b1 a.a1 then (1 : ℚ) else 0) + (if b1 a.b1 then 1 else 0) - 1) * d 1 +
-                             ((if b2 a.a1 then 1 else 0) + (if b2 a.b1 then 1 else 0) - 1) * d 2 +
-                             ((if b3 a.a1 then 1 else 0) + (if b3 a.b1 then 1 else 0) - 1) * d 3) +
-           (m2i : ℚ) * m 2 * (((if b2 a.a2 then (1 : ℚ) else 0) + (if b2 a.b2 then 1 else 0) - 1) * d 2 +
-                             ((if b3 a.a2 then 1 else 0) + (if b3 a.b2 then 1 else 0) - 1) * d 3) +
-           (m3i : ℚ) * m 3 * (((if b3 a.a3 then (1 : ℚ) else 0) + (if b3 a.b3 then 1 else 0) - 1) * d 3)) := by
+          ((m0i : ℚ) * m 0 *
+             (((if b0 a.a0 then (1 : ℚ) else 0) + (if b0 a.b0 then 1 else 0) - 1) * d 0 +
+              ((if b1 a.a0 then 1 else 0) + (if b1 a.b0 then 1 else 0) - 1) * d 1 +
+              ((if b2 a.a0 then 1 else 0) + (if b2 a.b0 then 1 else 0) - 1) * d 2 +
+              ((if b3 a.a0 then 1 else 0) + (if b3 a.b0 then 1 else 0) - 1) * d 3) +
+           (m1i : ℚ) * m 1 *
+             (((if b1 a.a1 then (1 : ℚ) else 0) + (if b1 a.b1 then 1 else 0) - 1) * d 1 +
+              ((if b2 a.a1 then 1 else 0) + (if b2 a.b1 then 1 else 0) - 1) * d 2 +
+              ((if b3 a.a1 then 1 else 0) + (if b3 a.b1 then 1 else 0) - 1) * d 3) +
+           (m2i : ℚ) * m 2 *
+             (((if b2 a.a2 then (1 : ℚ) else 0) + (if b2 a.b2 then 1 else 0) - 1) * d 2 +
+              ((if b3 a.a2 then 1 else 0) + (if b3 a.b2 then 1 else 0) - 1) * d 3) +
+           (m3i : ℚ) * m 3 *
+             (((if b3 a.a3 then (1 : ℚ) else 0) + (if b3 a.b3 then 1 else 0) - 1) * d 3)) := by
         simp only [addMu_cast]; ring
       have hquad_eq :
           ((w00 + a.lam * n0 a.r0 : ℕ) : ℚ) * (d 0 * d 0) +
@@ -617,7 +653,8 @@ private lemma checkAtomsAcc_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (h
           ((w22 + a.lam * n2 a.r2 : ℕ) : ℚ) * (d 2 * d 2) +
           ((w23 + a.lam * (n3 a.r2 + n2 a.r3) : ℕ) : ℚ) * (d 2 * d 3) +
           ((w33 + a.lam * n3 a.r3 : ℕ) : ℚ) * (d 3 * d 3) =
-          ((w00 : ℚ) * (d 0 * d 0) + (w01 : ℚ) * (d 0 * d 1) + (w02 : ℚ) * (d 0 * d 2) + (w03 : ℚ) * (d 0 * d 3) +
+          ((w00 : ℚ) * (d 0 * d 0) + (w01 : ℚ) * (d 0 * d 1) +
+           (w02 : ℚ) * (d 0 * d 2) + (w03 : ℚ) * (d 0 * d 3) +
            (w11 : ℚ) * (d 1 * d 1) + (w12 : ℚ) * (d 1 * d 2) + (w13 : ℚ) * (d 1 * d 3) +
            (w22 : ℚ) * (d 2 * d 2) + (w23 : ℚ) * (d 2 * d 3) + (w33 : ℚ) * (d 3 * d 3)) +
           (a.lam : ℚ) * (
@@ -639,8 +676,9 @@ theorem checkAtoms_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (hm : ∀ t
   apply checkAtomsAcc_sound d m hd hm hrect f as 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 _ h
   simp
 
-/-! ### Part 2: Soundness of the 32 Continuous-Rectangle Sub-Cone Checker (`checkRectBranch_sound`) -/
+/-! ### Part 2: Soundness of the 32 Continuous-Rectangle Sub-Cone Checker -/
 
+/-- Every linear inequality `h ∈ ineqs` evaluates nonnegatively at `d`. -/
 def evalIneqsNonneg (ineqs : List Vec4) (d : Fin 4 → ℚ) : Prop :=
   ∀ h ∈ ineqs, 0 ≤ evalVec4 h d
 
@@ -730,7 +768,7 @@ private lemma pieceOf_exhaustive (d : Fin 4 → ℚ) (st a b : Vec4)
     · intro h hh
       simp only [pieceOf, List.mem_singleton] at hh
       subst hh; rw [evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]; linarith only [h0]
-  · push_neg at h0
+  · push Not at h0
     let L3 := A + B - S
     have hrect_eq : rectG S A B = min (min S A) (min B L3) := by
       unfold rectG
@@ -739,11 +777,14 @@ private lemma pieceOf_exhaustive (d : Fin 4 → ℚ) (st a b : Vec4)
         rw [min_eq_right hAS, min_eq_right (show L3 ≤ B by dsimp [L3]; linarith only [hAS]),
             min_eq_right (show L3 ≤ A by dsimp [L3]; linarith only [hBS])]
       · rw [min_eq_left hAS, min_eq_right hSB, add_sub_cancel_right, max_eq_right hA]
-        rw [min_eq_right hAS, min_eq_left (le_min (by linarith only [hAS, hSB]) (show A ≤ L3 by dsimp [L3]; linarith only [hSB]))]
+        rw [min_eq_right hAS, min_eq_left
+          (le_min (by linarith only [hAS, hSB]) (show A ≤ L3 by dsimp [L3]; linarith only [hSB]))]
       · rw [min_eq_right hSA, min_eq_left hBS, add_sub_cancel_left, max_eq_right hB]
-        rw [min_eq_left hSA, min_eq_left (show B ≤ L3 by dsimp [L3]; linarith only [hSA]), min_eq_right hBS]
+        rw [min_eq_left hSA, min_eq_left (show B ≤ L3 by dsimp [L3]; linarith only [hSA]),
+          min_eq_right hBS]
       · rw [min_eq_right hSA, min_eq_right hSB, add_sub_cancel_right, max_eq_right hS]
-        rw [min_eq_left hSA, min_eq_left (le_min hSB (show S ≤ L3 by dsimp [L3]; linarith only [hSA, hSB]))]
+        rw [min_eq_left hSA, min_eq_left
+          (le_min hSB (show S ≤ L3 by dsimp [L3]; linarith only [hSA, hSB]))]
     rcases le_total (min S A) (min B L3) with h01 | h23
     · rcases le_total S A with hL0 | hL1
       · refine ⟨1, by omega, ?_, ?_⟩
@@ -754,7 +795,8 @@ private lemma pieceOf_exhaustive (d : Fin 4 → ℚ) (st a b : Vec4)
           rcases hh with rfl | rfl | rfl | rfl
           · rw [evalVec4_sub, ← hS_eq, ← hA_eq]; linarith only [hL0]
           · rw [evalVec4_sub, ← hS_eq, ← hB_eq]; linarith only [h02]
-          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]; dsimp [L3] at h03; linarith only [h03]
+          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]
+            dsimp [L3] at h03; linarith only [h03]
           · rw [← hS_eq]; exact hS
       · refine ⟨2, by omega, ?_, ?_⟩
         · rw [hrect_eq, min_eq_left h01, min_eq_right hL1]; exact hA_eq.symm
@@ -764,7 +806,8 @@ private lemma pieceOf_exhaustive (d : Fin 4 → ℚ) (st a b : Vec4)
           rcases hh with rfl | rfl | rfl | rfl
           · rw [evalVec4_sub, ← hS_eq, ← hA_eq]; linarith only [hL1]
           · rw [evalVec4_sub, ← hA_eq, ← hB_eq]; linarith only [h12]
-          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]; dsimp [L3] at h13; linarith only [h13]
+          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]
+            dsimp [L3] at h13; linarith only [h13]
           · rw [← hA_eq]; exact hA
     · rcases le_total B L3 with hL2 | hL3
       · refine ⟨3, by omega, ?_, ?_⟩
@@ -775,7 +818,8 @@ private lemma pieceOf_exhaustive (d : Fin 4 → ℚ) (st a b : Vec4)
           rcases hh with rfl | rfl | rfl | rfl
           · rw [evalVec4_sub, ← hS_eq, ← hB_eq]; linarith only [h20]
           · rw [evalVec4_sub, ← hA_eq, ← hB_eq]; linarith only [h21]
-          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]; dsimp [L3] at hL2; linarith only [hL2]
+          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]
+            dsimp [L3] at hL2; linarith only [hL2]
           · rw [← hB_eq]; exact hB
       · refine ⟨4, by omega, ?_, ?_⟩
         · rw [hrect_eq, min_eq_right h23, min_eq_right hL3]
@@ -784,9 +828,12 @@ private lemma pieceOf_exhaustive (d : Fin 4 → ℚ) (st a b : Vec4)
           have h30 : L3 ≤ S := le_trans (le_trans (le_min hL3 le_rfl) h23) (min_le_left _ _)
           have h31 : L3 ≤ A := le_trans (le_trans (le_min hL3 le_rfl) h23) (min_le_right _ _)
           rcases hh with rfl | rfl | rfl | rfl
-          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]; dsimp [L3] at h30; linarith only [h30]
-          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]; dsimp [L3] at h31; linarith only [h31]
-          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]; dsimp [L3] at hL3; linarith only [hL3]
+          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]
+            dsimp [L3] at h30; linarith only [h30]
+          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]
+            dsimp [L3] at h31; linarith only [h31]
+          · rw [evalVec4_sub, evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]
+            dsimp [L3] at hL3; linarith only [hL3]
           · rw [evalVec4_sub, evalVec4_add, ← hS_eq, ← hA_eq, ← hB_eq]; linarith only [h0]
 
 private lemma checkLayer25_go_sound (d : Fin 4 → ℚ) (hd : ∀ u, 0 < d u)
@@ -821,7 +868,8 @@ private lemma checkLayer25_go_sound (d : Fin 4 → ℚ) (hd : ∀ u, 0 < d u)
           have hdiv : (p1 * 5 + p2) / 5 = p1 := by omega
           have hmod : (p1 * 5 + p2) % 5 = p2 := by omega
           rw [hdiv, hmod] at hsc
-          have hnn : evalIneqsNonneg (cone.coneIneqs ++ (pieceOf (sVec t) cone.r1.a cone.r1.b p1).2 ++
+          have hnn : evalIneqsNonneg
+              (cone.coneIneqs ++ (pieceOf (sVec t) cone.r1.a cone.r1.b p1).2 ++
               (pieceOf (sVec t) cone.r2.a cone.r2.b p2).2) d := by
             intro h hh
             simp only [List.mem_append] at hh
@@ -843,14 +891,17 @@ private lemma checkLayer25_sound (d : Fin 4 → ℚ) (hd : ∀ u, 0 < d u)
     (ha2 : 0 ≤ evalVec4 cone.r2.a d) (hb2 : 0 ≤ evalVec4 cone.r2.b d)
     (hchk : checkLayer25 cone t.val target certs = true) :
     evalVec4 target d ≤
-      (cone.r1.w : ℚ) * rectG (evalVec4 (sVec t.val) d) (evalVec4 cone.r1.a d) (evalVec4 cone.r1.b d) +
-      (cone.r2.w : ℚ) * rectG (evalVec4 (sVec t.val) d) (evalVec4 cone.r2.a d) (evalVec4 cone.r2.b d) := by
+      (cone.r1.w : ℚ) *
+        rectG (evalVec4 (sVec t.val) d) (evalVec4 cone.r1.a d) (evalVec4 cone.r1.b d) +
+      (cone.r2.w : ℚ) *
+        rectG (evalVec4 (sVec t.val) d) (evalVec4 cone.r2.a d) (evalVec4 cone.r2.b d) := by
   have hS : 0 ≤ evalVec4 (sVec t.val) d := by
     rw [evalVec4_sVec]
     exact Finset.sum_nonneg fun u _ => by split_ifs <;> linarith [hd u]
   obtain ⟨p1, hp1, hv1, hc1⟩ := pieceOf_exhaustive d (sVec t.val) cone.r1.a cone.r1.b hS ha1 hb1
   obtain ⟨p2, hp2, hv2, hc2⟩ := pieceOf_exhaustive d (sVec t.val) cone.r2.a cone.r2.b hS ha2 hb2
-  have hres := checkLayer25_go_sound d hd cone t.val target p1 p2 hp1 hp2 hc hc1 hc2 0 certs (Nat.zero_le _) hchk
+  have hres := checkLayer25_go_sound d hd cone t.val target p1 p2 hp1 hp2 hc hc1 hc2 0 certs
+    (Nat.zero_le _) hchk
   rwa [hv1, hv2] at hres
 
 private lemma checkConeArea_sound (d : Fin 4 → ℚ) (f : Form) (cone : RectCone)
@@ -860,7 +911,8 @@ private lemma checkConeArea_sound (d : Fin 4 → ℚ) (f : Form) (cone : RectCon
   unfold checkConeArea at hchk
   simp only [Bool.and_eq_true, beq_iff_eq] at hchk
   rcases hchk with ⟨⟨⟨⟨⟨⟨⟨⟨⟨h00, h01⟩, h02⟩, h03⟩, h11⟩, h12⟩, h13⟩, h22⟩, h23⟩, h33⟩
-  set q := Form.add (quadProd cone.r1.w cone.r1.a cone.r1.b) (quadProd cone.r2.w cone.r2.a cone.r2.b)
+  set q := Form.add (quadProd cone.r1.w cone.r1.a cone.r1.b)
+    (quadProd cone.r2.w cone.r2.a cone.r2.b)
   have hq : quadPart q d = quadPart f d := by
     unfold quadPart; rw [h00, h01, h02, h03, h11, h12, h13, h22, h23, h33]
   have hq2 : quadPart q d =
@@ -888,8 +940,10 @@ private lemma checkRectCone_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (h
     rcases hchk with ⟨⟨⟨hl0, hl1⟩, hl2⟩, hl3⟩
     have hlayer : ∀ t : Fin 4,
         evalVec4 (formLayerVec f t.val) d ≤
-          (cone.r1.w : ℚ) * rectG (∑ u : Fin 4, if t ≤ u then d u else 0) (evalVec4 cone.r1.a d) (evalVec4 cone.r1.b d) +
-          (cone.r2.w : ℚ) * rectG (∑ u : Fin 4, if t ≤ u then d u else 0) (evalVec4 cone.r2.a d) (evalVec4 cone.r2.b d) := by
+          (cone.r1.w : ℚ) * rectG (∑ u : Fin 4, if t ≤ u then d u else 0)
+            (evalVec4 cone.r1.a d) (evalVec4 cone.r1.b d) +
+          (cone.r2.w : ℚ) * rectG (∑ u : Fin 4, if t ≤ u then d u else 0)
+            (evalVec4 cone.r2.a d) (evalVec4 cone.r2.b d) := by
       intro t
       rw [← evalVec4_sVec t d]
       match t with
@@ -903,11 +957,15 @@ private lemma checkRectCone_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (h
       rw [linPart_eq_sum_formLayerVec, ← checkConeArea_sound d f cone harea_t]
       calc ∑ t : Fin 4, m t * evalVec4 (formLayerVec f t.val) d
           ≤ ∑ t : Fin 4, m t *
-              ((cone.r1.w : ℚ) * rectG (∑ u : Fin 4, if t ≤ u then d u else 0) (evalVec4 cone.r1.a d) (evalVec4 cone.r1.b d) +
-               (cone.r2.w : ℚ) * rectG (∑ u : Fin 4, if t ≤ u then d u else 0) (evalVec4 cone.r2.a d) (evalVec4 cone.r2.b d)) :=
+              ((cone.r1.w : ℚ) * rectG (∑ u : Fin 4, if t ≤ u then d u else 0)
+                 (evalVec4 cone.r1.a d) (evalVec4 cone.r1.b d) +
+               (cone.r2.w : ℚ) * rectG (∑ u : Fin 4, if t ≤ u then d u else 0)
+                 (evalVec4 cone.r2.a d) (evalVec4 cone.r2.b d)) :=
             Finset.sum_le_sum fun t _ => mul_le_mul_of_nonneg_left (hlayer t) (hm t)
-        _ = (cone.r1.w : ℚ) * (∑ t : Fin 4, m t * rectG (∑ u : Fin 4, if t ≤ u then d u else 0) (evalVec4 cone.r1.a d) (evalVec4 cone.r1.b d)) +
-            (cone.r2.w : ℚ) * (∑ t : Fin 4, m t * rectG (∑ u : Fin 4, if t ≤ u then d u else 0) (evalVec4 cone.r2.a d) (evalVec4 cone.r2.b d)) := by
+        _ = (cone.r1.w : ℚ) * (∑ t : Fin 4, m t * rectG (∑ u : Fin 4, if t ≤ u then d u else 0)
+              (evalVec4 cone.r1.a d) (evalVec4 cone.r1.b d)) +
+            (cone.r2.w : ℚ) * (∑ t : Fin 4, m t * rectG (∑ u : Fin 4, if t ≤ u then d u else 0)
+              (evalVec4 cone.r2.a d) (evalVec4 cone.r2.b d)) := by
             simp_rw [mul_add, Finset.sum_add_distrib, Finset.mul_sum]
             congr 1 <;> refine Finset.sum_congr rfl fun t _ => by ring
         _ ≤ (cone.r1.w : ℚ) * (evalVec4 cone.r1.a d * evalVec4 cone.r1.b d) +
@@ -920,10 +978,10 @@ private lemma checkRectCone_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (h
 private lemma evalVec4_eVec_pos (d : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (i : ℕ) :
     0 < evalVec4 (eVec i) d := by
   match i with
-  | 0 => unfold evalVec4 eVec; simp; exact hd 0
-  | 1 => unfold evalVec4 eVec; simp; exact hd 1
-  | 2 => unfold evalVec4 eVec; simp; exact hd 2
-  | _ + 3 => unfold evalVec4 eVec; simp; exact hd 3
+  | 0 => unfold evalVec4 eVec; simpa using hd 0
+  | 1 => unfold evalVec4 eVec; simpa using hd 1
+  | 2 => unfold evalVec4 eVec; simpa using hd 2
+  | _ + 3 => unfold evalVec4 eVec; simpa using hd 3
 
 private lemma evalVec4_s1_sub_eVec_nonneg (d : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (i : ℕ) :
     0 ≤ evalVec4 (Vec4.sub (sVec 0) (eVec i)) d := by
@@ -960,7 +1018,7 @@ private lemma familyCones_cover_and_nonneg (d : Fin 4 → ℚ) (hd : ∀ u, 0 < 
       · rw [evalVec4_add]; linarith only [hx, hy]
       · exact hx
       · rw [evalVec4_add, evalVec4_scale]; push_cast; linarith only [hd0, hx]
-    · push_neg at h
+    · push Not at h
       refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ?_, ?_, ?_, ?_, ?_⟩
       · intro v hv; simp only [List.mem_singleton] at hv; subst hv
         rw [evalVec4_sub, evalVec4_add]; linarith only [h]
@@ -973,13 +1031,15 @@ private lemma familyCones_cover_and_nonneg (d : Fin 4 → ℚ) (hd : ∀ u, 0 < 
     · refine ⟨_, List.mem_cons_self, ?_, hx, hs2, hy, hy⟩
       intro v hv; simp only [List.mem_singleton] at hv; subst hv
       rw [evalVec4_sub]; linarith only [h1]
-    · push_neg at h1
-      by_cases h2 : evalVec4 (eVec xi) d + evalVec4 (eVec yi) d ≤ evalVec4 (eVec 0) d + evalVec4 (eVec zi) d
+    · push Not at h1
+      by_cases h2 :
+          evalVec4 (eVec xi) d + evalVec4 (eVec yi) d ≤ evalVec4 (eVec 0) d + evalVec4 (eVec zi) d
       · refine ⟨_, List.mem_cons_of_mem _ List.mem_cons_self, ?_, hx, hs2, hy, hy⟩
         intro v hv; simp only [List.mem_singleton] at hv; subst hv
         rw [evalVec4_sub, evalVec4_add, evalVec4_add]; linarith only [h2]
-      · push_neg at h2
-        refine ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self), ?_, ?_, ?_, hx, ?_⟩
+      · push Not at h2
+        refine ⟨_, List.mem_cons_of_mem _ (List.mem_cons_of_mem _ List.mem_cons_self),
+          ?_, ?_, ?_, hx, ?_⟩
         · intro v hv; simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
           rcases hv with rfl | rfl
           · rw [evalVec4_sub]; linarith only [h1]
@@ -1025,5 +1085,7 @@ theorem checkRectBranch_sound (d m : Fin 4 → ℚ) (hd : ∀ u, 0 < d u) (hm : 
   exact checkRectBranch_go_sound d m hd hm hrect f _ coneCerts hchk cone hmem hc ha1 hb1 ha2 hb2
 
 end WidePartitionQ4.Cert
+
+end
 
 end Papers.wide_partition_q4

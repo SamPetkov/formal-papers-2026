@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -51,6 +53,7 @@ namespace WidePartitionQ4
 Copyright 2025–2026. Licensed under Apache-2.0. See THIRD_PARTY.md. -/
 section VerbatimDefinitions
 
+/-- Type of cells belonging to a Young diagram `μ`. -/
 abbrev YoungDiagram.Cell (μ : YoungDiagram) : Type := μ.cells
 
 instance (μ : YoungDiagram) : Fintype (YoungDiagram.Cell μ) :=
@@ -72,7 +75,7 @@ noncomputable def SimpleGraph.indepNumK {V : Type*} (G : SimpleGraph V) (k : ℕ
 /-- A finite graph is CDS-colorable if it has a proper coloring by `ℕ` whose first `k`
 color classes achieve `indepNumK G k` for every `k : ℕ`.
 Adapted from `FormalConjecturesForMathlib`. -/
-def SimpleGraph.CDSColorable {α : Type*} [Fintype α] (G : SimpleGraph α) : Prop :=
+def SimpleGraph.CDSColorable {α : Type*} (G : SimpleGraph α) : Prop :=
   ∃ (C : G.Coloring Nat), ∀ k : Nat,
     ∑ i ∈ Finset.range k, (C.colorClass i).ncard = SimpleGraph.indepNumK G k
 
@@ -113,7 +116,8 @@ def distinctColLengths (μ : YoungDiagram) : ℕ :=
   distinctRowLengths μ.transpose
 
 /-- A Young diagram `μ` is **Latin** if its cells can be filled with `0`-indexed colors
-so that row `i` uses distinct values in `{0, ..., rowLen i - 1}` and columns have distinct entries. -/
+so that row `i` uses distinct values in `{0, ..., rowLen i - 1}` and columns have distinct
+entries. -/
 def IsLatin (μ : YoungDiagram) : Prop :=
   ∃ f : YoungDiagram.Cell μ → ℕ,
     (∀ c : YoungDiagram.Cell μ, f c < μ.rowLen c.val.1) ∧
@@ -138,8 +142,10 @@ def transposeGraphIso (μ : YoungDiagram) :
       ⟨b.val.swap, by simp [YoungDiagram.mem_transpose]⟩ ∧
       ((a.val.swap.1 = b.val.swap.1 ∨ a.val.swap.2 = b.val.swap.2) ∨
        (b.val.swap.1 = a.val.swap.1 ∨ b.val.swap.2 = a.val.swap.2))) ↔
-      (¬ a = b ∧ ((a.val.1 = b.val.1 ∨ a.val.2 = b.val.2) ∨ (b.val.1 = a.val.1 ∨ b.val.2 = a.val.2)))
-    have hswap : (⟨a.val.swap, by simp [YoungDiagram.mem_transpose]⟩ : YoungDiagram.Cell μ.transpose) =
+      (¬ a = b ∧
+        ((a.val.1 = b.val.1 ∨ a.val.2 = b.val.2) ∨ (b.val.1 = a.val.1 ∨ b.val.2 = a.val.2)))
+    have hswap :
+        (⟨a.val.swap, by simp [YoungDiagram.mem_transpose]⟩ : YoungDiagram.Cell μ.transpose) =
         ⟨b.val.swap, by simp [YoungDiagram.mem_transpose]⟩ ↔ a = b := by
       constructor
       · intro h
@@ -176,7 +182,7 @@ theorem indepNumK_congr {V W : Type*} {G : SimpleGraph V} {H : SimpleGraph W}
     · rw [← Set.image_iUnion, Set.ncard_image_of_injective _ e.symm.injective, hcard]
 
 /-- Graph isomorphisms preserve `CDSColorable`. -/
-theorem CDSColorable_congr {V W : Type*} [Fintype V] [Fintype W]
+theorem CDSColorable_congr {V W : Type*}
     {G : SimpleGraph V} {H : SimpleGraph W} (e : G ≃g H) :
     SimpleGraph.CDSColorable G ↔ SimpleGraph.CDSColorable H := by
   constructor
@@ -234,7 +240,7 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
       (Finset.univ.filter fun c : YoungDiagram.Cell μ => c.val.1 = r ∧ f c < k).card =
         min k (μ.rowLen r) := by
     intro r hr
-    -- Row `r` cells biject with `Fin (μ.rowLen r)` via `f`, so those with `f c < k` biject with `range (min k (μ.rowLen r))`
+    -- Row `r` cells with `f c < k` biject with `range (min k (μ.rowLen r))`
     let rowCells : Finset (YoungDiagram.Cell μ) :=
       Finset.univ.filter fun c => c.val.1 = r
     have hrowCard : rowCells.card = μ.rowLen r := by
@@ -258,7 +264,8 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
       · rw [Finset.card_range, Finset.card_image_of_injOn]
         · exact hrowCard.ge
         · intro c₁ hc₁ c₂ hc₂ heq
-          simp only [Finset.mem_coe, rowCells, Finset.mem_filter, Finset.mem_univ, true_and] at hc₁ hc₂
+          simp only [Finset.mem_coe, rowCells, Finset.mem_filter, Finset.mem_univ,
+            true_and] at hc₁ hc₂
           exact hrow_inj c₁ c₂ (hc₁.trans hc₂.symm) heq
     have hfilt_eq :
         (Finset.univ.filter fun c : YoungDiagram.Cell μ => c.val.1 = r ∧ f c < k) =
@@ -270,7 +277,8 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
       simp only [Finset.mem_coe, Finset.mem_filter, rowCells, Finset.mem_univ, true_and] at hc₁ hc₂
       exact hrow_inj c₁ c₂ (hc₁.1.trans hc₂.1.symm) heq
     rw [← Finset.card_image_of_injOn hinj]
-    have himg2 : (rowCells.filter (fun c => f c < k)).image f = Finset.range (min k (μ.rowLen r)) := by
+    have himg2 :
+        (rowCells.filter (fun c => f c < k)).image f = Finset.range (min k (μ.rowLen r)) := by
       ext y
       simp only [Finset.mem_image, Finset.mem_filter, Finset.mem_range, lt_min_iff]
       constructor
@@ -287,7 +295,8 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
   have hsum_color :
       ∑ i ∈ Finset.range k, (C.colorClass i).ncard =
         ∑ r ∈ Finset.range (μ.colLen 0), min k (μ.rowLen r) := by
-    have h1 : ∀ i, (C.colorClass i).ncard = (Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i).card := by
+    have h1 : ∀ i, (C.colorClass i).ncard =
+        (Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i).card := by
       intro i
       have : C.colorClass i = ↑(Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) := by
         ext c
@@ -296,7 +305,8 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
       rw [this, Set.ncard_coe_finset]
     simp_rw [h1]
     rw [← Finset.card_biUnion]
-    · have hunion : (Finset.range k).biUnion (fun i => Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) =
+    · have hunion : (Finset.range k).biUnion
+          (fun i => Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) =
           Finset.univ.filter fun c : YoungDiagram.Cell μ => f c < k := by
         ext c; simp
       rw [hunion]
@@ -304,19 +314,18 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
           (Finset.range (μ.colLen 0)).biUnion
             (fun r => Finset.univ.filter fun c : YoungDiagram.Cell μ => c.val.1 = r ∧ f c < k) := by
         ext c
-        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion, Finset.mem_range]
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_biUnion,
+          Finset.mem_range]
         exact ⟨fun h => ⟨c.val.1, cell_fst_lt_colLen μ c, rfl, h⟩, fun ⟨_, _, _, h⟩ => h⟩
       rw [hpart, Finset.card_biUnion]
       · exact Finset.sum_congr rfl fun r hr => hrow_bij r (Finset.mem_range.mp hr)
       · intro r₁ _ r₂ _ hne
-        dsimp only [Function.onFun]
-        rw [Finset.disjoint_left]
+        rw [Function.onFun, Finset.disjoint_left]
         intro c hc₁ hc₂
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc₁ hc₂
         exact hne (hc₁.1.symm.trans hc₂.1)
     · intro i₁ _ i₂ _ hne
-      dsimp only [Function.onFun]
-      rw [Finset.disjoint_left]
+      rw [Function.onFun, Finset.disjoint_left]
       intro c hc₁ hc₂
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc₁ hc₂
       exact hne (hc₁.symm.trans hc₂)
@@ -329,10 +338,10 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
       · rintro n ⟨S, hS, rfl⟩
         -- Bound `(⋃ i, S i).ncard` row by row
         let U : Finset (YoungDiagram.Cell μ) := (⋃ i, S i).toFinset
-        have hncard : (⋃ i, S i).ncard = U.card := by
-          rw [Set.ncard_eq_toFinset_card']
-        rw [hncard]
-        have hpart : U = (Finset.range (μ.colLen 0)).biUnion (fun r => U.filter fun c => c.val.1 = r) := by
+        rw [Set.ncard_eq_toFinset_card']
+        change U.card ≤ _
+        have hpart : U =
+            (Finset.range (μ.colLen 0)).biUnion (fun r => U.filter fun c => c.val.1 = r) := by
           ext c
           simp only [Finset.mem_biUnion, Finset.mem_range, Finset.mem_filter]
           exact ⟨fun hc => ⟨c.val.1, cell_fst_lt_colLen μ c, hc, rfl⟩, fun ⟨_, _, hc, _⟩ => hc⟩
@@ -342,14 +351,16 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
           constructor
           · -- At most `k` cells in row `r`: each `S i` hits row `r` in at most 1 cell
             have hsub : U.filter (fun c => c.val.1 = r) ⊆
-                Finset.univ.biUnion (fun i : Fin k => (S i).toFinset.filter fun c => c.val.1 = r) := by
+                Finset.univ.biUnion
+                  (fun i : Fin k => (S i).toFinset.filter fun c => c.val.1 = r) := by
               intro c hc
               simp only [Finset.mem_filter, U, Set.mem_toFinset, Set.mem_iUnion] at hc
               rcases hc.1 with ⟨i, hi⟩
               exact Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i,
                 Finset.mem_filter.mpr ⟨Set.mem_toFinset.mpr hi, hc.2⟩⟩
             calc (U.filter (fun c => c.val.1 = r)).card
-                ≤ (Finset.univ.biUnion (fun i : Fin k => (S i).toFinset.filter fun c => c.val.1 = r)).card :=
+                ≤ (Finset.univ.biUnion
+                    (fun i : Fin k => (S i).toFinset.filter fun c => c.val.1 = r)).card :=
                   Finset.card_le_card hsub
               _ ≤ ∑ i : Fin k, ((S i).toFinset.filter fun c => c.val.1 = r).card :=
                   Finset.card_biUnion_le
@@ -373,8 +384,7 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
               exact ⟨c.property, hc.2⟩
             · intro c₁ _ c₂ _ h; exact Subtype.ext h
         · intro r₁ _ r₂ _ hne
-          dsimp only [Function.onFun]
-          rw [Finset.disjoint_left]
+          rw [Function.onFun, Finset.disjoint_left]
           intro c hc₁ hc₂
           simp only [Finset.mem_filter] at hc₁ hc₂
           exact hne (hc₁.2.symm.trans hc₂.2)
@@ -387,25 +397,24 @@ theorem IsLatin.to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ) :
         exact Finset.card_le_univ _
       · refine ⟨fun i : Fin k => C.colorClass i.val, ?_, ?_⟩
         · intro i x hx y hy hne hadj
-          have hx' : f x = i.val := hx
-          have hy' : f y = i.val := hy
-          exact C.valid hadj (hx'.trans hy'.symm)
+          exact C.valid hadj ((hx : f x = i.val).trans (hy : f y = i.val).symm)
         · have hunion : (⋃ i : Fin k, C.colorClass i.val) =
-              ↑((Finset.range k).biUnion fun i => Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) := by
+              ↑((Finset.range k).biUnion
+                fun i => Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) := by
             ext c
             simp only [Set.mem_iUnion, Finset.mem_coe, Finset.mem_biUnion, Finset.mem_range,
               Finset.mem_filter, Finset.mem_univ, true_and]
             exact ⟨fun ⟨i, hi⟩ => ⟨i.val, i.isLt, hi⟩, fun ⟨i, hik, hi⟩ => ⟨⟨i, hik⟩, hi⟩⟩
           rw [hunion, Set.ncard_coe_finset, Finset.card_biUnion]
           · refine Finset.sum_congr rfl fun i _ => ?_
-            have : C.colorClass i = ↑(Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) := by
+            have : C.colorClass i =
+                ↑(Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i) := by
               ext c
               change f c = i ↔ c ∈ (Finset.univ.filter fun c : YoungDiagram.Cell μ => f c = i)
               simp
             rw [this, Set.ncard_coe_finset]
           · intro i₁ _ i₂ _ hne
-            dsimp only [Function.onFun]
-            rw [Finset.disjoint_left]
+            rw [Function.onFun, Finset.disjoint_left]
             intro c hc₁ hc₂
             simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hc₁ hc₂
             exact hne (hc₁.symm.trans hc₂)
@@ -418,7 +427,7 @@ theorem IsLatin.transpose_to_CDSColorable {μ : YoungDiagram} (hL : IsLatin μ.t
 /-! ### Kőnig's Line-Coloring Theorem for Bipartite Multigraphs (via Hall's Marriage Theorem) -/
 
 /-- A `Δ`-regular bipartite multigraph `R : γ → δ → ℕ` decomposes into `Δ` perfect matchings. -/
-theorem konig_regular {γ δ : Type*} [Fintype γ] [Fintype δ] [DecidableEq γ] [DecidableEq δ] :
+theorem konig_regular {γ δ : Type*} [Fintype γ] [Fintype δ] :
     ∀ (Δ : ℕ) (R : γ → δ → ℕ),
       (∀ x, ∑ y, R x y = Δ) →
       (∀ y, ∑ x, R x y = Δ) →
@@ -426,6 +435,7 @@ theorem konig_regular {γ δ : Type*} [Fintype γ] [Fintype δ] [DecidableEq γ]
         (∀ x y, ∑ c, P c x y = R x y) ∧
         (∀ c x, ∑ y, P c x y = 1) ∧
         (∀ c y, ∑ x, P c x y = 1) := by
+  classical
   intro Δ
   induction Δ with
   | zero =>
@@ -470,7 +480,8 @@ theorem konig_regular {γ δ : Type*} [Fintype γ] [Fintype δ] [DecidableEq γ]
           _ = ∑ x : γ, ∑ y : δ, R x y := Finset.sum_congr rfl fun x _ => (hrow x).symm
           _ = ∑ y : δ, ∑ x : γ, R x y := Finset.sum_comm
           _ = ∑ y : δ, (Δ + 1) := Finset.sum_congr rfl fun y _ => hcol y
-          _ = (Δ + 1) * Fintype.card δ := by rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_comm]
+          _ = (Δ + 1) * Fintype.card δ := by
+              rw [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_comm]
       exact Nat.eq_of_mul_eq_mul_left (Nat.succ_pos Δ) htot
     have hfbij : Function.Bijective f :=
       (Fintype.bijective_iff_injective_and_card f).mpr ⟨hfinj, hcard_eq⟩
@@ -530,7 +541,7 @@ theorem konig_regular {γ δ : Type*} [Fintype γ] [Fintype δ] [DecidableEq γ]
 
 /-- Kőnig's Line-Coloring Theorem for arbitrary bipartite multigraphs of maximum degree `≤ Δ`
 (via the Mendelsohn–Dulmage double-copy `Δ`-regularization onto `(α ⊕ β) × (β ⊕ α)`). -/
-theorem konig_multigraph {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
+theorem konig_multigraph {α β : Type*} [Fintype α] [Fintype β]
     (Δ : ℕ) (M : α → β → ℕ)
     (hrow : ∀ u, ∑ v, M u v ≤ Δ)
     (hcol : ∀ v, ∑ u, M u v ≤ Δ) :
@@ -538,6 +549,7 @@ theorem konig_multigraph {α β : Type*} [Fintype α] [Fintype β] [DecidableEq 
       (∀ u v, ∑ c, P c u v = M u v) ∧
       (∀ c u, ∑ v, P c u v ≤ 1) ∧
       (∀ c v, ∑ u, P c u v ≤ 1) := by
+  classical
   let R : (α ⊕ β) → (β ⊕ α) → ℕ := fun x y =>
     match x, y with
     | Sum.inl u, Sum.inl v => M u v
@@ -573,7 +585,7 @@ theorem konig_multigraph {α β : Type*} [Fintype α] [Fintype β] [DecidableEq 
     exact le_trans (Nat.le_add_right _ _) h.le
 
 /-- Helper: peel off a sub-vector `h ≤ f` with sum `min Δ (∑ i, f i)`. -/
-lemma peel_vec {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → ℕ) (Δ : ℕ) :
+lemma peel_vec {ι : Type*} [Fintype ι] (f : ι → ℕ) (Δ : ℕ) :
     ∃ h : ι → ℕ, (∀ i, h i ≤ f i) ∧ ∑ i, h i = min Δ (∑ i, f i) := by
   classical
   have key : ∀ (s : Finset ι) (d : ℕ),
@@ -600,9 +612,9 @@ lemma peel_vec {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → ℕ) (Δ :
         have his : i ∉ s := fun h => hi (Finset.mem_insert_of_mem h)
         simp [hia, hh'out i his]
       · dsimp
-        rw [Finset.sum_insert ha, if_pos rfl]
+        rw [Finset.sum_insert ha, ite_eq_left rfl]
         have hsum_s : ∑ i ∈ s, (if i = a then take else h' i) = ∑ i ∈ s, h' i :=
-          Finset.sum_congr rfl fun i hi => if_neg (fun (h : i = a) => ha (h ▸ hi))
+          Finset.sum_congr rfl fun i hi => ite_eq_right (fun (h : i = a) => ha (h ▸ hi))
         rw [hsum_s, hh'sum, Finset.sum_insert ha]
         dsimp [take]
         omega
@@ -611,7 +623,7 @@ lemma peel_vec {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → ℕ) (Δ :
 
 /-- Vector splitting lemma: if `∑ i, f i ≤ Δ * k`, then `f` splits into `k` vectors
 each of total sum `≤ Δ`. -/
-theorem split_vec {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → ℕ) (Δ k : ℕ)
+theorem split_vec {ι : Type*} [Fintype ι] (f : ι → ℕ) (Δ k : ℕ)
     (hsum : ∑ i, f i ≤ Δ * k) :
     ∃ g : ι → Fin k → ℕ, (∀ i, ∑ j, g i j = f i) ∧ (∀ j, ∑ i, g i j ≤ Δ) := by
   induction k generalizing f with
@@ -647,7 +659,7 @@ theorem split_vec {ι : Type*} [Fintype ι] [DecidableEq ι] (f : ι → ℕ) (�
 /-- Scaled bipartite multigraph decomposition: if `∑_v M u v ≤ Δ * a u` and `∑_u M u v ≤ Δ * b v`,
 then `M` decomposes into `Δ` matrices `x c` with row sums `≤ a u` and column sums `≤ b v`
 (and exact equality whenever the corresponding total sum attains `Δ * a u` or `Δ * b v`). -/
-theorem bipartite_scale_decomp {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
+theorem bipartite_scale_decomp {α β : Type*} [Fintype α] [Fintype β]
     (Δ : ℕ) (a : α → ℕ) (b : β → ℕ) (M : α → β → ℕ)
     (hrow : ∀ u, ∑ v, M u v ≤ Δ * a u)
     (hcol : ∀ v, ∑ u, M u v ≤ Δ * b v) :
@@ -783,7 +795,7 @@ def blockYoungDiagram {q : ℕ} (d m : Fin q → ℕ) : YoungDiagram :=
   YoungDiagram.ofRowLens (blockRowLens d m) (blockRowLens_sorted d m)
 
 /-- Column offset of block `u` in `{0, ..., s_0 - 1}`: blocks are packed from right to left,
-so block `u` occupies columns `[colOffset d u, colOffset d u + d u)` and `⋃_{u ≥ t} I_u = [0, s_t)`. -/
+so block `u` occupies `[colOffset d u, colOffset d u + d u)` and `⋃_{u ≥ t} I_u = [0, s_t)`. -/
 def colOffset {q : ℕ} (d : Fin q → ℕ) (u : Fin q) : ℕ :=
   ∑ w : Fin q, if u < w then d w else 0
 
@@ -920,7 +932,7 @@ lemma colIdxOf_surj_lt {q : ℕ} (d : Fin q → ℕ) (t : Fin q) (j : ℕ) (hj :
     · exact Fin.mk_le_mk.mpr (Nat.le_sub_one_of_lt t.isLt)
     · have h0 : colOffset d umax = 0 := by
         unfold colOffset
-        refine Finset.sum_eq_zero fun w _ => if_neg ?_
+        refine Finset.sum_eq_zero fun w _ => ite_eq_right ?_
         intro hw
         have : q - 1 < w.val := hw
         omega
@@ -930,7 +942,7 @@ lemma colIdxOf_surj_lt {q : ℕ} (d : Fin q → ℕ) (t : Fin q) (j : ℕ) (hj :
     (Finset.mem_filter.mp (Finset.min'_mem S hne)).2
   have hlt_du : j < colOffset d u₀ + d u₀ := by
     by_contra hge
-    push_neg at hge
+    push Not at hge
     rw [colOffset_add_d_eq] at hge
     by_cases htu : t = u₀
     · rw [← htu] at hge; omega
@@ -970,7 +982,7 @@ lemma blockRowLens_getElem {q : ℕ} (d m : Fin q → ℕ) (t : Fin q) (r : Fin 
     have hbs_all : ∀ i : Fin q, blockSize d i.succ = blockSize (fun j => d j.succ) i := by
       intro i
       unfold blockSize
-      rw [Fin.sum_univ_succ, if_neg (not_le.mpr (Fin.succ_pos i)), zero_add]
+      rw [Fin.sum_univ_succ, ite_eq_right (not_le.mpr (Fin.succ_pos i)), zero_add]
       refine Finset.sum_congr rfl fun j _ => ?_
       simp [Fin.succ_le_succ_iff]
     have hflat : blockRowLens d m =
@@ -988,12 +1000,13 @@ lemma blockRowLens_getElem {q : ℕ} (d m : Fin q → ℕ) (t : Fin q) (r : Fin 
       intro r0 h0len
       have h0 : rowOffset m 0 = 0 := by
         unfold rowOffset
-        refine Finset.sum_eq_zero fun s _ => if_neg (Fin.not_lt_zero s)
+        refine Finset.sum_eq_zero fun s _ => ite_eq_right (Fin.not_lt_zero s)
       have hidx : rowIdxOf m ⟨0, r0⟩ = r0.val := by simp [rowIdxOf, h0]
       have hget_eq : (blockRowLens d m)[rowIdxOf m ⟨0, r0⟩]'h0len =
           (List.replicate (m 0) (blockSize d 0) ++
             blockRowLens (fun j => d j.succ) (fun j => m j.succ))[r0.val]'(by
-              rw [List.length_append, List.length_replicate]; exact Nat.lt_add_right _ r0.isLt) := by
+              rw [List.length_append, List.length_replicate]
+              exact Nat.lt_add_right _ r0.isLt) := by
         congr 1
       rw [hget_eq, List.getElem_append_left (by simp [r0.isLt])]
       simp
@@ -1001,7 +1014,7 @@ lemma blockRowLens_getElem {q : ℕ} (d m : Fin q → ℕ) (t : Fin q) (r : Fin 
       intro t' r' h'len
       have hshift : rowOffset m t'.succ = m 0 + rowOffset (fun i => m i.succ) t' := by
         unfold rowOffset
-        rw [Fin.sum_univ_succ, if_pos (Fin.succ_pos t')]
+        rw [Fin.sum_univ_succ, ite_eq_left (Fin.succ_pos t')]
         congr 1
         refine Finset.sum_congr rfl fun s _ => ?_
         simp [Fin.succ_lt_succ_iff]
@@ -1033,13 +1046,13 @@ lemma rowIdxOf_surj {q : ℕ} (m : Fin q → ℕ) (i : ℕ) (hi : i < ∑ t : Fi
     refine ⟨⟨0, hq⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩⟩
     unfold rowOffset
     have : (∑ s : Fin q, if s < ⟨0, hq⟩ then m s else 0) = 0 :=
-      Finset.sum_eq_zero fun s _ => if_neg (by simp [Fin.lt_def])
+      Finset.sum_eq_zero fun s _ => ite_eq_right (by simp [Fin.lt_def])
     omega
   let t₀ := S.max' hne
   have ht₀_mem : rowOffset m t₀ ≤ i := (Finset.mem_filter.mp (Finset.max'_mem S hne)).2
   have hlt : i < rowOffset m t₀ + m t₀ := by
     by_contra hge
-    push_neg at hge
+    push Not at hge
     have hadd : rowOffset m t₀ + m t₀ = ∑ s : Fin q, if s ≤ t₀ then m s else 0 := by
       unfold rowOffset
       have : ∀ s : Fin q, (if s ≤ t₀ then m s else 0) =
@@ -1067,10 +1080,54 @@ lemma rowIdxOf_surj {q : ℕ} (m : Fin q → ℕ) (i : ℕ) (hi : i < ∑ t : Fi
       have : t₀.val + 1 ≤ t₀.val := hle
       omega
     · have hall : ∑ s : Fin q, (if s ≤ t₀ then m s else 0) = ∑ s : Fin q, m s :=
-        Finset.sum_congr rfl fun s _ => if_pos (by simp only [Fin.le_def]; omega)
+        Finset.sum_congr rfl fun s _ => ite_eq_left (by simp only [Fin.le_def]; omega)
       omega
   refine ⟨t₀, ⟨i - rowOffset m t₀, by omega⟩, ?_⟩
   dsimp [rowIdxOf]; omega
+
+private lemma allocation_unpack_step1 {q : ℕ} (d m : Fin q → ℕ)
+    (X : Fin q → Fin q → Fin q → ℕ)
+    (hzero : ∀ t u v, u < t ∨ v < t → X t u v = 0)
+    (hrow : ∀ t u, t ≤ u → ∑ v, X t u v = m t * d u)
+    (hcol : ∀ t v, t ≤ v → ∑ u, X t u v = m t * d v) (t : Fin q) :
+    ∃ x : Fin (m t) → Fin q → Fin q → ℕ,
+      (∀ u v, ∑ r, x r u v = X t u v) ∧
+      (∀ r u, t ≤ u → ∑ v, x r u v = d u) ∧
+      (∀ r v, t ≤ v → ∑ u, x r u v = d v) ∧
+      (∀ r u v, u < t ∨ v < t → x r u v = 0) := by
+  have hMrow : ∀ u : Fin q, ∑ v : Fin q, X t u v ≤ m t * (if t ≤ u then d u else 0) := by
+    intro u
+    split_ifs with htu
+    · exact (hrow t u htu).le
+    · have : ∀ v, X t u v = 0 := fun v => hzero t u v (Or.inl (lt_of_not_ge htu))
+      simp [this]
+  have hMcol : ∀ v : Fin q, ∑ u : Fin q, X t u v ≤ m t * (if t ≤ v then d v else 0) := by
+    intro v
+    split_ifs with htv
+    · exact (hcol t v htv).le
+    · have : ∀ u, X t u v = 0 := fun u => hzero t u v (Or.inr (lt_of_not_ge htv))
+      simp [this]
+  obtain ⟨x, hx_sum, hx_row, hx_col⟩ :=
+    bipartite_scale_decomp (m t) (fun u => if t ≤ u then d u else 0)
+      (fun v => if t ≤ v then d v else 0) (X t) hMrow hMcol
+  refine ⟨x, hx_sum, ?_, ?_, ?_⟩
+  · intro r u htu
+    have hsum_eq : ∑ r' : Fin (m t), ∑ v : Fin q, x r' u v = m t * d u := by
+      rw [Finset.sum_comm]
+      simp_rw [hx_sum]
+      exact hrow t u htu
+    have hle_eq : ∀ r', ∑ v, x r' u v ≤ d u := fun r' => by simpa [htu] using hx_row r' u
+    exact eq_of_sum_eq_mul_of_le hle_eq hsum_eq r
+  · intro r v htv
+    have hsum_eq : ∑ r' : Fin (m t), ∑ u : Fin q, x r' u v = m t * d v := by
+      rw [Finset.sum_comm]
+      simp_rw [hx_sum]
+      exact hcol t v htv
+    have hle_eq : ∀ r', ∑ u, x r' u v ≤ d v := fun r' => by simpa [htv] using hx_col r' v
+    exact eq_of_sum_eq_mul_of_le hle_eq hsum_eq r
+  · intro r u v huv
+    have h0 : ∑ r' : Fin (m t), x r' u v = 0 := by rw [hx_sum, hzero t u v huv]
+    exact Finset.sum_eq_zero_iff.mp h0 r (Finset.mem_univ r)
 
 /-- **Theorem 1 (Hilton 3-Step Kőnig Unpacking, all `q ≥ 1`).**
 Any non-negative integer block allocation `X(t, u, v)` satisfying row/column marginal
@@ -1084,48 +1141,7 @@ theorem allocation_implies_latin {q : ℕ} (d m : Fin q → ℕ) (_hd : ∀ u, 0
     (hcap : ∀ u v, ∑ t, X t u v ≤ d u * d v) :
     IsLatin (blockYoungDiagram d m) := by
   -- Step 1: Unpack rows within each block `t : Fin q`
-  have hstep1 : ∀ t : Fin q,
-      ∃ x : Fin (m t) → Fin q → Fin q → ℕ,
-        (∀ u v, ∑ r, x r u v = X t u v) ∧
-        (∀ r u, t ≤ u → ∑ v, x r u v = d u) ∧
-        (∀ r v, t ≤ v → ∑ u, x r u v = d v) ∧
-        (∀ r u v, u < t ∨ v < t → x r u v = 0) := by
-    intro t
-    have hMrow : ∀ u : Fin q, ∑ v : Fin q, X t u v ≤ m t * (if t ≤ u then d u else 0) := by
-      intro u
-      split_ifs with htu
-      · exact (hrow t u htu).le
-      · have : ∀ v, X t u v = 0 := fun v => hzero t u v (Or.inl (lt_of_not_ge htu))
-        simp [this]
-    have hMcol : ∀ v : Fin q, ∑ u : Fin q, X t u v ≤ m t * (if t ≤ v then d v else 0) := by
-      intro v
-      split_ifs with htv
-      · exact (hcol t v htv).le
-      · have : ∀ u, X t u v = 0 := fun u => hzero t u v (Or.inr (lt_of_not_ge htv))
-        simp [this]
-    obtain ⟨x, hx_sum, hx_row, hx_col⟩ :=
-      bipartite_scale_decomp (m t) (fun u => if t ≤ u then d u else 0)
-        (fun v => if t ≤ v then d v else 0) (X t) hMrow hMcol
-    refine ⟨x, hx_sum, ?_, ?_, ?_⟩
-    · intro r u htu
-      have hsum_eq : ∑ r' : Fin (m t), ∑ v : Fin q, x r' u v = m t * d u := by
-        rw [Finset.sum_comm]
-        simp_rw [hx_sum]
-        exact hrow t u htu
-      have hle_eq : ∀ r', ∑ v, x r' u v ≤ d u := fun r' => by simpa [htu] using hx_row r' u
-      exact eq_of_sum_eq_mul_of_le hle_eq hsum_eq r
-    · intro r v htv
-      have hsum_eq : ∑ r' : Fin (m t), ∑ u : Fin q, x r' u v = m t * d v := by
-        rw [Finset.sum_comm]
-        simp_rw [hx_sum]
-        exact hcol t v htv
-      have hle_eq : ∀ r', ∑ u, x r' u v ≤ d v := fun r' => by simpa [htv] using hx_col r' v
-      exact eq_of_sum_eq_mul_of_le hle_eq hsum_eq r
-    · intro r u v huv
-      have h0 : ∑ r' : Fin (m t), x r' u v = 0 := by rw [hx_sum, hzero t u v huv]
-      exact Finset.sum_eq_zero_iff.mp h0 r (Finset.mem_univ r)
-  choose x hx_sum hx_row hx_col hx_zero using hstep1
-
+  choose x hx_sum hx_row hx_col hx_zero using allocation_unpack_step1 d m X hzero hrow hcol
   -- Step 2: Unpack columns within each column block `u : Fin q`
   -- Rows type `Row := Σ t : Fin q, Fin (m t)`
   let Row := Σ t : Fin q, Fin (m t)
@@ -1167,7 +1183,6 @@ theorem allocation_implies_latin {q : ℕ} (d m : Fin q → ℕ) (_hd : ∀ u, 0
         rw [hy_sum]; dsimp [M]; exact hx_zero p.1 p.2 u v hpv
       exact Finset.sum_eq_zero_iff.mp h0 c (Finset.mem_univ c)
   choose y hy_sum hy_row hy_zero hy_col using hstep2
-
   -- Step 3: Unpack symbols within each symbol block `v : Fin q`
   let Col := Σ u : Fin q, Fin (d u)
   have hstep3 : ∀ v : Fin q,
@@ -1192,11 +1207,10 @@ theorem allocation_implies_latin {q : ℕ} (d m : Fin q → ℕ) (_hd : ∀ u, 0
       fun ⟨u, c⟩ => hy_col u c v
     exact konig_multigraph (d v) M hMrow hMcol
   choose z hz_sum hz_row hz_col using hstep3
-
   -- Now build the Latin filling on `μ := blockYoungDiagram d m`!
   let μ := blockYoungDiagram d m
   -- For every cell `(i, j) ∈ μ`, find its unique `(t, r)` and `(u, c)` with `t ≤ u`,
-  -- then find the unique `(v, k)` with `z v k ⟨t, r⟩ ⟨u, c⟩ = 1`, and assign color `colIdxOf d ⟨v, k⟩`.
+  -- then find the unique `(v, k)` with `z v k ⟨t, r⟩ ⟨u, c⟩ = 1` and assign `colIdxOf d ⟨v, k⟩`.
   have hcell_decode : ∀ cell : YoungDiagram.Cell μ,
       ∃ (p : Row) (qcol : Col),
         rowIdxOf m p = cell.val.1 ∧ colIdxOf d qcol = cell.val.2 ∧ p.1 ≤ qcol.1 := by
@@ -1205,7 +1219,8 @@ theorem allocation_implies_latin {q : ℕ} (d m : Fin q → ℕ) (_hd : ∀ u, 0
     rcases hmem with ⟨hi_len, hj_lt⟩
     rw [blockRowLens_length] at hi_len
     obtain ⟨t, r, htr⟩ := rowIdxOf_surj m i hi_len
-    have hrow_eq : (blockRowLens d m)[i]'(by rw [blockRowLens_length]; exact hi_len) = blockSize d t := by
+    have hrow_eq :
+        (blockRowLens d m)[i]'(by rw [blockRowLens_length]; exact hi_len) = blockSize d t := by
       have hlen' : rowIdxOf m ⟨t, r⟩ < (blockRowLens d m).length := by
         rw [htr, blockRowLens_length]; exact hi_len
       have hget := blockRowLens_getElem d m t r hlen'
@@ -1214,7 +1229,6 @@ theorem allocation_implies_latin {q : ℕ} (d m : Fin q → ℕ) (_hd : ∀ u, 0
     rw [hrow_eq] at hj_lt
     obtain ⟨u, htu, c, huc⟩ := colIdxOf_surj_lt d t j hj_lt
     exact ⟨⟨t, r⟩, ⟨u, c⟩, htr, huc, htu⟩
-
   -- For every `(p, qcol)` with `p.1 ≤ qcol.1`, `∑_{vk : Col} z vk.1 vk.2 p qcol = 1`,
   -- so there is a unique `vk : Col` with `z vk.1 vk.2 p qcol = 1`, and it satisfies `p.1 ≤ vk.1`.
   have hunique_sym : ∀ (p : Row) (qcol : Col), p.1 ≤ qcol.1 →
@@ -1227,7 +1241,7 @@ theorem allocation_implies_latin {q : ℕ} (d m : Fin q → ℕ) (_hd : ∀ u, 0
         _ = 1 := hy_row qcol.1 qcol.2 p hpu
     have hex : ∃ vk : Col, z vk.1 vk.2 p qcol ≠ 0 := by
       by_contra hall
-      push_neg at hall
+      push Not at hall
       have h0 : ∑ vk : Col, z vk.1 vk.2 p qcol = 0 := Finset.sum_eq_zero fun vk _ => hall vk
       omega
     obtain ⟨vk, hvk_ne⟩ := hex
@@ -1245,11 +1259,9 @@ theorem allocation_implies_latin {q : ℕ} (d m : Fin q → ℕ) (_hd : ∀ u, 0
       have := Finset.sum_eq_zero_iff.mp h0 vk.2 (Finset.mem_univ vk.2)
       omega
     exact ⟨vk, hvk_eq1, hle_pv⟩
-
   choose pOf qOf hpOf hqOf hpq_le using hcell_decode
   choose vkOf hvk_one hvk_le using fun cell : YoungDiagram.Cell μ =>
     hunique_sym (pOf cell) (qOf cell) (hpq_le cell)
-
   refine ⟨fun cell => colIdxOf d (vkOf cell), ?_, ?_, ?_⟩
   · -- Range bound: `colIdxOf d (vkOf cell) < μ.rowLen cell.val.1`
     intro cell
@@ -1320,5 +1332,7 @@ theorem allocation_implies_latin {q : ℕ} (d m : Fin q → ℕ) (_hd : ∀ u, 0
     · exact hcol_eq
 
 end WidePartitionQ4
+
+end
 
 end Papers.wide_partition_q4

@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -17,7 +19,8 @@ public import Papers.wide_partition_q4.DualCollapse1
 /-!
 # Theorem 5 Part 2 (Pareto Layer-Cake Collapse) and Analytic `q = 3` Wide Partition Proof
 
-Second half of `DualCollapseAndQ3`: Pareto frontier construction, `dual_collapse_01`, and Corollary 5A (`q = 3`).
+Second half of `DualCollapseAndQ3`: Pareto frontier construction, `dual_collapse_01`, and
+Corollary 5A (`q = 3`).
 -/
 
 namespace Papers.wide_partition_q4
@@ -35,6 +38,7 @@ def insertSorted (p : ℚ × ℚ) : List (ℚ × ℚ) → List (ℚ × ℚ)
   | [] => [p]
   | q :: rest => if p.1 < q.1 then p :: q :: rest else q :: insertSorted p rest
 
+/-- Insert `p` into a Pareto staircase `Y`, removing points dominated by `p`. -/
 def insertPareto (p : ℚ × ℚ) (Y : List (ℚ × ℚ)) : List (ℚ × ℚ) :=
   if Y.any (fun q => decide (p.1 ≤ q.1 ∧ p.2 ≤ q.2)) then Y
   else insertSorted p (Y.filter (fun q => !decide (q.1 ≤ p.1 ∧ q.2 ≤ p.2)))
@@ -57,12 +61,12 @@ lemma validStair_insertPareto {p : ℚ × ℚ} {Y : List (ℚ × ℚ)}
     (∀ r ∈ Y, ∃ q ∈ insertPareto p Y, r.1 ≤ q.1 ∧ r.2 ≤ q.2) := by
   unfold insertPareto
   by_cases hdom : Y.any (fun q => decide (p.1 ≤ q.1 ∧ p.2 ≤ q.2)) = true
-  · rw [if_pos hdom]
+  · rw [ite_eq_left hdom]
     rw [List.any_eq_true] at hdom
     rcases hdom with ⟨q, hq, hle⟩
     have hle' := of_decide_eq_true hle
     exact ⟨hY, fun r hr => Or.inr hr, ⟨q, hq, hle'⟩, fun r hr => ⟨r, hr, le_rfl, le_rfl⟩⟩
-  · rw [if_neg hdom]
+  · rw [ite_eq_right hdom]
     have hnotdom : ∀ q ∈ Y, ¬ (p.1 ≤ q.1 ∧ p.2 ≤ q.2) := by
       intro q hq hle
       apply hdom
@@ -172,10 +176,10 @@ lemma layerSum_le (x : ℚ) (hx : 0 ≤ x) : ∀ Y : List (ℚ × ℚ), ValidSta
             rcases a with ⟨aa, bb⟩
             cases t with
             | nil =>
-              simp only [layerSum, if_pos (hle (aa, bb) List.mem_cons_self)]
+              simp only [layerSum, ite_eq_left (hle (aa, bb) List.mem_cons_self)]
             | cons c t2 =>
               rcases c with ⟨cc, dd⟩
-              simp only [layerSum, if_pos (hle (aa, bb) List.mem_cons_self)]
+              simp only [layerSum, ite_eq_left (hle (aa, bb) List.mem_cons_self)]
               have ht_valid : ValidStair ((cc, dd) :: t2) :=
                 ⟨fun z hz => hL.1 z (List.mem_cons_of_mem _ hz), (List.pairwise_cons.mp hL.2).2⟩
               have hrec := iht ht_valid (fun z hz => hle z (List.mem_cons_of_mem _ hz))
@@ -187,8 +191,8 @@ lemma layerSum_le (x : ℚ) (hx : 0 ≤ x) : ∀ Y : List (ℚ × ℚ), ValidSta
           linarith
         have heq := hall ((A₂, B₂) :: r2) hrest_valid hle_rest
         simp only at heq
-        rw [if_pos h1, heq]; linarith
-      · rw [if_neg h1, zero_add]
+        rw [ite_eq_left h1, heq]; linarith
+      · rw [ite_eq_right h1, zero_add]
         exact ih hrest_valid
 
 lemma sum_layerSum_ge_stairArea {q : ℕ} (d : Fin q → ℚ) (hd : ∀ u, 0 < d u)
@@ -210,7 +214,7 @@ lemma sum_layerSum_ge_stairArea {q : ℕ} (d : Fin q → ℚ) (hd : ∀ u, 0 < d
       calc A₁ * B₁ = (∑ u ∈ S₁, d u) * B₁ := by rw [hS1_sum]
         _ = ∑ u ∈ S₁, d u * B₁ := by rw [Finset.sum_mul]
         _ = ∑ u ∈ S₁, d u * (if B₁ ≤ f u then B₁ else 0) :=
-            Finset.sum_congr rfl fun u hu => by rw [if_pos (hS1_f u hu)]
+            Finset.sum_congr rfl fun u hu => by rw [ite_eq_left (hS1_f u hu)]
         _ ≤ ∑ u : Fin q, d u * (if B₁ ≤ f u then B₁ else 0) :=
             Finset.sum_le_univ_sum_of_nonneg fun u => by
               split_ifs
@@ -228,7 +232,7 @@ lemma sum_layerSum_ge_stairArea {q : ℕ} (d : Fin q → ℚ) (hd : ∀ u, 0 < d
         calc A₁ * (B₁ - B₂) = (∑ u ∈ S₁, d u) * (B₁ - B₂) := by rw [hS1_sum]
           _ = ∑ u ∈ S₁, d u * (B₁ - B₂) := by rw [Finset.sum_mul]
           _ = ∑ u ∈ S₁, d u * (if B₁ ≤ f u then B₁ - B₂ else 0) :=
-              Finset.sum_congr rfl fun u hu => by rw [if_pos (hS1_f u hu)]
+              Finset.sum_congr rfl fun u hu => by rw [ite_eq_left (hS1_f u hu)]
           _ ≤ ∑ u : Fin q, d u * (if B₁ ≤ f u then B₁ - B₂ else 0) :=
               Finset.sum_le_univ_sum_of_nonneg fun u => by
                 split_ifs
@@ -256,19 +260,19 @@ theorem dual_collapse_01 {q : ℕ} (d m : Fin q → ℚ)
   let a : Fin q → ℚ := fun t => ∑ u ∈ A t, d u
   let b : Fin q → ℚ := fun t => ∑ v ∈ B t, d v
   have hs_nn : ∀ t, 0 ≤ s t := fun t =>
-    Finset.sum_nonneg fun u _ => by split_ifs; exact le_of_lt (hd u); exact le_rfl
+    Finset.sum_nonneg fun u _ => by split_ifs <;> first | exact le_of_lt (hd u) | exact le_rfl
   have ha_le : ∀ t, a t ≤ s t := fun t => by
     calc ∑ u ∈ A t, d u = ∑ u ∈ A t, (if t ≤ u then d u else 0) :=
-          Finset.sum_congr rfl fun u hu => by rw [if_pos (hA t u hu)]
+          Finset.sum_congr rfl fun u hu => by rw [ite_eq_left (hA t u hu)]
       _ ≤ ∑ u : Fin q, if t ≤ u then d u else 0 :=
           Finset.sum_le_univ_sum_of_nonneg fun u => by
-            split_ifs; exact le_of_lt (hd u); exact le_rfl
+            split_ifs <;> first | exact le_of_lt (hd u) | exact le_rfl
   have hb_le : ∀ t, b t ≤ s t := fun t => by
     calc ∑ v ∈ B t, d v = ∑ v ∈ B t, (if t ≤ v then d v else 0) :=
-          Finset.sum_congr rfl fun v hv => by rw [if_pos (hB t v hv)]
+          Finset.sum_congr rfl fun v hv => by rw [ite_eq_left (hB t v hv)]
       _ ≤ ∑ v : Fin q, if t ≤ v then d v else 0 :=
           Finset.sum_le_univ_sum_of_nonneg fun v => by
-            split_ifs; exact le_of_lt (hd v); exact le_rfl
+            split_ifs <;> first | exact le_of_lt (hd v) | exact le_rfl
   -- Build Pareto staircase `Y` by folding `insertPareto` over all positive `(a t, b t)`!
   let posPts : List (ℚ × ℚ) :=
     ((List.finRange q).map fun t => (a t, b t)).filter fun p => decide (0 < p.1 ∧ 0 < p.2)
@@ -305,20 +309,21 @@ theorem dual_collapse_01 {q : ℕ} (d m : Fin q → ℚ)
     have hb_nn : 0 ≤ b t := Finset.sum_nonneg fun v _ => le_of_lt (hd v)
     by_cases hpos : 0 < a t ∧ 0 < b t
     · have hmem : (a t, b t) ∈ posPts := by
-        refine List.mem_filter.mpr ⟨List.mem_map.mpr ⟨t, List.mem_finRange t, rfl⟩, decide_eq_true hpos⟩
+        refine List.mem_filter.mpr
+          ⟨List.mem_map.mpr ⟨t, List.mem_finRange t, rfl⟩, decide_eq_true hpos⟩
       obtain ⟨r, hr, h1, h2⟩ := hY_dom (a t, b t) hmem
       exact le_trans (rectG_mono h1 h2) (rectG_le_stairMaxG hr)
     · have h0 : a t = 0 ∨ b t = 0 := by
-        by_contra hne; push_neg at hne
+        by_contra hne; push Not at hne
         exact hpos ⟨lt_of_le_of_ne ha_nn (Ne.symm hne.1), lt_of_le_of_ne hb_nn (Ne.symm hne.2)⟩
       rcases h0 with ha0 | hb0
       · rw [ha0, rectG_zero_left (hs_nn t)]; exact stairMaxG_nonneg _ _
       · rw [hb0, rectG_zero_right (hs_nn t)]; exact stairMaxG_nonneg _ _
-  -- Step 2b: Bound `stairArea Y ≤ Area(E)` via `layerSum` on `f u := ∑_{v : ∃ t, u ∈ A t ∧ v ∈ B t} d v`
+  -- Step 2b: Bound `stairArea Y ≤ Area(E)` via `layerSum` on `f u`
   let f : Fin q → ℚ := fun u =>
     ∑ v : Fin q, if (∃ t : Fin q, u ∈ A t ∧ v ∈ B t) then d v else 0
   have hf_nn : ∀ u, 0 ≤ f u := fun u =>
-    Finset.sum_nonneg fun v _ => by split_ifs; exact le_of_lt (hd v); exact le_rfl
+    Finset.sum_nonneg fun v _ => by split_ifs <;> first | exact le_of_lt (hd v) | exact le_rfl
   have hY_wit : ∀ p ∈ Y, ∃ S : Finset (Fin q), (∑ u ∈ S, d u) = p.1 ∧ ∀ u ∈ S, p.2 ≤ f u := by
     intro p hp
     have hmem := (List.mem_filter.mp (hY_sub p hp)).1
@@ -327,10 +332,10 @@ theorem dual_collapse_01 {q : ℕ} (d m : Fin q → ℚ)
     dsimp [f, b]
     calc ∑ v ∈ B t, d v
         = ∑ v ∈ B t, if (∃ t' : Fin q, u ∈ A t' ∧ v ∈ B t') then d v else 0 :=
-          Finset.sum_congr rfl fun v hv => by rw [if_pos ⟨t, hu, hv⟩]
+          Finset.sum_congr rfl fun v hv => by rw [ite_eq_left ⟨t, hu, hv⟩]
       _ ≤ ∑ v : Fin q, if (∃ t' : Fin q, u ∈ A t' ∧ v ∈ B t') then d v else 0 :=
           Finset.sum_le_univ_sum_of_nonneg fun v => by
-            split_ifs; exact le_of_lt (hd v); exact le_rfl
+            split_ifs <;> first | exact le_of_lt (hd v) | exact le_rfl
   have hArea_le : stairArea Y ≤ ∑ u : Fin q, ∑ v : Fin q, if E u v then d u * d v else 0 := by
     calc stairArea Y
         ≤ ∑ u : Fin q, d u * layerSum (f u) Y := sum_layerSum_ge_stairArea d hd f Y hY_valid hY_wit
@@ -389,9 +394,13 @@ private lemma q3_apply_T5 (dq mq : Fin 3 → ℚ) (hdq : ∀ u, 0 < dq u) (hmq :
       | ⟨1, _⟩ => hsub1 u hu v hv
       | ⟨2, _⟩ => hsub2 u hu v hv)
   rw [Fin.sum_univ_three] at h
-  change mq 0 * max 0 ((∑ u ∈ A0, dq u) + (∑ v ∈ B0, dq v) - ∑ u : Fin 3, if (0 : Fin 3) ≤ u then dq u else 0) +
-    mq 1 * max 0 ((∑ u ∈ A1, dq u) + (∑ v ∈ B1, dq v) - ∑ u : Fin 3, if (1 : Fin 3) ≤ u then dq u else 0) +
-    mq 2 * max 0 ((∑ u ∈ A2, dq u) + (∑ v ∈ B2, dq v) - ∑ u : Fin 3, if (2 : Fin 3) ≤ u then dq u else 0) ≤ _ at h
+  change
+    mq 0 * max 0 ((∑ u ∈ A0, dq u) + (∑ v ∈ B0, dq v) -
+      ∑ u : Fin 3, if (0 : Fin 3) ≤ u then dq u else 0) +
+    mq 1 * max 0 ((∑ u ∈ A1, dq u) + (∑ v ∈ B1, dq v) -
+      ∑ u : Fin 3, if (1 : Fin 3) ≤ u then dq u else 0) +
+    mq 2 * max 0 ((∑ u ∈ A2, dq u) + (∑ v ∈ B2, dq v) -
+      ∑ u : Fin 3, if (2 : Fin 3) ≤ u then dq u else 0) ≤ _ at h
   have hs0' : (∑ u : Fin 3, if (0 : Fin 3) ≤ u then dq u else 0) = dq 0 + dq 1 + dq 2 := by
     simp [Fin.sum_univ_three]
   have hs1' : (∑ u : Fin 3, if (1 : Fin 3) ≤ u then dq u else 0) = dq 1 + dq 2 := by
@@ -435,25 +444,27 @@ private lemma q3_gale_X0_Q (dq mq : Fin 3 → ℚ) (hdq : ∀ u, 0 < dq u) (hmq 
         if u ∈ A then ∑ v ∈ B, dq u * dq v else 0 := by
       intro u
       by_cases hu : u ∈ A
-      · rw [if_pos hu]
-        have : ∀ v : Fin 3, (if E0 u v then dq u * dq v else 0) = if v ∈ B then dq u * dq v else 0 :=
+      · rw [ite_eq_left hu]
+        have : ∀ v : Fin 3,
+            (if E0 u v then dq u * dq v else 0) = if v ∈ B then dq u * dq v else 0 :=
           fun v => by simp [E0, hu]
         simp_rw [this, ← Finset.sum_filter]; congr 1; ext v; simp
-      · rw [if_neg hu]
+      · rw [ite_eq_right hu]
         exact Finset.sum_eq_zero fun v _ => by simp [E0, hu]
-    simp_rw [h1, ← Finset.sum_filter]
-    congr 1; ext u; simp
+    simp_rw [h1, ← Finset.sum_filter]; congr 1; ext u; simp
   let A1 := A.filter (fun u : Fin 3 => 1 ≤ u)
   let B1 := B.filter (fun v : Fin 3 => 1 ≤ v)
   let A2 := A.filter (fun u : Fin 3 => 2 ≤ u)
   let B2 := B.filter (fun v : Fin 3 => 2 ≤ v)
-  have hA1_ge : ∀ u ∈ A1, (1 : Fin 3) ≤ u := fun u hu => (Finset.mem_filter.mp hu).2
-  have hB1_ge : ∀ v ∈ B1, (1 : Fin 3) ≤ v := fun v hv => (Finset.mem_filter.mp hv).2
-  have hA2_ge : ∀ u ∈ A2, (2 : Fin 3) ≤ u := fun u hu => (Finset.mem_filter.mp hu).2
-  have hB2_ge : ∀ v ∈ B2, (2 : Fin 3) ≤ v := fun v hv => (Finset.mem_filter.mp hv).2
-  have hA1_sum : ∑ u ∈ A1, dq u = (if (1 : Fin 3) ∈ A then dq 1 else 0) + (if (2 : Fin 3) ∈ A then dq 2 else 0) := by
+  have hA1_ge : ∀ u ∈ A1, (1 : Fin 3) ≤ u := fun _ hu => (Finset.mem_filter.mp hu).2
+  have hB1_ge : ∀ v ∈ B1, (1 : Fin 3) ≤ v := fun _ hv => (Finset.mem_filter.mp hv).2
+  have hA2_ge : ∀ u ∈ A2, (2 : Fin 3) ≤ u := fun _ hu => (Finset.mem_filter.mp hu).2
+  have hB2_ge : ∀ v ∈ B2, (2 : Fin 3) ≤ v := fun _ hv => (Finset.mem_filter.mp hv).2
+  have hA1_sum : ∑ u ∈ A1, dq u =
+      (if (1 : Fin 3) ∈ A then dq 1 else 0) + (if (2 : Fin 3) ∈ A then dq 2 else 0) := by
     rw [fin3_sum_subset]; simp [A1]
-  have hB1_sum : ∑ v ∈ B1, dq v = (if (1 : Fin 3) ∈ B then dq 1 else 0) + (if (2 : Fin 3) ∈ B then dq 2 else 0) := by
+  have hB1_sum : ∑ v ∈ B1, dq v =
+      (if (1 : Fin 3) ∈ B then dq 1 else 0) + (if (2 : Fin 3) ∈ B then dq 2 else 0) := by
     rw [fin3_sum_subset]; simp [B1]
   have hA2_sum : ∑ u ∈ A2, dq u = if (2 : Fin 3) ∈ A then dq 2 else 0 := by
     rw [fin3_sum_subset]; simp [A2]
@@ -463,15 +474,15 @@ private lemma q3_gale_X0_Q (dq mq : Fin 3 → ℚ) (hdq : ∀ u, 0 < dq u) (hmq 
   have hT5_0 : mq 0 * ((∑ u ∈ A, dq u) + (∑ v ∈ B, dq v) - (dq 0 + dq 1 + dq 2)) ≤
       ∑ u ∈ A, ∑ v ∈ B, dq u * dq v := by
     have h := q3_apply_T5 dq mq hdq hmq hrect_q E0 A ∅ ∅ B {1, 2} {2}
-      (by simp) (by simp)
-      (by intro v hv; simp at hv; rcases hv with rfl | rfl <;> decide) (by simp)
+      (by simp) (by simp) (by intro v hv; fin_cases v <;> simp_all) (by simp)
       (fun u hu v hv => by simp [E0, hu, hv]) (by simp) (by simp)
     rw [hE0_area] at h
-    simp only [Finset.sum_empty, Finset.sum_singleton, h12s, zero_add, sub_self, mul_zero, add_zero] at h
-    exact h
+    simpa only [Finset.sum_empty, Finset.sum_singleton, h12s, zero_add, sub_self, mul_zero,
+      add_zero] using h
   have hT5_01 : mq 0 * ((∑ u ∈ A, dq u) + (∑ v ∈ B, dq v) - (dq 0 + dq 1 + dq 2)) +
       mq 1 * ((if (1 : Fin 3) ∈ A then dq 1 else 0) + (if (2 : Fin 3) ∈ A then dq 2 else 0) +
-        ((if (1 : Fin 3) ∈ B then dq 1 else 0) + (if (2 : Fin 3) ∈ B then dq 2 else 0)) - (dq 1 + dq 2)) ≤
+        ((if (1 : Fin 3) ∈ B then dq 1 else 0) + (if (2 : Fin 3) ∈ B then dq 2 else 0)) -
+        (dq 1 + dq 2)) ≤
       ∑ u ∈ A, ∑ v ∈ B, dq u * dq v := by
     have h := q3_apply_T5 dq mq hdq hmq hrect_q E0 A A1 ∅ B B1 {2}
       hA1_ge (by simp) hB1_ge (by simp)
@@ -483,8 +494,10 @@ private lemma q3_gale_X0_Q (dq mq : Fin 3 → ℚ) (hdq : ∀ u, 0 < dq u) (hmq 
     exact h
   have hT5_012 : mq 0 * ((∑ u ∈ A, dq u) + (∑ v ∈ B, dq v) - (dq 0 + dq 1 + dq 2)) +
       mq 1 * ((if (1 : Fin 3) ∈ A then dq 1 else 0) + (if (2 : Fin 3) ∈ A then dq 2 else 0) +
-        ((if (1 : Fin 3) ∈ B then dq 1 else 0) + (if (2 : Fin 3) ∈ B then dq 2 else 0)) - (dq 1 + dq 2)) +
-      mq 2 * ((if (2 : Fin 3) ∈ A then dq 2 else 0) + (if (2 : Fin 3) ∈ B then dq 2 else 0) - dq 2) ≤
+        ((if (1 : Fin 3) ∈ B then dq 1 else 0) + (if (2 : Fin 3) ∈ B then dq 2 else 0)) -
+        (dq 1 + dq 2)) +
+      mq 2 * ((if (2 : Fin 3) ∈ A then dq 2 else 0) +
+        (if (2 : Fin 3) ∈ B then dq 2 else 0) - dq 2) ≤
         ∑ u ∈ A, ∑ v ∈ B, dq u * dq v := by
     have h := q3_apply_T5 dq mq hdq hmq hrect_q E0 A A1 A2 B B1 B2
       hA1_ge hA2_ge hB1_ge hB2_ge
@@ -524,12 +537,19 @@ private lemma q3_gale_X0_Q (dq mq : Fin 3 → ℚ) (hdq : ∀ u, 0 < dq u) (hmq 
     simp only [h1A, h2A, h1B, h2B, and_self, and_false, false_and, ↓reduceIte, add_zero] at hT5_01 ⊢
     have hT5_e1 := q3_apply_T5 dq mq hdq hmq hrect_q E1 A {1} ∅ B {1, 2} {2}
       (by simp) (by simp)
-      (by intro v hv; simp at hv; rcases hv with rfl | rfl <;> decide) (by simp)
+      (by
+        intro v hv
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hv
+        rcases hv with rfl | rfl <;> decide)
+      (by simp)
       (fun u hu v hv => by simp [E1, E0, hu, hv])
-      (fun u hu v hv => by simp at hu hv; subst hu; rcases hv with rfl | rfl <;> simp [E1, E0, h1A, h1B])
+      (fun u hu v hv => by
+        simp only [Finset.mem_singleton, Finset.mem_insert] at hu hv
+        subst hu; rcases hv with rfl | rfl <;> simp [E1, E0, h1A, h1B])
       (by simp)
     rw [hE1_area_disj (by simp [h2B])] at hT5_e1
-    simp only [Finset.sum_empty, Finset.sum_singleton, h12s, zero_add, sub_self, mul_zero, add_zero] at hT5_e1
+    simp only [Finset.sum_empty, Finset.sum_singleton, h12s, zero_add, sub_self, mul_zero,
+      add_zero] at hT5_e1
     rcases hz_cases with rfl | rfl | rfl
     · linarith only [hT5_01]
     · linarith only [hT5_0]
@@ -544,7 +564,8 @@ private lemma q3_gale_X0_Q (dq mq : Fin 3 → ℚ) (hdq : ∀ u, 0 < dq u) (hmq 
       rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun u _ => by rw [Finset.mul_sum]
     rw [hAB_sum, hA_sum, hB_sum]
     by_cases h0A : (0 : Fin 3) ∈ A <;> by_cases h0B : (0 : Fin 3) ∈ B <;>
-      simp only [h0A, h0B, ↓reduceIte, zero_add] <;> nlinarith only [hdq 0, hdq 1, hdq 2, hmq 0, hm0_q, hz_ge_d12]
+      simp only [h0A, h0B, ↓reduceIte, zero_add] <;>
+      nlinarith only [hdq 0, hdq 1, hdq 2, hmq 0, hm0_q, hz_ge_d12]
   · simp only [h1A, h2A, h1B, h2B, and_false, ↓reduceIte, add_zero, zero_add]; exact hT5_0
   · simp only [h1A, h2A, h1B, h2B, and_self, false_and, ↓reduceIte, add_zero, zero_add] at hT5_012 ⊢
     linarith only [hT5_012]
@@ -558,22 +579,36 @@ private lemma q3_gale_X0_Q (dq mq : Fin 3 → ℚ) (hdq : ∀ u, 0 < dq u) (hmq 
       rw [Finset.sum_mul]; refine Finset.sum_congr rfl fun u _ => by rw [Finset.mul_sum]
     rw [hAB_sum, hA_sum, hB_sum]
     by_cases h0A : (0 : Fin 3) ∈ A <;> by_cases h0B : (0 : Fin 3) ∈ B <;>
-      simp only [h0A, h0B, ↓reduceIte, zero_add] <;> nlinarith only [hdq 0, hdq 1, hdq 2, hmq 0, hm0_q, hz_ge_d12]
+      simp only [h0A, h0B, ↓reduceIte, zero_add] <;>
+      nlinarith only [hdq 0, hdq 1, hdq 2, hmq 0, hm0_q, hz_ge_d12]
   · -- F T F T
-    simp only [h1A, h2A, h1B, h2B, and_self, and_false, false_and, ↓reduceIte, add_zero, zero_add] at hT5_012 ⊢
+    simp only [h1A, h2A, h1B, h2B, and_self, and_false, false_and, ↓reduceIte, add_zero,
+      zero_add] at hT5_012 ⊢
     have hT5_02 := q3_apply_T5 dq mq hdq hmq hrect_q E0 A ∅ {2} B {1, 2} {2}
       (by simp) (by simp)
-      (by intro v hv; simp at hv; rcases hv with rfl | rfl <;> decide) (by simp)
+      (by
+        intro v hv
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hv
+        rcases hv with rfl | rfl <;> decide)
+      (by simp)
       (fun u hu v hv => by simp [E0, hu, hv]) (by simp)
-      (fun u hu v hv => by simp at hu hv; subst hu; subst hv; simp [E0, h2A, h2B])
+      (fun u hu v hv => by
+        simp only [Finset.mem_singleton] at hu hv; subst hu; subst hv; simp [E0, h2A, h2B])
     rw [hE0_area] at hT5_02
-    simp only [Finset.sum_empty, Finset.sum_singleton, h12s, zero_add, sub_self, mul_zero, add_zero] at hT5_02
+    simp only [Finset.sum_empty, Finset.sum_singleton, h12s, zero_add, sub_self, mul_zero,
+      add_zero] at hT5_02
     have hT5_e1 := q3_apply_T5 dq mq hdq hmq hrect_q E1 A {1, 2} {2} B {2} {2}
-      (by intro u hu; simp at hu; rcases hu with rfl | rfl <;> decide) (by simp)
-      (by simp) (by simp)
+      (by
+        intro u hu
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hu
+        rcases hu with rfl | rfl <;> decide)
+      (by simp) (by simp) (by simp)
       (fun u hu v hv => by simp [E1, E0, hu, hv])
-      (fun u hu v hv => by simp at hu hv; subst hv; rcases hu with rfl | rfl <;> simp [E1, E0, h2A, h2B])
-      (fun u hu v hv => by simp at hu hv; subst hu; subst hv; simp [E1, E0, h2A, h2B])
+      (fun u hu v hv => by
+        simp only [Finset.mem_insert, Finset.mem_singleton] at hu hv
+        subst hv; rcases hu with rfl | rfl <;> simp [E1, E0, h2A, h2B])
+      (fun u hu v hv => by
+        simp only [Finset.mem_singleton] at hu hv; subst hu; subst hv; simp [E1, E0, h2A, h2B])
     rw [hE1_area_disj (by simp [h1A])] at hT5_e1
     simp only [Finset.sum_singleton, h12s] at hT5_e1
     rcases hz_cases with rfl | rfl | rfl
@@ -586,9 +621,196 @@ private lemma q3_gale_X0_Q (dq mq : Fin 3 → ℚ) (hdq : ∀ u, 0 < dq u) (hmq 
   · simp only [h1A, h2A, h1B, h2B, false_and, ↓reduceIte, add_zero, zero_add]; exact hT5_0
   · simp only [h1A, h2A, h1B, h2B, false_and, ↓reduceIte, add_zero, zero_add]; exact hT5_0
 
+private lemma q3_analytic_assemble (d m : Fin 3 → ℕ) (hd : ∀ u, 0 < d u)
+    (hrect_q : ∀ a b : ℚ, 0 ≤ a → 0 ≤ b →
+      ∑ t : Fin 3, (m t : ℚ) * rectG (∑ u : Fin 3, if t ≤ u then (d u : ℚ) else 0) a b ≤ a * b)
+    (hm0_le : (m 0 : ℤ) ≤ (d 0 : ℤ) + d 1 + d 2)
+    (z : ℤ)
+    (hz_def : z = max (max 0 ((m 1 : ℤ) * ((d 2 : ℤ) - d 1)))
+      ((m 1 : ℤ) * d 2 - (d 1 : ℤ) * d 2))
+    (hz_ge0 : 0 ≤ z) (hz_ge_diff : (m 1 : ℤ) * ((d 2 : ℤ) - d 1) ≤ z)
+    (hz_ge_d12 : (m 1 : ℤ) * d 2 - (d 1 : ℤ) * d 2 ≤ z)
+    (hz_le_m1d2 : z ≤ (m 1 : ℤ) * d 2)
+    (hz_le_22 : z ≤ (d 2 : ℤ) * d 2 - (m 2 : ℤ) * d 2)
+    (hz_le_11 : z ≤ (d 1 : ℤ) * d 1 - (m 1 : ℤ) * ((d 1 : ℤ) - d 2)) :
+    IsLatin (blockYoungDiagram d m) := by
+  let dq : Fin 3 → ℚ := fun u => (d u : ℚ)
+  let mq : Fin 3 → ℚ := fun t => (m t : ℚ)
+  have hdq : ∀ u, 0 < dq u := fun u => Nat.cast_pos.mpr (hd u)
+  have hmq : ∀ t, 0 ≤ mq t := fun t => Nat.cast_nonneg (m t)
+  let X2Z : Fin 3 → Fin 3 → ℤ := fun u v =>
+    match u.val, v.val with | 2, 2 => (m 2 : ℤ) * d 2 | _, _ => 0
+  let X1Z : Fin 3 → Fin 3 → ℤ := fun u v =>
+    match u.val, v.val with
+    | 2, 2 => z
+    | 1, 2 => (m 1 : ℤ) * d 2 - z
+    | 2, 1 => (m 1 : ℤ) * d 2 - z
+    | 1, 1 => (m 1 : ℤ) * ((d 1 : ℤ) - d 2) + z
+    | _, _ => 0
+  let S1Z : Fin 3 → Fin 3 → ℤ := fun u v => X1Z u v + X2Z u v
+  have hX2_nn : ∀ u v, 0 ≤ X2Z u v := by
+    intro u v
+    fin_cases u <;> fin_cases v <;>
+      first | exact le_rfl | (change 0 ≤ (m 2 : ℤ) * d 2; positivity)
+  have hX1_nn : ∀ u v, 0 ≤ X1Z u v := by
+    intro u v
+    fin_cases u <;> fin_cases v
+    · exact le_rfl
+    · exact le_rfl
+    · exact le_rfl
+    · exact le_rfl
+    · change 0 ≤ (m 1 : ℤ) * ((d 1 : ℤ) - d 2) + z; linarith only [hz_ge_diff]
+    · change 0 ≤ (m 1 : ℤ) * d 2 - z; linarith only [hz_le_m1d2]
+    · exact le_rfl
+    · change 0 ≤ (m 1 : ℤ) * d 2 - z; linarith only [hz_le_m1d2]
+    · exact hz_ge0
+  have hS1_le : ∀ u v, S1Z u v ≤ (d u : ℤ) * d v := by
+    intro u v
+    fin_cases u <;> fin_cases v
+    · change (0 : ℤ) + 0 ≤ (d 0 : ℤ) * d 0; positivity
+    · change (0 : ℤ) + 0 ≤ (d 0 : ℤ) * d 1; positivity
+    · change (0 : ℤ) + 0 ≤ (d 0 : ℤ) * d 2; positivity
+    · change (0 : ℤ) + 0 ≤ (d 1 : ℤ) * d 0; positivity
+    · change (m 1 : ℤ) * ((d 1 : ℤ) - d 2) + z + 0 ≤ (d 1 : ℤ) * d 1; linarith only [hz_le_11]
+    · change (m 1 : ℤ) * d 2 - z + 0 ≤ (d 1 : ℤ) * d 2; linarith only [hz_ge_d12]
+    · change (0 : ℤ) + 0 ≤ (d 2 : ℤ) * d 0; positivity
+    · change (m 1 : ℤ) * d 2 - z + 0 ≤ (d 2 : ℤ) * d 1; nlinarith only [hz_ge_d12]
+    · change z + (m 2 : ℤ) * d 2 ≤ (d 2 : ℤ) * d 2; linarith only [hz_le_22]
+  let a0 : Fin 3 → ℕ := fun u => m 0 * d u
+  let c0 : Fin 3 → Fin 3 → ℕ := fun u v => ((d u : ℤ) * d v - S1Z u v).toNat
+  have hc0_cast : ∀ u v, (c0 u v : ℤ) = (d u : ℤ) * d v - S1Z u v :=
+    fun u v => Int.toNat_of_nonneg (by linarith [hS1_le u v])
+  have hgale_X0 : ∀ (A B : Finset (Fin 3)),
+      ∑ u ∈ A, a0 u ≤ (∑ u ∈ A, ∑ v ∈ B, c0 u v) + ∑ v ∈ Bᶜ, a0 v := by
+    intro A B
+    suffices hZ : (∑ u ∈ A, ∑ v ∈ B, S1Z u v) ≤
+        (∑ u ∈ A, ∑ v ∈ B, (d u : ℤ) * d v) +
+        (m 0 : ℤ) * (∑ v ∈ Bᶜ, (d v : ℤ)) - (m 0 : ℤ) * (∑ u ∈ A, (d u : ℤ)) by
+      zify
+      simp_rw [hc0_cast, Finset.sum_sub_distrib]
+      have hA_a0 : (∑ u ∈ A, (a0 u : ℤ)) = (m 0 : ℤ) * ∑ u ∈ A, (d u : ℤ) := by
+        simp only [a0, Nat.cast_mul, ← Finset.mul_sum]
+      have hBc_a0 : (∑ v ∈ Bᶜ, (a0 v : ℤ)) = (m 0 : ℤ) * ∑ v ∈ Bᶜ, (d v : ℤ) := by
+        simp only [a0, Nat.cast_mul, ← Finset.mul_sum]
+      rw [hA_a0, hBc_a0]
+      linarith
+    suffices hQ : (∑ u ∈ A, ∑ v ∈ B, (S1Z u v : ℚ)) +
+        mq 0 * ((∑ u ∈ A, dq u) + (∑ v ∈ B, dq v) - (dq 0 + dq 1 + dq 2)) ≤
+        ∑ u ∈ A, ∑ v ∈ B, dq u * dq v by
+      have hBc : (∑ v ∈ Bᶜ, dq v) = (dq 0 + dq 1 + dq 2) - ∑ v ∈ B, dq v := by
+        have := Finset.sum_add_sum_compl B dq
+        simp only [Fin.sum_univ_three] at this; linarith
+      have hQ' : (∑ u ∈ A, ∑ v ∈ B, (S1Z u v : ℚ)) ≤
+          (∑ u ∈ A, ∑ v ∈ B, dq u * dq v) + mq 0 * (∑ v ∈ Bᶜ, dq v) -
+          mq 0 * (∑ u ∈ A, dq u) := by
+        rw [hBc]; linarith
+      dsimp [mq, dq] at hQ'
+      exact_mod_cast hQ'
+    have hS1_expand : (∑ u ∈ A, ∑ v ∈ B, (S1Z u v : ℚ)) =
+        (if (1 : Fin 3) ∈ A ∧ (1 : Fin 3) ∈ B then mq 1 * (dq 1 - dq 2) + (z : ℚ) else 0) +
+        (if (1 : Fin 3) ∈ A ∧ (2 : Fin 3) ∈ B then mq 1 * dq 2 - (z : ℚ) else 0) +
+        (if (2 : Fin 3) ∈ A ∧ (1 : Fin 3) ∈ B then mq 1 * dq 2 - (z : ℚ) else 0) +
+        (if (2 : Fin 3) ∈ A ∧ (2 : Fin 3) ∈ B then (z : ℚ) + mq 2 * dq 2 else 0) := by
+      have hite_and : ∀ (P Q : Prop) [Decidable P] [Decidable Q] (x : ℚ),
+          (if P then (if Q then x else 0) else 0) = if P ∧ Q then x else 0 := by
+        intro P Q _ _ x; by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ]
+      have hite_add : ∀ (P : Prop) [Decidable P] (x y : ℚ),
+          (if P then x + y else 0) = (if P then x else 0) + (if P then y else 0) := by
+        intro P _ x y; by_cases hP : P <;> simp [hP]
+      rw [fin3_sum_subset A]
+      simp_rw [fin3_sum_subset B]
+      have hs00 : (S1Z 0 0 : ℚ) = 0 := by dsimp [S1Z, X1Z, X2Z]; norm_num
+      have hs01 : (S1Z 0 1 : ℚ) = 0 := by dsimp [S1Z, X1Z, X2Z]; norm_num
+      have hs02 : (S1Z 0 2 : ℚ) = 0 := by dsimp [S1Z, X1Z, X2Z]; norm_num
+      have hs10 : (S1Z 1 0 : ℚ) = 0 := by dsimp [S1Z, X1Z, X2Z]; norm_num
+      have hs20 : (S1Z 2 0 : ℚ) = 0 := by dsimp [S1Z, X1Z, X2Z]; norm_num
+      have hs11 : (S1Z 1 1 : ℚ) = mq 1 * (dq 1 - dq 2) + (z : ℚ) := by
+        dsimp [S1Z, X1Z, X2Z, mq, dq]; push_cast; ring
+      have hs12 : (S1Z 1 2 : ℚ) = mq 1 * dq 2 - (z : ℚ) := by
+        dsimp [S1Z, X1Z, X2Z, mq, dq]; push_cast; ring
+      have hs21 : (S1Z 2 1 : ℚ) = mq 1 * dq 2 - (z : ℚ) := by
+        dsimp [S1Z, X1Z, X2Z, mq, dq]; push_cast; ring
+      have hs22 : (S1Z 2 2 : ℚ) = (z : ℚ) + mq 2 * dq 2 := by
+        dsimp [S1Z, X1Z, X2Z, mq, dq]; push_cast; ring
+      rw [hs00, hs01, hs02, hs10, hs20, hs11, hs12, hs21, hs22]
+      simp only [ite_self, add_zero, zero_add, hite_add, hite_and]
+      ring
+    rw [hS1_expand]
+    have hm0_q : mq 0 ≤ dq 0 + dq 1 + dq 2 := by dsimp [mq, dq]; exact_mod_cast hm0_le
+    have hz_ge_d12_q : mq 1 * dq 2 - dq 1 * dq 2 ≤ (z : ℚ) := by
+      dsimp [mq, dq]; exact_mod_cast hz_ge_d12
+    have hz_cases : (z : ℚ) = 0 ∨ (z : ℚ) = mq 1 * (dq 2 - dq 1) ∨
+        (z : ℚ) = mq 1 * dq 2 - dq 1 * dq 2 := by
+      rcases max_choice (max 0 ((m 1 : ℤ) * ((d 2 : ℤ) - d 1)))
+          ((m 1 : ℤ) * d 2 - (d 1 : ℤ) * d 2) with hz1 | hz3
+      · rcases max_choice (0 : ℤ) ((m 1 : ℤ) * ((d 2 : ℤ) - d 1)) with hz0 | hz2
+        · left; rw [hz_def, hz1, hz0]; simp
+        · right; left; rw [hz_def, hz1, hz2]; dsimp [mq, dq]; push_cast; ring
+      · right; right; rw [hz_def, hz3]; dsimp [mq, dq]; push_cast; ring
+    exact q3_gale_X0_Q dq mq hdq hmq hrect_q hm0_q (z : ℚ) hz_cases hz_ge_d12_q A B
+  obtain ⟨X0, hX0_cap, hX0_row, hX0_col⟩ := gale_feasibility_nat a0 a0 c0 rfl hgale_X0
+  let X : Fin 3 → Fin 3 → Fin 3 → ℕ := fun t u v =>
+    if t = 0 then X0 u v else if t = 1 then (X1Z u v).toNat else (X2Z u v).toNat
+  have hX0_eq : ∀ u v, X 0 u v = X0 u v := fun _ _ => rfl
+  have hX1_eq : ∀ u v, X 1 u v = (X1Z u v).toNat := fun _ _ => rfl
+  have hX2_eq : ∀ u v, X 2 u v = (X2Z u v).toNat := fun _ _ => rfl
+  apply allocation_implies_latin d m hd X
+  · intro t u v huv
+    fin_cases t <;> fin_cases u <;> fin_cases v <;>
+      first | exact absurd huv (by decide) | rfl
+  · intro t u htu
+    fin_cases t
+    · exact hX0_row u
+    · fin_cases u
+      · exact absurd htu (by decide)
+      · change ∑ v : Fin 3, X 1 1 v = m 1 * d 1
+        zify; simp only [Fin.sum_univ_three, hX1_eq]
+        simp_rw [Int.toNat_of_nonneg (hX1_nn _ _)]
+        change 0 + ((m 1 : ℤ) * ((d 1 : ℤ) - d 2) + z) + ((m 1 : ℤ) * d 2 - z) = _; ring
+      · change ∑ v : Fin 3, X 1 2 v = m 1 * d 2
+        zify; simp only [Fin.sum_univ_three, hX1_eq]
+        simp_rw [Int.toNat_of_nonneg (hX1_nn _ _)]
+        change 0 + ((m 1 : ℤ) * d 2 - z) + z = _; ring
+    · fin_cases u
+      · exact absurd htu (by decide)
+      · exact absurd htu (by decide)
+      · change ∑ v : Fin 3, X 2 2 v = m 2 * d 2
+        zify; simp only [Fin.sum_univ_three, hX2_eq]
+        simp_rw [Int.toNat_of_nonneg (hX2_nn _ _)]
+        change 0 + 0 + (m 2 : ℤ) * d 2 = _; ring
+  · intro t v htv
+    fin_cases t
+    · exact hX0_col v
+    · fin_cases v
+      · exact absurd htv (by decide)
+      · change ∑ u : Fin 3, X 1 u 1 = m 1 * d 1
+        zify; simp only [Fin.sum_univ_three, hX1_eq]
+        simp_rw [Int.toNat_of_nonneg (hX1_nn _ _)]
+        change 0 + ((m 1 : ℤ) * ((d 1 : ℤ) - d 2) + z) + ((m 1 : ℤ) * d 2 - z) = _; ring
+      · change ∑ u : Fin 3, X 1 u 2 = m 1 * d 2
+        zify; simp only [Fin.sum_univ_three, hX1_eq]
+        simp_rw [Int.toNat_of_nonneg (hX1_nn _ _)]
+        change 0 + ((m 1 : ℤ) * d 2 - z) + z = _; ring
+    · fin_cases v
+      · exact absurd htv (by decide)
+      · exact absurd htv (by decide)
+      · change ∑ u : Fin 3, X 2 u 2 = m 2 * d 2
+        zify; simp only [Fin.sum_univ_three, hX2_eq]
+        simp_rw [Int.toNat_of_nonneg (hX2_nn _ _)]
+        change 0 + 0 + (m 2 : ℤ) * d 2 = _; ring
+  · intro u v
+    zify
+    rw [Fin.sum_univ_three, hX0_eq, hX1_eq, hX2_eq]
+    have hcap0 : (X0 u v : ℤ) ≤ (d u : ℤ) * d v - S1Z u v := by
+      have h1 : (X0 u v : ℤ) ≤ (c0 u v : ℤ) := by exact_mod_cast hX0_cap u v
+      rwa [hc0_cast u v] at h1
+    rw [Int.toNat_of_nonneg (hX1_nn u v), Int.toNat_of_nonneg (hX2_nn u v)]
+    dsimp [S1Z] at hcap0; linarith
+
 /-- **Corollary 5A (`wide_partition_q3_analytic`)**:
 Purely analytic, zero-certificate proof that every suffix-wide `q = 3` block partition
-admits an exact integer block allocation and is therefore Latin (reproving Allsop–Kotlar–Wanless 2026). -/
+admits an exact integer block allocation and is therefore Latin (reproving
+Allsop–Kotlar–Wanless 2026). -/
 theorem wide_partition_q3_analytic (d m : Fin 3 → ℕ) (hd : ∀ u, 0 < d u)
     (hsw : IsSuffixWide (blockYoungDiagram d m)) :
     IsLatin (blockYoungDiagram d m) := by
@@ -601,18 +823,17 @@ theorem wide_partition_q3_analytic (d m : Fin 3 → ℕ) (hd : ∀ u, 0 < d u)
       ∑ t : Fin 3, mq t * rectG (∑ u : Fin 3, if t ≤ u then dq u else 0) a b ≤ a * b := by
     intro a b ha hb
     have h := hrect a b ha hb
-    have hcast : ∀ t : Fin 3, (blockSize d t : ℚ) = ∑ u : Fin 3, if t ≤ u then dq u else 0 := by
+    have hcast : ∀ t : Fin 3,
+        (blockSize d t : ℚ) = ∑ u : Fin 3, if t ≤ u then dq u else 0 := by
       intro t; unfold blockSize; push_cast
       refine Finset.sum_congr rfl fun u _ => by split_ifs <;> simp [dq]
     simpa only [hcast] using h
-  -- Shorthand sizes
   have hs0 : (blockSize d 0 : ℚ) = dq 0 + dq 1 + dq 2 := by
     simp [blockSize, Fin.sum_univ_three, dq]
   have hs1 : (blockSize d 1 : ℚ) = dq 1 + dq 2 := by
     simp [blockSize, Fin.sum_univ_three, dq]
   have hs2 : (blockSize d 2 : ℚ) = dq 2 := by
     simp [blockSize, Fin.sum_univ_three, dq]
-  -- Helper: apply `hrect` at concrete `(a, b)`
   have hrect_eval : ∀ a b : ℚ, 0 ≤ a → 0 ≤ b →
       mq 0 * rectG (dq 0 + dq 1 + dq 2) a b +
       mq 1 * rectG (dq 1 + dq 2) a b +
@@ -621,10 +842,10 @@ theorem wide_partition_q3_analytic (d m : Fin 3 → ℕ) (hd : ∀ u, 0 < d u)
     have h := hrect a b ha hb
     rw [Fin.sum_univ_three, hs0, hs1, hs2] at h
     exact h
-  -- Basic inequalities from `hrect_eval`
   have hm0_le : (m 0 : ℤ) ≤ (d 0 : ℤ) + d 1 + d 2 := by
     have h := hrect_eval (dq 0 + dq 1 + dq 2) (dq 0 + dq 1 + dq 2) (by positivity) (by positivity)
-    have h0 : rectG (dq 0 + dq 1 + dq 2) (dq 0 + dq 1 + dq 2) (dq 0 + dq 1 + dq 2) = dq 0 + dq 1 + dq 2 := by
+    have h0 : rectG (dq 0 + dq 1 + dq 2) (dq 0 + dq 1 + dq 2) (dq 0 + dq 1 + dq 2) =
+        dq 0 + dq 1 + dq 2 := by
       unfold rectG; rw [min_self, add_sub_cancel_right]; exact max_eq_right (by positivity)
     have h1 := rectG_nonneg (dq 1 + dq 2) (dq 0 + dq 1 + dq 2) (dq 0 + dq 1 + dq 2)
     have h2 := rectG_nonneg (dq 2) (dq 0 + dq 1 + dq 2) (dq 0 + dq 1 + dq 2)
@@ -633,16 +854,17 @@ theorem wide_partition_q3_analytic (d m : Fin 3 → ℕ) (hd : ∀ u, 0 < d u)
       nlinarith only [h, h0, h1, h2, hpos, hmq 0, hmq 1, hmq 2]
     dsimp [mq, dq] at hq
     exact_mod_cast hq
-  -- Explicit opaque `z := z_lo`
   obtain ⟨z, hz_def⟩ : ∃ z : ℤ,
-      z = max (max 0 ((m 1 : ℤ) * ((d 2 : ℤ) - d 1))) ((m 1 : ℤ) * d 2 - (d 1 : ℤ) * d 2) := ⟨_, rfl⟩
+      z = max (max 0 ((m 1 : ℤ) * ((d 2 : ℤ) - d 1)))
+        ((m 1 : ℤ) * d 2 - (d 1 : ℤ) * d 2) := ⟨_, rfl⟩
   have hz_ge0 : 0 ≤ z := by rw [hz_def]; exact le_trans (le_max_left _ _) (le_max_left _ _)
-  have hz_ge_diff : (m 1 : ℤ) * ((d 2 : ℤ) - d 1) ≤ z := by rw [hz_def]; exact le_trans (le_max_right _ _) (le_max_left _ _)
-  have hz_ge_d12 : (m 1 : ℤ) * d 2 - (d 1 : ℤ) * d 2 ≤ z := by rw [hz_def]; exact le_max_right _ _
-  -- Upper bounds on `z` (6 single-rectangle inequalities)
+  have hz_ge_diff : (m 1 : ℤ) * ((d 2 : ℤ) - d 1) ≤ z := by
+    rw [hz_def]; exact le_trans (le_max_right _ _) (le_max_left _ _)
+  have hz_ge_d12 : (m 1 : ℤ) * d 2 - (d 1 : ℤ) * d 2 ≤ z := by
+    rw [hz_def]; exact le_max_right _ _
   have hz_le_m1d2 : z ≤ (m 1 : ℤ) * d 2 := by
     rw [hz_def]
-    apply max_le; apply max_le
+    refine max_le (max_le ?_ ?_) ?_
     · positivity
     · have : (0 : ℤ) ≤ (m 1 : ℤ) * d 1 := by positivity
       linarith only [this]
@@ -667,21 +889,24 @@ theorem wide_partition_q3_analytic (d m : Fin 3 → ℕ) (hd : ∀ u, 0 < d u)
       exact max_eq_right (by positivity)
     have hg0' := rectG_nonneg (dq 0 + dq 1 + dq 2) (dq 2) (dq 1 + dq 2)
     rw [hz_def]
-    apply max_le; apply max_le
+    refine max_le (max_le ?_ ?_) ?_
     · have hq : mq 2 * dq 2 ≤ dq 2 * dq 2 := by
-        nlinarith only [h_d2_d2, hg2, hg0, rectG_nonneg (dq 1 + dq 2) (dq 2) (dq 2), hmq 0, hmq 1, hmq 2]
+        nlinarith only [h_d2_d2, hg2, hg0,
+          rectG_nonneg (dq 1 + dq 2) (dq 2) (dq 2), hmq 0, hmq 1, hmq 2]
       dsimp [mq, dq] at hq
       have hz : (m 2 : ℤ) * d 2 ≤ (d 2 : ℤ) * d 2 := by exact_mod_cast hq
       linarith only [hz]
     · have hq : mq 1 * (dq 2 - dq 1) + mq 2 * dq 2 ≤ dq 2 * dq 2 := by
         nlinarith only [h_d2_d2, hg2, hg1, hg0, hmq 0, hmq 1, hmq 2]
       dsimp [mq, dq] at hq
-      have hz : (m 1 : ℤ) * ((d 2 : ℤ) - d 1) + (m 2 : ℤ) * d 2 ≤ (d 2 : ℤ) * d 2 := by exact_mod_cast hq
+      have hz : (m 1 : ℤ) * ((d 2 : ℤ) - d 1) + (m 2 : ℤ) * d 2 ≤ (d 2 : ℤ) * d 2 := by
+        exact_mod_cast hq
       linarith only [hz]
     · have hq : mq 1 * dq 2 + mq 2 * dq 2 ≤ dq 2 * (dq 1 + dq 2) := by
         nlinarith only [h_d2_s1, hg2', hg1', hg0', hmq 0, hmq 1, hmq 2]
       dsimp [mq, dq] at hq
-      have hz : (m 1 : ℤ) * d 2 + (m 2 : ℤ) * d 2 ≤ (d 2 : ℤ) * ((d 1 : ℤ) + d 2) := by exact_mod_cast hq
+      have hz : (m 1 : ℤ) * d 2 + (m 2 : ℤ) * d 2 ≤ (d 2 : ℤ) * ((d 1 : ℤ) + d 2) := by
+        exact_mod_cast hq
       linarith only [hz]
   have hz_le_11 : z ≤ (d 1 : ℤ) * d 1 - (m 1 : ℤ) * ((d 1 : ℤ) - d 2) := by
     have h_d1_d1 := hrect_eval (dq 1) (dq 1) (by positivity) (by positivity)
@@ -699,7 +924,7 @@ theorem wide_partition_q3_analytic (d m : Fin 3 → ℕ) (hd : ∀ u, 0 < d u)
     have hg0' := rectG_nonneg (dq 0 + dq 1 + dq 2) (dq 1) (dq 1 + dq 2)
     have hg2' := rectG_nonneg (dq 2) (dq 1) (dq 1 + dq 2)
     rw [hz_def]
-    apply max_le; apply max_le
+    refine max_le (max_le ?_ ?_) ?_
     · have hq : mq 1 * (dq 1 - dq 2) ≤ dq 1 * dq 1 := by
         nlinarith only [h_d1_d1, hg1, hg0, hg2, hmq 0, hmq 1, hmq 2]
       dsimp [mq, dq] at hq
@@ -712,153 +937,11 @@ theorem wide_partition_q3_analytic (d m : Fin 3 → ℕ) (hd : ∀ u, 0 < d u)
       dsimp [mq, dq] at hq
       have hz : (m 1 : ℤ) * d 1 ≤ (d 1 : ℤ) * ((d 1 : ℤ) + d 2) := by exact_mod_cast hq
       linarith only [hz]
-  -- Define `X2Z`, `X1Z`, `S1Z := X1Z + X2Z`
-  let X2Z : Fin 3 → Fin 3 → ℤ := fun u v =>
-    match u, v with | ⟨2, _⟩, ⟨2, _⟩ => (m 2 : ℤ) * d 2 | _, _ => 0
-  let X1Z : Fin 3 → Fin 3 → ℤ := fun u v =>
-    match u, v with
-    | ⟨2, _⟩, ⟨2, _⟩ => z
-    | ⟨1, _⟩, ⟨2, _⟩ => (m 1 : ℤ) * d 2 - z
-    | ⟨2, _⟩, ⟨1, _⟩ => (m 1 : ℤ) * d 2 - z
-    | ⟨1, _⟩, ⟨1, _⟩ => (m 1 : ℤ) * ((d 1 : ℤ) - d 2) + z
-    | _, _ => 0
-  let S1Z : Fin 3 → Fin 3 → ℤ := fun u v => X1Z u v + X2Z u v
-  have hX2_nn : ∀ u v, 0 ≤ X2Z u v := by
-    intro u v
-    match u, v with
-    | ⟨2, _⟩, ⟨2, _⟩ => change 0 ≤ (m 2 : ℤ) * d 2; positivity
-    | ⟨0, _⟩, _ | ⟨1, _⟩, _ | ⟨2, _⟩, ⟨0, _⟩ | ⟨2, _⟩, ⟨1, _⟩ => exact le_rfl
-  have hX1_nn : ∀ u v, 0 ≤ X1Z u v := by
-    intro u v
-    match u, v with
-    | ⟨2, _⟩, ⟨2, _⟩ => exact hz_ge0
-    | ⟨1, _⟩, ⟨2, _⟩ => change 0 ≤ (m 1 : ℤ) * d 2 - z; linarith only [hz_le_m1d2]
-    | ⟨2, _⟩, ⟨1, _⟩ => change 0 ≤ (m 1 : ℤ) * d 2 - z; linarith only [hz_le_m1d2]
-    | ⟨1, _⟩, ⟨1, _⟩ => change 0 ≤ (m 1 : ℤ) * ((d 1 : ℤ) - d 2) + z; linarith only [hz_ge_diff]
-    | ⟨0, _⟩, _ | ⟨1, _⟩, ⟨0, _⟩ | ⟨2, _⟩, ⟨0, _⟩ => exact le_rfl
-  have hS1_le : ∀ u v, S1Z u v ≤ (d u : ℤ) * d v := by
-    intro u v
-    match u, v with
-    | ⟨2, _⟩, ⟨2, _⟩ => change z + (m 2 : ℤ) * d 2 ≤ (d 2 : ℤ) * d 2; linarith only [hz_le_22]
-    | ⟨1, _⟩, ⟨2, _⟩ => change (m 1 : ℤ) * d 2 - z + 0 ≤ (d 1 : ℤ) * d 2; linarith only [hz_ge_d12]
-    | ⟨2, _⟩, ⟨1, _⟩ => change (m 1 : ℤ) * d 2 - z + 0 ≤ (d 2 : ℤ) * d 1; nlinarith only [hz_ge_d12]
-    | ⟨1, _⟩, ⟨1, _⟩ => change (m 1 : ℤ) * ((d 1 : ℤ) - d 2) + z + 0 ≤ (d 1 : ℤ) * d 1; linarith only [hz_le_11]
-    | ⟨0, _⟩, ⟨v', _⟩ => change (0 : ℤ) + 0 ≤ (d 0 : ℤ) * d ⟨v', _⟩; positivity
-    | ⟨1, _⟩, ⟨0, _⟩ => change (0 : ℤ) + 0 ≤ (d 1 : ℤ) * d 0; positivity
-    | ⟨2, _⟩, ⟨0, _⟩ => change (0 : ℤ) + 0 ≤ (d 2 : ℤ) * d 0; positivity
-  -- Apply `gale_feasibility_nat` on `Fin 3 × Fin 3` to extract integer `X0`!
-  let a0 : Fin 3 → ℕ := fun u => m 0 * d u
-  let c0 : Fin 3 → Fin 3 → ℕ := fun u v => ((d u : ℤ) * d v - S1Z u v).toNat
-  have hc0_cast : ∀ u v, (c0 u v : ℤ) = (d u : ℤ) * d v - S1Z u v :=
-    fun u v => Int.toNat_of_nonneg (by linarith [hS1_le u v])
-  have hgale_X0 : ∀ (A B : Finset (Fin 3)),
-      ∑ u ∈ A, a0 u ≤ (∑ u ∈ A, ∑ v ∈ B, c0 u v) + ∑ v ∈ Bᶜ, a0 v := by
-    intro A B
-    suffices hZ : (∑ u ∈ A, ∑ v ∈ B, S1Z u v) ≤
-        (∑ u ∈ A, ∑ v ∈ B, (d u : ℤ) * d v) +
-        (m 0 : ℤ) * (∑ v ∈ Bᶜ, (d v : ℤ)) - (m 0 : ℤ) * (∑ u ∈ A, (d u : ℤ)) by
-      zify
-      simp_rw [hc0_cast, Finset.sum_sub_distrib]
-      have hA_a0 : (∑ u ∈ A, (a0 u : ℤ)) = (m 0 : ℤ) * ∑ u ∈ A, (d u : ℤ) := by
-        simp only [a0, Nat.cast_mul, ← Finset.mul_sum]
-      have hBc_a0 : (∑ v ∈ Bᶜ, (a0 v : ℤ)) = (m 0 : ℤ) * ∑ v ∈ Bᶜ, (d v : ℤ) := by
-        simp only [a0, Nat.cast_mul, ← Finset.mul_sum]
-      rw [hA_a0, hBc_a0]
-      linarith
-    -- Work in `ℚ` and apply Theorem 5 (`dual_collapse_01`) directly!
-    suffices hQ : (∑ u ∈ A, ∑ v ∈ B, (S1Z u v : ℚ)) +
-        mq 0 * ((∑ u ∈ A, dq u) + (∑ v ∈ B, dq v) - (dq 0 + dq 1 + dq 2)) ≤
-        ∑ u ∈ A, ∑ v ∈ B, dq u * dq v by
-      have hBc : (∑ v ∈ Bᶜ, dq v) = (dq 0 + dq 1 + dq 2) - ∑ v ∈ B, dq v := by
-        have := Finset.sum_add_sum_compl B dq
-        simp only [Fin.sum_univ_three] at this; linarith
-      have hQ' : (∑ u ∈ A, ∑ v ∈ B, (S1Z u v : ℚ)) ≤
-          (∑ u ∈ A, ∑ v ∈ B, dq u * dq v) + mq 0 * (∑ v ∈ Bᶜ, dq v) - mq 0 * (∑ u ∈ A, dq u) := by
-        rw [hBc]; linarith
-      dsimp [mq, dq] at hQ'
-      exact_mod_cast hQ'
-    -- Invoke `q3_gale_X0_Q` after expanding `S1Z` over `A × B`!
-    have hS1_expand : (∑ u ∈ A, ∑ v ∈ B, (S1Z u v : ℚ)) =
-        (if (1 : Fin 3) ∈ A ∧ (1 : Fin 3) ∈ B then mq 1 * (dq 1 - dq 2) + (z : ℚ) else 0) +
-        (if (1 : Fin 3) ∈ A ∧ (2 : Fin 3) ∈ B then mq 1 * dq 2 - (z : ℚ) else 0) +
-        (if (2 : Fin 3) ∈ A ∧ (1 : Fin 3) ∈ B then mq 1 * dq 2 - (z : ℚ) else 0) +
-        (if (2 : Fin 3) ∈ A ∧ (2 : Fin 3) ∈ B then (z : ℚ) + mq 2 * dq 2 else 0) := by
-      have hite_and : ∀ (P Q : Prop) [Decidable P] [Decidable Q] (x : ℚ),
-          (if P then (if Q then x else 0) else 0) = if P ∧ Q then x else 0 := by
-        intro P Q _ _ x; by_cases hP : P <;> by_cases hQ : Q <;> simp [hP, hQ]
-      have hite_add : ∀ (P : Prop) [Decidable P] (x y : ℚ),
-          (if P then x + y else 0) = (if P then x else 0) + (if P then y else 0) := by
-        intro P _ x y; by_cases hP : P <;> simp [hP]
-      rw [fin3_sum_subset A]
-      simp_rw [fin3_sum_subset B]
-      have hs00 : (S1Z 0 0 : ℚ) = 0 := by change ((0 + 0 : ℤ) : ℚ) = 0; norm_num
-      have hs11 : (S1Z 1 1 : ℚ) = mq 1 * (dq 1 - dq 2) + (z : ℚ) := by
-        change (((m 1 : ℤ) * ((d 1 : ℤ) - d 2) + z + 0 : ℤ) : ℚ) = _; dsimp [mq, dq]; push_cast; ring
-      have hs12 : (S1Z 1 2 : ℚ) = mq 1 * dq 2 - (z : ℚ) := by
-        change (((m 1 : ℤ) * d 2 - z + 0 : ℤ) : ℚ) = _; dsimp [mq, dq]; push_cast; ring
-      have hs22 : (S1Z 2 2 : ℚ) = (z : ℚ) + mq 2 * dq 2 := by
-        change ((z + (m 2 : ℤ) * d 2 : ℤ) : ℚ) = _; dsimp [mq, dq]; push_cast; ring
-      rw [hs00, hs11, hs12, hs22]
-      simp only [ite_self, add_zero, zero_add, hite_add, hite_and]
-      ring
-    rw [hS1_expand]
-    have hm0_q : mq 0 ≤ dq 0 + dq 1 + dq 2 := by dsimp [mq, dq]; exact_mod_cast hm0_le
-    have hz_ge_d12_q : mq 1 * dq 2 - dq 1 * dq 2 ≤ (z : ℚ) := by dsimp [mq, dq]; exact_mod_cast hz_ge_d12
-    have hz_cases : (z : ℚ) = 0 ∨ (z : ℚ) = mq 1 * (dq 2 - dq 1) ∨ (z : ℚ) = mq 1 * dq 2 - dq 1 * dq 2 := by
-      rcases max_choice (max 0 ((m 1 : ℤ) * ((d 2 : ℤ) - d 1))) ((m 1 : ℤ) * d 2 - (d 1 : ℤ) * d 2) with hz1 | hz3
-      · rcases max_choice (0 : ℤ) ((m 1 : ℤ) * ((d 2 : ℤ) - d 1)) with hz0 | hz2
-        · left; rw [hz_def, hz1, hz0]; simp
-        · right; left; rw [hz_def, hz1, hz2]; dsimp [mq, dq]; push_cast; ring
-      · right; right; rw [hz_def, hz3]; dsimp [mq, dq]; push_cast; ring
-    exact q3_gale_X0_Q dq mq hdq hmq hrect_q hm0_q (z : ℚ) hz_cases hz_ge_d12_q A B
-  obtain ⟨X0, hX0_cap, hX0_row, hX0_col⟩ := gale_feasibility_nat a0 a0 c0 rfl hgale_X0
-  let X : Fin 3 → Fin 3 → Fin 3 → ℕ := fun t u v =>
-    match t with
-    | ⟨0, _⟩ => X0 u v
-    | ⟨1, _⟩ => (X1Z u v).toNat
-    | ⟨2, _⟩ => (X2Z u v).toNat
-  apply allocation_implies_latin d m hd X
-  · intro t u v huv
-    fin_cases t <;> fin_cases u <;> fin_cases v <;>
-      first | exact absurd huv (by decide) | rfl
-  · intro t u htu
-    fin_cases t
-    · exact hX0_row u
-    · fin_cases u
-      · exact absurd htu (by decide)
-      · zify; simp only [X, Fin.sum_univ_three]
-        simp_rw [Int.toNat_of_nonneg (hX1_nn _ _)]; dsimp [X1Z]; ring
-      · zify; simp only [X, Fin.sum_univ_three]
-        simp_rw [Int.toNat_of_nonneg (hX1_nn _ _)]; dsimp [X1Z]; ring
-    · fin_cases u
-      · exact absurd htu (by decide)
-      · exact absurd htu (by decide)
-      · zify; simp only [X, Fin.sum_univ_three]
-        simp_rw [Int.toNat_of_nonneg (hX2_nn _ _)]; dsimp [X2Z]; ring
-  · intro t v htv
-    fin_cases t
-    · exact hX0_col v
-    · fin_cases v
-      · exact absurd htv (by decide)
-      · zify; simp only [X, Fin.sum_univ_three]
-        simp_rw [Int.toNat_of_nonneg (hX1_nn _ _)]; dsimp [X1Z]; ring
-      · zify; simp only [X, Fin.sum_univ_three]
-        simp_rw [Int.toNat_of_nonneg (hX1_nn _ _)]; dsimp [X1Z]; ring
-    · fin_cases v
-      · exact absurd htv (by decide)
-      · exact absurd htv (by decide)
-      · zify; simp only [X, Fin.sum_univ_three]
-        simp_rw [Int.toNat_of_nonneg (hX2_nn _ _)]; dsimp [X2Z]; ring
-  · intro u v
-    zify
-    rw [Fin.sum_univ_three]
-    have hcap0 : (X0 u v : ℤ) ≤ (d u : ℤ) * d v - S1Z u v := by
-      have h1 : (X0 u v : ℤ) ≤ (c0 u v : ℤ) := by exact_mod_cast hX0_cap u v
-      rwa [hc0_cast u v] at h1
-    simp only [X]
-    rw [Int.toNat_of_nonneg (hX1_nn u v), Int.toNat_of_nonneg (hX2_nn u v)]
-    dsimp [S1Z] at hcap0; linarith
+  exact q3_analytic_assemble d m hd hrect_q hm0_le z hz_def
+    hz_ge0 hz_ge_diff hz_ge_d12 hz_le_m1d2 hz_le_22 hz_le_11
 
 end WidePartitionQ4
+
+end
 
 end Papers.wide_partition_q4

@@ -7,7 +7,9 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes",
+Samuil Petkov, "An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4
+Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four
+Distinct Part Sizes",
 Hexagon 2612.01997v1 (2026), https://hexagonmath.org/2612.01997v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03
 -/
@@ -25,7 +27,8 @@ public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.NormNum
 
 /-!
-# Module 2: Integer Gale Feasibility (Bipartite Max-Flow Min-Cut) and Theorem 2 ($q = 4$ Box-Collapse & Integrality)
+# Module 2: Integer Gale Feasibility (Bipartite Max-Flow Min-Cut) and Theorem 2
+($q = 4$ Box-Collapse & Integrality)
 
 Contains:
 1. `gale_feasibility_nat`: Completely elementary, zero-external-hypothesis proof of
@@ -49,7 +52,7 @@ namespace WidePartitionQ4
 
 section GaleFeasibility
 
-variable {α β : Type*} [Fintype α] [Fintype β] [DecidableEq α] [DecidableEq β]
+variable {α β : Type*} [Fintype α] [Fintype β]
 
 private def ValidFlow (a : α → ℕ) (b : β → ℕ) (c : α → β → ℕ) (f : α → β → ℕ) : Prop :=
   (∀ u v, f u v ≤ c u v) ∧ (∀ u, ∑ v, f u v ≤ a u) ∧ (∀ v, ∑ u, f u v ≤ b v)
@@ -67,7 +70,6 @@ private def AugPath (a : α → ℕ) (b : β → ℕ) (c : α → β → ℕ) (f
     (∀ i (hi : i < p.length), f p[i].1 p[i].2 < c p[i].1 p[i].2) ∧
     (∀ i (hi : i + 1 < p.length), 0 < f p[i + 1].1 p[i].2)
 
-omit [DecidableEq α] [DecidableEq β] in
 private lemma augPath_shortcut_left {a : α → ℕ} {b : β → ℕ} {c : α → β → ℕ} {f : α → β → ℕ}
     {p : List (α × β)} (hp : AugPath a b c f p)
     {i j : ℕ} (hij : i < j) (hj : j < p.length) (heq : p[i].1 = p[j].1) :
@@ -102,7 +104,7 @@ private lemma augPath_shortcut_left {a : α → ℕ} {b : β → ℕ} {c : α �
   · -- end
     rw [hget (p'.length - 1) (by omega)]
     have hnot : ¬ (p'.length - 1 < i) := by omega
-    rw [dif_neg hnot]
+    rw [dite_eq_right hnot]
     have hlast : p'.length - 1 - i + j = p.length - 1 := by omega
     simp_rw [hlast]
     exact hend
@@ -127,7 +129,6 @@ private lemma augPath_shortcut_left {a : α → ℕ} {b : β → ℕ} {c : α �
       simp_rw [h1']
       exact hbwd (k - i + j) (by omega)
 
-omit [DecidableEq α] [DecidableEq β] in
 private lemma augPath_shortcut_right {a : α → ℕ} {b : β → ℕ} {c : α → β → ℕ} {f : α → β → ℕ}
     {p : List (α × β)} (hp : AugPath a b c f p)
     {i j : ℕ} (hij : i < j) (hj : j < p.length) (heq : p[i].2 = p[j].2) :
@@ -150,7 +151,7 @@ private lemma augPath_shortcut_right {a : α → ℕ} {b : β → ℕ} {c : α �
       congr 1; omega
   refine ⟨p', hlt, hpos, ?_, ?_, ?_, ?_⟩
   · -- start
-    rw [hget 0 hpos, dif_pos (by omega)]
+    rw [hget 0 hpos, dite_eq_left (by omega)]
     exact hstart
   · -- end
     rw [hget (p'.length - 1) (by omega)]
@@ -183,6 +184,110 @@ private lemma augPath_shortcut_right {a : α → ℕ} {b : β → ℕ} {c : α �
     · have h1' : k + 1 - (i + 1) + (j + 1) = (k - (i + 1) + (j + 1)) + 1 := by omega
       simp_rw [h1']
       exact hbwd (k - (i + 1) + (j + 1)) (by omega)
+
+omit [Fintype α] in
+private lemma augPath_row_sum {f : α → β → ℕ} {p : List (α × β)} (hne : 0 < p.length)
+    (hbwd : ∀ i (hi : i + 1 < p.length), 0 < f p[i + 1].1 p[i].2)
+    (hnodupL : ∀ i j (hi : i < p.length) (hj : j < p.length), p[i].1 = p[j].1 → i = j)
+    (hnodupR : ∀ i j (hi : i < p.length) (hj : j < p.length), p[i].2 = p[j].2 → i = j) :
+    let isFwd (u : α) (v : β) : Prop := ∃ i, ∃ (_ : i < p.length), p[i].1 = u ∧ p[i].2 = v
+    let isBwd (u : α) (v : β) : Prop := ∃ i, ∃ (_ : i + 1 < p.length), p[i + 1].1 = u ∧ p[i].2 = v
+    let f' : α → β → ℕ :=
+      open Classical in fun u v =>
+        if isFwd u v then f u v + 1 else if isBwd u v then f u v - 1 else f u v
+    ∀ u, ∑ v, f' u v =
+      open Classical in if u = p[0].1 then (∑ v, f u v) + 1 else ∑ v, f u v := by
+  classical
+  intro isFwd isBwd f' u
+  by_cases hmem : ∃ i, ∃ (_ : i < p.length), p[i].1 = u
+  · rcases hmem with ⟨i, hi, rfl⟩
+    by_cases hi0 : i = 0
+    · subst hi0
+      rw [ite_eq_left rfl]
+      have honly : ∀ v, f' p[0].1 v = if v = p[0].2 then f p[0].1 v + 1 else f p[0].1 v := by
+        intro v
+        dsimp [f']
+        by_cases hv : v = p[0].2
+        · subst hv; rw [ite_eq_left ⟨0, hne, rfl, rfl⟩, ite_eq_left rfl]
+        · rw [ite_eq_right, ite_eq_right, ite_eq_right hv]
+          · rintro ⟨j, hj, hu_eq, _⟩
+            have := hnodupL (j + 1) 0 hj hne hu_eq
+            omega
+          · rintro ⟨j, hj, hu_eq, hv_eq⟩
+            have hj0 := hnodupL j 0 hj hne hu_eq
+            subst hj0; exact hv hv_eq.symm
+      simp_rw [honly]
+      have hsplit : ∑ v : β, (if v = p[0].2 then f p[0].1 v + 1 else f p[0].1 v) =
+          (∑ v : β, f p[0].1 v) + (∑ v : β, if v = p[0].2 then 1 else 0) := by
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun v _ => by split_ifs <;> omega
+      rw [hsplit]; simp
+    · have hne0 : p[i].1 ≠ p[0].1 := fun h => hi0 (hnodupL i 0 hi hne h)
+      rw [ite_eq_right hne0]
+      have hi_pos : 0 < i := Nat.pos_of_ne_zero hi0
+      let v_add := p[i].2
+      let v_sub := p[i - 1].2
+      have hv_ne : v_add ≠ v_sub := fun h => by
+        have := hnodupR i (i - 1) hi (by omega) h; omega
+      have hpos_sub : 0 < f p[i].1 v_sub := by
+        have h := hbwd (i - 1) (by omega)
+        have h1 : i - 1 + 1 = i := by omega
+        simpa [v_sub, h1] using h
+      have hvals : ∀ v, f' p[i].1 v =
+          if v = v_add then f p[i].1 v + 1
+          else if v = v_sub then f p[i].1 v - 1 else f p[i].1 v := by
+        intro v
+        dsimp [f']
+        by_cases hv1 : v = v_add
+        · subst hv1
+          rw [ite_eq_left ⟨i, hi, rfl, rfl⟩, ite_eq_left rfl]
+        · by_cases hv2 : v = v_sub
+          · subst hv2
+            have hnf : ¬ isFwd p[i].1 v_sub := by
+              rintro ⟨j, hj, hu_eq, hv_eq⟩
+              have hji := hnodupL j i hj hi hu_eq
+              subst hji; exact hv1 hv_eq.symm
+            have hb : isBwd p[i].1 v_sub := by
+              refine ⟨i - 1, by omega, ?_, rfl⟩
+              have h1 : i - 1 + 1 = i := by omega
+              simp [h1]
+            rw [ite_eq_right hnf, ite_eq_left hb, ite_eq_right hv1, ite_eq_left rfl]
+          · have hnf : ¬ isFwd p[i].1 v := by
+              rintro ⟨j, hj, hu_eq, hv_eq⟩
+              have hji := hnodupL j i hj hi hu_eq
+              subst hji; exact hv1 hv_eq.symm
+            have hnb : ¬ isBwd p[i].1 v := by
+              rintro ⟨j, hj, hu_eq, hv_eq⟩
+              have hji := hnodupL (j + 1) i hj hi hu_eq
+              have hjeq : j = i - 1 := by omega
+              subst hjeq; exact hv2 hv_eq.symm
+            rw [ite_eq_right hnf, ite_eq_right hnb, ite_eq_right hv1, ite_eq_right hv2]
+      simp_rw [hvals]
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ v_add)]
+      rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hv_ne.symm, Finset.mem_univ v_sub⟩)]
+      rw [ite_eq_left rfl, ite_eq_right hv_ne.symm, ite_eq_left rfl]
+      have hrest : ∑ x ∈ (Finset.univ.erase v_add).erase v_sub,
+          (if x = v_add then f p[i].1 x + 1
+            else if x = v_sub then f p[i].1 x - 1 else f p[i].1 x) =
+          ∑ x ∈ (Finset.univ.erase v_add).erase v_sub, f p[i].1 x := by
+        refine Finset.sum_congr rfl fun x hx => ?_
+        rw [Finset.mem_erase, Finset.mem_erase] at hx
+        rw [ite_eq_right hx.2.1, ite_eq_right hx.1]
+      rw [hrest]
+      have horig : ∑ v : β, f p[i].1 v =
+          f p[i].1 v_add + (f p[i].1 v_sub +
+            ∑ x ∈ (Finset.univ.erase v_add).erase v_sub, f p[i].1 x) := by
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ v_add)]
+        congr 1
+        rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hv_ne.symm, Finset.mem_univ v_sub⟩)]
+      rw [horig]; omega
+  · have hne0 : u ≠ p[0].1 := fun h => hmem ⟨0, hne, h.symm⟩
+    rw [ite_eq_right hne0]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    dsimp [f']
+    rw [ite_eq_right, ite_eq_right]
+    · rintro ⟨j, hj, hu_eq, _⟩; exact hmem ⟨j + 1, hj, hu_eq⟩
+    · rintro ⟨j, hj, hu_eq, _⟩; exact hmem ⟨j, hj, hu_eq⟩
 
 private lemma no_augPath_of_max {a : α → ℕ} {b : β → ℕ} {c : α → β → ℕ} {f : α → β → ℕ}
     (hvalid : ValidFlow a b c f)
@@ -235,95 +340,8 @@ private lemma no_augPath_of_max {a : α → ℕ} {b : β → ℕ} {c : α → β
     · exact hvalid.1 u v
   -- Exact row sums of `f'`
   have hf'_row_eq : ∀ u, ∑ v, f' u v =
-      if u = p[0].1 then (∑ v, f u v) + 1 else ∑ v, f u v := by
-    intro u
-    by_cases hmem : ∃ i, ∃ (_ : i < p.length), p[i].1 = u
-    · rcases hmem with ⟨i, hi, rfl⟩
-      by_cases hi0 : i = 0
-      · subst hi0
-        rw [if_pos rfl]
-        have honly : ∀ v, f' p[0].1 v = if v = p[0].2 then f p[0].1 v + 1 else f p[0].1 v := by
-          intro v
-          dsimp [f']
-          by_cases hv : v = p[0].2
-          · subst hv; rw [if_pos ⟨0, hne, rfl, rfl⟩, if_pos rfl]
-          · rw [if_neg, if_neg, if_neg hv]
-            · rintro ⟨j, hj, hu_eq, _⟩
-              have := hnodupL (j + 1) 0 hj hne hu_eq
-              omega
-            · rintro ⟨j, hj, hu_eq, hv_eq⟩
-              have hj0 := hnodupL j 0 hj hne hu_eq
-              subst hj0; exact hv hv_eq.symm
-        simp_rw [honly]
-        have hsplit : ∑ v : β, (if v = p[0].2 then f p[0].1 v + 1 else f p[0].1 v) =
-            (∑ v : β, f p[0].1 v) + (∑ v : β, if v = p[0].2 then 1 else 0) := by
-          rw [← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun v _ => by split_ifs <;> omega
-        rw [hsplit]; simp
-      · have hne0 : p[i].1 ≠ p[0].1 := fun h => hi0 (hnodupL i 0 hi hne h)
-        rw [if_neg hne0]
-        have hi_pos : 0 < i := Nat.pos_of_ne_zero hi0
-        let v_add := p[i].2
-        let v_sub := p[i - 1].2
-        have hv_ne : v_add ≠ v_sub := fun h => by
-          have := hnodupR i (i - 1) hi (by omega) h; omega
-        have hpos_sub : 0 < f p[i].1 v_sub := by
-          have h := hbwd (i - 1) (by omega)
-          have h1 : i - 1 + 1 = i := by omega
-          simpa [v_sub, h1] using h
-        have hvals : ∀ v, f' p[i].1 v =
-            if v = v_add then f p[i].1 v + 1 else if v = v_sub then f p[i].1 v - 1 else f p[i].1 v := by
-          intro v
-          dsimp [f']
-          by_cases hv1 : v = v_add
-          · subst hv1
-            rw [if_pos ⟨i, hi, rfl, rfl⟩, if_pos rfl]
-          · by_cases hv2 : v = v_sub
-            · subst hv2
-              have hnf : ¬ isFwd p[i].1 v_sub := by
-                rintro ⟨j, hj, hu_eq, hv_eq⟩
-                have hji := hnodupL j i hj hi hu_eq
-                subst hji; exact hv1 hv_eq.symm
-              have hb : isBwd p[i].1 v_sub := by
-                refine ⟨i - 1, by omega, ?_, rfl⟩
-                have h1 : i - 1 + 1 = i := by omega
-                simp [h1]
-              rw [if_neg hnf, if_pos hb, if_neg hv1, if_pos rfl]
-            · have hnf : ¬ isFwd p[i].1 v := by
-                rintro ⟨j, hj, hu_eq, hv_eq⟩
-                have hji := hnodupL j i hj hi hu_eq
-                subst hji; exact hv1 hv_eq.symm
-              have hnb : ¬ isBwd p[i].1 v := by
-                rintro ⟨j, hj, hu_eq, hv_eq⟩
-                have hji := hnodupL (j + 1) i hj hi hu_eq
-                have hjeq : j = i - 1 := by omega
-                subst hjeq; exact hv2 hv_eq.symm
-              rw [if_neg hnf, if_neg hnb, if_neg hv1, if_neg hv2]
-        simp_rw [hvals]
-        -- Compare sums over `v = v_add`, `v = v_sub`, and rest via `Finset.add_sum_erase`
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_univ v_add)]
-        rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hv_ne.symm, Finset.mem_univ v_sub⟩)]
-        rw [if_pos rfl, if_neg hv_ne.symm, if_pos rfl]
-        have hrest : ∑ x ∈ (Finset.univ.erase v_add).erase v_sub,
-            (if x = v_add then f p[i].1 x + 1 else if x = v_sub then f p[i].1 x - 1 else f p[i].1 x) =
-            ∑ x ∈ (Finset.univ.erase v_add).erase v_sub, f p[i].1 x := by
-          refine Finset.sum_congr rfl fun x hx => ?_
-          rw [Finset.mem_erase, Finset.mem_erase] at hx
-          rw [if_neg hx.2.1, if_neg hx.1]
-        rw [hrest]
-        have horig : ∑ v : β, f p[i].1 v =
-            f p[i].1 v_add + (f p[i].1 v_sub + ∑ x ∈ (Finset.univ.erase v_add).erase v_sub, f p[i].1 x) := by
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_univ v_add)]
-          congr 1
-          rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hv_ne.symm, Finset.mem_univ v_sub⟩)]
-        rw [horig]; omega
-    · have hne0 : u ≠ p[0].1 := fun h => hmem ⟨0, hne, h.symm⟩
-      rw [if_neg hne0]
-      refine Finset.sum_congr rfl fun v _ => ?_
-      dsimp [f']
-      rw [if_neg, if_neg]
-      · rintro ⟨j, hj, hu_eq, _⟩; exact hmem ⟨j + 1, hj, hu_eq⟩
-      · rintro ⟨j, hj, hu_eq, _⟩; exact hmem ⟨j, hj, hu_eq⟩
+      if u = p[0].1 then (∑ v, f u v) + 1 else ∑ v, f u v :=
+    augPath_row_sum hne hbwd hnodupL hnodupR
   -- Exact column sums of `f'`
   have hf'_col_eq : ∀ v, ∑ u, f' u v =
       if v = p[p.length - 1].2 then (∑ u, f u v) + 1 else ∑ u, f u v := by
@@ -332,14 +350,14 @@ private lemma no_augPath_of_max {a : α → ℕ} {b : β → ℕ} {c : α → β
     · rcases hmem with ⟨i, hi, rfl⟩
       by_cases hilast : i = p.length - 1
       · subst hilast
-        rw [if_pos rfl]
+        rw [ite_eq_left rfl]
         have honly : ∀ u, f' u p[p.length - 1].2 =
             if u = p[p.length - 1].1 then f u p[p.length - 1].2 + 1 else f u p[p.length - 1].2 := by
           intro u
           dsimp [f']
           by_cases hu : u = p[p.length - 1].1
-          · subst hu; rw [if_pos ⟨p.length - 1, hi, rfl, rfl⟩, if_pos rfl]
-          · rw [if_neg, if_neg, if_neg hu]
+          · subst hu; rw [ite_eq_left ⟨p.length - 1, hi, rfl, rfl⟩, ite_eq_left rfl]
+          · rw [ite_eq_right, ite_eq_right, ite_eq_right hu]
             · rintro ⟨j, hj, _, hv_eq⟩
               have := hnodupR j (p.length - 1) (by omega) hi hv_eq
               omega
@@ -347,14 +365,17 @@ private lemma no_augPath_of_max {a : α → ℕ} {b : β → ℕ} {c : α → β
               have hjlast := hnodupR j (p.length - 1) hj hi hv_eq
               subst hjlast; exact hu hu_eq.symm
         simp_rw [honly]
-        have hsplit : ∑ u : α, (if u = p[p.length - 1].1 then f u p[p.length - 1].2 + 1 else f u p[p.length - 1].2) =
-            (∑ u : α, f u p[p.length - 1].2) + (∑ u : α, if u = p[p.length - 1].1 then 1 else 0) := by
+        have hsplit :
+            ∑ u : α, (if u = p[p.length - 1].1 then f u p[p.length - 1].2 + 1
+              else f u p[p.length - 1].2) =
+            (∑ u : α, f u p[p.length - 1].2) +
+              (∑ u : α, if u = p[p.length - 1].1 then 1 else 0) := by
           rw [← Finset.sum_add_distrib]
           refine Finset.sum_congr rfl fun u _ => by split_ifs <;> omega
         rw [hsplit]; simp
       · have hnelast : p[i].2 ≠ p[p.length - 1].2 :=
           fun h => hilast (hnodupR i (p.length - 1) hi (by omega) h)
-        rw [if_neg hnelast]
+        rw [ite_eq_right hnelast]
         have hi_lt : i + 1 < p.length := by omega
         let u_add := p[i].1
         let u_sub := p[i + 1].1
@@ -362,11 +383,12 @@ private lemma no_augPath_of_max {a : α → ℕ} {b : β → ℕ} {c : α → β
           have := hnodupL i (i + 1) hi hi_lt h; omega
         have hpos_sub : 0 < f u_sub p[i].2 := hbwd i hi_lt
         have hvals : ∀ u, f' u p[i].2 =
-            if u = u_add then f u p[i].2 + 1 else if u = u_sub then f u p[i].2 - 1 else f u p[i].2 := by
+            if u = u_add then f u p[i].2 + 1
+            else if u = u_sub then f u p[i].2 - 1 else f u p[i].2 := by
           intro u
           dsimp [f']
           by_cases hu1 : u = u_add
-          · subst hu1; rw [if_pos ⟨i, hi, rfl, rfl⟩, if_pos rfl]
+          · subst hu1; rw [ite_eq_left ⟨i, hi, rfl, rfl⟩, ite_eq_left rfl]
           · by_cases hu2 : u = u_sub
             · subst hu2
               have hnf : ¬ isFwd u_sub p[i].2 := by
@@ -374,7 +396,7 @@ private lemma no_augPath_of_max {a : α → ℕ} {b : β → ℕ} {c : α → β
                 have hji := hnodupR j i hj hi hv_eq
                 subst hji; exact hu1 hu_eq.symm
               have hb : isBwd u_sub p[i].2 := ⟨i, hi_lt, rfl, rfl⟩
-              rw [if_neg hnf, if_pos hb, if_neg hu1, if_pos rfl]
+              rw [ite_eq_right hnf, ite_eq_left hb, ite_eq_right hu1, ite_eq_left rfl]
             · have hnf : ¬ isFwd u p[i].2 := by
                 rintro ⟨j, hj, hu_eq, hv_eq⟩
                 have hji := hnodupR j i hj hi hv_eq
@@ -383,29 +405,31 @@ private lemma no_augPath_of_max {a : α → ℕ} {b : β → ℕ} {c : α → β
                 rintro ⟨j, hj, hu_eq, hv_eq⟩
                 have hji := hnodupR j i (by omega) hi hv_eq
                 subst hji; exact hu2 hu_eq.symm
-              rw [if_neg hnf, if_neg hnb, if_neg hu1, if_neg hu2]
+              rw [ite_eq_right hnf, ite_eq_right hnb, ite_eq_right hu1, ite_eq_right hu2]
         simp_rw [hvals]
         rw [← Finset.add_sum_erase _ _ (Finset.mem_univ u_add)]
         rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hu_ne.symm, Finset.mem_univ u_sub⟩)]
-        rw [if_pos rfl, if_neg hu_ne.symm, if_pos rfl]
+        rw [ite_eq_left rfl, ite_eq_right hu_ne.symm, ite_eq_left rfl]
         have hrest : ∑ x ∈ (Finset.univ.erase u_add).erase u_sub,
-            (if x = u_add then f x p[i].2 + 1 else if x = u_sub then f x p[i].2 - 1 else f x p[i].2) =
+            (if x = u_add then f x p[i].2 + 1
+              else if x = u_sub then f x p[i].2 - 1 else f x p[i].2) =
             ∑ x ∈ (Finset.univ.erase u_add).erase u_sub, f x p[i].2 := by
           refine Finset.sum_congr rfl fun x hx => ?_
           rw [Finset.mem_erase, Finset.mem_erase] at hx
-          rw [if_neg hx.2.1, if_neg hx.1]
+          rw [ite_eq_right hx.2.1, ite_eq_right hx.1]
         rw [hrest]
         have horig : ∑ u : α, f u p[i].2 =
-            f u_add p[i].2 + (f u_sub p[i].2 + ∑ x ∈ (Finset.univ.erase u_add).erase u_sub, f x p[i].2) := by
+            f u_add p[i].2 + (f u_sub p[i].2 +
+              ∑ x ∈ (Finset.univ.erase u_add).erase u_sub, f x p[i].2) := by
           rw [← Finset.add_sum_erase _ _ (Finset.mem_univ u_add)]
           congr 1
           rw [← Finset.add_sum_erase _ _ (Finset.mem_erase.mpr ⟨hu_ne.symm, Finset.mem_univ u_sub⟩)]
         rw [horig]; omega
     · have hnelast : v ≠ p[p.length - 1].2 := fun h => hmem ⟨p.length - 1, by omega, h.symm⟩
-      rw [if_neg hnelast]
+      rw [ite_eq_right hnelast]
       refine Finset.sum_congr rfl fun u _ => ?_
       dsimp [f']
-      rw [if_neg, if_neg]
+      rw [ite_eq_right, ite_eq_right]
       · rintro ⟨j, hj, _, hv_eq⟩; exact hmem ⟨j, by omega, hv_eq⟩
       · rintro ⟨j, hj, _, hv_eq⟩; exact hmem ⟨j, hj, hv_eq⟩
   have hf'_valid : ValidFlow a b c f' := by
@@ -433,7 +457,7 @@ private inductive ResReach (a : α → ℕ) (c : α → β → ℕ) (f : α → 
   | fwd (u : α) (v : β) : ResReach a c f (Sum.inl u) → f u v < c u v → ResReach a c f (Sum.inr v)
   | bwd (u : α) (v : β) : ResReach a c f (Sum.inr v) → 0 < f u v → ResReach a c f (Sum.inl u)
 
-omit [Fintype α] [DecidableEq α] [DecidableEq β] in
+omit [Fintype α] in
 private lemma resReach_to_prefix {a : α → ℕ} {c : α → β → ℕ} {f : α → β → ℕ}
     {x : α ⊕ β} (hr : ResReach a c f x) :
     match x with
@@ -493,7 +517,7 @@ private lemma resReach_to_prefix {a : α → ℕ} {c : α → β → ℕ} {f : �
 For any finite bipartite network with integer row supplies `a`, column demands `b`
 (`∑ a = ∑ b`), and edge capacities `c`, an exact integer flow exists if and only if
 every subset cut `(A, B)` satisfies `∑_{u ∈ A} a u ≤ ∑_{u ∈ A, v ∈ B} c u v + ∑_{v ∉ B} b v`. -/
-theorem gale_feasibility_nat
+theorem gale_feasibility_nat [DecidableEq β]
     (a : α → ℕ) (b : β → ℕ) (c : α → β → ℕ)
     (hsum : ∑ u, a u = ∑ v, b v)
     (hcut : ∀ (A : Finset α) (B : Finset β),
@@ -528,7 +552,7 @@ theorem gale_feasibility_nat
       intro u hu
       have hnr : ¬ ResReach a c f (Sum.inl u) := by simpa [A] using hu
       have hge : a u ≤ ∑ v, f u v := by
-        by_contra hlt'; push_neg at hlt'; exact hnr (ResReach.start u hlt')
+        by_contra hlt'; push Not at hlt'; exact hnr (ResReach.start u hlt')
       exact le_antisymm (hvalid.2.1 u) hge
     -- Every `v ∈ Bᶜ` (i.e. `ResReach (inr v)`) is saturated (otherwise augmenting path exists)
     have hinBc : ∀ v, v ∈ Bᶜ → ∑ u, f u v = b v := by
@@ -537,7 +561,7 @@ theorem gale_feasibility_nat
         simp only [B, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hv
         exact hv
       have hge : b v ≤ ∑ u, f u v := by
-        by_contra hlt'; push_neg at hlt'
+        by_contra hlt'; push Not at hlt'
         obtain ⟨p, hne', hst, hfw, hbw, hv_end⟩ := resReach_to_prefix hr
         exact hnoaug ⟨p, hne', hst, by rw [hv_end]; exact hlt', hfw, hbw⟩
       exact le_antisymm (hvalid.2.2 v) hge
@@ -547,15 +571,17 @@ theorem gale_feasibility_nat
       have hru : ResReach a c f (Sum.inl u) := (Finset.mem_filter.mp hu).2
       have hnrv : ¬ ResReach a c f (Sum.inr v) := (Finset.mem_filter.mp hv).2
       have hge : c u v ≤ f u v := by
-        by_contra hlt'; push_neg at hlt'; exact hnrv (ResReach.fwd u v hru hlt')
+        by_contra hlt'; push Not at hlt'; exact hnrv (ResReach.fwd u v hru hlt')
       exact le_antisymm (hvalid.1 u v) hge
     -- Every `(u, v) ∈ Aᶜ × Bᶜ` carries zero flow
     have hAcBc_zero : ∀ u ∈ Aᶜ, ∀ v ∈ Bᶜ, f u v = 0 := by
       intro u hu v hv
       have hnru : ¬ ResReach a c f (Sum.inl u) := by
-        simp only [A, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and] at hu; exact hu
+        simp only [A, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and] at hu
+        exact hu
       have hrv : ResReach a c f (Sum.inr v) := by
-        simp only [B, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hv; exact hv
+        simp only [B, Finset.mem_compl, Finset.mem_filter, Finset.mem_univ, true_and, not_not] at hv
+        exact hv
       by_contra hne0
       exact hnru (ResReach.bwd u v hrv (Nat.pos_of_ne_zero hne0))
     -- Strict inequality on `A`: `∑_{u ∈ A} ∑_v f u v < ∑_{u ∈ A} a u`
@@ -716,6 +742,7 @@ def rVal (d m : Fin 4 → ℕ) : Fin 3 → ℤ
   | ⟨1, _⟩ => ((m 1 : ℤ) + m 2) * d 2
   | ⟨2, _⟩ => ((m 1 : ℤ) + m 2 + m 3) * d 3
 
+/-- Total sum `r_2 + r_3 + r_4` of the `3 × 3` middle-layer matrix `S₂`. -/
 def TVal (d m : Fin 4 → ℕ) : ℤ :=
   rVal d m 0 + rVal d m 1 + rVal d m 2
 
@@ -818,7 +845,8 @@ theorem above_layer_X0 (d m : Fin 4 → ℕ)
     by_cases hB3 : B'.card = 3
     · have hBu : B' = Finset.univ := Finset.eq_univ_of_card B' (by simpa using hB3)
       rw [hBu]; simp_rw [hS2_row]; exact (hconst A B).2.2 hB3
-    have hcard2_compl : ∀ (S : Finset (Fin 3)), S.card = 2 → ∃ x : Fin 3, S = ({x} : Finset (Fin 3))ᶜ := by
+    have hcard2_compl :
+        ∀ (S : Finset (Fin 3)), S.card = 2 → ∃ x : Fin 3, S = ({x} : Finset (Fin 3))ᶜ := by
       intro S hS
       have hc1 : Sᶜ.card = 1 := by
         have hsumc := Finset.card_add_card_compl S
@@ -857,7 +885,8 @@ theorem above_layer_X0 (d m : Fin 4 → ℕ)
         rw [hu3, hv3]
         have hie : ∑ u ∈ ({u3} : Finset (Fin 3))ᶜ, ∑ v ∈ ({v3} : Finset (Fin 3))ᶜ, S2 u v =
             TVal d m - rVal d m u3 - rVal d m v3 + S2 u3 v3 := by
-          have hrow_u : ∀ u : Fin 3, ∑ v ∈ ({v3} : Finset (Fin 3))ᶜ, S2 u v = rVal d m u - S2 u v3 := by
+          have hrow_u :
+              ∀ u : Fin 3, ∑ v ∈ ({v3} : Finset (Fin 3))ᶜ, S2 u v = rVal d m u - S2 u v3 := by
             intro u
             have := Finset.sum_add_sum_compl ({v3} : Finset (Fin 3)) (S2 u)
             simp only [Finset.sum_singleton] at this
@@ -882,48 +911,29 @@ theorem above_layer_X0 (d m : Fin 4 → ℕ)
   dsimp [S2_ext] at h1
   linarith
 
-/-- **Theorem 2(a) & 2(b) & 2(c) combined (`box_collapse_q4`):**
-Given `d m : Fin 4 → ℕ`, rational `S₂` feasibility + constant `X₁` cuts ⇒ exact `ℕ` 4-layer allocation `X`. -/
-theorem box_collapse_q4 (d m : Fin 4 → ℕ)
-    (hconst : ∀ (A B : Finset (Fin 4)),
-      let A' := restrictFin3 A
-      let B' := restrictFin3 B
-      (A'.card = 0 ∨ B'.card = 0 → 0 ≤ galeRHS d m A B) ∧
-      (A'.card = 3 → ∑ v ∈ B', rVal d m v ≤ galeRHS d m A B) ∧
-      (B'.card = 3 → ∑ u ∈ A', rVal d m u ≤ galeRHS d m A B))
-    (L U : Fin 3 → Fin 3 → ℤ)
-    (hL_zero : ∀ u v, 0 ≤ L u v)
-    (hU_cap : ∀ u v, U u v ≤ (d u.succ : ℤ) * d v.succ)
-    (hbelow_L :
-      (m 3 : ℤ) * d 3 ≤ L 2 2 ∧
-      (m 3 : ℤ) * d 3 + (m 2 : ℤ) * ((d 3 : ℤ) - d 2) ≤ L 2 2 ∧
-      (m 2 : ℤ) * ((d 2 : ℤ) - d 3) ≤ L 1 1)
-    (hbelow_U :
-      U 1 0 ≤ (m 1 : ℤ) * d 2 ∧ U 0 1 ≤ (m 1 : ℤ) * d 2 ∧
-      U 0 2 ≤ (m 1 : ℤ) * d 3 ∧ U 2 0 ≤ (m 1 : ℤ) * d 3)
-    (hgale_bounds : ∀ (A B : Finset (Fin 4)),
-      let A' := restrictFin3 A
-      let B' := restrictFin3 B
-      (∀ u v, A' = {u} → B' = {v} → U u v ≤ galeRHS d m A B) ∧
-      (∀ u v3, A' = {u} → B' = ({v3} : Finset (Fin 3))ᶜ → rVal d m u - galeRHS d m A B ≤ L u v3) ∧
-      (∀ u3 v, A' = ({u3} : Finset (Fin 3))ᶜ → B' = {v} → rVal d m v - galeRHS d m A B ≤ L u3 v) ∧
-      (∀ u3 v3, A' = ({u3} : Finset (Fin 3))ᶜ → B' = ({v3} : Finset (Fin 3))ᶜ →
-        U u3 v3 ≤ galeRHS d m A B - TVal d m + rVal d m u3 + rVal d m v3))
-    (hS_rat : ∃ S : Fin 3 → Fin 3 → ℚ,
-      (∀ u, ∑ v, S u v = rVal d m u) ∧
-      (∀ v, ∑ u, S u v = rVal d m v) ∧
-      (∀ u v, (L u v : ℚ) ≤ S u v ∧ S u v ≤ (U u v : ℚ))) :
+private lemma below_layer_decomp_q4 (d m : Fin 4 → ℕ)
+    (S2 : Fin 3 → Fin 3 → ℤ)
+    (hS2_row : ∀ u, ∑ v, S2 u v = rVal d m u)
+    (hS2_col : ∀ v, ∑ u, S2 u v = rVal d m v)
+    (hS2_nn : ∀ u v, 0 ≤ S2 u v)
+    (X0 : Fin 4 → Fin 4 → ℕ)
+    (hX0_cap : ∀ u v : Fin 4,
+      (X0 u v : ℤ) + Fin.cases 0 (fun u' => Fin.cases 0 (fun v' => S2 u' v') v) u ≤
+        (d u : ℤ) * d v)
+    (hX0_row : ∀ u, ∑ v, X0 u v = m 0 * d u)
+    (hX0_col : ∀ v, ∑ u, X0 u v = m 0 * d v)
+    (hS2_22_ge1 : (m 3 : ℤ) * d 3 ≤ S2 2 2)
+    (hS2_22_ge2 : (m 3 : ℤ) * d 3 + (m 2 : ℤ) * ((d 3 : ℤ) - d 2) ≤ S2 2 2)
+    (hS2_11_ge : (m 2 : ℤ) * ((d 2 : ℤ) - d 3) ≤ S2 1 1)
+    (hS2_10_le : S2 1 0 ≤ (m 1 : ℤ) * d 2)
+    (hS2_01_le : S2 0 1 ≤ (m 1 : ℤ) * d 2)
+    (hS2_02_le : S2 0 2 ≤ (m 1 : ℤ) * d 3)
+    (hS2_20_le : S2 2 0 ≤ (m 1 : ℤ) * d 3) :
     ∃ X : Fin 4 → Fin 4 → Fin 4 → ℕ,
       (∀ t u v, u < t ∨ v < t → X t u v = 0) ∧
       (∀ t u, t ≤ u → ∑ v, X t u v = m t * d u) ∧
       (∀ t v, t ≤ v → ∑ u, X t u v = m t * d v) ∧
       (∀ u v, ∑ t, X t u v ≤ d u * d v) := by
-  -- Step 1: Extract INTEGER `S2` and INTEGER `X0`!
-  obtain ⟨S2, hS2_row, hS2_col, hS2_box⟩ := box_transport_int_of_rat (rVal d m) L U hS_rat
-  obtain ⟨X0, hX0_cap, hX0_row, hX0_col⟩ :=
-    above_layer_X0 d m hconst L U hL_zero hU_cap hgale_bounds S2 hS2_row hS2_col hS2_box
-  have hS2_nn : ∀ u v, 0 ≤ S2 u v := fun u v => le_trans (hL_zero u v) (hS2_box u v).1
-  -- Step 2: Below-layer integer decomposition `X₁, X₂, X₃` via opaque `z = z_lo`
   obtain ⟨z, hz_def⟩ : ∃ z : ℤ, z = max (max 0 ((m 2 : ℤ) * ((d 3 : ℤ) - d 2)))
       (max ((m 2 : ℤ) * d 3 - S2 2 1) ((m 2 : ℤ) * d 3 - S2 1 2)) := ⟨_, rfl⟩
   have hr0 : S2 0 0 + S2 0 1 + S2 0 2 = (m 1 : ℤ) * d 1 := by
@@ -938,15 +948,6 @@ theorem box_collapse_q4 (d m : Fin 4 → ℕ)
     have h := hS2_row 2; rw [Fin.sum_univ_three] at h; exact h
   have hc2 : S2 0 2 + S2 1 2 + S2 2 2 = ((m 1 : ℤ) + m 2 + m 3) * d 3 := by
     have h := hS2_col 2; rw [Fin.sum_univ_three] at h; exact h
-  have hS2_22_ge1 : (m 3 : ℤ) * d 3 ≤ S2 2 2 := le_trans hbelow_L.1 (hS2_box 2 2).1
-  have hS2_22_ge2 : (m 3 : ℤ) * d 3 + (m 2 : ℤ) * ((d 3 : ℤ) - d 2) ≤ S2 2 2 :=
-    le_trans hbelow_L.2.1 (hS2_box 2 2).1
-  have hS2_11_ge : (m 2 : ℤ) * ((d 2 : ℤ) - d 3) ≤ S2 1 1 :=
-    le_trans hbelow_L.2.2 (hS2_box 1 1).1
-  have hS2_10_le : S2 1 0 ≤ (m 1 : ℤ) * d 2 := le_trans (hS2_box 1 0).2 hbelow_U.1
-  have hS2_01_le : S2 0 1 ≤ (m 1 : ℤ) * d 2 := le_trans (hS2_box 0 1).2 hbelow_U.2.1
-  have hS2_02_le : S2 0 2 ≤ (m 1 : ℤ) * d 3 := le_trans (hS2_box 0 2).2 hbelow_U.2.2.1
-  have hS2_20_le : S2 2 0 ≤ (m 1 : ℤ) * d 3 := le_trans (hS2_box 2 0).2 hbelow_U.2.2.2
   have hz_ge0 : 0 ≤ z := hz_def ▸ le_trans (le_max_left _ _) (le_max_left _ _)
   have hz_ge_diff : (m 2 : ℤ) * ((d 3 : ℤ) - d 2) ≤ z :=
     hz_def ▸ le_trans (le_max_right _ _) (le_max_left _ _)
@@ -972,28 +973,30 @@ theorem box_collapse_q4 (d m : Fin 4 → ℕ)
     · linarith only [hS2_22_ge2]
     · linarith only [hr2, hS2_20_le]
     · linarith only [hc2, hS2_02_le]
-  clear hz_def hconst L U hL_zero hU_cap hbelow_L hbelow_U hgale_bounds hS_rat hS2_box
-    hS2_22_ge1 hS2_22_ge2 hS2_11_ge hS2_10_le hS2_01_le hS2_02_le hS2_20_le
+  clear hz_def hS2_22_ge1 hS2_22_ge2 hS2_11_ge hS2_10_le hS2_01_le hS2_02_le hS2_20_le
   let X3Z : Fin 3 → Fin 3 → ℤ := fun u v =>
-    match u, v with
-    | ⟨2, _⟩, ⟨2, _⟩ => (m 3 : ℤ) * d 3
-    | _, _ => 0
+    if u = 2 ∧ v = 2 then (m 3 : ℤ) * d 3 else 0
   let X2Z : Fin 3 → Fin 3 → ℤ := fun u v =>
-    match u, v with
-    | ⟨2, _⟩, ⟨2, _⟩ => z
-    | ⟨1, _⟩, ⟨2, _⟩ => (m 2 : ℤ) * d 3 - z
-    | ⟨2, _⟩, ⟨1, _⟩ => (m 2 : ℤ) * d 3 - z
-    | ⟨1, _⟩, ⟨1, _⟩ => (m 2 : ℤ) * ((d 2 : ℤ) - d 3) + z
-    | _, _ => 0
+    if u = 2 ∧ v = 2 then z
+    else if (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1) then (m 2 : ℤ) * d 3 - z
+    else if u = 1 ∧ v = 1 then (m 2 : ℤ) * ((d 2 : ℤ) - d 3) + z
+    else 0
   let X1Z : Fin 3 → Fin 3 → ℤ := fun u v => S2 u v - X2Z u v - X3Z u v
   have hX3Z_nn : ∀ u v, 0 ≤ X3Z u v := by
-    intro u v; fin_cases u <;> fin_cases v <;> dsimp [X3Z] <;> positivity
+    intro u v; dsimp only [X3Z]; split_ifs <;> positivity
   have hX2Z_nn : ∀ u v, 0 ≤ X2Z u v := by
-    intro u v; fin_cases u <;> fin_cases v <;> dsimp [X2Z] <;> linarith
+    intro u v; dsimp only [X2Z]; split_ifs <;> linarith
   have hX1Z_nn : ∀ u v, 0 ≤ X1Z u v := by
-    intro u v
-    fin_cases u <;> fin_cases v <;> dsimp [X1Z, X2Z, X3Z] <;>
-      linarith [hS2_nn 0 0, hS2_nn 0 1, hS2_nn 0 2, hS2_nn 1 0, hS2_nn 2 0]
+    intro u v; dsimp only [X1Z, X2Z, X3Z]
+    by_cases h22 : u = 2 ∧ v = 2
+    · rcases h22 with ⟨rfl, rfl⟩; simp only [and_self, ↓reduceIte]; linarith
+    · rw [ite_eq_right h22, ite_eq_right h22]
+      by_cases h12 : (u = 1 ∧ v = 2) ∨ (u = 2 ∧ v = 1)
+      · rw [ite_eq_left h12]; rcases h12 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> linarith
+      · rw [ite_eq_right h12]
+        by_cases h11 : u = 1 ∧ v = 1
+        · rcases h11 with ⟨rfl, rfl⟩; simp only [and_self, ↓reduceIte]; linarith
+        · rw [ite_eq_right h11]; linarith [hS2_nn u v]
   let lift3 (M : Fin 3 → Fin 3 → ℤ) (u v : Fin 4) : ℕ :=
     match u, v with
     | ⟨u' + 1, _⟩, ⟨v' + 1, _⟩ => (M ⟨u', by omega⟩ ⟨v', by omega⟩).toNat
@@ -1028,85 +1031,79 @@ theorem box_collapse_q4 (d m : Fin 4 → ℕ)
       first | exact absurd huv (by decide) | rfl
   · intro t u htu
     have hX1_row : ∀ u' : Fin 3, ∑ v : Fin 3, X1Z u' v = (m 1 : ℤ) * d u'.succ := by
-      intro u'
-      rw [Fin.sum_univ_three]
+      intro u'; rw [Fin.sum_univ_three]
       match u' with
-      | ⟨0, _⟩ => change S2 0 0 - 0 - 0 + (S2 0 1 - 0 - 0) + (S2 0 2 - 0 - 0) = (m 1 : ℤ) * d 1; linarith only [hr0]
+      | ⟨0, _⟩ =>
+        change S2 0 0 - 0 - 0 + (S2 0 1 - 0 - 0) + (S2 0 2 - 0 - 0) = (m 1 : ℤ) * d 1
+        linarith only [hr0]
       | ⟨1, _⟩ => change S2 1 0 - 0 - 0 + (S2 1 1 - ((m 2 : ℤ) * ((d 2 : ℤ) - d 3) + z) - 0) +
           (S2 1 2 - ((m 2 : ℤ) * d 3 - z) - 0) = (m 1 : ℤ) * d 2; linarith only [hr1]
       | ⟨2, _⟩ => change S2 2 0 - 0 - 0 + (S2 2 1 - ((m 2 : ℤ) * d 3 - z) - 0) +
           (S2 2 2 - z - (m 3 : ℤ) * d 3) = (m 1 : ℤ) * d 3; linarith only [hr2]
-    have hX2_row : ∀ u' : Fin 3, (1 : Fin 3) ≤ u' → ∑ v : Fin 3, X2Z u' v = (m 2 : ℤ) * d u'.succ := by
-      intro u' hu'
-      rw [Fin.sum_univ_three]
+    have hX2_row :
+        ∀ u' : Fin 3, (1 : Fin 3) ≤ u' → ∑ v : Fin 3, X2Z u' v = (m 2 : ℤ) * d u'.succ := by
+      intro u' hu'; rw [Fin.sum_univ_three]
       match u' with
-      | ⟨0, _⟩ => simp [Fin.le_def] at hu'
-      | ⟨1, _⟩ => change 0 + ((m 2 : ℤ) * ((d 2 : ℤ) - d 3) + z) + ((m 2 : ℤ) * d 3 - z) = (m 2 : ℤ) * d 2; ring
+      | ⟨0, _⟩ => simp at hu'
+      | ⟨1, _⟩ =>
+        change 0 + ((m 2 : ℤ) * ((d 2 : ℤ) - d 3) + z) + ((m 2 : ℤ) * d 3 - z) = (m 2 : ℤ) * d 2
+        ring
       | ⟨2, _⟩ => change 0 + ((m 2 : ℤ) * d 3 - z) + z = (m 2 : ℤ) * d 3; ring
     have hX3_row : ∑ v : Fin 3, X3Z 2 v = (m 3 : ℤ) * d 3 := by
       rw [Fin.sum_univ_three]; change 0 + 0 + (m 3 : ℤ) * d 3 = (m 3 : ℤ) * d 3; ring
     refine Fin.cases (fun _ => hX0_row u) (fun t' htu' => ?_) t htu
-    refine Fin.cases (fun h0 => absurd h0 (by simp [Fin.le_def])) (fun u' htu'' => ?_) u htu'
+    refine Fin.cases (fun h0 => absurd h0 (by simp)) (fun u' htu'' => ?_) u htu'
     have hle3 : t' ≤ u' := Fin.succ_le_succ_iff.mp htu''
     match t' with
     | ⟨0, _⟩ => exact_mod_cast (hlift_row X1Z hX1Z_nn u').trans (hX1_row u')
     | ⟨1, _⟩ => exact_mod_cast (hlift_row X2Z hX2Z_nn u').trans (hX2_row u' hle3)
     | ⟨2, _⟩ =>
-      have hu2 : u' = 2 := by
-        rcases u' with ⟨k, hk⟩
-        have : 2 ≤ k := hle3
-        ext; dsimp; omega
-      subst hu2
-      exact_mod_cast (hlift_row X3Z hX3Z_nn 2).trans hX3_row
+      have hu2 : u' = 2 := by rcases u' with ⟨k, hk⟩; have : 2 ≤ k := hle3; ext; dsimp; omega
+      subst hu2; exact_mod_cast (hlift_row X3Z hX3Z_nn 2).trans hX3_row
   · intro t v htv
     have hX1_col : ∀ v' : Fin 3, ∑ u : Fin 3, X1Z u v' = (m 1 : ℤ) * d v'.succ := by
-      intro v'
-      rw [Fin.sum_univ_three]
+      intro v'; rw [Fin.sum_univ_three]
       match v' with
-      | ⟨0, _⟩ => change S2 0 0 - 0 - 0 + (S2 1 0 - 0 - 0) + (S2 2 0 - 0 - 0) = (m 1 : ℤ) * d 1; linarith only [hc0]
+      | ⟨0, _⟩ =>
+        change S2 0 0 - 0 - 0 + (S2 1 0 - 0 - 0) + (S2 2 0 - 0 - 0) = (m 1 : ℤ) * d 1
+        linarith only [hc0]
       | ⟨1, _⟩ => change S2 0 1 - 0 - 0 + (S2 1 1 - ((m 2 : ℤ) * ((d 2 : ℤ) - d 3) + z) - 0) +
           (S2 2 1 - ((m 2 : ℤ) * d 3 - z) - 0) = (m 1 : ℤ) * d 2; linarith only [hc1]
       | ⟨2, _⟩ => change S2 0 2 - 0 - 0 + (S2 1 2 - ((m 2 : ℤ) * d 3 - z) - 0) +
           (S2 2 2 - z - (m 3 : ℤ) * d 3) = (m 1 : ℤ) * d 3; linarith only [hc2]
-    have hX2_col : ∀ v' : Fin 3, (1 : Fin 3) ≤ v' → ∑ u : Fin 3, X2Z u v' = (m 2 : ℤ) * d v'.succ := by
-      intro v' hv'
-      rw [Fin.sum_univ_three]
+    have hX2_col :
+        ∀ v' : Fin 3, (1 : Fin 3) ≤ v' → ∑ u : Fin 3, X2Z u v' = (m 2 : ℤ) * d v'.succ := by
+      intro v' hv'; rw [Fin.sum_univ_three]
       match v' with
-      | ⟨0, _⟩ => simp [Fin.le_def] at hv'
-      | ⟨1, _⟩ => change 0 + ((m 2 : ℤ) * ((d 2 : ℤ) - d 3) + z) + ((m 2 : ℤ) * d 3 - z) = (m 2 : ℤ) * d 2; ring
+      | ⟨0, _⟩ => simp at hv'
+      | ⟨1, _⟩ =>
+        change 0 + ((m 2 : ℤ) * ((d 2 : ℤ) - d 3) + z) + ((m 2 : ℤ) * d 3 - z) = (m 2 : ℤ) * d 2
+        ring
       | ⟨2, _⟩ => change 0 + ((m 2 : ℤ) * d 3 - z) + z = (m 2 : ℤ) * d 3; ring
     have hX3_col : ∑ u : Fin 3, X3Z u 2 = (m 3 : ℤ) * d 3 := by
       rw [Fin.sum_univ_three]; change 0 + 0 + (m 3 : ℤ) * d 3 = (m 3 : ℤ) * d 3; ring
     refine Fin.cases (fun _ => hX0_col v) (fun t' htv' => ?_) t htv
-    refine Fin.cases (fun h0 => absurd h0 (by simp [Fin.le_def])) (fun v' htv'' => ?_) v htv'
+    refine Fin.cases (fun h0 => absurd h0 (by simp)) (fun v' htv'' => ?_) v htv'
     have hle3 : t' ≤ v' := Fin.succ_le_succ_iff.mp htv''
     match t' with
     | ⟨0, _⟩ => exact_mod_cast (hlift_col X1Z hX1Z_nn v').trans (hX1_col v')
     | ⟨1, _⟩ => exact_mod_cast (hlift_col X2Z hX2Z_nn v').trans (hX2_col v' hle3)
     | ⟨2, _⟩ =>
-      have hv2 : v' = 2 := by
-        rcases v' with ⟨k, hk⟩
-        have : 2 ≤ k := hle3
-        ext; dsimp; omega
-      subst hv2
-      exact_mod_cast (hlift_col X3Z hX3Z_nn 2).trans hX3_col
+      have hv2 : v' = 2 := by rcases v' with ⟨k, hk⟩; have : 2 ≤ k := hle3; ext; dsimp; omega
+      subst hv2; exact_mod_cast (hlift_col X3Z hX3Z_nn 2).trans hX3_col
   · intro u v
-    zify
-    rw [Fin.sum_univ_four]
+    zify; rw [Fin.sum_univ_four]
     have hcap0 := hX0_cap u v
-    rcases u with ⟨u, hu⟩
-    rcases v with ⟨v, hv⟩
+    rcases u with ⟨u, hu⟩; rcases v with ⟨v, hv⟩
     cases u with
     | zero =>
       change (X0 ⟨0, hu⟩ ⟨v, hv⟩ : ℤ) + 0 ≤ _ at hcap0
-      simp only [X, lift3, Nat.cast_zero]
-      linarith
+      simp only [X, lift3, Nat.cast_zero]; linarith
     | succ u' =>
       cases v with
       | zero =>
         change (X0 ⟨u' + 1, hu⟩ ⟨0, hv⟩ : ℤ) + 0 ≤ _ at hcap0
-        simp only [X, lift3, Nat.cast_zero]
-        linarith
+        simp only [X, lift3, Nat.cast_zero]; linarith
       | succ v' =>
         change (X0 ⟨u' + 1, hu⟩ ⟨v' + 1, hv⟩ : ℤ) + S2 ⟨u', by omega⟩ ⟨v', by omega⟩ ≤ _ at hcap0
         simp only [X, lift3]
@@ -1115,6 +1112,59 @@ theorem box_collapse_q4 (d m : Fin 4 → ℕ)
             Int.toNat_of_nonneg (hX3Z_nn ⟨u', by omega⟩ ⟨v', by omega⟩)]
         dsimp [X1Z]; linarith
 
+/-- **Theorem 2(a) & 2(b) & 2(c) combined (`box_collapse_q4`):**
+Given `d m : Fin 4 → ℕ`, rational `S₂` feasibility + constant `X₁` cuts ⇒ exact `ℕ` 4-layer
+allocation `X`. -/
+theorem box_collapse_q4 (d m : Fin 4 → ℕ)
+    (hconst : ∀ (A B : Finset (Fin 4)),
+      let A' := restrictFin3 A
+      let B' := restrictFin3 B
+      (A'.card = 0 ∨ B'.card = 0 → 0 ≤ galeRHS d m A B) ∧
+      (A'.card = 3 → ∑ v ∈ B', rVal d m v ≤ galeRHS d m A B) ∧
+      (B'.card = 3 → ∑ u ∈ A', rVal d m u ≤ galeRHS d m A B))
+    (L U : Fin 3 → Fin 3 → ℤ)
+    (hL_zero : ∀ u v, 0 ≤ L u v)
+    (hU_cap : ∀ u v, U u v ≤ (d u.succ : ℤ) * d v.succ)
+    (hbelow_L :
+      (m 3 : ℤ) * d 3 ≤ L 2 2 ∧
+      (m 3 : ℤ) * d 3 + (m 2 : ℤ) * ((d 3 : ℤ) - d 2) ≤ L 2 2 ∧
+      (m 2 : ℤ) * ((d 2 : ℤ) - d 3) ≤ L 1 1)
+    (hbelow_U :
+      U 1 0 ≤ (m 1 : ℤ) * d 2 ∧ U 0 1 ≤ (m 1 : ℤ) * d 2 ∧
+      U 0 2 ≤ (m 1 : ℤ) * d 3 ∧ U 2 0 ≤ (m 1 : ℤ) * d 3)
+    (hgale_bounds : ∀ (A B : Finset (Fin 4)),
+      let A' := restrictFin3 A
+      let B' := restrictFin3 B
+      (∀ u v, A' = {u} → B' = {v} → U u v ≤ galeRHS d m A B) ∧
+      (∀ u v3, A' = {u} → B' = ({v3} : Finset (Fin 3))ᶜ → rVal d m u - galeRHS d m A B ≤ L u v3) ∧
+      (∀ u3 v, A' = ({u3} : Finset (Fin 3))ᶜ → B' = {v} → rVal d m v - galeRHS d m A B ≤ L u3 v) ∧
+      (∀ u3 v3, A' = ({u3} : Finset (Fin 3))ᶜ → B' = ({v3} : Finset (Fin 3))ᶜ →
+        U u3 v3 ≤ galeRHS d m A B - TVal d m + rVal d m u3 + rVal d m v3))
+    (hS_rat : ∃ S : Fin 3 → Fin 3 → ℚ,
+      (∀ u, ∑ v, S u v = rVal d m u) ∧
+      (∀ v, ∑ u, S u v = rVal d m v) ∧
+      (∀ u v, (L u v : ℚ) ≤ S u v ∧ S u v ≤ (U u v : ℚ))) :
+    ∃ X : Fin 4 → Fin 4 → Fin 4 → ℕ,
+      (∀ t u v, u < t ∨ v < t → X t u v = 0) ∧
+      (∀ t u, t ≤ u → ∑ v, X t u v = m t * d u) ∧
+      (∀ t v, t ≤ v → ∑ u, X t u v = m t * d v) ∧
+      (∀ u v, ∑ t, X t u v ≤ d u * d v) := by
+  obtain ⟨S2, hS2_row, hS2_col, hS2_box⟩ := box_transport_int_of_rat (rVal d m) L U hS_rat
+  obtain ⟨X0, hX0_cap, hX0_row, hX0_col⟩ :=
+    above_layer_X0 d m hconst L U hL_zero hU_cap hgale_bounds S2 hS2_row hS2_col hS2_box
+  exact below_layer_decomp_q4 d m S2 hS2_row hS2_col
+    (fun u v => le_trans (hL_zero u v) (hS2_box u v).1)
+    X0 hX0_cap hX0_row hX0_col
+    (le_trans hbelow_L.1 (hS2_box 2 2).1)
+    (le_trans hbelow_L.2.1 (hS2_box 2 2).1)
+    (le_trans hbelow_L.2.2 (hS2_box 1 1).1)
+    (le_trans (hS2_box 1 0).2 hbelow_U.1)
+    (le_trans (hS2_box 0 1).2 hbelow_U.2.1)
+    (le_trans (hS2_box 0 2).2 hbelow_U.2.2.1)
+    (le_trans (hS2_box 2 0).2 hbelow_U.2.2.2)
+
 end WidePartitionQ4
+
+end
 
 end Papers.wide_partition_q4

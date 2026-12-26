@@ -7,7 +7,7 @@
 - **Source paper:** Samuil Petkov, *An Independent Universal 0-1 Dual Collapse Proof and Unconditional Lean 4 Formalization of the Wide Partition Conjecture and Wide Latin Tableau Colorability for Four Distinct Part Sizes*, Hexagon `2612.01997v1` (2026), <https://hexagonmath.org/2612.01997v1>.
 - **Source license:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 - **Companion repository:** <https://github.com/SamPetkov/wide-partition-q4-lean/tree/e7c3c63b73c285a745910ef339e43a94694eda03>.
-- **Port status:** Static-checked (`period_ci.py check-static` exit 0); Cloud Lean 4 `v4.37.0` `lake build` + `leanchecker` verification pending (originated on `v4.27.0`).
+- **Port status:** Verified on Lean 4 `v4.37.0` + PaperLib `v4.37.0` (`period_ci.py check-static` exit 0, `period_ci.py audit` exit 0 across 50/50 modules and 2,373 declarations with standard axioms only, and `lake env leanchecker --verbose` exit 0 on all 50 modules; ported from `v4.27.0`).
 
 ## Main Results
 
