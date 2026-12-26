@@ -1,0 +1,92 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "hs-towers-and-extensions"
+  description: "Lean 4 formalization of the Herzog-Schonheim conjecture (Erdos Problem #274) for compositional towers, A5 towers, affine classical groups, minimal-normal-abelian extensions, O'Nan-Scott wreath products, and 3-fold quasisimple central products (Hexagon 2612.01630v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "The Herzog-Schonheim Conjecture (Erdos Problem #274) for Arbitrary-Length Compositional Towers, Affine Classical Matrix Groups, Minimal-Normal-Abelian Extensions, O'Nan-Scott Socle-S^2 / Wreath Products, and Three-Fold Quasisimple Central Products"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01630v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01630v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/hs-towers-and-extensions-lean"
+    name: "hs-towers-and-extensions-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/hs-towers-and-extensions-lean/tree/67b4284d4c25f3f5fc6ed291734a1332bcbe57bd"
+    note: "Author's companion Lean 4.36.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout; Wave4CoreEngines and CompositionalMonoidAndBans split below 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Unconditional Lean 4 proofs of the five core lifting/dichotomy/monoid engines, exact A5 multiplicative-closure reciprocal sum Sigma_infty(A5) = 5611/5852 < 1 and arbitrary-length A5-tower Herzog-Schonheim theorem (a5_tower_HS), pure-algebra (5,6)-ban on A5 and (6,10)-bans on A6 and S6, order-6 and order-12 r = 4 geometry bans, three-factor star-or-triangle dichotomy, and kernel-checked exact rational certificates. The master extension assembly theorems (Theorems I, II, III.1, III.2, III.3, IV.1, IV.2, V) are conditional on explicit CFSG structural/index hypotheses; in particular, theorem_I_minimal_normal_abelian_HS takes a disjunction hcase whose second branch directly assumes SatisfiesHS G."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.a5_sigma_infty_tsum"
+      file: "Papers/hs_towers_and_extensions/CompositionalMonoidPart1.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.a5_tower_HS"
+      file: "Papers/hs_towers_and_extensions/CompositionalMonoidPart1.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.a6_six_ten_ban"
+      file: "Papers/hs_towers_and_extensions/CompositionalMonoidPart1.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.s6_six_ten_ban"
+      file: "Papers/hs_towers_and_extensions/CompositionalBansPart2.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.theorem_I_minimal_normal_abelian_HS"
+      file: "Papers/hs_towers_and_extensions/CompositionalCertsAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.theorem_II_affine_classical_HS"
+      file: "Papers/hs_towers_and_extensions/CompositionalCertsAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.theorem_III_1_homogeneous_composition_HS"
+      file: "Papers/hs_towers_and_extensions/CompositionalCertsAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.theorem_III_3_exceptional_tower_extensions_HS"
+      file: "Papers/hs_towers_and_extensions/CompositionalCertsAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.theorem_IV_1_socle_S2_HS"
+      file: "Papers/hs_towers_and_extensions/CompositionalCertsAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.theorem_IV_2_wreath_products_HS"
+      file: "Papers/hs_towers_and_extensions/CompositionalCertsAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.theorem_V_three_fold_quasisimple_central_product_HS"
+      file: "Papers/hs_towers_and_extensions/CompositionalCertsAndMaster.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Conditional extension theorems taking CFSG index/classification hypotheses"
+      kind: "scope"
+      summary: "The five core engines, A5 multiplicative-closure sum Sigma_infty(A5) = 5611/5852 < 1, a5_tower_HS (for any finite group whose proper subgroup indices lie in the A5 monoid), the pure-algebra A5/A6/S6 pair bans, and all exact rational certificates are proved unconditionally in Lean with zero custom axioms. However, the master extension theorems (Theorems I, II, III.1, III.2, III.3, IV.1, IV.2, V) take CFSG structural, quotient, or subgroup-index data as explicit theorem hypotheses. In particular, theorem_I_minimal_normal_abelian_HS takes a disjunction hcase whose second branch already assumes SatisfiesHS G, requiring an independent justification of that case."
+      source_location: "Theorems I, II, III.1-III.3, IV.1-IV.2, V"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib period_ci.py check-static, period_ci.py audit (lake build with warningAsError and style.header enabled, runLinter, module-system, and axioms), and lake env leanchecker on all modules."
