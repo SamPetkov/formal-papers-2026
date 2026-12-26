@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight via Contact-Point Covariance",
+Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight
+via Contact-Point Covariance",
 Hexagon 2612.02355v1 (2026), https://hexagonmath.org/2612.02355v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
+Adapted from
+https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
 -/
 
 public import Papers.borsuk_d6_d8.CovarianceLemma
@@ -21,10 +23,12 @@ public import Papers.borsuk_d6_d8.Cones
 
 Zero-`sorry` Lean 4 formalization of:
 1. **`borsuk_eight_le_79`**: Every set `K ⊂ ℝ^8` of squared diameter `≤ 1` inscribed in its
-   minimum enclosing sphere `B(0, r)` (`r ≤ 2/3`) with contact system `cs` (`w i0 ≥ 1/9`, `u i0 = r e_8`)
+   minimum enclosing sphere `B(0, r)` (`r ≤ 2/3`) with contact system `cs` (`w i0 ≥ 1/9`,
+   `u i0 = r e_8`)
    is covered by `79` subsets each of squared diameter `≤ 9999/10000 < 1`.
 2. **`borsuk_six_le_27`**: Every set `K ⊂ ℝ^6` of squared diameter `≤ 1` inscribed in its
-   minimum enclosing sphere `B(0, r)` (`r ≤ √(3/7)`) with contact system `cs` (`w i0 ≥ 1/7`, `u i0 = r e_6`)
+   minimum enclosing sphere `B(0, r)` (`r ≤ √(3/7)`) with contact system `cs` (`w i0 ≥ 1/7`,
+   `u i0 = r e_6`)
    is covered by `27` subsets each of squared diameter `≤ 9999/10000 < 1`.
 -/
 
@@ -250,8 +254,10 @@ theorem borsuk_six_le_27 {m : ℕ} {r : ℝ}
     · intro a x hx y hy
       cases a with
       | none =>
-        have hx_lens := translate_into_lens hr_nonneg h1 x (hK_ball x hx.1) (by simpa [hu1] using hK_u x hx.1 i0)
-        have hy_lens := translate_into_lens hr_nonneg h1 y (hK_ball y hy.1) (by simpa [hu1] using hK_u y hy.1 i0)
+        have hx_lens := translate_into_lens hr_nonneg h1 x (hK_ball x hx.1)
+          (by simpa [hu1] using hK_u x hx.1 i0)
+        have hy_lens := translate_into_lens hr_nonneg h1 y (hK_ball y hy.1)
+          (by simpa [hu1] using hK_u y hy.1 i0)
         rw [← translate_dist_eq (R - r) x y]
         change normSq (fun i => shift x i - shift y i) ≤ 9999 / 10000
         have hcap := single_cap_diam_sq_le (R := R) (t := t) (by norm_num) (shift x) (shift y)
@@ -259,8 +265,10 @@ theorem borsuk_six_le_27 {m : ℕ} {r : ℝ}
         have hnum : 4 * (R ^ 2 - t ^ 2) ≤ (9999 / 10000 : ℝ) := by simp only [R, t]; norm_num
         exact hcap.trans hnum
       | some idx =>
-        have hx_lens := translate_into_lens hr_nonneg h1 x (hK_ball x hx.1) (by simpa [hu1] using hK_u x hx.1 i0)
-        have hy_lens := translate_into_lens hr_nonneg h1 y (hK_ball y hy.1) (by simpa [hu1] using hK_u y hy.1 i0)
+        have hx_lens := translate_into_lens hr_nonneg h1 x (hK_ball x hx.1)
+          (by simpa [hu1] using hK_u x hx.1 i0)
+        have hy_lens := translate_into_lens hr_nonneg h1 y (hK_ball y hy.1)
+          (by simpa [hu1] using hK_u y hy.1 i0)
         rw [← translate_dist_eq (R - r) x y]
         change normSq (fun i => shift x i - shift y i) ≤ 9999 / 10000
         have hcone := cone_dot_ge_5 idx (horiz (shift x)) (horiz (shift y)) hx.2.2 hy.2.2
@@ -277,7 +285,8 @@ theorem borsuk_six_le_27 {m : ℕ} {r : ℝ}
     · -- CASE IIa: 6483/10000 < r ≤ 6505/10000; R = 6505/10000, t = 398/1000
       set R : ℝ := 6505 / 10000
       set t : ℝ := 398 / 1000
-      let shift : (Fin 6 → ℝ) → (Fin 6 → ℝ) := fun x i => x i + if i = Fin.last 5 then (R - r) else 0
+      let shift : (Fin 6 → ℝ) → (Fin 6 → ℝ) :=
+        fun x i => x i + if i = Fin.last 5 then (R - r) else 0
       let cov : Option (ConeIdx 5) → Set (Fin 6 → ℝ) := fun a =>
         match a with
         | none => {x ∈ K | t ≤ shift x (Fin.last 5)}
@@ -295,15 +304,18 @@ theorem borsuk_six_le_27 {m : ℕ} {r : ℝ}
             have h := hx.2; simp only [shift, ↓reduceIte, R, t] at h; linarith
           have hy_orig : (3958 / 10000 : ℝ) ≤ y (Fin.last 5) := by
             have h := hy.2; simp only [shift, ↓reduceIte, R, t] at h; linarith
-          have hcap := covariance_cap_diam_sq_le (d := 6) (r_lo := 6483 / 10000) (xm := 3958 / 10000)
+          have hcap := covariance_cap_diam_sq_le (d := 6) (r_lo := 6483 / 10000)
+            (xm := 3958 / 10000)
             (eps := 1 / 10000) cs i0 (Fin.last 5) (by norm_num) (le_of_lt h1) hr_jung6
             (by norm_num) (by norm_num at hw1 ⊢; exact hw1) hu1 (by norm_num) x y
             (hK_ball x hx.1) (hK_ball y hy.1) (hK_diam x hx.1 y hy.1)
             (hK_u x hx.1) (hK_u y hy.1) hx_orig hy_orig (by norm_num)
           linarith
         | some idx =>
-          have hx_lens := translate_into_lens hr_nonneg h2 x (hK_ball x hx.1) (by simpa [hu1] using hK_u x hx.1 i0)
-          have hy_lens := translate_into_lens hr_nonneg h2 y (hK_ball y hy.1) (by simpa [hu1] using hK_u y hy.1 i0)
+          have hx_lens := translate_into_lens hr_nonneg h2 x (hK_ball x hx.1)
+            (by simpa [hu1] using hK_u x hx.1 i0)
+          have hy_lens := translate_into_lens hr_nonneg h2 y (hK_ball y hy.1)
+            (by simpa [hu1] using hK_u y hy.1 i0)
           rw [← translate_dist_eq (R - r) x y]
           change normSq (fun i => shift x i - shift y i) ≤ 9999 / 10000
           have hcone := cone_dot_ge_5 idx (horiz (shift x)) (horiz (shift y)) hx.2.2 hy.2.2
@@ -319,7 +331,8 @@ theorem borsuk_six_le_27 {m : ℕ} {r : ℝ}
       push Not at h2
       set R : ℝ := 6547 / 10000
       set t : ℝ := 36 / 100
-      let shift : (Fin 6 → ℝ) → (Fin 6 → ℝ) := fun x i => x i + if i = Fin.last 5 then (R - r) else 0
+      let shift : (Fin 6 → ℝ) → (Fin 6 → ℝ) :=
+        fun x i => x i + if i = Fin.last 5 then (R - r) else 0
       let cov : Option (ConeIdx 5) → Set (Fin 6 → ℝ) := fun a =>
         match a with
         | none => {x ∈ K | t ≤ shift x (Fin.last 5)}
@@ -337,15 +350,18 @@ theorem borsuk_six_le_27 {m : ℕ} {r : ℝ}
             have h := hx.2; simp only [shift, ↓reduceIte, R, t] at h; linarith
           have hy_orig : (3558 / 10000 : ℝ) ≤ y (Fin.last 5) := by
             have h := hy.2; simp only [shift, ↓reduceIte, R, t] at h; linarith
-          have hcap := covariance_cap_diam_sq_le (d := 6) (r_lo := 6505 / 10000) (xm := 3558 / 10000)
+          have hcap := covariance_cap_diam_sq_le (d := 6) (r_lo := 6505 / 10000)
+            (xm := 3558 / 10000)
             (eps := 1 / 10000) cs i0 (Fin.last 5) (by norm_num) (le_of_lt h2) hr_jung6
             (by norm_num) (by norm_num at hw1 ⊢; exact hw1) hu1 (by norm_num) x y
             (hK_ball x hx.1) (hK_ball y hy.1) (hK_diam x hx.1 y hy.1)
             (hK_u x hx.1) (hK_u y hy.1) hx_orig hy_orig (by norm_num)
           linarith
         | some idx =>
-          have hx_lens := translate_into_lens hr_nonneg hr_le_R3 x (hK_ball x hx.1) (by simpa [hu1] using hK_u x hx.1 i0)
-          have hy_lens := translate_into_lens hr_nonneg hr_le_R3 y (hK_ball y hy.1) (by simpa [hu1] using hK_u y hy.1 i0)
+          have hx_lens := translate_into_lens hr_nonneg hr_le_R3 x (hK_ball x hx.1)
+            (by simpa [hu1] using hK_u x hx.1 i0)
+          have hy_lens := translate_into_lens hr_nonneg hr_le_R3 y (hK_ball y hy.1)
+            (by simpa [hu1] using hK_u y hy.1 i0)
           rw [← translate_dist_eq (R - r) x y]
           change normSq (fun i => shift x i - shift y i) ≤ 9999 / 10000
           have hcone := cone_dot_ge_5 idx (horiz (shift x)) (horiz (shift y)) hx.2.2 hy.2.2
@@ -360,5 +376,7 @@ theorem borsuk_six_le_27 {m : ℕ} {r : ℝ}
 
 
 end BorsukCov
+
+end
 
 end Papers.borsuk_d6_d8

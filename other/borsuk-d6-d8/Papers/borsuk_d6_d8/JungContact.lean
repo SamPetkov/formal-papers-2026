@@ -7,21 +7,26 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight via Contact-Point Covariance",
+Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight
+via Contact-Point Covariance",
 Hexagon 2612.02355v1 (2026), https://hexagonmath.org/2612.02355v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
+Adapted from
+https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
 -/
 
 public import Papers.borsuk_d6_d8.MainTheorems
 public import Mathlib.Topology.MetricSpace.ProperSpace
 
 /-!
-# Unconditional Borsuk Upper Bounds `b(8) ≤ 79` and `b(6) ≤ 27` via Minimum Enclosing Ball & Carathéodory
+# Unconditional Borsuk Upper Bounds `b(8) ≤ 79` and `b(6) ≤ 27`
 
-Completely self-contained formalization (zero Hahn–Banach, zero external `Convex`/`LinearAlgebra` imports) of:
+Completely self-contained formalization (zero Hahn–Banach, zero external
+`Convex`/`LinearAlgebra` imports) of:
 1. Elementary Gaussian-elimination linear dependence of `n + 1` vectors in `ℝ^n`.
-2. Carathéodory drop-one-point lemma reducing any convex combination of `d + 2` points in `ℝ^d` to `d + 1`.
-3. Existence of a minimum enclosing ball `B(c*, r)` for the closure of any diameter-`≤ 1` set `K ⊂ ℝ^d`,
+2. Carathéodory drop-one-point lemma reducing any convex combination of `d + 2` points
+   in `ℝ^d` to `d + 1`.
+3. Existence of a minimum enclosing ball `B(c*, r)` for the closure of any diameter-`≤ 1`
+   set `K ⊂ ℝ^d`,
    and existence of a `ContactSystem d (d + 1) r` with `w i0 ≥ 1/(d + 1)` and `u i0 = r e_d`
    (aligned via an explicit algebraic Householder reflection).
 4. **Unconditional Theorems**:
@@ -61,7 +66,8 @@ lemma exists_nontrivial_linear_dep :
     · push Not at hall
       obtain ⟨j, hj⟩ := hall
       let v' : Fin (n + 1) → Fin n → ℝ := fun l k =>
-        v (j.succAbove l) k.castSucc - (v (j.succAbove l) (Fin.last n) / v j (Fin.last n)) * v j k.castSucc
+        v (j.succAbove l) k.castSucc -
+          (v (j.succAbove l) (Fin.last n) / v j (Fin.last n)) * v j k.castSucc
       obtain ⟨c', ⟨l0, hl0⟩, hc'⟩ := exists_nontrivial_linear_dep n v'
       let c0 : ℝ := -(∑ l : Fin (n + 1), c' l * v (j.succAbove l) (Fin.last n)) / v j (Fin.last n)
       let c : Fin (n + 2) → ℝ := j.insertNth c0 c'
@@ -72,7 +78,8 @@ lemma exists_nontrivial_linear_dep :
       · simp only [c0]; field_simp [hj]; ring
       · have h0 := hc' k'
         simp only [v', mul_sub, Finset.sum_sub_distrib] at h0
-        have hfactor : ∑ l : Fin (n + 1), c' l * ((v (j.succAbove l) (Fin.last n) / v j (Fin.last n)) * v j k'.castSucc) =
+        have hfactor : ∑ l : Fin (n + 1),
+            c' l * ((v (j.succAbove l) (Fin.last n) / v j (Fin.last n)) * v j k'.castSucc) =
             -c0 * v j k'.castSucc := by
           simp only [c0]
           have h1 : ∀ l : Fin (n + 1),
@@ -84,7 +91,8 @@ lemma exists_nontrivial_linear_dep :
         linarith
 
 /-- **Carathéodory Drop-One-Point Lemma**:
-    Any convex combination of `d + 2` points in `S ⊆ ℝ^d` equals a convex combination of `d + 1` points in `S`. -/
+    Any convex combination of `d + 2` points in `S ⊆ ℝ^d` equals a convex combination of
+    `d + 1` points in `S`. -/
 lemma caratheodory_drop {d : ℕ} (S : Set (Fin d → ℝ))
     (w : Fin (d + 2) → ℝ) (u : Fin (d + 2) → Fin d → ℝ)
     (hw0 : ∀ i, 0 ≤ w i) (hw1 : ∑ i : Fin (d + 2), w i = 1) (hu : ∀ i, u i ∈ S) :
@@ -137,7 +145,8 @@ lemma caratheodory_drop {d : ℕ} (S : Set (Fin d → ℝ))
       linarith [hw0 i]
   have hw_new_sum : ∑ i : Fin (d + 2), w_new i = 1 := by
     simp only [w_new, Finset.sum_sub_distrib, ← Finset.mul_sum, hw1, hc_sum, mul_zero, sub_zero]
-  have hw_new_vec : ∀ k : Fin d, ∑ i : Fin (d + 2), w_new i * u i k = ∑ i : Fin (d + 2), w i * u i k := by
+  have hw_new_vec : ∀ k : Fin d,
+      ∑ i : Fin (d + 2), w_new i * u i k = ∑ i : Fin (d + 2), w i * u i k := by
     intro k
     have hsub : ∀ i : Fin (d + 2), w_new i * u i k = w i * u i k - t * (c i * u i k) := by
       intro i; simp only [w_new]; ring
@@ -153,7 +162,8 @@ lemma caratheodory_drop {d : ℕ} (S : Set (Fin d → ℝ))
 
 /-! ### Part 2: Algebraic Householder Reflection -/
 
-/-- Elementary Householder reflection across the hyperplane orthogonal to `a` (identity if `a = 0`). -/
+/-- Elementary Householder reflection across the hyperplane orthogonal to `a`
+    (identity if `a = 0`). -/
 noncomputable def householder {d : ℕ} (a x : Fin d → ℝ) : Fin d → ℝ :=
   if normSq a = 0 then x else fun k => x k - (2 * dot a x / normSq a) * a k
 
@@ -247,7 +257,8 @@ lemma dist_le_of_normSq_le {d : ℕ} {x y : Fin d → ℝ} {M : ℝ} (hM : 0 ≤
   intro k
   rw [Real.dist_eq]
   have h1 : (x k - y k) ^ 2 ≤ normSq (fun l => x l - y l) :=
-    Finset.single_le_sum (f := fun l => (x l - y l) ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ k)
+    Finset.single_le_sum (f := fun l => (x l - y l) ^ 2)
+      (fun _ _ => sq_nonneg _) (Finset.mem_univ k)
   have h2 : (x k - y k) ^ 2 ≤ M ^ 2 := h1.trans h
   exact abs_le_of_sq_le_sq h2 hM
 
@@ -285,13 +296,16 @@ lemma exists_min_enclosing_ball {d : ℕ} (hd : 0 < d)
     rw [Metric.mem_closedBall]
     exact dist_le_of_normSq_le (by norm_num) (by simpa using hK_diam x hx x0 hx0)
   have hK'_sub : K' ⊆ Metric.closedBall x0 1 := closure_minimal hK_sub Metric.isClosed_closedBall
-  have hK'_comp : IsCompact K' := (isCompact_closedBall x0 1).of_isClosed_subset isClosed_closure hK'_sub
+  have hK'_comp : IsCompact K' :=
+    (isCompact_closedBall x0 1).of_isClosed_subset isClosed_closure hK'_sub
   have hK'_diam : ∀ x ∈ K', ∀ y ∈ K', normSq (fun i => x i - y i) ≤ 1 := by
     let P : Set ((Fin d → ℝ) × (Fin d → ℝ)) := {p | normSq (fun i => p.1 i - p.2 i) ≤ 1}
     have hP_closed : IsClosed P := by
-      have hcont : Continuous (fun p : (Fin d → ℝ) × (Fin d → ℝ) => normSq (fun i => p.1 i - p.2 i)) :=
-        continuous_normSq.comp (continuous_pi fun i => ((continuous_apply i).comp continuous_fst).sub
-          ((continuous_apply i).comp continuous_snd))
+      have hcont : Continuous
+          (fun p : (Fin d → ℝ) × (Fin d → ℝ) => normSq (fun i => p.1 i - p.2 i)) :=
+        continuous_normSq.comp (continuous_pi fun i =>
+          ((continuous_apply i).comp continuous_fst).sub
+            ((continuous_apply i).comp continuous_snd))
       exact isClosed_le hcont continuous_const
     have hsub : K ×ˢ K ⊆ P := fun p hp => hK_diam p.1 hp.1 p.2 hp.2
     have hclos : closure (K ×ˢ K) ⊆ P := closure_minimal hsub hP_closed
@@ -325,11 +339,13 @@ lemma exists_min_enclosing_ball {d : ℕ} (hd : 0 < d)
     refine ⟨min 1 (ε / (M + 1)), lt_min one_pos (div_pos hε (by linarith)), fun c' hc' => ?_⟩
     have hdist_lt1 : dist c' c < 1 := lt_of_lt_of_le hc' (min_le_left _ _)
     have hdist_lt_eps : dist c' c < ε / (M + 1) := lt_of_lt_of_le hc' (min_le_right _ _)
-    have hdiff_pt : ∀ x ∈ K', |normSq (fun i => x i - c' i) - normSq (fun i => x i - c i)| ≤ M * dist c' c := by
+    have hdiff_pt : ∀ x ∈ K',
+        |normSq (fun i => x i - c' i) - normSq (fun i => x i - c i)| ≤ M * dist c' c := by
       intro x hx
       have hxc : dist x c ≤ dist c x0 + 1 := by
         calc dist x c ≤ dist x x0 + dist x0 c := dist_triangle x x0 c
-          _ ≤ 1 + dist c x0 := by rw [dist_comm x0 c]; linarith [Metric.mem_closedBall.mp (hK'_sub hx)]
+          _ ≤ 1 + dist c x0 := by
+              rw [dist_comm x0 c]; linarith [Metric.mem_closedBall.mp (hK'_sub hx)]
           _ = dist c x0 + 1 := by ring
       have hdiff_eq : normSq (fun i => x i - c' i) - normSq (fun i => x i - c i) =
           ∑ i : Fin d, (2 * (x i - c i) * (c i - c' i) + (c i - c' i) ^ 2) := by
@@ -337,7 +353,8 @@ lemma exists_min_enclosing_ball {d : ℕ} (hd : 0 < d)
         refine Finset.sum_congr rfl fun i _ => by ring
       rw [hdiff_eq]
       calc |∑ i : Fin d, (2 * (x i - c i) * (c i - c' i) + (c i - c' i) ^ 2)|
-          ≤ ∑ i : Fin d, |2 * (x i - c i) * (c i - c' i) + (c i - c' i) ^ 2| := Finset.abs_sum_le_sum_abs _ _
+          ≤ ∑ i : Fin d, |2 * (x i - c i) * (c i - c' i) + (c i - c' i) ^ 2| :=
+            Finset.abs_sum_le_sum_abs _ _
         _ ≤ ∑ _i : Fin d, (2 * (dist c x0 + 2) * dist c' c + dist c' c) := by
             refine Finset.sum_le_sum fun i _ => ?_
             have h1 : |x i - c i| ≤ dist c x0 + 1 := by
@@ -348,7 +365,8 @@ lemma exists_min_enclosing_ball {d : ℕ} (hd : 0 < d)
               have hsq : |c i - c' i| ^ 2 ≤ (dist c' c) ^ 2 := pow_le_pow_left₀ (abs_nonneg _) h2 2
               rw [sq_abs] at hsq
               have hle1 : (dist c' c) ^ 2 ≤ dist c' c := by
-                have := mul_le_mul_of_nonneg_left (le_of_lt hdist_lt1) (dist_nonneg (x := c') (y := c))
+                have := mul_le_mul_of_nonneg_left (le_of_lt hdist_lt1)
+                  (dist_nonneg (x := c') (y := c))
                 simpa [sq] using this
               linarith
             have h4 : |x i - c i| * |c i - c' i| ≤ (dist c x0 + 1) * dist c' c :=
@@ -381,7 +399,8 @@ lemma exists_min_enclosing_ball {d : ℕ} (hd : 0 < d)
       linarith
     constructor <;> linarith
   obtain ⟨cstar, _, hcstar_min⟩ :=
-    (isCompact_closedBall x0 3).exists_isMinOn ⟨x0, Metric.mem_closedBall_self (by norm_num)⟩ hR2_cont.continuousOn
+    (isCompact_closedBall x0 3).exists_isMinOn
+      ⟨x0, Metric.mem_closedBall_self (by norm_num)⟩ hR2_cont.continuousOn
   have hR2_x0_le1 : R2 x0 ≤ 1 := by
     obtain ⟨xm, hxm, hxm_eq⟩ := (hR2_attains x0).2
     rw [← hxm_eq]; exact hK'_diam xm hxm x0 (subset_closure hx0)
@@ -395,12 +414,14 @@ lemma exists_min_enclosing_ball {d : ℕ} (hd : 0 < d)
       have hgt : 3 < dist x0 c := by rwa [dist_comm]
       have hex_k : ∃ i : Fin d, 3 < |x0 i - c i| := by
         by_contra hall; push Not at hall
-        have : dist x0 c ≤ 3 := (dist_pi_le_iff (by norm_num)).mpr fun i => by rw [Real.dist_eq]; exact hall i
+        have : dist x0 c ≤ 3 :=
+          (dist_pi_le_iff (by norm_num)).mpr fun i => by rw [Real.dist_eq]; exact hall i
         linarith
       obtain ⟨i, hi⟩ := hex_k
       have hns : 9 < normSq (fun l => x0 l - c l) := by
         have h1 : (x0 i - c i) ^ 2 ≤ normSq (fun l => x0 l - c l) :=
-          Finset.single_le_sum (f := fun l => (x0 l - c l) ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
+          Finset.single_le_sum (f := fun l => (x0 l - c l) ^ 2)
+            (fun _ _ => sq_nonneg _) (Finset.mem_univ i)
         have h2 : (3 : ℝ) ^ 2 < |x0 i - c i| ^ 2 := by
           have := mul_lt_mul'' hi hi (by norm_num) (by norm_num)
           rwa [← sq, ← sq] at this
@@ -414,8 +435,187 @@ lemma exists_min_enclosing_ball {d : ℕ} (hd : 0 < d)
   have hr_sq : r ^ 2 = R2 cstar := Real.sq_sqrt hR2_nonneg
   refine ⟨cstar, r, hK'_comp, hK'_diam, Real.sqrt_nonneg _, by linarith,
     fun x hx => by rw [hr_sq]; exact (hR2_attains cstar).1 x hx,
-    by obtain ⟨xm, hxm, hxm_eq⟩ := (hR2_attains cstar).2; exact ⟨xm, hxm, by rw [hr_sq]; exact hxm_eq⟩,
-    fun c => by obtain ⟨xm, hxm, hxm_eq⟩ := (hR2_attains c).2; exact ⟨xm, hxm, by rw [hr_sq, hxm_eq]; exact hR2_global c⟩⟩
+    by obtain ⟨xm, hxm, hxm_eq⟩ := (hR2_attains cstar).2
+       exact ⟨xm, hxm, by rw [hr_sq]; exact hxm_eq⟩,
+    fun c => by
+      obtain ⟨xm, hxm, hxm_eq⟩ := (hR2_attains c).2
+      exact ⟨xm, hxm, by rw [hr_sq, hxm_eq]; exact hR2_global c⟩⟩
+
+/-- Optimality separation: the minimum-norm `(d+1)`-point convex combination `v` of `S`
+    satisfies `normSq v ≤ dot v u` for every `u ∈ S`. -/
+private lemma min_normSq_sep {d : ℕ} (S : Set (Fin d → ℝ))
+    (wstar : Fin (d + 1) → ℝ) (ustar : Fin (d + 1) → Fin d → ℝ)
+    (hwstar0 : ∀ i, 0 ≤ wstar i) (hwstar1 : ∑ i : Fin (d + 1), wstar i = 1)
+    (hustar : ∀ i, ustar i ∈ S)
+    (hmin : ∀ (w' : Fin (d + 1) → ℝ) (u' : Fin (d + 1) → Fin d → ℝ),
+      (∀ i, 0 ≤ w' i) → (∑ i : Fin (d + 1), w' i = 1) → (∀ i, u' i ∈ S) →
+      normSq (fun k => ∑ i : Fin (d + 1), wstar i * ustar i k) ≤
+        normSq (fun k => ∑ i : Fin (d + 1), w' i * u' i k)) :
+    let v : Fin d → ℝ := fun k => ∑ i : Fin (d + 1), wstar i * ustar i k
+    ∀ u ∈ S, normSq v ≤ dot v u := by
+  intro v u hu
+  by_contra hlt
+  push Not at hlt
+  let diff : Fin d → ℝ := fun k => u k - v k
+  have hdot_neg : dot v diff < 0 := by
+    have : dot v diff = dot v u - normSq v := by
+      simp only [dot, normSq, diff, mul_sub, Finset.sum_sub_distrib, sq]
+    linarith
+  set t : ℝ := min 1 (-dot v diff / (normSq diff + 1))
+  have ht_pos : 0 < t :=
+    lt_min one_pos (div_pos (by linarith) (by linarith [normSq_nonneg diff]))
+  have ht_le1 : t ≤ 1 := min_le_left _ _
+  have ht_le_rat : t ≤ -dot v diff / (normSq diff + 1) := min_le_right _ _
+  let w_big : Fin (d + 2) → ℝ := Fin.snoc (fun i => (1 - t) * wstar i) t
+  let u_big : Fin (d + 2) → Fin d → ℝ := Fin.snoc ustar u
+  have hw_big0 : ∀ i, 0 ≤ w_big i := fun i => Fin.lastCases (by simp [w_big]; linarith)
+    (fun i' => by
+      simp only [w_big, Fin.snoc_castSucc]; exact mul_nonneg (by linarith) (hwstar0 i')) i
+  have hw_big1 : ∑ i : Fin (d + 2), w_big i = 1 := by
+    rw [Fin.sum_univ_castSucc]
+    simp only [w_big, Fin.snoc_last, Fin.snoc_castSucc, ← Finset.mul_sum, hwstar1, mul_one]
+    ring
+  have hu_big : ∀ i, u_big i ∈ S := fun i =>
+    Fin.lastCases (by simpa [u_big] using hu) (fun i' => by simpa [u_big] using hustar i') i
+  obtain ⟨w', u', hw'0, hw'1, hu', hcomb⟩ :=
+    caratheodory_drop S w_big u_big hw_big0 hw_big1 hu_big
+  have hmin_le : normSq v ≤ normSq (fun k => ∑ i : Fin (d + 1), w' i * u' i k) :=
+    hmin w' u' hw'0 hw'1 hu'
+  have hvt_eq : (fun k => ∑ i : Fin (d + 1), w' i * u' i k) = fun k => v k + t * diff k := by
+    funext k
+    rw [hcomb k, Fin.sum_univ_castSucc]
+    simp only [w_big, u_big, Fin.snoc_last, Fin.snoc_castSucc, diff, v]
+    have h1 : ∑ i : Fin (d + 1), (1 - t) * wstar i * ustar i k =
+        (1 - t) * ∑ i : Fin (d + 1), wstar i * ustar i k := by
+      rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
+    rw [h1]; ring
+  rw [hvt_eq] at hmin_le
+  have hexp : normSq (fun k => v k + t * diff k) =
+      normSq v + 2 * t * dot v diff + t ^ 2 * normSq diff := by
+    simp only [normSq, dot]
+    have h1 : ∀ k : Fin d, (v k + t * diff k) ^ 2 =
+        (v k) ^ 2 + (2 * t) * (v k * diff k) + t ^ 2 * (diff k) ^ 2 := fun k => by ring
+    simp_rw [h1, Finset.sum_add_distrib, ← Finset.mul_sum]
+  have htdiff : t * (normSq diff + 1) ≤ -dot v diff :=
+    (le_div_iff₀ (by linarith [normSq_nonneg diff])).mp ht_le_rat
+  have ht_nd : t * normSq diff ≤ -dot v diff := by linarith
+  have ht2_nd : t ^ 2 * normSq diff ≤ t * (-dot v diff) := by
+    have := mul_le_mul_of_nonneg_left ht_nd (le_of_lt ht_pos)
+    linarith [show t * (t * normSq diff) = t ^ 2 * normSq diff by ring]
+  have hneg_prod : t * dot v diff < 0 := mul_neg_of_pos_of_neg ht_pos hdot_neg
+  have hlt_strict :
+      normSq v + 2 * t * dot v diff + t ^ 2 * normSq diff < normSq v := by linarith
+  linarith
+
+/-- Perturbing a global minimum enclosing ball center `cstar` along a separating direction `v`
+    strictly decreases the enclosing radius, yielding a contradiction. -/
+private lemma min_enclosing_ball_contradiction_of_sep {d : ℕ}
+    (K' : Set (Fin d → ℝ)) (hK'_comp : IsCompact K') (hK'_closed : IsClosed K')
+    (cstar v : Fin d → ℝ) (r : ℝ)
+    (hball : ∀ x ∈ K', normSq (fun i => x i - cstar i) ≤ r ^ 2)
+    (hatt : ∃ x ∈ K', normSq (fun i => x i - cstar i) = r ^ 2)
+    (hglobal : ∀ c : Fin d → ℝ, ∃ x ∈ K', r ^ 2 ≤ normSq (fun i => x i - c i))
+    (hv_pos : 0 < normSq v)
+    (hsep : ∀ u, (fun i => u i + cstar i) ∈ K' → normSq u = r ^ 2 → normSq v ≤ dot v u) :
+    False := by
+  set δ : ℝ := normSq v
+  have hδ_pos : 0 < δ := hv_pos
+  have hr_pos : 0 < r ^ 2 := by
+    by_contra hle; push Not at hle
+    have hr0 : r ^ 2 = 0 := le_antisymm hle (sq_nonneg r)
+    obtain ⟨xm, hxm, hxm_eq⟩ := hatt
+    let u0 : Fin d → ℝ := fun i => xm i - cstar i
+    have hu0_mem : (fun i => u0 i + cstar i) ∈ K' := by
+      convert hxm using 1; funext i; simp [u0]
+    have hu0_zero : normSq u0 = 0 := by rw [hxm_eq, hr0]
+    have hsep0 := hsep u0 hu0_mem hxm_eq
+    have hcs := cauchy_schwarz v u0
+    rw [hu0_zero, mul_zero] at hcs
+    have hdot0 : dot v u0 = 0 := sq_eq_zero_iff.mp (le_antisymm hcs (sq_nonneg _))
+    linarith
+  let Kfar : Set (Fin d → ℝ) := {x ∈ K' | dot v (fun i => x i - cstar i) ≤ δ / 2}
+  have hKfar_closed : IsClosed Kfar :=
+    hK'_closed.inter (isClosed_le ((continuous_dot_left v).comp
+      (continuous_pi fun i => (continuous_apply i).sub continuous_const)) continuous_const)
+  have hKfar_comp : IsCompact Kfar := hK'_comp.of_isClosed_subset hKfar_closed (fun _ hx => hx.1)
+  have hKfar_lt : ∀ x ∈ Kfar, normSq (fun i => x i - cstar i) < r ^ 2 := by
+    intro x hx
+    have hle : normSq (fun i => x i - cstar i) ≤ r ^ 2 := hball x hx.1
+    refine lt_of_le_of_ne hle fun heq => ?_
+    have hmem : (fun i => (x i - cstar i) + cstar i) ∈ K' := by
+      convert hx.1 using 1; funext i; ring
+    have hge := hsep _ hmem heq
+    have hle2 := hx.2
+    linarith
+  have hex_M : ∃ M : ℝ, M < r ^ 2 ∧ ∀ x ∈ Kfar, normSq (fun i => x i - cstar i) ≤ M := by
+    by_cases hne : Kfar.Nonempty
+    · have hcont : Continuous (fun x : Fin d → ℝ => normSq (fun i => x i - cstar i)) :=
+        continuous_normSq.comp (continuous_pi fun i => (continuous_apply i).sub continuous_const)
+      obtain ⟨xm, hxm, hmax⟩ := hKfar_comp.exists_isMaxOn hne hcont.continuousOn
+      exact ⟨normSq (fun i => xm i - cstar i), hKfar_lt xm hxm, fun x hx => hmax hx⟩
+    · rw [Set.not_nonempty_iff_eq_empty] at hne
+      exact ⟨0, hr_pos, fun x hx => by rw [hne] at hx; exact False.elim hx⟩
+  obtain ⟨M, hM_lt, hM_bound⟩ := hex_M
+  set B : ℝ := 2 * (δ + r ^ 2) + δ
+  have hB_pos : 0 < B := by simp only [B]; linarith
+  set ε : ℝ := min (1 / 2) ((r ^ 2 - M) / (2 * B))
+  have hε_pos : 0 < ε := lt_min (by norm_num) (div_pos (by linarith) (by linarith))
+  have hε_le_half : ε ≤ 1 / 2 := min_le_left _ _
+  have hε_le_gap : ε ≤ (r ^ 2 - M) / (2 * B) := min_le_right _ _
+  let c_new : Fin d → ℝ := fun i => cstar i + ε * v i
+  have hstrict : ∀ x ∈ K', normSq (fun i => x i - c_new i) < r ^ 2 := by
+    intro x hx
+    have hexp : normSq (fun i => x i - c_new i) =
+        normSq (fun i => x i - cstar i) - 2 * ε * dot v (fun i => x i - cstar i) + ε ^ 2 * δ := by
+      simp only [normSq, dot, c_new, δ]
+      have h1 : ∀ i : Fin d, (x i - (cstar i + ε * v i)) ^ 2 =
+          (x i - cstar i) ^ 2 - (2 * ε) * (v i * (x i - cstar i)) + ε ^ 2 * (v i) ^ 2 :=
+        fun i => by ring
+      simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
+    rw [hexp]
+    by_cases hfar : x ∈ Kfar
+    · have hxM : normSq (fun i => x i - cstar i) ≤ M := hM_bound x hfar
+      have hxR : normSq (fun i => x i - cstar i) ≤ r ^ 2 := hball x hx
+      have hdot_lb : -(δ + r ^ 2) ≤ dot v (fun i => x i - cstar i) := by
+        have hcs := cauchy_schwarz v (fun i => x i - cstar i)
+        have h1 : δ * normSq (fun i => x i - cstar i) ≤ δ * r ^ 2 :=
+          mul_le_mul_of_nonneg_left hxR (le_of_lt hδ_pos)
+        have h2 : δ * r ^ 2 ≤ (δ + r ^ 2) ^ 2 := by
+          have : (δ + r ^ 2) ^ 2 - δ * r ^ 2 = δ ^ 2 + δ * r ^ 2 + (r ^ 2) ^ 2 := by ring
+          have hnn : 0 ≤ δ * r ^ 2 := mul_nonneg (le_of_lt hδ_pos) (le_of_lt hr_pos)
+          linarith [sq_nonneg δ, sq_nonneg (r ^ 2)]
+        have hsq : (dot v (fun i => x i - cstar i)) ^ 2 ≤ (δ + r ^ 2) ^ 2 :=
+          hcs.trans (h1.trans h2)
+        have habs := abs_le_of_sq_le_sq hsq (by linarith)
+        exact (abs_le.mp habs).1
+      have hε_sq : ε ^ 2 ≤ ε := by
+        have := mul_le_mul_of_nonneg_left (by linarith : ε ≤ 1) (le_of_lt hε_pos)
+        simpa [sq] using this
+      have hεB : ε * B ≤ (r ^ 2 - M) / 2 := by
+        have := (le_div_iff₀ (by linarith : (0 : ℝ) < 2 * B)).mp hε_le_gap
+        linarith
+      have hterm1 : -2 * ε * dot v (fun i => x i - cstar i) ≤ 2 * ε * (δ + r ^ 2) := by
+        have := mul_le_mul_of_nonneg_left
+          (by linarith : -dot v (fun i => x i - cstar i) ≤ δ + r ^ 2)
+          (by linarith : (0 : ℝ) ≤ 2 * ε)
+        linarith
+      have hterm2 : ε ^ 2 * δ ≤ ε * δ := mul_le_mul_of_nonneg_right hε_sq (le_of_lt hδ_pos)
+      have hB_eq : 2 * ε * (δ + r ^ 2) + ε * δ = ε * B := by simp only [B]; ring
+      linarith
+    · have hdot_gt : δ / 2 < dot v (fun i => x i - cstar i) := by
+        by_contra hle; push Not at hle; exact hfar ⟨hx, hle⟩
+      have hxR : normSq (fun i => x i - cstar i) ≤ r ^ 2 := hball x hx
+      have h1 : 2 * ε * (δ / 2) < 2 * ε * dot v (fun i => x i - cstar i) :=
+        mul_lt_mul_of_pos_left hdot_gt (by linarith)
+      have h2 : ε ^ 2 * δ ≤ (1 / 2) * (ε * δ) := by
+        have := mul_le_mul_of_nonneg_right hε_le_half
+          (mul_nonneg (le_of_lt hε_pos) (le_of_lt hδ_pos))
+        linarith [show ε * (ε * δ) = ε ^ 2 * δ by ring]
+      have h3 : 0 < ε * δ := mul_pos hε_pos hδ_pos
+      linarith
+  obtain ⟨xm, hxm, hxm_ge⟩ := hglobal c_new
+  have hlt := hstrict xm hxm
+  linarith
 
 /-- Step B: At a global minimum enclosing ball `B(c*, r)` of a compact set `K'`,
     the origin lies in the `(d + 1)`-point convex hull of the shifted contact set `S`. -/
@@ -450,7 +650,8 @@ lemma exists_zero_in_contact_hull {d : ℕ}
       ext w; simp [Δ]
     rw [hΔ_eq]
     exact (isClosed_iInter fun i => isClosed_le continuous_const (continuous_apply i)).inter
-      (isClosed_eq (continuous_finsetSum Finset.univ fun i _ => continuous_apply i) continuous_const)
+      (isClosed_eq (continuous_finsetSum Finset.univ fun i _ => continuous_apply i)
+        continuous_const)
   have hΔ_sub : Δ ⊆ Set.pi Set.univ (fun _ => Set.Icc (0 : ℝ) 1) := fun w hw i _ => by
     refine ⟨hw.1 i, ?_⟩
     have hle : w i ≤ ∑ j : Fin (d + 1), w j :=
@@ -478,146 +679,14 @@ lemma exists_zero_in_contact_hull {d : ℕ}
   have hv_zero : normSq v = 0 := by
     by_contra hnz
     have hv_pos : 0 < normSq v := lt_of_le_of_ne (normSq_nonneg v) (Ne.symm hnz)
-    have hsep : ∀ u ∈ S, normSq v ≤ dot v u := by
-      intro u hu
-      by_contra hlt
-      push Not at hlt
-      let diff : Fin d → ℝ := fun k => u k - v k
-      have hdot_neg : dot v diff < 0 := by
-        have : dot v diff = dot v u - normSq v := by
-          simp only [dot, normSq, diff, mul_sub, Finset.sum_sub_distrib, sq]
-        linarith
-      set t : ℝ := min 1 (-dot v diff / (normSq diff + 1))
-      have ht_pos : 0 < t := lt_min one_pos (div_pos (by linarith) (by linarith [normSq_nonneg diff]))
-      have ht_le1 : t ≤ 1 := min_le_left _ _
-      have ht_le_rat : t ≤ -dot v diff / (normSq diff + 1) := min_le_right _ _
-      let w_big : Fin (d + 2) → ℝ := Fin.snoc (fun i => (1 - t) * wstar i) t
-      let u_big : Fin (d + 2) → Fin d → ℝ := Fin.snoc ustar u
-      have hw_big0 : ∀ i, 0 ≤ w_big i := fun i => Fin.lastCases (by simp [w_big]; linarith)
-        (fun i' => by simp only [w_big, Fin.snoc_castSucc]; exact mul_nonneg (by linarith) (hwstar.1 i')) i
-      have hw_big1 : ∑ i : Fin (d + 2), w_big i = 1 := by
-        rw [Fin.sum_univ_castSucc]
-        simp only [w_big, Fin.snoc_last, Fin.snoc_castSucc, ← Finset.mul_sum, hwstar.2, mul_one]
-        ring
-      have hu_big : ∀ i, u_big i ∈ S := fun i =>
-        Fin.lastCases (by simpa [u_big] using hu) (fun i' => by simpa [u_big] using hustar i' (Set.mem_univ _)) i
-      obtain ⟨w', u', hw'0, hw'1, hu', hcomb⟩ := caratheodory_drop S w_big u_big hw_big0 hw_big1 hu_big
-      have hmem' : (w', u') ∈ Δ ×ˢ Spow := ⟨⟨hw'0, hw'1⟩, fun i _ => hu' i⟩
-      have hmin_le : Φobj (wstar, ustar) ≤ Φobj (w', u') := hmin hmem'
-      dsimp only [Φobj] at hmin_le
-      have hvt_eq : (fun k => ∑ i : Fin (d + 1), w' i * u' i k) = fun k => v k + t * diff k := by
-        funext k
-        rw [hcomb k, Fin.sum_univ_castSucc]
-        simp only [w_big, u_big, Fin.snoc_last, Fin.snoc_castSucc, diff, v]
-        have h1 : ∑ i : Fin (d + 1), (1 - t) * wstar i * ustar i k =
-            (1 - t) * ∑ i : Fin (d + 1), wstar i * ustar i k := by
-          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun i _ => by ring
-        rw [h1]; ring
-      rw [hvt_eq] at hmin_le
-      have hexp : normSq (fun k => v k + t * diff k) = normSq v + 2 * t * dot v diff + t ^ 2 * normSq diff := by
-        simp only [normSq, dot]
-        have h1 : ∀ k : Fin d, (v k + t * diff k) ^ 2 =
-            (v k) ^ 2 + (2 * t) * (v k * diff k) + t ^ 2 * (diff k) ^ 2 := fun k => by ring
-        simp_rw [h1, Finset.sum_add_distrib, ← Finset.mul_sum]
-      have htdiff : t * (normSq diff + 1) ≤ -dot v diff := (le_div_iff₀ (by linarith [normSq_nonneg diff])).mp ht_le_rat
-      have ht_nd : t * normSq diff ≤ -dot v diff := by linarith
-      have ht2_nd : t ^ 2 * normSq diff ≤ t * (-dot v diff) := by
-        have := mul_le_mul_of_nonneg_left ht_nd (le_of_lt ht_pos)
-        linarith [show t * (t * normSq diff) = t ^ 2 * normSq diff by ring]
-      have hneg_prod : t * dot v diff < 0 := mul_neg_of_pos_of_neg ht_pos hdot_neg
-      have hlt_strict : normSq v + 2 * t * dot v diff + t ^ 2 * normSq diff < normSq v := by linarith
-      change normSq v ≤ normSq (fun k => v k + t * diff k) at hmin_le
-      linarith
-    set δ : ℝ := normSq v
-    have hδ_pos : 0 < δ := hv_pos
-    have hr_pos : 0 < r ^ 2 := by
-      by_contra hle; push Not at hle
-      have hr0 : r ^ 2 = 0 := le_antisymm hle (sq_nonneg r)
-      obtain ⟨u0, hu0⟩ := hS_ne
-      have hu0_zero : normSq u0 = 0 := by rw [hu0.2, hr0]
-      have hsep0 := hsep u0 hu0
-      have hcs := cauchy_schwarz v u0
-      rw [hu0_zero, mul_zero] at hcs
-      have hdot0 : dot v u0 = 0 := sq_eq_zero_iff.mp (le_antisymm hcs (sq_nonneg _))
-      linarith
-    let Kfar : Set (Fin d → ℝ) := {x ∈ K' | dot v (fun i => x i - cstar i) ≤ δ / 2}
-    have hKfar_closed : IsClosed Kfar :=
-      hK'_closed.inter (isClosed_le ((continuous_dot_left v).comp
-        (continuous_pi fun i => (continuous_apply i).sub continuous_const)) continuous_const)
-    have hKfar_comp : IsCompact Kfar := hK'_comp.of_isClosed_subset hKfar_closed (fun _ hx => hx.1)
-    have hKfar_lt : ∀ x ∈ Kfar, normSq (fun i => x i - cstar i) < r ^ 2 := by
-      intro x hx
-      have hle : normSq (fun i => x i - cstar i) ≤ r ^ 2 := hball x hx.1
-      refine lt_of_le_of_ne hle fun heq => ?_
-      have huS : (fun i => x i - cstar i) ∈ S := ⟨by convert hx.1 using 1; funext i; ring, heq⟩
-      have hge := hsep _ huS
-      have hle2 := hx.2
-      linarith
-    have hex_M : ∃ M : ℝ, M < r ^ 2 ∧ ∀ x ∈ Kfar, normSq (fun i => x i - cstar i) ≤ M := by
-      by_cases hne : Kfar.Nonempty
-      · have hcont : Continuous (fun x : Fin d → ℝ => normSq (fun i => x i - cstar i)) :=
-          continuous_normSq.comp (continuous_pi fun i => (continuous_apply i).sub continuous_const)
-        obtain ⟨xm, hxm, hmax⟩ := hKfar_comp.exists_isMaxOn hne hcont.continuousOn
-        exact ⟨normSq (fun i => xm i - cstar i), hKfar_lt xm hxm, fun x hx => hmax hx⟩
-      · rw [Set.not_nonempty_iff_eq_empty] at hne
-        exact ⟨0, hr_pos, fun x hx => by rw [hne] at hx; exact False.elim hx⟩
-    obtain ⟨M, hM_lt, hM_bound⟩ := hex_M
-    set B : ℝ := 2 * (δ + r ^ 2) + δ
-    have hB_pos : 0 < B := by simp only [B]; linarith
-    set ε : ℝ := min (1 / 2) ((r ^ 2 - M) / (2 * B))
-    have hε_pos : 0 < ε := lt_min (by norm_num) (div_pos (by linarith) (by linarith))
-    have hε_le_half : ε ≤ 1 / 2 := min_le_left _ _
-    have hε_le_gap : ε ≤ (r ^ 2 - M) / (2 * B) := min_le_right _ _
-    let c_new : Fin d → ℝ := fun i => cstar i + ε * v i
-    have hstrict : ∀ x ∈ K', normSq (fun i => x i - c_new i) < r ^ 2 := by
-      intro x hx
-      have hexp : normSq (fun i => x i - c_new i) =
-          normSq (fun i => x i - cstar i) - 2 * ε * dot v (fun i => x i - cstar i) + ε ^ 2 * δ := by
-        simp only [normSq, dot, c_new, δ]
-        have h1 : ∀ i : Fin d, (x i - (cstar i + ε * v i)) ^ 2 =
-            (x i - cstar i) ^ 2 - (2 * ε) * (v i * (x i - cstar i)) + ε ^ 2 * (v i) ^ 2 := fun i => by ring
-        simp_rw [h1, Finset.sum_add_distrib, Finset.sum_sub_distrib, ← Finset.mul_sum]
-      rw [hexp]
-      by_cases hfar : x ∈ Kfar
-      · have hxM : normSq (fun i => x i - cstar i) ≤ M := hM_bound x hfar
-        have hxR : normSq (fun i => x i - cstar i) ≤ r ^ 2 := hball x hx
-        have hdot_lb : -(δ + r ^ 2) ≤ dot v (fun i => x i - cstar i) := by
-          have hcs := cauchy_schwarz v (fun i => x i - cstar i)
-          have h1 : δ * normSq (fun i => x i - cstar i) ≤ δ * r ^ 2 :=
-            mul_le_mul_of_nonneg_left hxR (le_of_lt hδ_pos)
-          have h2 : δ * r ^ 2 ≤ (δ + r ^ 2) ^ 2 := by
-            have : (δ + r ^ 2) ^ 2 - δ * r ^ 2 = δ ^ 2 + δ * r ^ 2 + (r ^ 2) ^ 2 := by ring
-            have hnn : 0 ≤ δ * r ^ 2 := mul_nonneg (le_of_lt hδ_pos) (le_of_lt hr_pos)
-            linarith [sq_nonneg δ, sq_nonneg (r ^ 2)]
-          have hsq : (dot v (fun i => x i - cstar i)) ^ 2 ≤ (δ + r ^ 2) ^ 2 := hcs.trans (h1.trans h2)
-          have habs := abs_le_of_sq_le_sq hsq (by linarith)
-          exact (abs_le.mp habs).1
-        have hε_sq : ε ^ 2 ≤ ε := by
-          have := mul_le_mul_of_nonneg_left (by linarith : ε ≤ 1) (le_of_lt hε_pos)
-          simpa [sq] using this
-        have hεB : ε * B ≤ (r ^ 2 - M) / 2 := by
-          have := (le_div_iff₀ (by linarith : (0 : ℝ) < 2 * B)).mp hε_le_gap
-          linarith
-        have hterm1 : -2 * ε * dot v (fun i => x i - cstar i) ≤ 2 * ε * (δ + r ^ 2) := by
-          have := mul_le_mul_of_nonneg_left (by linarith : -dot v (fun i => x i - cstar i) ≤ δ + r ^ 2)
-            (by linarith : (0 : ℝ) ≤ 2 * ε)
-          linarith
-        have hterm2 : ε ^ 2 * δ ≤ ε * δ := mul_le_mul_of_nonneg_right hε_sq (le_of_lt hδ_pos)
-        have hB_eq : 2 * ε * (δ + r ^ 2) + ε * δ = ε * B := by simp only [B]; ring
-        linarith
-      · have hdot_gt : δ / 2 < dot v (fun i => x i - cstar i) := by
-          by_contra hle; push Not at hle; exact hfar ⟨hx, hle⟩
-        have hxR : normSq (fun i => x i - cstar i) ≤ r ^ 2 := hball x hx
-        have h1 : 2 * ε * (δ / 2) < 2 * ε * dot v (fun i => x i - cstar i) :=
-          mul_lt_mul_of_pos_left hdot_gt (by linarith)
-        have h2 : ε ^ 2 * δ ≤ (1 / 2) * (ε * δ) := by
-          have := mul_le_mul_of_nonneg_right hε_le_half (mul_nonneg (le_of_lt hε_pos) (le_of_lt hδ_pos))
-          linarith [show ε * (ε * δ) = ε ^ 2 * δ by ring]
-        have h3 : 0 < ε * δ := mul_pos hε_pos hδ_pos
-        linarith
-    obtain ⟨xm, hxm, hxm_ge⟩ := hglobal c_new
-    have hlt := hstrict xm hxm
-    linarith
+    have hsep : ∀ u ∈ S, normSq v ≤ dot v u :=
+      min_normSq_sep S wstar ustar hwstar.1 hwstar.2 (fun i => hustar i (Set.mem_univ _))
+        (fun w' u' hw'0 hw'1 hu' => by
+          have hmem' : (w', u') ∈ Δ ×ˢ Spow := ⟨⟨hw'0, hw'1⟩, fun i _ => hu' i⟩
+          have hle : Φobj (wstar, ustar) ≤ Φobj (w', u') := hmin hmem'
+          exact hle)
+    exact min_enclosing_ball_contradiction_of_sep K' hK'_comp hK'_closed cstar v r
+      hball hatt hglobal hv_pos (fun u hm hn => hsep u ⟨hm, hn⟩)
   have hv_coord : ∀ k : Fin d, ∑ i : Fin (d + 1), wstar i * ustar i k = 0 := by
     intro k
     have hle : (v k) ^ 2 ≤ normSq v :=
@@ -629,7 +698,8 @@ lemma exists_zero_in_contact_hull {d : ℕ}
 /-- **Jung-Carathéodory Contact System Existence Theorem**:
     For every nonempty set `K ⊆ ℝ^(k0+1)` of squared diameter `≤ 1`, there exist a radius `r ≥ 0`,
     a Householder-aligned `ContactSystem (k0 + 1) (k0 + 2) r` with `w i0 ≥ 1/(k0 + 2)` and
-    `u i0 = r • e_{last}`, and an isometric affine map `Φ(x) = H (x - c*)` sending `K` into `B(0, r)`
+    `u i0 = r • e_{last}`, and an isometric affine map `Φ(x) = H (x - c*)` sending `K`
+    into `B(0, r)`
     with every contact point `u j` at squared distance `≤ 1` from every `Φ(x)` (`x ∈ K`). -/
 theorem exists_aligned_contactSystem {k0 : ℕ}
     (K : Set (Fin (k0 + 1) → ℝ)) (hK_ne : K.Nonempty)
@@ -645,10 +715,12 @@ theorem exists_aligned_contactSystem {k0 : ℕ}
   obtain ⟨cstar, r, hK'_comp, hK'_diam, hr_nonneg, hr_sq_le1, hball, hatt, hglobal⟩ :=
     exists_min_enclosing_ball (Nat.succ_pos k0) K hK_ne hK_diam
   obtain ⟨wstar, ustar, hw0, hw1, huS, hv_coord⟩ :=
-    exists_zero_in_contact_hull (closure K) hK'_comp isClosed_closure cstar r hr_sq_le1 hball hatt hglobal
+    exists_zero_in_contact_hull (closure K) hK'_comp isClosed_closure
+      cstar r hr_sq_le1 hball hatt hglobal
   have hex_i0 : ∃ i0 : Fin (k0 + 2), (1 : ℝ) / (((k0 + 1 : ℕ) : ℝ) + 1) ≤ wstar i0 := by
     by_contra hall; push Not at hall
-    have hsum_lt : ∑ i : Fin (k0 + 2), wstar i < ∑ _i : Fin (k0 + 2), (1 : ℝ) / (((k0 + 1 : ℕ) : ℝ) + 1) :=
+    have hsum_lt : ∑ i : Fin (k0 + 2), wstar i <
+        ∑ _i : Fin (k0 + 2), (1 : ℝ) / (((k0 + 1 : ℕ) : ℝ) + 1) :=
       Finset.sum_lt_sum_of_nonempty Finset.univ_nonempty fun i _ => hall i
     have hrhs : ∑ _i : Fin (k0 + 2), (1 : ℝ) / (((k0 + 1 : ℕ) : ℝ) + 1) = 1 := by
       rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
@@ -662,7 +734,8 @@ theorem exists_aligned_contactSystem {k0 : ℕ}
         if i = Fin.last k0 then r ^ 2 else 0 := fun i => by split_ifs <;> ring
     simp_rw [h1]; rw [Finset.sum_ite_eq']; simp
   let a_ref : Fin (k0 + 1) → ℝ := fun i => ustar i0 i - e_last i
-  let Φ : (Fin (k0 + 1) → ℝ) → (Fin (k0 + 1) → ℝ) := fun x => householder a_ref (fun i => x i - cstar i)
+  let Φ : (Fin (k0 + 1) → ℝ) → (Fin (k0 + 1) → ℝ) :=
+    fun x => householder a_ref (fun i => x i - cstar i)
   let u_rot : Fin (k0 + 2) → Fin (k0 + 1) → ℝ := fun j => householder a_ref (ustar j)
   have hu_rot_norm : ∀ j : Fin (k0 + 2), normSq (u_rot j) = r ^ 2 := fun j => by
     rw [householder_normSq]; exact (huS j).2
@@ -678,7 +751,8 @@ theorem exists_aligned_contactSystem {k0 : ℕ}
       simp [this]
   have hu_rot_diam : ∀ j l : Fin (k0 + 2), normSq (fun i => u_rot j i - u_rot l i) ≤ 1 := by
     intro j l
-    have hsub : (fun i => u_rot j i - u_rot l i) = householder a_ref (fun i => ustar j i - ustar l i) :=
+    have hsub : (fun i => u_rot j i - u_rot l i) =
+        householder a_ref (fun i => ustar j i - ustar l i) :=
       (householder_sub a_ref (ustar j) (ustar l)).symm
     rw [hsub, householder_normSq]
     have hd := hK'_diam _ (huS j).1 _ (huS l).1
@@ -705,7 +779,8 @@ theorem exists_aligned_contactSystem {k0 : ℕ}
     rw [householder_normSq]
     exact hball x (subset_closure hx)
   · intro x hx j
-    have hsub : (fun i => Φ x i - cs.u j i) = householder a_ref (fun i => (x i - cstar i) - ustar j i) :=
+    have hsub : (fun i => Φ x i - cs.u j i) =
+        householder a_ref (fun i => (x i - cstar i) - ustar j i) :=
       (householder_sub a_ref _ _).symm
     rw [hsub, householder_normSq]
     have hd := hK'_diam x (subset_closure hx) _ (huS j).1
@@ -715,7 +790,8 @@ theorem exists_aligned_contactSystem {k0 : ℕ}
 
 /-- **Unconditional Theorem 1 (`b(8) ≤ 79`)**:
     Every subset `K ⊆ ℝ^8` of Euclidean squared diameter `≤ 1` (no compactness, convexity, or
-    ball-inscribed hypotheses!) can be covered by `79` subsets each of squared diameter `≤ 9999/10000 < 1`. -/
+    ball-inscribed hypotheses!) can be covered by `79` subsets each of squared diameter
+    `≤ 9999/10000 < 1`. -/
 theorem borsuk_eight_unconditional (K : Set (Fin 8 → ℝ))
     (hK : ∀ x ∈ K, ∀ y ∈ K, normSq (fun k => x k - y k) ≤ 1) :
     ∃ (cover : Fin 79 → Set (Fin 8 → ℝ)),
@@ -749,7 +825,8 @@ theorem borsuk_eight_unconditional (K : Set (Fin 8 → ℝ))
 
 /-- **Unconditional Theorem 2 (`b(6) ≤ 27`, NEW WORLD RECORD beating Tolmachev's `31` by 4!)**:
     Every subset `K ⊆ ℝ^6` of Euclidean squared diameter `≤ 1` (no compactness, convexity, or
-    ball-inscribed hypotheses!) can be covered by `27` subsets each of squared diameter `≤ 9999/10000 < 1`. -/
+    ball-inscribed hypotheses!) can be covered by `27` subsets each of squared diameter
+    `≤ 9999/10000 < 1`. -/
 theorem borsuk_six_unconditional (K : Set (Fin 6 → ℝ))
     (hK : ∀ x ∈ K, ∀ y ∈ K, normSq (fun k => x k - y k) ≤ 1) :
     ∃ (cover : Fin 27 → Set (Fin 6 → ℝ)),
@@ -841,5 +918,7 @@ theorem borsuk_six {D : ℝ} (hD : 0 < D) (K : Set (Fin 6 → ℝ))
 
 
 end BorsukCov
+
+end
 
 end Papers.borsuk_d6_d8

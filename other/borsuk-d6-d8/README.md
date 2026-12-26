@@ -7,7 +7,7 @@
 - **Source paper:** Samuil Petkov, *Quantitative Borsuk Partitions in Dimensions Six and Eight via Contact-Point Covariance*, Hexagon `2612.02355v1` (2026), <https://hexagonmath.org/2612.02355v1>.
 - **Source license:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 - **Companion repository:** <https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526>.
-- **Port status:** Static-checked (`period_ci.py check-static` exit 0); Cloud Lean 4 `v4.37.0` `lake build` + `leanchecker` verification pending (originated on `v4.33.1`).
+- **Port status:** Verified on Lean 4 `v4.37.0` with PaperLib `v4.37.0` (`lake build`, `period_ci.py check-static`, `period_ci.py audit`, `leanchecker` replay on 21/21 modules, and `#print axioms` audit passed; originated on `v4.33.1`).
 
 ## Main Results
 

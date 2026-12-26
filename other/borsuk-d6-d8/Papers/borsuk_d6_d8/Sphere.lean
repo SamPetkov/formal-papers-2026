@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight via Contact-Point Covariance",
+Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight
+via Contact-Point Covariance",
 Hexagon 2612.02355v1 (2026), https://hexagonmath.org/2612.02355v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
+Adapted from
+https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
 -/
 
 public import Papers.borsuk_d6_d8.Bridge
@@ -33,10 +35,11 @@ theorem sphere_partition_of_sweep {k M : ℕ} {μ ν : ℝ} (sweep : Sweep (k + 
     (C : Fin M → Set (EuclideanSpace ℝ (Fin k)))
     (hc : ∀ u, ‖u‖ = 1 → ∃ i, u ∈ C i)
     (ha : ∀ i, ∀ u ∈ C i, ‖u‖ = 1 → ∀ v ∈ C i, ‖v‖ = 1 → -ν ≤ inner ℝ u v)
-    (K : Set (EuclideanSpace ℝ (Fin (k+1)))) (hK : Bornology.IsBounded K) (hD : 0 < Metric.diam K) :
-    ∃ P : Finset (Set (EuclideanSpace ℝ (Fin (k+1)))),
-      P.card ≤ M + 1 ∧ ⋃₀ (P : Set (Set (EuclideanSpace ℝ (Fin (k+1))))) = K ∧
-      (P : Set (Set (EuclideanSpace ℝ (Fin (k+1))))).PairwiseDisjoint id ∧
+    (K : Set (EuclideanSpace ℝ (Fin (k + 1)))) (hK : Bornology.IsBounded K)
+    (hD : 0 < Metric.diam K) :
+    ∃ P : Finset (Set (EuclideanSpace ℝ (Fin (k + 1)))),
+      P.card ≤ M + 1 ∧ ⋃₀ (P : Set (Set (EuclideanSpace ℝ (Fin (k + 1))))) = K ∧
+      (P : Set (Set (EuclideanSpace ℝ (Fin (k + 1))))).PairwiseDisjoint id ∧
       ∀ A ∈ P, A.Nonempty ∧
         Metric.diam A ^ 2 ≤ (1 - 1 / 1000000) * Metric.diam K ^ 2 ∧
         Metric.diam A < Metric.diam K := by
@@ -49,7 +52,7 @@ theorem sphere_partition_of_sweep {k M : ℕ} {μ ν : ℝ} (sweep : Sweep (k + 
   have covers : ∀ u, ∃ i, u ∈ F i := by
     intro u
     by_cases hu : u = 0
-    · let e : EuclideanSpace ℝ (Fin k) := PiLp.single 2 (⟨0,hk⟩ : Fin k) (1 : ℝ)
+    · let e : EuclideanSpace ℝ (Fin k) := PiLp.single 2 (⟨0, hk⟩ : Fin k) (1 : ℝ)
       have he : ‖e‖ = 1 := by simp [e]
       obtain ⟨i, _⟩ := hc e he
       exact ⟨i, Or.inl hu⟩
@@ -73,5 +76,7 @@ theorem sphere_partition_of_sweep {k M : ℕ} {μ ν : ℝ} (sweep : Sweep (k + 
   exact partition_of_sweep sweep F covers angular K hK hD
 
 end BorsukCov
+
+end
 
 end Papers.borsuk_d6_d8

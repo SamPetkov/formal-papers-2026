@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight via Contact-Point Covariance",
+Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight
+via Contact-Point Covariance",
 Hexagon 2612.02355v1 (2026), https://hexagonmath.org/2612.02355v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
+Adapted from
+https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
 -/
 
 public import Papers.borsuk_d6_d8.CovarianceLemma
@@ -109,11 +111,13 @@ theorem regime_cap_diam_sq_le {d m : ℕ} {r r_lo R xm eps : ℝ}
   have hfx : r_lo * xm + (1 / 2 - R ^ 2) ≤ dot (cs.u i0) x + hx := by
     have hmul_x : r_lo * xm ≤ r * x k0 := mul_le_mul hr_ge hx_cap hxm hr_pos
     rw [hdot_i0_x]
-    exact add_le_add hmul_x (hc_lo.trans (le_add_of_nonneg_right (div_nonneg hdx_nonneg zero_le_two)))
+    exact add_le_add hmul_x
+      (hc_lo.trans (le_add_of_nonneg_right (div_nonneg hdx_nonneg zero_le_two)))
   have hfy : r_lo * xm + (1 / 2 - R ^ 2) ≤ dot (cs.u i0) y + hy := by
     have hmul_y : r_lo * xm ≤ r * y k0 := mul_le_mul hr_ge hy_cap hxm hr_pos
     rw [hdot_i0_y]
-    exact add_le_add hmul_y (hc_lo.trans (le_add_of_nonneg_right (div_nonneg hdy_nonneg zero_le_two)))
+    exact add_le_add hmul_y
+      (hc_lo.trans (le_add_of_nonneg_right (div_nonneg hdy_nonneg zero_le_two)))
   have hpos_f : 0 ≤ r_lo * xm + (1 / 2 - R ^ 2) :=
     add_nonneg (mul_nonneg hr_lo.le hxm) hc_floor.le
   have hQ_lo : (1 / ((d : ℝ) + 1)) * (r_lo * xm + (1 / 2 - R ^ 2)) ^ 2 ≤ Q := by
@@ -151,7 +155,8 @@ theorem regime_cap_diam_sq_le {d m : ℕ} {r r_lo R xm eps : ℝ}
     linarith
   have hadd_sq : (2 * xm) ^ 2 ≤ normSq (fun k => x k + y k) := by
     have hsingle : (x k0 + y k0) ^ 2 ≤ normSq (fun k => x k + y k) :=
-      Finset.single_le_sum (f := fun k => (x k + y k) ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ k0)
+      Finset.single_le_sum (f := fun k => (x k + y k) ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ k0)
     have h2 : (2 * xm) ^ 2 ≤ (x k0 + y k0) ^ 2 :=
       pow_le_pow_left₀ (by linarith) (by linarith) 2
     linarith
@@ -186,5 +191,7 @@ theorem regime_cap_diam_sq_le {d m : ℕ} {r r_lo R xm eps : ℝ}
 end
 
 end BorsukCov
+
+end
 
 end Papers.borsuk_d6_d8

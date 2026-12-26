@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight via Contact-Point Covariance",
+Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight
+via Contact-Point Covariance",
 Hexagon 2612.02355v1 (2026), https://hexagonmath.org/2612.02355v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
+Adapted from
+https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
 -/
 
 public import Papers.borsuk_d6_d8.NumbersData
@@ -210,5 +212,7 @@ theorem sweep6 : Sweep 6 (9339 / 100000) := by
   exact ⟨_, _, _, _, _, (le_of_not_ge h8), h9, certified_6_9.regime⟩
 
 end BorsukCov
+
+end
 
 end Papers.borsuk_d6_d8

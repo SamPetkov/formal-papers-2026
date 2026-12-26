@@ -7,15 +7,17 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight via Contact-Point Covariance",
+Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight
+via Contact-Point Covariance",
 Hexagon 2612.02355v1 (2026), https://hexagonmath.org/2612.02355v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
+Adapted from
+https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
 -/
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.FieldSimp
@@ -98,7 +100,9 @@ lemma cauchy_schwarz {d : ℕ} (x y : Fin d → ℝ) :
 
 /-- A contact-point system on the minimum enclosing sphere of radius `r` in `ℝ^d`. -/
 structure ContactSystem (d m : ℕ) (r : ℝ) where
+  /-- Contact point vectors on the sphere of radius `r` in `ℝ^d`. -/
   u : Fin m → Fin d → ℝ
+  /-- Nonnegative convex weights summing to `1`. -/
   w : Fin m → ℝ
   hw_nonneg : ∀ i, 0 ≤ w i
   hw_sum : ∑ i : Fin m, w i = 1
@@ -173,7 +177,8 @@ theorem covariance_psd {d m : ℕ} {r : ℝ} (cs : ContactSystem d m r) (x : Fin
             refine Finset.sum_congr rfl fun i _ => ?_
             rw [Finset.sum_comm]
             refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun k _ => by ring
-      _ = ∑ i : Fin m, ∑ j : Fin m, cs.w i * cs.w j * (∑ k : Fin d, cs.u i k * cs.u j k) * (a i * a j) := by
+      _ = ∑ i : Fin m, ∑ j : Fin m,
+            cs.w i * cs.w j * (∑ k : Fin d, cs.u i k * cs.u j k) * (a i * a j) := by
             refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
             rw [Finset.mul_sum, Finset.sum_mul]
   have hsum_wa : ∑ i : Fin m, cs.w i * a i = 0 := cs.sum_w_dot x
@@ -270,7 +275,7 @@ theorem covariance_trace_bound {d m : ℕ} {r : ℝ} (cs : ContactSystem d m r) 
       rw [← h0]; ring
     change resForm cs z z ≤ ((d : ℝ) / 2 - ((d : ℝ) + 1) * r ^ 2) * nz
     rw [hres0, ← h0]; norm_num
-  · -- Apply `covariance_psd` to the `d` vectors `v_l(k) = nz * δ_{lk} - z_l * z_k` and sum over `l`!
+  · -- Apply `covariance_psd` to `v_l(k) = nz * δ_{lk} - z_l * z_k` and sum over `l`!
     set v : Fin d → Fin d → ℝ := fun l k => nz * (if l = k then (1 : ℝ) else 0) - z l * z k
     have hsum_nonneg : 0 ≤ ∑ l : Fin d, resForm cs (v l) (v l) :=
       Finset.sum_nonneg fun l _ => covariance_psd cs (v l)
@@ -349,14 +354,16 @@ theorem covariance_trace_bound {d m : ℕ} {r : ℝ} (cs : ContactSystem d m r) 
     linarith
 
 /-- **Jung's Theorem (2-line corollary of `covariance_psd` + `covariance_trace_bound`)**:
-    Any contact-point system on a sphere of radius `r` in `ℝ^d` (`d > 0`) with pairwise distances `≤ 1`
+    Any contact-point system on a sphere of radius `r` in `ℝ^d` (`d > 0`) with pairwise
+    distances `≤ 1`
     automatically obeys `r^2 ≤ d / (2 * (d + 1))`! -/
 theorem jung_bound_of_contactSystem {d m : ℕ} (hd : 0 < d) {r : ℝ} (cs : ContactSystem d m r) :
     r ^ 2 ≤ (d : ℝ) / (2 * ((d : ℝ) + 1)) := by
   let z : Fin d → ℝ := fun k => if k = ⟨0, hd⟩ then 1 else 0
   have hz : normSq z = 1 := by
     simp only [normSq, z]
-    have h : ∀ k : Fin d, (if k = ⟨0, hd⟩ then (1 : ℝ) else 0) ^ 2 = if k = ⟨0, hd⟩ then 1 else 0 := by
+    have h : ∀ k : Fin d,
+        (if k = ⟨0, hd⟩ then (1 : ℝ) else 0) ^ 2 = if k = ⟨0, hd⟩ then 1 else 0 := by
       intro k; split_ifs <;> norm_num
     simp_rw [h]
     rw [Finset.sum_ite_eq']
@@ -376,14 +383,18 @@ lemma neg_resForm_le {d m : ℕ} {r : ℝ} (cs : ContactSystem d m r) (x y : Fin
   have hpol : resForm cs (fun k => x k - y k) (fun k => x k - y k) -
       resForm cs (fun k => x k + y k) (fun k => x k + y k) = -4 * resForm cs x y := by
     simp only [resForm, covForm, dot_self, normSq_sub, normSq_add]
-    have hsub_dot : ∀ i : Fin m, dot (cs.u i) (fun k => x k - y k) = dot (cs.u i) x - dot (cs.u i) y := by
+    have hsub_dot : ∀ i : Fin m,
+        dot (cs.u i) (fun k => x k - y k) = dot (cs.u i) x - dot (cs.u i) y := by
       intro i; simp only [dot, mul_sub, Finset.sum_sub_distrib]
-    have hadd_dot : ∀ i : Fin m, dot (cs.u i) (fun k => x k + y k) = dot (cs.u i) x + dot (cs.u i) y := by
+    have hadd_dot : ∀ i : Fin m,
+        dot (cs.u i) (fun k => x k + y k) = dot (cs.u i) x + dot (cs.u i) y := by
       intro i; simp only [dot, mul_add, Finset.sum_add_distrib]
     simp_rw [hsub_dot, hadd_dot]
     have hcsum :
-        (∑ i : Fin m, cs.w i * (dot (cs.u i) x - dot (cs.u i) y) * (dot (cs.u i) x - dot (cs.u i) y)) -
-        (∑ i : Fin m, cs.w i * (dot (cs.u i) x + dot (cs.u i) y) * (dot (cs.u i) x + dot (cs.u i) y)) =
+        (∑ i : Fin m, cs.w i * (dot (cs.u i) x - dot (cs.u i) y) *
+          (dot (cs.u i) x - dot (cs.u i) y)) -
+        (∑ i : Fin m, cs.w i * (dot (cs.u i) x + dot (cs.u i) y) *
+          (dot (cs.u i) x + dot (cs.u i) y)) =
         -4 * ∑ i : Fin m, cs.w i * dot (cs.u i) x * dot (cs.u i) y := by
       rw [← Finset.sum_sub_distrib, Finset.mul_sum]
       refine Finset.sum_congr rfl fun i _ => by ring
@@ -529,7 +540,8 @@ theorem covariance_cap_diam_sq_le {d m : ℕ} {r r_lo xm eps : ℝ}
     linarith
   have hadd_sq : (2 * xm) ^ 2 ≤ normSq (fun k => x k + y k) := by
     have hsingle : (x k0 + y k0) ^ 2 ≤ normSq (fun k => x k + y k) :=
-      Finset.single_le_sum (f := fun k => (x k + y k) ^ 2) (fun _ _ => sq_nonneg _) (Finset.mem_univ k0)
+      Finset.single_le_sum (f := fun k => (x k + y k) ^ 2)
+        (fun _ _ => sq_nonneg _) (Finset.mem_univ k0)
     have h2 : (2 * xm) ^ 2 ≤ (x k0 + y k0) ^ 2 :=
       pow_le_pow_left₀ (by linarith) (by linarith) 2
     linarith
@@ -567,5 +579,7 @@ theorem covariance_cap_diam_sq_le {d m : ℕ} {r r_lo xm eps : ℝ}
 end
 
 end BorsukCov
+
+end
 
 end Papers.borsuk_d6_d8

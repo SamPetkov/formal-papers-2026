@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight via Contact-Point Covariance",
+Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight
+via Contact-Point Covariance",
 Hexagon 2612.02355v1 (2026), https://hexagonmath.org/2612.02355v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
+Adapted from
+https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
 -/
 
 public import Papers.borsuk_d6_d8.CovarianceLemma
@@ -70,7 +72,8 @@ theorem single_cap_diam_sq_le {k : ℕ} {R t : ℝ} (ht : 0 ≤ t)
     have hneg : (-dot (horiz x) (horiz y)) ^ 2 = (dot (horiz x) (horiz y)) ^ 2 := by ring
     linarith
   have hxy : normSq (fun i => x i - y i) =
-      normSq x + normSq y - 2 * dot (horiz x) (horiz y) - 2 * (x (Fin.last k) * y (Fin.last k)) := by
+      normSq x + normSq y - 2 * dot (horiz x) (horiz y) -
+        2 * (x (Fin.last k) * y (Fin.last k)) := by
     rw [normSq_sub, dot_split]; ring
   nlinarith [hxy, hxR, hyR, hcs, hxt, hyt]
 
@@ -135,8 +138,200 @@ lemma f_monotone_in_first {R μ a1 a2 β : ℝ}
   have hfinal : μ * (s1 - s2) * sβ ≤ (a2 - a1) * β := by nlinarith
   linarith
 
-/-- **Complete Lower-Layer Diameter Theorem** in the lens `L_R = B(0, R) ∩ B(R e_d, 1)` truncated at `x_d ≤ t`:
-    Purely algebraic, zero calculus, explicit uniform upper bound `1 - η`! -/
+/-- Oriented opposite-sign helper for `lower_layer_diam_sq_le` (`p_d ∈ [0, t]`, `q_d ≤ 0`). -/
+private lemma lower_layer_oriented_le {k : ℕ} {R t μ a0 b0 η : ℝ}
+    (hR_pos : 0 < R) (hμ_nonneg : 0 ≤ μ)
+    (ht_pos : 0 < t) (ht_lt_R : t < R)
+    (ha0_pos : 0 < a0) (ha0_le_t : a0 ≤ t)
+    (hb0_pos : 0 < b0)
+    (hR2_lt : 2 * R ^ 2 < 1)
+    (hb_ge_b0 : b0 ≤ (1 - 2 * R ^ 2) / (2 * R))
+    (hb_lt_R : (1 - 2 * R ^ 2) / (2 * R) < R)
+    (hcrude_a : 2 * R ^ 2 * (1 + μ) + 2 * a0 * ((1 - 2 * R ^ 2) / (2 * R)) ≤ 1 - η)
+    (hcrude_b : 2 * R ^ 2 * (1 + μ) + 2 * t * b0 ≤ 1 - η)
+    (hderiv_a : b0 ^ 2 * (R ^ 2 - t ^ 2) ≥ μ ^ 2 * t ^ 2 * (R ^ 2 - b0 ^ 2))
+    (hderiv_b : a0 ^ 2 * (R ^ 2 - ((1 - 2 * R ^ 2) / (2 * R)) ^ 2) ≥
+      μ ^ 2 * ((1 - 2 * R ^ 2) / (2 * R)) ^ 2 * (R ^ 2 - a0 ^ 2))
+    (hcorner_rhs : 0 ≤ (1 - η) - 2 * R ^ 2 - 2 * t * ((1 - 2 * R ^ 2) / (2 * R)))
+    (hcorner_sq : 4 * μ ^ 2 * (R ^ 2 - t ^ 2) * (R ^ 2 - ((1 - 2 * R ^ 2) / (2 * R)) ^ 2) ≤
+      ((1 - η) - 2 * R ^ 2 - 2 * t * ((1 - 2 * R ^ 2) / (2 * R))) ^ 2)
+    (p q : Fin (k + 1) → ℝ)
+    (hpR : normSq p ≤ R ^ 2) (hqR : normSq q ≤ R ^ 2)
+    (hqL : normSq (fun i => q i - if i = Fin.last k then R else 0) ≤ 1)
+    (hp0 : 0 ≤ p (Fin.last k)) (hpt : p (Fin.last k) ≤ t) (hq0 : q (Fin.last k) ≤ 0) :
+    normSq p + normSq q - 2 * (p (Fin.last k) * q (Fin.last k)) +
+      2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤ 1 - η := by
+  set b : ℝ := (1 - 2 * R ^ 2) / (2 * R)
+  have hb_pos : 0 < b := div_pos (by linarith) (by linarith)
+  set α := p (Fin.last k)
+  set β := -q (Fin.last k)
+  have hβ0 : 0 ≤ β := by linarith
+  have hp' : normSq (horiz p) ≤ R ^ 2 - α ^ 2 := by rw [normSq_split] at hpR; linarith
+  have hsp : Real.sqrt (normSq (horiz p)) ≤ Real.sqrt (R ^ 2 - α ^ 2) := Real.sqrt_le_sqrt hp'
+  have hqL_exp : normSq q + 2 * R * β + R ^ 2 ≤ 1 := by
+    have h1 : normSq (fun i => q i - if i = Fin.last k then R else 0) =
+        normSq (horiz q) + (q (Fin.last k) - R) ^ 2 := by
+      rw [normSq_split]
+      have hh : horiz (fun i => q i - if i = Fin.last k then R else 0) = horiz q := by
+        ext i; simp [horiz, Fin.castSucc_ne_last]
+      rw [hh]; simp
+    rw [h1] at hqL
+    rw [normSq_split]
+    have hq_exp : (q (Fin.last k) - R) ^ 2 = (q (Fin.last k)) ^ 2 + 2 * R * β + R ^ 2 := by
+      simp only [β]; ring
+    linarith
+  -- Reduce β > b to β_eff = min β b ≤ b!
+  set βe := min β b
+  have hβe0 : 0 ≤ βe := le_min hβ0 (le_of_lt hb_pos)
+  have hβeb : βe ≤ b := min_le_right _ _
+  have hmain_red :
+      normSq p + normSq q - 2 * (p (Fin.last k) * q (Fin.last k)) +
+        2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
+      2 * R ^ 2 + 2 * α * βe +
+        2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) := by
+    by_cases hβ_le : β ≤ b
+    · have hβe_eq : βe = β := min_eq_left hβ_le
+      rw [hβe_eq]
+      have hq' : normSq (horiz q) ≤ R ^ 2 - β ^ 2 := by
+        rw [normSq_split] at hqR
+        have hq_sq : (q (Fin.last k)) ^ 2 = β ^ 2 := by simp only [β]; ring
+        linarith
+      have hsq : Real.sqrt (normSq (horiz q)) ≤ Real.sqrt (R ^ 2 - β ^ 2) :=
+        Real.sqrt_le_sqrt hq'
+      have hmul : Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
+          Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - β ^ 2) :=
+        mul_le_mul hsp hsq (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      have hμ_mul : 2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
+          2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - β ^ 2) := by
+        have h := mul_le_mul_of_nonneg_left hmul (by linarith : 0 ≤ 2 * μ)
+        linarith [h,
+          show 2 * μ * (Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q))) =
+            2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) by ring,
+          show 2 * μ * (Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - β ^ 2)) =
+            2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - β ^ 2) by ring]
+      have hprod_eq : -2 * (p (Fin.last k) * q (Fin.last k)) = 2 * α * β := by
+        simp only [α, β]; ring
+      linarith
+    · push Not at hβ_le
+      have hβe_eq : βe = b := min_eq_right (le_of_lt hβ_le)
+      rw [hβe_eq]
+      have hb_id : 2 * R * b = 1 - 2 * R ^ 2 := by
+        simp only [b]; field_simp
+      have hq_norm_le : normSq q ≤ R ^ 2 - 2 * R * (β - b) := by linarith
+      have hq'_le : normSq (horiz q) ≤ R ^ 2 - b ^ 2 := by
+        rw [normSq_split] at hq_norm_le
+        have hq_last : (q (Fin.last k)) ^ 2 = β ^ 2 := by simp only [β]; ring
+        have hpos : 0 ≤ (β - b) * (2 * R + β + b) := mul_nonneg (by linarith) (by linarith)
+        have hid : (R ^ 2 - b ^ 2) - (R ^ 2 - 2 * R * (β - b) - β ^ 2) =
+            (β - b) * (2 * R + β + b) := by ring
+        linarith
+      have hsq : Real.sqrt (normSq (horiz q)) ≤ Real.sqrt (R ^ 2 - b ^ 2) :=
+        Real.sqrt_le_sqrt hq'_le
+      have hmul : Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
+          Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) :=
+        mul_le_mul hsp hsq (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
+      have hμ_mul : 2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
+          2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) := by
+        have h := mul_le_mul_of_nonneg_left hmul (by linarith : 0 ≤ 2 * μ)
+        linarith [h,
+          show 2 * μ * (Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q))) =
+            2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) by ring,
+          show 2 * μ * (Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - b ^ 2)) =
+            2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) by ring]
+      have hprod_eq : -2 * (p (Fin.last k) * q (Fin.last k)) = 2 * α * β := by
+        simp only [α, β]; ring
+      have hbal : 2 * α * β = 2 * α * b + 2 * α * (β - b) := by ring
+      have hneg : 2 * α * (β - b) ≤ 2 * R * (β - b) :=
+        mul_le_mul_of_nonneg_right (by linarith) (by linarith)
+      linarith
+  -- Now bound 2*R^2 + 2*α*βe + 2*μ*√(R^2-α^2)*√(R^2-βe^2) ≤ 1 - η for α ∈ [0, t], βe ∈ [0, b]!
+  have hf_le : 2 * R ^ 2 + 2 * α * βe +
+      2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤ 1 - η := by
+    have hsqrt_le : ∀ z : ℝ, 0 ≤ z → z ≤ R → Real.sqrt (R ^ 2 - z ^ 2) ≤ R := by
+      intro z _ _
+      calc Real.sqrt (R ^ 2 - z ^ 2)
+          ≤ Real.sqrt (R ^ 2) := Real.sqrt_le_sqrt (by linarith [sq_nonneg z])
+        _ = R := Real.sqrt_sq (le_of_lt hR_pos)
+    have hcrude_sqrt :
+        2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤ 2 * μ * R ^ 2 := by
+      have hs1 := hsqrt_le α hp0 (by linarith)
+      have hs2 := hsqrt_le βe hβe0 (by linarith)
+      have hmul : Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤ R ^ 2 :=
+        (mul_le_mul hs1 hs2 (Real.sqrt_nonneg _) (le_of_lt hR_pos)).trans_eq (sq R).symm
+      have h := mul_le_mul_of_nonneg_left hmul (by linarith : 0 ≤ 2 * μ)
+      linarith [h, show 2 * μ * (Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2)) =
+          2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) by ring]
+    have h3 : 2 * R ^ 2 * (1 + μ) = 2 * R ^ 2 + 2 * μ * R ^ 2 := by ring
+    by_cases ha_small : α ≤ a0
+    · have h2 : 2 * α * βe ≤ 2 * a0 * b := mul_le_mul (by linarith) hβeb hβe0 (by linarith)
+      linarith
+    · by_cases hb_small : βe ≤ b0
+      · have h2 : 2 * α * βe ≤ 2 * t * b0 :=
+          mul_le_mul (by linarith) hb_small hβe0 (by linarith)
+        linarith
+      · push Not at ha_small hb_small
+        -- Monotonicity in α up to t, then in βe up to b!
+        have hda_β : βe ^ 2 * (R ^ 2 - t ^ 2) ≥ μ ^ 2 * t ^ 2 * (R ^ 2 - βe ^ 2) := by
+          have h1 : b0 ^ 2 ≤ βe ^ 2 := pow_le_pow_left₀ (le_of_lt hb0_pos) (le_of_lt hb_small) 2
+          have h3 : 0 ≤ R ^ 2 - t ^ 2 :=
+            sub_nonneg.mpr (pow_le_pow_left₀ (le_of_lt ht_pos) (le_of_lt ht_lt_R) 2)
+          have hA : b0 ^ 2 * (R ^ 2 - t ^ 2) ≤ βe ^ 2 * (R ^ 2 - t ^ 2) :=
+            mul_le_mul_of_nonneg_right h1 h3
+          have hB : μ ^ 2 * t ^ 2 * (R ^ 2 - βe ^ 2) ≤ μ ^ 2 * t ^ 2 * (R ^ 2 - b0 ^ 2) :=
+            mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+          linarith [hA, hB, hderiv_a]
+        have hstepA := f_monotone_in_first hμ_nonneg hp0 hpt ht_lt_R (by linarith) hβe0 hda_β
+        have hdb_t : t ^ 2 * (R ^ 2 - b ^ 2) ≥ μ ^ 2 * b ^ 2 * (R ^ 2 - t ^ 2) := by
+          have h1 : a0 ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ (le_of_lt ha0_pos) ha0_le_t 2
+          have h3 : 0 ≤ R ^ 2 - b ^ 2 :=
+            sub_nonneg.mpr (pow_le_pow_left₀ (le_of_lt hb_pos) (le_of_lt hb_lt_R) 2)
+          have hA : a0 ^ 2 * (R ^ 2 - b ^ 2) ≤ t ^ 2 * (R ^ 2 - b ^ 2) :=
+            mul_le_mul_of_nonneg_right h1 h3
+          have hB : μ ^ 2 * b ^ 2 * (R ^ 2 - t ^ 2) ≤ μ ^ 2 * b ^ 2 * (R ^ 2 - a0 ^ 2) :=
+            mul_le_mul_of_nonneg_left (by linarith) (by positivity)
+          linarith [hA, hB, hderiv_b]
+        have hstepB := f_monotone_in_first hμ_nonneg hβe0 hβeb hb_lt_R
+          (by linarith) (le_of_lt ht_pos) hdb_t
+        have hstepB' :
+            2 * R ^ 2 + 2 * t * βe +
+              2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤
+            2 * R ^ 2 + 2 * t * b +
+              2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) := by
+          linarith [hstepB,
+            show 2 * t * βe = 2 * βe * t by ring,
+            show 2 * t * b = 2 * b * t by ring,
+            show 2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) =
+              2 * μ * Real.sqrt (R ^ 2 - βe ^ 2) * Real.sqrt (R ^ 2 - t ^ 2) by ring,
+            show 2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) =
+              2 * μ * Real.sqrt (R ^ 2 - b ^ 2) * Real.sqrt (R ^ 2 - t ^ 2) by ring]
+        -- Finally bound the corner (t, b) via hcorner_sq!
+        have hcorner : 2 * R ^ 2 + 2 * t * b +
+            2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) ≤ 1 - η := by
+          set L := 2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2)
+          set RHS := (1 - η) - 2 * R ^ 2 - 2 * t * b
+          have hL_sq : L ^ 2 = 4 * μ ^ 2 * (R ^ 2 - t ^ 2) * (R ^ 2 - b ^ 2) := by
+            simp only [L]
+            have h1 : (Real.sqrt (R ^ 2 - t ^ 2)) ^ 2 = R ^ 2 - t ^ 2 :=
+              Real.sq_sqrt (sub_nonneg.mpr
+                (pow_le_pow_left₀ (le_of_lt ht_pos) (le_of_lt ht_lt_R) 2))
+            have h2 : (Real.sqrt (R ^ 2 - b ^ 2)) ^ 2 = R ^ 2 - b ^ 2 :=
+              Real.sq_sqrt (sub_nonneg.mpr
+                (pow_le_pow_left₀ (le_of_lt hb_pos) (le_of_lt hb_lt_R) 2))
+            calc (2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2)) ^ 2
+                = 4 * μ ^ 2 * (Real.sqrt (R ^ 2 - t ^ 2)) ^ 2 *
+                    (Real.sqrt (R ^ 2 - b ^ 2)) ^ 2 := by ring
+              _ = 4 * μ ^ 2 * (R ^ 2 - t ^ 2) * (R ^ 2 - b ^ 2) := by rw [h1, h2]
+          by_contra hlt
+          push Not at hlt
+          have hRHS_lt : RHS < L := by simp only [RHS]; linarith
+          have hsq_lt : RHS ^ 2 < L ^ 2 := by
+            rw [sq, sq]; exact mul_lt_mul'' hRHS_lt hRHS_lt hcorner_rhs hcorner_rhs
+          linarith
+        linarith
+  linarith
+
+/-- **Complete Lower-Layer Diameter Theorem** in the lens `L_R = B(0, R) ∩ B(R e_d, 1)`
+    truncated at `x_d ≤ t`: purely algebraic, zero calculus, explicit upper bound `1 - η`! -/
 theorem lower_layer_diam_sq_le {k : ℕ} {R t μ a0 b0 η : ℝ}
     (hR_pos : 0 < R) (hμ_nonneg : 0 ≤ μ)
     (ht_pos : 0 < t) (ht_lt_R : t < R)
@@ -162,8 +357,6 @@ theorem lower_layer_diam_sq_le {k : ℕ} {R t μ a0 b0 η : ℝ}
     (hcone : -μ * Real.sqrt (normSq (horiz x)) * Real.sqrt (normSq (horiz y)) ≤
       dot (horiz x) (horiz y)) :
     normSq (fun i => x i - y i) ≤ 1 - η := by
-  set b : ℝ := (1 - 2 * R ^ 2) / (2 * R)
-  have hb_pos : 0 < b := div_pos (by linarith) (by linarith)
   have hdist_expand : normSq (fun i => x i - y i) ≤
       normSq x + normSq y - 2 * (x (Fin.last k) * y (Fin.last k)) +
       2 * μ * Real.sqrt (normSq (horiz x)) * Real.sqrt (normSq (horiz y)) := by
@@ -180,191 +373,20 @@ theorem lower_layer_diam_sq_le {k : ℕ} {R t μ a0 b0 η : ℝ}
         _ = R := Real.sqrt_sq (le_of_lt hR_pos)
     have hprod : Real.sqrt (normSq (horiz x)) * Real.sqrt (normSq (horiz y)) ≤ R ^ 2 := by
       rw [sq]; exact mul_le_mul hsx hsy (Real.sqrt_nonneg _) (le_of_lt hR_pos)
-    have hμ_prod : 2 * μ * Real.sqrt (normSq (horiz x)) * Real.sqrt (normSq (horiz y)) ≤ 2 * μ * R ^ 2 := by
+    have hμ_prod :
+        2 * μ * Real.sqrt (normSq (horiz x)) * Real.sqrt (normSq (horiz y)) ≤ 2 * μ * R ^ 2 := by
       rw [mul_assoc]; exact mul_le_mul_of_nonneg_left hprod (by linarith)
     have hss' : 2 * R ^ 2 * (1 + μ) = 2 * R ^ 2 + 2 * μ * R ^ 2 := by ring
     linarith
   · -- Case 2: Opposite-sign heights. WLOG α ≥ 0, -β ≤ 0!
     push Not at hsign
-    -- Helper for the oriented case hx ≥ 0, hy ≤ 0:
-    have horient : ∀ (p q : Fin (k + 1) → ℝ),
-        normSq p ≤ R ^ 2 → normSq q ≤ R ^ 2 →
-        normSq (fun i => q i - if i = Fin.last k then R else 0) ≤ 1 →
-        0 ≤ p (Fin.last k) → p (Fin.last k) ≤ t → q (Fin.last k) ≤ 0 →
-        normSq p + normSq q - 2 * (p (Fin.last k) * q (Fin.last k)) +
-          2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤ 1 - η := by
-      intro p q hpR hqR hqL hp0 hpt hq0
-      set α := p (Fin.last k)
-      set β := -q (Fin.last k)
-      have hβ0 : 0 ≤ β := by linarith
-      have hp' : normSq (horiz p) ≤ R ^ 2 - α ^ 2 := by rw [normSq_split] at hpR; linarith
-      have hsp : Real.sqrt (normSq (horiz p)) ≤ Real.sqrt (R ^ 2 - α ^ 2) := Real.sqrt_le_sqrt hp'
-      have hqL_exp : normSq q + 2 * R * β + R ^ 2 ≤ 1 := by
-        have h1 : normSq (fun i => q i - if i = Fin.last k then R else 0) =
-            normSq (horiz q) + (q (Fin.last k) - R) ^ 2 := by
-          rw [normSq_split]
-          have hh : horiz (fun i => q i - if i = Fin.last k then R else 0) = horiz q := by
-            ext i; simp [horiz, Fin.castSucc_ne_last]
-          rw [hh]; simp
-        rw [h1] at hqL
-        rw [normSq_split]
-        have hq_exp : (q (Fin.last k) - R) ^ 2 = (q (Fin.last k)) ^ 2 + 2 * R * β + R ^ 2 := by
-          simp only [β]; ring
-        linarith
-      -- Reduce β > b to β_eff = min β b ≤ b!
-      set βe := min β b
-      have hβe0 : 0 ≤ βe := le_min hβ0 (le_of_lt hb_pos)
-      have hβeb : βe ≤ b := min_le_right _ _
-      have hmain_red :
-          normSq p + normSq q - 2 * (p (Fin.last k) * q (Fin.last k)) +
-            2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
-          2 * R ^ 2 + 2 * α * βe +
-            2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) := by
-        by_cases hβ_le : β ≤ b
-        · have hβe_eq : βe = β := min_eq_left hβ_le
-          rw [hβe_eq]
-          have hq' : normSq (horiz q) ≤ R ^ 2 - β ^ 2 := by
-            rw [normSq_split] at hqR
-            have hq_sq : (q (Fin.last k)) ^ 2 = β ^ 2 := by simp only [β]; ring
-            linarith
-          have hsq : Real.sqrt (normSq (horiz q)) ≤ Real.sqrt (R ^ 2 - β ^ 2) := Real.sqrt_le_sqrt hq'
-          have hmul : Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
-              Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - β ^ 2) :=
-            mul_le_mul hsp hsq (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-          have hμ_mul : 2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
-              2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - β ^ 2) := by
-            have h := mul_le_mul_of_nonneg_left hmul (by linarith : 0 ≤ 2 * μ)
-            linarith [h, show 2 * μ * (Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q))) =
-                2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) by ring,
-              show 2 * μ * (Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - β ^ 2)) =
-                2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - β ^ 2) by ring]
-          have hprod_eq : -2 * (p (Fin.last k) * q (Fin.last k)) = 2 * α * β := by
-            simp only [α, β]; ring
-          linarith
-        · push Not at hβ_le
-          have hβe_eq : βe = b := min_eq_right (le_of_lt hβ_le)
-          rw [hβe_eq]
-          have hb_id : 2 * R * b = 1 - 2 * R ^ 2 := by
-            simp only [b]; field_simp
-          have hq_norm_le : normSq q ≤ R ^ 2 - 2 * R * (β - b) := by linarith
-          have hq'_le : normSq (horiz q) ≤ R ^ 2 - b ^ 2 := by
-            rw [normSq_split] at hq_norm_le
-            have hq_last : (q (Fin.last k)) ^ 2 = β ^ 2 := by simp only [β]; ring
-            have hpos : 0 ≤ (β - b) * (2 * R + β + b) := mul_nonneg (by linarith) (by linarith)
-            have hid : (R ^ 2 - b ^ 2) - (R ^ 2 - 2 * R * (β - b) - β ^ 2) =
-                (β - b) * (2 * R + β + b) := by ring
-            linarith
-          have hsq : Real.sqrt (normSq (horiz q)) ≤ Real.sqrt (R ^ 2 - b ^ 2) := Real.sqrt_le_sqrt hq'_le
-          have hmul : Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
-              Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) :=
-            mul_le_mul hsp hsq (Real.sqrt_nonneg _) (Real.sqrt_nonneg _)
-          have hμ_mul : 2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) ≤
-              2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) := by
-            have h := mul_le_mul_of_nonneg_left hmul (by linarith : 0 ≤ 2 * μ)
-            linarith [h, show 2 * μ * (Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q))) =
-                2 * μ * Real.sqrt (normSq (horiz p)) * Real.sqrt (normSq (horiz q)) by ring,
-              show 2 * μ * (Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - b ^ 2)) =
-                2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) by ring]
-          have hprod_eq : -2 * (p (Fin.last k) * q (Fin.last k)) = 2 * α * β := by
-            simp only [α, β]; ring
-          have hbal : 2 * α * β = 2 * α * b + 2 * α * (β - b) := by ring
-          have hneg : 2 * α * (β - b) ≤ 2 * R * (β - b) :=
-            mul_le_mul_of_nonneg_right (by linarith) (by linarith)
-          linarith
-      -- Now bound 2*R^2 + 2*α*βe + 2*μ*√(R^2-α^2)*√(R^2-βe^2) ≤ 1 - η for α ∈ [0, t], βe ∈ [0, b]!
-      have hf_le : 2 * R ^ 2 + 2 * α * βe +
-          2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤ 1 - η := by
-        have hsqrt_le : ∀ z : ℝ, 0 ≤ z → z ≤ R → Real.sqrt (R ^ 2 - z ^ 2) ≤ R := by
-          intro z _ _
-          calc Real.sqrt (R ^ 2 - z ^ 2) ≤ Real.sqrt (R ^ 2) := Real.sqrt_le_sqrt (by linarith [sq_nonneg z])
-            _ = R := Real.sqrt_sq (le_of_lt hR_pos)
-        by_cases ha_small : α ≤ a0
-        · have hs1 := hsqrt_le α hp0 (by linarith)
-          have hs2 := hsqrt_le βe hβe0 (by linarith)
-          have hmul : Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤ R ^ 2 :=
-            calc Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2)
-                ≤ R * R := mul_le_mul hs1 hs2 (Real.sqrt_nonneg _) (le_of_lt hR_pos)
-              _ = R ^ 2 := (sq R).symm
-          have h1 : 2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤ 2 * μ * R ^ 2 := by
-            have h := mul_le_mul_of_nonneg_left hmul (by linarith : 0 ≤ 2 * μ)
-            linarith [h, show 2 * μ * (Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2)) =
-                2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) by ring]
-          have h2 : 2 * α * βe ≤ 2 * a0 * b :=
-            mul_le_mul (by linarith) hβeb hβe0 (by linarith)
-          have h3 : 2 * R ^ 2 * (1 + μ) = 2 * R ^ 2 + 2 * μ * R ^ 2 := by ring
-          linarith
-        · by_cases hb_small : βe ≤ b0
-          · have hs1 := hsqrt_le α hp0 (by linarith)
-            have hs2 := hsqrt_le βe hβe0 (by linarith)
-            have hmul : Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤ R ^ 2 :=
-              calc Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2)
-                  ≤ R * R := mul_le_mul hs1 hs2 (Real.sqrt_nonneg _) (le_of_lt hR_pos)
-                _ = R ^ 2 := (sq R).symm
-            have h1 : 2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤ 2 * μ * R ^ 2 := by
-              have h := mul_le_mul_of_nonneg_left hmul (by linarith : 0 ≤ 2 * μ)
-              linarith [h, show 2 * μ * (Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2)) =
-                  2 * μ * Real.sqrt (R ^ 2 - α ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) by ring]
-            have h2 : 2 * α * βe ≤ 2 * t * b0 :=
-              mul_le_mul (by linarith) hb_small hβe0 (by linarith)
-            have h3 : 2 * R ^ 2 * (1 + μ) = 2 * R ^ 2 + 2 * μ * R ^ 2 := by ring
-            linarith
-          · push Not at ha_small hb_small
-            -- Monotonicity in α up to t, then in βe up to b!
-            have hda_β : βe ^ 2 * (R ^ 2 - t ^ 2) ≥ μ ^ 2 * t ^ 2 * (R ^ 2 - βe ^ 2) := by
-              have h1 : b0 ^ 2 ≤ βe ^ 2 := pow_le_pow_left₀ (le_of_lt hb0_pos) (le_of_lt hb_small) 2
-              have h3 : 0 ≤ R ^ 2 - t ^ 2 :=
-                sub_nonneg.mpr (pow_le_pow_left₀ (le_of_lt ht_pos) (le_of_lt ht_lt_R) 2)
-              have hA : b0 ^ 2 * (R ^ 2 - t ^ 2) ≤ βe ^ 2 * (R ^ 2 - t ^ 2) :=
-                mul_le_mul_of_nonneg_right h1 h3
-              have hB : μ ^ 2 * t ^ 2 * (R ^ 2 - βe ^ 2) ≤ μ ^ 2 * t ^ 2 * (R ^ 2 - b0 ^ 2) :=
-                mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-              linarith [hA, hB, hderiv_a]
-            have hstepA := f_monotone_in_first hμ_nonneg hp0 hpt ht_lt_R (by linarith) hβe0 hda_β
-            have hdb_t : t ^ 2 * (R ^ 2 - b ^ 2) ≥ μ ^ 2 * b ^ 2 * (R ^ 2 - t ^ 2) := by
-              have h1 : a0 ^ 2 ≤ t ^ 2 := pow_le_pow_left₀ (le_of_lt ha0_pos) ha0_le_t 2
-              have h3 : 0 ≤ R ^ 2 - b ^ 2 :=
-                sub_nonneg.mpr (pow_le_pow_left₀ (le_of_lt hb_pos) (le_of_lt hb_lt_R) 2)
-              have hA : a0 ^ 2 * (R ^ 2 - b ^ 2) ≤ t ^ 2 * (R ^ 2 - b ^ 2) :=
-                mul_le_mul_of_nonneg_right h1 h3
-              have hB : μ ^ 2 * b ^ 2 * (R ^ 2 - t ^ 2) ≤ μ ^ 2 * b ^ 2 * (R ^ 2 - a0 ^ 2) :=
-                mul_le_mul_of_nonneg_left (by linarith) (by positivity)
-              linarith [hA, hB, hderiv_b]
-            have hstepB := f_monotone_in_first hμ_nonneg hβe0 hβeb hb_lt_R (by linarith) (le_of_lt ht_pos) hdb_t
-            have hstepB' :
-                2 * R ^ 2 + 2 * t * βe + 2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) ≤
-                2 * R ^ 2 + 2 * t * b + 2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) := by
-              linarith [hstepB, show 2 * t * βe = 2 * βe * t by ring, show 2 * t * b = 2 * b * t by ring,
-                show 2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - βe ^ 2) =
-                  2 * μ * Real.sqrt (R ^ 2 - βe ^ 2) * Real.sqrt (R ^ 2 - t ^ 2) by ring,
-                show 2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) =
-                  2 * μ * Real.sqrt (R ^ 2 - b ^ 2) * Real.sqrt (R ^ 2 - t ^ 2) by ring]
-            -- Finally bound the corner (t, b) via hcorner_sq!
-            have hcorner : 2 * R ^ 2 + 2 * t * b +
-                2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2) ≤ 1 - η := by
-              set L := 2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2)
-              set RHS := (1 - η) - 2 * R ^ 2 - 2 * t * b
-              have hL_sq : L ^ 2 = 4 * μ ^ 2 * (R ^ 2 - t ^ 2) * (R ^ 2 - b ^ 2) := by
-                simp only [L]
-                have h1 : (Real.sqrt (R ^ 2 - t ^ 2)) ^ 2 = R ^ 2 - t ^ 2 :=
-                  Real.sq_sqrt (sub_nonneg.mpr (pow_le_pow_left₀ (le_of_lt ht_pos) (le_of_lt ht_lt_R) 2))
-                have h2 : (Real.sqrt (R ^ 2 - b ^ 2)) ^ 2 = R ^ 2 - b ^ 2 :=
-                  Real.sq_sqrt (sub_nonneg.mpr (pow_le_pow_left₀ (le_of_lt hb_pos) (le_of_lt hb_lt_R) 2))
-                calc (2 * μ * Real.sqrt (R ^ 2 - t ^ 2) * Real.sqrt (R ^ 2 - b ^ 2)) ^ 2
-                    = 4 * μ ^ 2 * (Real.sqrt (R ^ 2 - t ^ 2)) ^ 2 * (Real.sqrt (R ^ 2 - b ^ 2)) ^ 2 := by ring
-                  _ = 4 * μ ^ 2 * (R ^ 2 - t ^ 2) * (R ^ 2 - b ^ 2) := by rw [h1, h2]
-              by_contra hlt
-              push Not at hlt
-              have hRHS_lt : RHS < L := by simp only [RHS]; linarith
-              have hsq_lt : RHS ^ 2 < L ^ 2 := by
-                rw [sq, sq]; exact mul_lt_mul'' hRHS_lt hRHS_lt hcorner_rhs hcorner_rhs
-              linarith
-            linarith
-      linarith
     by_cases hx0 : 0 ≤ x (Fin.last k)
     · have hy0 : y (Fin.last k) ≤ 0 := by
         by_contra h; push Not at h
         have := mul_nonneg hx0 (le_of_lt h); linarith [hsign]
-      exact hdist_expand.trans (horient x y hx_ball hy_ball hy_lens hx0 hx_t hy0)
+      exact hdist_expand.trans (lower_layer_oriented_le hR_pos hμ_nonneg ht_pos ht_lt_R
+        ha0_pos ha0_le_t hb0_pos hR2_lt hb_ge_b0 hb_lt_R hcrude_a hcrude_b hderiv_a hderiv_b
+        hcorner_rhs hcorner_sq x y hx_ball hy_ball hy_lens hx0 hx_t hy0)
     · push Not at hx0
       have hy0 : 0 ≤ y (Fin.last k) := by
         by_contra h; push Not at h
@@ -374,8 +396,12 @@ theorem lower_layer_diam_sq_le {k : ℕ} {R t μ a0 b0 η : ℝ}
           normSq y + normSq x - 2 * (y (Fin.last k) * x (Fin.last k)) +
           2 * μ * Real.sqrt (normSq (horiz y)) * Real.sqrt (normSq (horiz x)) := by ring
       rw [hcomm] at hdist_expand
-      exact hdist_expand.trans (horient y x hy_ball hx_ball hx_lens hy0 hy_t (le_of_lt hx0))
+      exact hdist_expand.trans (lower_layer_oriented_le hR_pos hμ_nonneg ht_pos ht_lt_R
+        ha0_pos ha0_le_t hb0_pos hR2_lt hb_ge_b0 hb_lt_R hcrude_a hcrude_b hderiv_a hderiv_b
+        hcorner_rhs hcorner_sq y x hy_ball hx_ball hx_lens hy0 hy_t (le_of_lt hx0))
 
 end BorsukCov
+
+end
 
 end Papers.borsuk_d6_d8

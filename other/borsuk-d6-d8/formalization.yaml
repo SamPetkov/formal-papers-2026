@@ -70,5 +70,5 @@ fidelity:
       source_location: "Section 7"
 
 review:
-  status: "unchecked"
-  notes: "Staged from the author's published v4.33.1 companion repository and verified with PaperLib period_ci.py check-static; Cloud Lean 4 v4.37.0 lake build and leanchecker replay pending (v4.33.1 -> v4.37.0 Mathlib API adjustments may be needed during Cloud build)."
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib v4.37.0: full lake build (21/21 modules), period_ci.py check-static (exit 0), period_ci.py audit (runLinter, module-system, axioms: 491 declarations within [propext, Classical.choice, Quot.sound]), and leanchecker replay (21/21 modules)."

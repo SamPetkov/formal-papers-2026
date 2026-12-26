@@ -7,9 +7,11 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight via Contact-Point Covariance",
+Samuil Petkov, "Quantitative Borsuk Partitions in Dimensions Six and Eight
+via Contact-Point Covariance",
 Hexagon 2612.02355v1 (2026), https://hexagonmath.org/2612.02355v1, CC BY 4.0.
-Adapted from https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
+Adapted from
+https://github.com/SamPetkov/borsuk-d6-d8-lean/tree/ba2728ae552a4087ca613e52076ebb5a2dbf3526
 -/
 
 public import Papers.borsuk_d6_d8.CovarianceLemma
@@ -21,7 +23,7 @@ public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Tactic.NormNum
 
 /-!
-# Exact Weighted Cone Partitions `W_7(59/25)` (78 cones on `S^6`) and `W_5(67/32)` (26 cones on `S^4`)
+# Exact Weighted Cone Partitions `W_7(59/25)` (78 cones) and `W_5(67/32)` (26 cones)
 
 Complete, zero-`sorry`, purely algebraic + `decide`-certified proofs of:
 - `W_7(59/25)` covers `ℝ^7` with 78 cones, each satisfying `⟨u, v⟩ ≥ -(61/1000) ‖u‖ ‖v‖`.
@@ -64,7 +66,7 @@ lemma card_coneIdx_7 : Fintype.card (ConeIdx 7) = 78 := by decide
 /-- Generator vector of each cone in `W_k(α)` (in pure rational coordinates, zero `√k`!). -/
 def genVec (k : ℕ) (α : ℝ) : ConeIdx k → (Fin k → ℝ)
   | ConeIdx.cross j b => fun i => if i = j then (if b then -α else α) else 0
-  | ConeIdx.cube s => fun i => if s.1 i then -1 else 1
+  | ConeIdx.cube s => fun i => if s.val i then -1 else 1
 
 /-- Membership in the normal cone of `idx ∈ ConeIdx k`. -/
 def inCone (k : ℕ) (α : ℝ) (idx : ConeIdx k) (u : Fin k → ℝ) : Prop :=
@@ -110,107 +112,103 @@ lemma exists_antitone_perm {k : ℕ} (x : Fin k → ℝ) :
   simp only [Function.comp_apply] at h ⊢
   linarith
 
+/-- Two monotone rearrangements of an antitone function on `Fin k` coincide. -/
+private lemma eq_revVec_of_monotone {k : ℕ} {y : Fin k → ℝ} (hy : Antitone y)
+    (ρ : Equiv.Perm (Fin k)) (hmono : Monotone (y ∘ ρ)) :
+    y ∘ ρ = revVec y := by
+  have hmono_rev : Monotone (revVec y) := fun i j hij => hy (Fin.rev_le_rev.mpr hij)
+  funext i
+  have h1 : ∀ a : ℝ, (Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ a)).card =
+      (Finset.univ.filter (fun l : Fin k => revVec y l ≤ a)).card := by
+    intro a
+    have hcard_eq : ∀ (σ : Equiv.Perm (Fin k)),
+        (Finset.univ.filter (fun l : Fin k => y (σ l) ≤ a)).card =
+        (Finset.univ.filter (fun l : Fin k => y l ≤ a)).card := fun σ => by
+      refine Finset.card_bij (fun l _ => σ l) (fun l hl => ?_)
+        (fun l₁ _ l₂ _ h => σ.injective h) (fun l hl => ?_)
+      · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢; exact hl
+      · refine ⟨σ.symm l, ?_, σ.apply_symm_apply l⟩
+        simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢; simpa using hl
+    have ha := hcard_eq ρ
+    have hb := hcard_eq Fin.revPerm
+    rw [ha, ← hb]; congr 1
+  by_contra hne
+  rcases lt_or_gt_of_ne hne with hlt | hgt
+  · simp only [Function.comp_apply] at hlt
+    have hge : i.val + 1 ≤
+        (Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ y (ρ i))).card := by
+      have hsub : (Finset.univ.filter (fun l : Fin k => l ≤ i)) ⊆
+          Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ y (ρ i)) := by
+        intro l hl; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
+        exact hmono hl
+      have hci : (Finset.univ.filter (fun l : Fin k => l ≤ i)).card = i.val + 1 := by
+        rw [show Finset.univ.filter (fun l : Fin k => l ≤ i) = Finset.Iic i by ext l; simp]
+        exact Fin.card_Iic i
+      linarith [Finset.card_le_card hsub]
+    have hle : (Finset.univ.filter (fun l : Fin k => revVec y l ≤ y (ρ i))).card ≤ i.val := by
+      have hsub : (Finset.univ.filter (fun l : Fin k => revVec y l ≤ y (ρ i))) ⊆
+          Finset.univ.filter (fun l : Fin k => l < i) := by
+        intro l hl; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
+        by_contra hge'; push Not at hge'
+        have := hmono_rev hge'; linarith
+      have hci : (Finset.univ.filter (fun l : Fin k => l < i)).card = i.val := by
+        rw [show Finset.univ.filter (fun l : Fin k => l < i) = Finset.Iio i by ext l; simp]
+        exact Fin.card_Iio i
+      linarith [Finset.card_le_card hsub]
+    have := h1 (y (ρ i)); omega
+  · simp only [Function.comp_apply] at hgt
+    have hge : i.val + 1 ≤
+        (Finset.univ.filter (fun l : Fin k => revVec y l ≤ revVec y i)).card := by
+      have hsub : (Finset.univ.filter (fun l : Fin k => l ≤ i)) ⊆
+          Finset.univ.filter (fun l : Fin k => revVec y l ≤ revVec y i) := by
+        intro l hl; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
+        exact hmono_rev hl
+      have hci : (Finset.univ.filter (fun l : Fin k => l ≤ i)).card = i.val + 1 := by
+        rw [show Finset.univ.filter (fun l : Fin k => l ≤ i) = Finset.Iic i by ext l; simp]
+        exact Fin.card_Iic i
+      linarith [Finset.card_le_card hsub]
+    have hle : (Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ revVec y i)).card ≤ i.val := by
+      have hsub : (Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ revVec y i)) ⊆
+          Finset.univ.filter (fun l : Fin k => l < i) := by
+        intro l hl; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
+        by_contra hge'; push Not at hge'
+        have := hmono hge'; simp only [Function.comp_apply] at this; linarith
+      have hci : (Finset.univ.filter (fun l : Fin k => l < i)).card = i.val := by
+        rw [show Finset.univ.filter (fun l : Fin k => l < i) = Finset.Iio i by ext l; simp]
+        exact Fin.card_Iio i
+      linarith [Finset.card_le_card hsub]
+    have := h1 (revVec y i); omega
+
 /-- **Rearrangement inequality (lower bound)**:
     If `x` and `y` are antitone (decreasing) on `Fin k`, then for every permutation `π`,
     `dot x (revVec y) ≤ dot x (y ∘ π)`. -/
 lemma rearrangement_min {k : ℕ} {x y : Fin k → ℝ} (hx : Antitone x) (hy : Antitone y)
     (π : Equiv.Perm (Fin k)) :
     dot x (revVec y) ≤ dot x (y ∘ π) := by
-  -- Proof: among all permutations ρ, let ρ0 minimize `dot x (y ∘ ρ)` (finite set!).
-  -- Show any minimizer has `dot x (y ∘ ρ0) = dot x (revVec y)` by swapping out-of-order pairs!
-  -- Actually, even simpler: prove directly by induction on inversions of `ρ ∘ Fin.revPerm`
-  -- (equivalently, minimize `(dot x (y ∘ ρ), invCount ρ)` lexicographically, or minimize
-  -- `dot x (y ∘ ρ)` over all ρ with `y ∘ ρ` having minimum inversions relative to `revVec y`!).
-  -- Simplest 10-line proof: use `Finset.exists_min_image` on `Equiv.Perm (Fin k)` minimizing
-  -- `f ρ = (dot x (y ∘ ρ), ...)`? Even better: induct on the number of pairs `(i, j)` with `i < j`
-  -- and `y (ρ j) < y (ρ i)`!
   suffices h : ∀ (n : ℕ) (ρ : Equiv.Perm (Fin k)),
       (Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ p.2) < y (ρ p.1))).card = n →
       dot x (revVec y) ≤ dot x (y ∘ ρ) by
     exact h _ π rfl
   intro n
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro ρ hcard
     by_cases hzero : n = 0
-    · -- No pair `i < j` has `y (ρ j) < y (ρ i)`, so `y ∘ ρ` is monotone!
-      -- Since `y` is antitone, `revVec y` is monotone, and `y ∘ ρ` has the same multiset of values,
-      -- so `y ∘ ρ = revVec y`!
-      subst hzero
+    · subst hzero
       have hmono : Monotone (y ∘ ρ) := by
         intro i j hij
         by_contra hlt
         push Not at hlt
         simp only [Function.comp_apply] at hlt
         have hij' : i < j := lt_of_le_of_ne hij (by rintro rfl; exact lt_irrefl _ hlt)
-        have hmem : (i, j) ∈ Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ p.2) < y (ρ p.1)) := by
+        have hmem : (i, j) ∈
+            Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ p.2) < y (ρ p.1)) := by
           simp [hij', hlt]
-        have hpos : 0 < (Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ p.2) < y (ρ p.1))).card :=
+        have hpos : 0 < (Finset.univ.filter
+            (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ p.2) < y (ρ p.1))).card :=
           Finset.card_pos.mpr ⟨(i, j), hmem⟩
         omega
-      have hmono_rev : Monotone (revVec y) := fun i j hij => hy (Fin.rev_le_rev.mpr hij)
-      -- Two monotone functions on `Fin k` related by a permutation are equal!
-      have heq : y ∘ ρ = revVec y := by
-        funext i
-        have h1 : ∀ a : ℝ, (Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ a)).card =
-            (Finset.univ.filter (fun l : Fin k => revVec y l ≤ a)).card := by
-          intro a
-          have hcard_eq : ∀ (σ : Equiv.Perm (Fin k)),
-              (Finset.univ.filter (fun l : Fin k => y (σ l) ≤ a)).card =
-              (Finset.univ.filter (fun l : Fin k => y l ≤ a)).card := fun σ => by
-            refine Finset.card_bij (fun l _ => σ l) (fun l hl => ?_)
-              (fun l₁ _ l₂ _ h => σ.injective h) (fun l hl => ?_)
-            · simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢; exact hl
-            · refine ⟨σ.symm l, ?_, σ.apply_symm_apply l⟩
-              simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢; simpa using hl
-          have ha := hcard_eq ρ
-          have hb := hcard_eq Fin.revPerm
-          rw [ha, ← hb]; congr 1
-        by_contra hne
-        rcases lt_or_gt_of_ne hne with hlt | hgt
-        · simp only [Function.comp_apply] at hlt
-          have hge : i.val + 1 ≤ (Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ y (ρ i))).card := by
-            have hsub : (Finset.univ.filter (fun l : Fin k => l ≤ i)) ⊆
-                Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ y (ρ i)) := by
-              intro l hl; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
-              exact hmono hl
-            have hci : (Finset.univ.filter (fun l : Fin k => l ≤ i)).card = i.val + 1 := by
-              rw [show Finset.univ.filter (fun l : Fin k => l ≤ i) = Finset.Iic i by ext l; simp]
-              exact Fin.card_Iic i
-            linarith [Finset.card_le_card hsub]
-          have hle : (Finset.univ.filter (fun l : Fin k => revVec y l ≤ y (ρ i))).card ≤ i.val := by
-            have hsub : (Finset.univ.filter (fun l : Fin k => revVec y l ≤ y (ρ i))) ⊆
-                Finset.univ.filter (fun l : Fin k => l < i) := by
-              intro l hl; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
-              by_contra hge'; push Not at hge'
-              have := hmono_rev hge'; linarith
-            have hci : (Finset.univ.filter (fun l : Fin k => l < i)).card = i.val := by
-              rw [show Finset.univ.filter (fun l : Fin k => l < i) = Finset.Iio i by ext l; simp]
-              exact Fin.card_Iio i
-            linarith [Finset.card_le_card hsub]
-          have := h1 (y (ρ i)); omega
-        · simp only [Function.comp_apply] at hgt
-          have hge : i.val + 1 ≤ (Finset.univ.filter (fun l : Fin k => revVec y l ≤ revVec y i)).card := by
-            have hsub : (Finset.univ.filter (fun l : Fin k => l ≤ i)) ⊆
-                Finset.univ.filter (fun l : Fin k => revVec y l ≤ revVec y i) := by
-              intro l hl; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
-              exact hmono_rev hl
-            have hci : (Finset.univ.filter (fun l : Fin k => l ≤ i)).card = i.val + 1 := by
-              rw [show Finset.univ.filter (fun l : Fin k => l ≤ i) = Finset.Iic i by ext l; simp]
-              exact Fin.card_Iic i
-            linarith [Finset.card_le_card hsub]
-          have hle : (Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ revVec y i)).card ≤ i.val := by
-            have hsub : (Finset.univ.filter (fun l : Fin k => y (ρ l) ≤ revVec y i)) ⊆
-                Finset.univ.filter (fun l : Fin k => l < i) := by
-              intro l hl; simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hl ⊢
-              by_contra hge'; push Not at hge'
-              have := hmono hge'; simp only [Function.comp_apply] at this; linarith
-            have hci : (Finset.univ.filter (fun l : Fin k => l < i)).card = i.val := by
-              rw [show Finset.univ.filter (fun l : Fin k => l < i) = Finset.Iio i by ext l; simp]
-              exact Fin.card_Iio i
-            linarith [Finset.card_le_card hsub]
-          have := h1 (revVec y i); omega
-      rw [heq]
+      rw [eq_revVec_of_monotone hy ρ hmono]
     · -- `n > 0`: there exists an ADJACENT inversion `i` with `y (ρ (i+1)) < y (ρ i)`!
       have hex_adj : ∃ i j : Fin k, i.val + 1 = j.val ∧ y (ρ j) < y (ρ i) := by
         by_contra hall
@@ -228,7 +226,8 @@ lemma rearrangement_min {k : ℕ} {x y : Fin k → ℝ} (hx : Antitone x) (hy : 
             have ha'_le : a' ≤ b := Fin.le_iff_val_le_val.mpr (by simp [a']; omega)
             have hrest : y (ρ a') ≤ y (ρ b) := ihm ha'_le (by simp [a']; omega)
             exact hstep.trans hrest
-        have hpos : 0 < (Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ p.2) < y (ρ p.1))).card := by
+        have hpos : 0 < (Finset.univ.filter
+            (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ p.2) < y (ρ p.1))).card := by
           omega
         obtain ⟨⟨a, b⟩, hab⟩ := Finset.card_pos.mp hpos
         simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hab
@@ -239,7 +238,8 @@ lemma rearrangement_min {k : ℕ} {x y : Fin k → ℝ} (hx : Antitone x) (hy : 
       have hij : i < j := Fin.mk_lt_mk.mpr (by omega)
       let ρ' := ρ * Equiv.swap i j
       -- Swapping adjacent `(i, j)` strictly reduces the inversion count by 1!
-      have hcard_lt : (Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ' p.2) < y (ρ' p.1))).card < n := by
+      have hcard_lt : (Finset.univ.filter
+          (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ' p.2) < y (ρ' p.1))).card < n := by
         rw [← hcard]
         let S := Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ p.2) < y (ρ p.1))
         let S' := Finset.univ.filter (fun p : Fin k × Fin k => p.1 < p.2 ∧ y (ρ' p.2) < y (ρ' p.1))
@@ -250,7 +250,9 @@ lemma rearrangement_min {k : ℕ} {x y : Fin k → ℝ} (hx : Antitone x) (hy : 
         have hsub : S'.image f ⊆ S.erase (i, j) := by
           intro q hq
           obtain ⟨⟨a, b⟩, hab, rfl⟩ := Finset.mem_image.mp hq
-          dsimp only [S'] at hab; rw [Finset.mem_filter] at hab; simp only [Finset.mem_univ, true_and, ρ', Equiv.Perm.mul_apply] at hab
+          dsimp only [S'] at hab
+          rw [Finset.mem_filter] at hab
+          simp only [Finset.mem_univ, true_and, ρ', Equiv.Perm.mul_apply] at hab
           have hab_ne : (Equiv.swap i j a, Equiv.swap i j b) ≠ (i, j) := by
             intro h
             have ha : a = j := by
@@ -286,7 +288,8 @@ lemma rearrangement_min {k : ℕ} {x y : Fin k → ℝ} (hx : Antitone x) (hy : 
                 · subst b
                   have ha_lt : a < i := Fin.mk_lt_mk.mpr (by have := hab.1; omega)
                   simp [Equiv.swap_apply_of_ne_of_ne ha_i ha_j, ha_lt]
-                · simp [Equiv.swap_apply_of_ne_of_ne ha_i ha_j, Equiv.swap_apply_of_ne_of_ne hb_i hb_j, hab.1]
+                · simp [Equiv.swap_apply_of_ne_of_ne ha_i ha_j,
+                    Equiv.swap_apply_of_ne_of_ne hb_i hb_j, hab.1]
         have hmem_ij : (i, j) ∈ S := by simp [S, hij, hy_inv]
         have hc1 : S'.card = (S'.image f).card := (Finset.card_image_of_injective S' hf_inj).symm
         have hc2 : (S'.image f).card ≤ (S.erase (i, j)).card := Finset.card_le_card hsub
@@ -301,7 +304,8 @@ lemma rearrangement_min {k : ℕ} {x y : Fin k → ℝ} (hx : Antitone x) (hy : 
               x l * y (ρ l) - x l * y (ρ (Equiv.swap i j l)) = 0 := by
             intro l hli hlj; rw [Equiv.swap_apply_of_ne_of_ne hli hlj]; ring
           rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
-          have hj_mem : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨ne_of_gt hij, Finset.mem_univ j⟩
+          have hj_mem : j ∈ Finset.univ.erase i :=
+            Finset.mem_erase.mpr ⟨ne_of_gt hij, Finset.mem_univ j⟩
           rw [← Finset.add_sum_erase (Finset.univ.erase i) _ hj_mem]
           have hrest_zero : ∑ l ∈ (Finset.univ.erase i).erase j,
               (x l * y (ρ l) - x l * y (ρ (Equiv.swap i j l))) = 0 :=
@@ -317,10 +321,11 @@ lemma rearrangement_min {k : ℕ} {x y : Fin k → ℝ} (hx : Antitone x) (hy : 
 
 /-- Pure 3-line algebraic lemma: if `0 ≤ a_i ≤ M` and `∑ a_i ≤ S` with `M ≤ S ≤ 2 M`,
     then `∑ a_i^2 ≤ M^2 + (S - M)^2`! -/
-lemma sum_sq_le_two_peak {ι : Type*} [Fintype ι] [DecidableEq ι] {a : ι → ℝ} {M S : ℝ}
+lemma sum_sq_le_two_peak {ι : Type*} [Fintype ι] {a : ι → ℝ} {M S : ℝ}
     (ha0 : ∀ i, 0 ≤ a i) (haM : ∀ i, a i ≤ M) (hM : 0 ≤ M)
     (hsum : ∑ i : ι, a i ≤ S) (hMS : M ≤ S) (hS2M : S ≤ 2 * M) :
     ∑ i : ι, (a i) ^ 2 ≤ M ^ 2 + (S - M) ^ 2 := by
+  classical
   by_cases hne : (Finset.univ : Finset ι).Nonempty
   · obtain ⟨i0, _, hi0_max⟩ := Finset.exists_max_image Finset.univ a hne
     set m := a i0
@@ -369,7 +374,8 @@ lemma sum_sq_le_two_peak {ι : Type*} [Fintype ι] [DecidableEq ι] {a : ι → 
       by_cases hm_big : T / 2 ≤ m
       · -- `m^2 + (T - m)^2 ≤ M^2 + (T - M)^2` since `T - M ≤ T/2 ≤ m ≤ M`!
         have hstep : m ^ 2 + (T - m) ^ 2 ≤ M ^ 2 + (T - M) ^ 2 := by
-          have hfact : (M ^ 2 + (T - M) ^ 2) - (m ^ 2 + (T - m) ^ 2) = 2 * (M - m) * (m - (T - M)) := by ring
+          have hfact : (M ^ 2 + (T - M) ^ 2) - (m ^ 2 + (T - m) ^ 2) =
+              2 * (M - m) * (m - (T - M)) := by ring
           nlinarith
         linarith
       · -- `m < T/2`: `m^2 + m*(T - m) = m * T ≤ T^2 / 2 ≤ M^2 + (T - M)^2`!
@@ -396,8 +402,8 @@ lemma cap_angle_to_dot {k : ℕ} {κ : ℝ} (hκ : 1 ≤ κ) (j : Fin k) (u v : 
     simp only [dot, ur, vr]
     rw [← Finset.add_sum_erase Finset.univ (fun i => u i * v i) (Finset.mem_univ j)]
     congr 1
-    rw [← Finset.add_sum_erase Finset.univ (fun i => (if i = j then 0 else u i) * (if i = j then 0 else v i))
-      (Finset.mem_univ j)]
+    rw [← Finset.add_sum_erase Finset.univ
+      (fun i => (if i = j then 0 else u i) * (if i = j then 0 else v i)) (Finset.mem_univ j)]
     simp only [↓reduceIte, mul_zero, zero_add]
     refine Finset.sum_congr rfl fun i hi => ?_
     have hij : i ≠ j := (Finset.mem_erase.mp hi).1
@@ -407,16 +413,16 @@ lemma cap_angle_to_dot {k : ℕ} {κ : ℝ} (hκ : 1 ≤ κ) (j : Fin k) (u v : 
       simp only [normSq, ur, sq]
       rw [← Finset.add_sum_erase Finset.univ (fun i => u i * u i) (Finset.mem_univ j)]
       congr 1
-      rw [← Finset.add_sum_erase Finset.univ (fun i => (if i = j then 0 else u i) * (if i = j then 0 else u i))
-        (Finset.mem_univ j)]
+      rw [← Finset.add_sum_erase Finset.univ
+        (fun i => (if i = j then 0 else u i) * (if i = j then 0 else u i)) (Finset.mem_univ j)]
       simp only [↓reduceIte, mul_zero, zero_add]
       refine Finset.sum_congr rfl fun i hi => by simp [(Finset.mem_erase.mp hi).1])
   have hnv_split : normSq v = (v j) ^ 2 + normSq vr := by
     simp only [normSq, vr, sq]
     rw [← Finset.add_sum_erase Finset.univ (fun i => v i * v i) (Finset.mem_univ j)]
     congr 1
-    rw [← Finset.add_sum_erase Finset.univ (fun i => (if i = j then 0 else v i) * (if i = j then 0 else v i))
-      (Finset.mem_univ j)]
+    rw [← Finset.add_sum_erase Finset.univ
+      (fun i => (if i = j then 0 else v i) * (if i = j then 0 else v i)) (Finset.mem_univ j)]
     simp only [↓reduceIte, mul_zero, zero_add]
     refine Finset.sum_congr rfl fun i hi => by simp [(Finset.mem_erase.mp hi).1]
   have hprod_j : Real.sqrt (normSq u) * Real.sqrt (normSq v) / κ ≤ u j * v j := by
@@ -445,7 +451,8 @@ lemma cap_angle_to_dot {k : ℕ} {κ : ℝ} (hκ : 1 ≤ κ) (j : Fin k) (u v : 
     have hcs := cauchy_schwarz ur vr
     have hmul : normSq ur * normSq vr ≤ ((1 - 1 / κ) * normSq u) * ((1 - 1 / κ) * normSq v) :=
       mul_le_mul hnur hnvr (normSq_nonneg vr) (mul_nonneg h1κ (normSq_nonneg u))
-    have hsq : (-dot ur vr) ^ 2 ≤ ((1 - 1 / κ) * Real.sqrt (normSq u) * Real.sqrt (normSq v)) ^ 2 := by
+    have hsq : (-dot ur vr) ^ 2 ≤
+        ((1 - 1 / κ) * Real.sqrt (normSq u) * Real.sqrt (normSq v)) ^ 2 := by
       have hu2 := Real.sq_sqrt (normSq_nonneg u)
       have hv2 := Real.sq_sqrt (normSq_nonneg v)
       calc (-dot ur vr) ^ 2 = (dot ur vr) ^ 2 := by ring
@@ -490,8 +497,10 @@ lemma cross_cone_abs_ineq {k : ℕ} (hk : 2 ≤ k) {α : ℝ} (hα : 0 < α)
   have hself : dot (genVec k α (ConeIdx.cross j b)) u = α * u0 := hdot_cross j b
   have hall_le : ∀ i : Fin k, |u i| ≤ u0 := by
     intro i
-    have hpos := hu (ConeIdx.cross i false); rw [hself, hdot_cross] at hpos; simp only [Bool.false_eq_true, ↓reduceIte] at hpos
-    have hneg := hu (ConeIdx.cross i true); rw [hself, hdot_cross] at hneg; simp only [↓reduceIte] at hneg
+    have hpos := hu (ConeIdx.cross i false)
+    rw [hself, hdot_cross] at hpos; simp only [Bool.false_eq_true, ↓reduceIte] at hpos
+    have hneg := hu (ConeIdx.cross i true)
+    rw [hself, hdot_cross] at hneg; simp only [↓reduceIte] at hneg
     rw [abs_le]; constructor <;> nlinarith
   have hu0_nonneg : 0 ≤ u0 := (abs_nonneg (u j)).trans (hall_le j)
   refine ⟨hu0_nonneg, hall_le, ?_⟩
@@ -525,7 +534,8 @@ lemma cross_cone_abs_ineq {k : ℕ} (hk : 2 ≤ k) {α : ℝ} (hα : 0 < α)
       simp only [dot, genVec, hsign_val]
       exact (sum_comp_perm σ (fun i => |u i|)).symm
     rw [hdot_s] at hc
-    have hsplit := Finset.add_sum_erase Finset.univ (fun i => |u (σ i)|) (Finset.mem_univ (⟨0, by omega⟩ : Fin k))
+    have hsplit := Finset.add_sum_erase Finset.univ (fun i => |u (σ i)|)
+      (Finset.mem_univ (⟨0, by omega⟩ : Fin k))
     linarith
   · right
     -- Flip the sign at the smallest coordinate `last_i = σ (k - 1)` to make parity even!
@@ -540,7 +550,8 @@ lemma cross_cone_abs_ineq {k : ℕ} (hk : 2 ≤ k) {α : ℝ} (hα : 0 < α)
       by_cases hmem : i_last ∈ S
       · have hfa : s_nat i_last = true := (Finset.mem_filter.mp hmem).2
         have hS' : S' = S.erase i_last := by
-          ext i; simp only [S', S, s_flip, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
+          ext i; simp only [S', S, s_flip, Finset.mem_filter, Finset.mem_univ, true_and,
+            Finset.mem_erase]
           by_cases hi : i = i_last
           · subst i; simp [hfa]
           · simp [hi]
@@ -548,10 +559,12 @@ lemma cross_cone_abs_ineq {k : ℕ} (hk : 2 ≤ k) {α : ℝ} (hα : 0 < α)
         have hpos : 0 < S.card := Finset.card_pos.mpr ⟨i_last, hmem⟩
         omega
       · have hfa : s_nat i_last = false := by
-          have hnot : ¬s_nat i_last = true := fun h => hmem (Finset.mem_filter.mpr ⟨Finset.mem_univ i_last, h⟩)
+          have hnot : ¬s_nat i_last = true :=
+            fun h => hmem (Finset.mem_filter.mpr ⟨Finset.mem_univ i_last, h⟩)
           exact Bool.eq_false_iff.mpr hnot
         have hS' : S' = insert i_last S := by
-          ext i; simp only [S', S, s_flip, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
+          ext i; simp only [S', S, s_flip, Finset.mem_filter, Finset.mem_univ, true_and,
+            Finset.mem_insert]
           by_cases hi : i = i_last
           · subst i; simp [hfa]
           · simp [hi]
@@ -566,12 +579,14 @@ lemma cross_cone_abs_ineq {k : ℕ} (hk : 2 ≤ k) {α : ℝ} (hα : 0 < α)
         simp only [dot, genVec]
         exact (Equiv.sum_comp σ (fun l => (if s_flip l then (-1 : ℝ) else 1) * u l)).symm
       rw [h1, ← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ last_idx)]
-      have hterm_last : (if s_flip (σ last_idx) then (-1 : ℝ) else 1) * u (σ last_idx) = -|u (σ last_idx)| := by
+      have hterm_last :
+          (if s_flip (σ last_idx) then (-1 : ℝ) else 1) * u (σ last_idx) = -|u (σ last_idx)| := by
         simp only [s_flip, i_last, ↓reduceIte, s_nat]
         by_cases hneg : u (σ last_idx) < 0
         · simp [hneg, abs_of_neg hneg]
         · simp [hneg, abs_of_nonneg (not_lt.mp hneg)]
-      have hrest : ∑ i ∈ Finset.univ.erase last_idx, (if s_flip (σ i) then (-1 : ℝ) else 1) * u (σ i) =
+      have hrest :
+          ∑ i ∈ Finset.univ.erase last_idx, (if s_flip (σ i) then (-1 : ℝ) else 1) * u (σ i) =
           ∑ i ∈ Finset.univ.erase last_idx, |u (σ i)| := by
         refine Finset.sum_congr rfl fun i hi => ?_
         have hne : σ i ≠ i_last := fun h => (Finset.mem_erase.mp hi).1 (σ.injective h)
@@ -592,7 +607,8 @@ lemma cross_cone_abs_ineq {k : ℕ} (hk : 2 ≤ k) {α : ℝ} (hα : 0 < α)
 lemma cross_normSq_le_7 (j : Fin 7) (b : Bool) (u : Fin 7 → ℝ)
     (hu : inCone 7 (59 / 25) (ConeIdx.cross j b) u) :
     normSq u ≤ (1331 / 625 : ℝ) * (u j) ^ 2 := by
-  obtain ⟨hu0, hall, σ, h0_eq, hσ_anti, hcases⟩ := cross_cone_abs_ineq (by omega) (by norm_num) j b u hu
+  obtain ⟨hu0, hall, σ, h0_eq, hσ_anti, hcases⟩ :=
+    cross_cone_abs_ineq (by omega) (by norm_num) j b u hu
   change |u (σ (0 : Fin 7))| = (if b then -u j else u j) at h0_eq
   set u0 : ℝ := if b then -u j else u j
   have hu0_sq : u0 ^ 2 = (u j) ^ 2 := by simp only [u0]; split_ifs <;> ring
@@ -612,11 +628,13 @@ lemma cross_normSq_le_7 (j : Fin 7) (b : Bool) (u : Fin 7 → ℝ)
       have : (59 / 25 : ℝ) - 1 = 34 / 25 := by norm_num
       change ∑ i ∈ S0, |u (σ i)| ≤ ((59 / 25 : ℝ) - 1) * u0 at heven
       linarith
-    have hsum_le : ∑ i : S0, |u (σ i.1)| ≤ (34 / 25 : ℝ) * u0 := by
+    have hsum_le : ∑ i : S0, |u (σ i.val)| ≤ (34 / 25 : ℝ) * u0 := by
       rwa [Finset.sum_coe_sort S0 (fun i => |u (σ i)|)]
-    have hsq := sum_sq_le_two_peak (a := fun i : S0 => |u (σ i.1)|) (M := u0) (S := (34 / 25 : ℝ) * u0)
-      (fun _ => abs_nonneg _) (fun i => hall (σ i.1)) hu0 hsum_le (by linarith) (by linarith)
-    have heq_sum : ∑ i ∈ Finset.univ.erase (0 : Fin 7), |u (σ i)| ^ 2 = ∑ i : S0, |u (σ i.1)| ^ 2 :=
+    have hsq := sum_sq_le_two_peak (a := fun i : S0 => |u (σ i.val)|)
+      (M := u0) (S := (34 / 25 : ℝ) * u0)
+      (fun _ => abs_nonneg _) (fun i => hall (σ i.val)) hu0 hsum_le (by linarith) (by linarith)
+    have heq_sum :
+        ∑ i ∈ Finset.univ.erase (0 : Fin 7), |u (σ i)| ^ 2 = ∑ i : S0, |u (σ i.val)| ^ 2 :=
       (Finset.sum_coe_sort S0 (fun i => |u (σ i)| ^ 2)).symm
     rw [heq_sum]; nlinarith
   · -- Odd case: shift `b_i = a_i - t` where `t = a 6`!
@@ -645,8 +663,10 @@ lemma cross_normSq_le_7 (j : Fin 7) (b : Bool) (u : Fin 7 → ℝ)
         t ^ 2 + ∑ i ∈ Mid, |u (σ i)| ^ 2 := by
       have h6mem : (6 : Fin 7) ∈ Finset.univ.erase (0 : Fin 7) := by decide
       exact (Finset.add_sum_erase _ (fun i => |u (σ i)| ^ 2) h6mem).symm
-    have hexp_Mid : ∑ i ∈ Mid, |u (σ i)| ^ 2 = (∑ i ∈ Mid, (|u (σ i)| - t) ^ 2) + 2 * t * B + 5 * t ^ 2 := by
-      have h1 : ∀ i ∈ Mid, |u (σ i)| ^ 2 = (|u (σ i)| - t) ^ 2 + 2 * t * (|u (σ i)| - t) + t ^ 2 := by
+    have hexp_Mid : ∑ i ∈ Mid, |u (σ i)| ^ 2 =
+        (∑ i ∈ Mid, (|u (σ i)| - t) ^ 2) + 2 * t * B + 5 * t ^ 2 := by
+      have h1 : ∀ i ∈ Mid,
+          |u (σ i)| ^ 2 = (|u (σ i)| - t) ^ 2 + 2 * t * (|u (σ i)| - t) + t ^ 2 := by
         intro i _; ring
       rw [Finset.sum_congr rfl h1, Finset.sum_add_distrib, Finset.sum_add_distrib,
           ← Finset.mul_sum, Finset.sum_const, hMid_card, nsmul_eq_mul]
@@ -665,29 +685,34 @@ lemma cross_normSq_le_7 (j : Fin 7) (b : Bool) (u : Fin 7 → ℝ)
           _ = B * B := (Finset.sum_mul _ _ _).symm
       -- `B^2 + 2 t B + 6 t^2 ≤ (34/25 u0 - 4 t)^2 + 2 t (34/25 u0 - 4 t) + 6 t^2 ≤ (706/625) u0^2`
       -- on `3/25 u0 ≤ t ≤ 17/50 u0`!
-      have hquad : B ^ 2 + 2 * t * B ≤ ((34 / 25 : ℝ) * u0 - 4 * t) ^ 2 + 2 * t * ((34 / 25 : ℝ) * u0 - 4 * t) := by
+      have hquad : B ^ 2 + 2 * t * B ≤
+          ((34 / 25 : ℝ) * u0 - 4 * t) ^ 2 + 2 * t * ((34 / 25 : ℝ) * u0 - 4 * t) := by
         nlinarith
       -- Check: `(706/625) u0^2 - [(34/25 u0 - 4 t)^2 + 2 t (34/25 u0 - 4 t) + 6 t^2]`
-      -- = `-450/625 u0^2 + 204/25 u0 t - 14 t^2`, concave in `t`, positive at both endpoints `3/25 u0` and `17/50 u0`!
-      have hpoly : ((34 / 25 : ℝ) * u0 - 4 * t) ^ 2 + 2 * t * ((34 / 25 : ℝ) * u0 - 4 * t) + 6 * t ^ 2 ≤
+      -- = `-450/625 u0^2 + 204/25 u0 t - 14 t^2`, concave in `t`,
+      -- positive at both endpoints `3/25 u0` and `17/50 u0`!
+      have hpoly :
+          ((34 / 25 : ℝ) * u0 - 4 * t) ^ 2 + 2 * t * ((34 / 25 : ℝ) * u0 - 4 * t) + 6 * t ^ 2 ≤
           (706 / 625 : ℝ) * u0 ^ 2 := by
         have h1 : 0 ≤ (t - (3 / 25 : ℝ) * u0) := by linarith
         have h2 : 0 ≤ ((17 / 50 : ℝ) * u0 - t) := by linarith
         nlinarith [mul_nonneg h1 h2, sq_nonneg u0]
       nlinarith
-    · -- Here `t < (3/25) u0`, so `u0 - t < (34/25) u0 - 4 t ≤ 2 (u0 - t)`: apply `sum_sq_le_two_peak`!
+    · -- Here `t < (3/25) u0`, so `u0 - t < (34/25) u0 - 4 t ≤ 2 (u0 - t)`:
+      -- apply `sum_sq_le_two_peak`!
       push Not at hB_small
-      have hsum_coe : ∑ i : Mid, (|u (σ i.1)| - t) ≤ (34 / 25 : ℝ) * u0 - 4 * t := by
+      have hsum_coe : ∑ i : Mid, (|u (σ i.val)| - t) ≤ (34 / 25 : ℝ) * u0 - 4 * t := by
         rwa [Finset.sum_coe_sort Mid (fun i => |u (σ i)| - t)]
-      have hsq_2 := sum_sq_le_two_peak (a := fun i : Mid => |u (σ i.1)| - t)
+      have hsq_2 := sum_sq_le_two_peak (a := fun i : Mid => |u (σ i.val)| - t)
         (M := u0 - t) (S := (34 / 25 : ℝ) * u0 - 4 * t)
-        (fun i => sub_nonneg.mpr (hge_t i.1 i.2))
-        (fun i => by linarith [hle_u0 i.1 i.2])
+        (fun i => sub_nonneg.mpr (hge_t i.val i.property))
+        (fun i => by linarith [hle_u0 i.val i.property])
         (by linarith) hsum_coe (le_of_lt hB_small) (by linarith)
-      have heq_m : ∑ i ∈ Mid, (|u (σ i)| - t) ^ 2 = ∑ i : Mid, (|u (σ i.1)| - t) ^ 2 :=
+      have heq_m : ∑ i ∈ Mid, (|u (σ i)| - t) ^ 2 = ∑ i : Mid, (|u (σ i.val)| - t) ^ 2 :=
         (Finset.sum_coe_sort Mid (fun i => (|u (σ i)| - t) ^ 2)).symm
       rw [heq_m]
-      -- `(u0 - t)^2 + (9/25 u0 - 3 t)^2 + 2 t (34/25 u0 - 4 t) + 6 t^2 = (706/625) u0^2 - t * (36/25 u0 - 8 t)`!
+      -- `(u0 - t)^2 + (9/25 u0 - 3 t)^2 + 2 t (34/25 u0 - 4 t) + 6 t^2`
+      -- `= (706/625) u0^2 - t * (36/25 u0 - 8 t)`!
       have h2tB : 2 * t * B ≤ 2 * t * ((34 / 25 : ℝ) * u0 - 4 * t) := by nlinarith
       have hrem : 0 ≤ t * ((36 / 25 : ℝ) * u0 - 8 * t) := by
         exact mul_nonneg ht0 (by linarith)
@@ -698,7 +723,8 @@ lemma cross_normSq_le_7 (j : Fin 7) (b : Bool) (u : Fin 7 → ℝ)
 lemma cross_normSq_le_5 (j : Fin 5) (b : Bool) (u : Fin 5 → ℝ)
     (hu : inCone 5 (67 / 32) (ConeIdx.cross j b) u) :
     normSq u ≤ (2249 / 1024 : ℝ) * (u j) ^ 2 := by
-  obtain ⟨hu0, hall, σ, h0_eq, hσ_anti, hcases⟩ := cross_cone_abs_ineq (by omega) (by norm_num) j b u hu
+  obtain ⟨hu0, hall, σ, h0_eq, hσ_anti, hcases⟩ :=
+    cross_cone_abs_ineq (by omega) (by norm_num) j b u hu
   change |u (σ (0 : Fin 5))| = (if b then -u j else u j) at h0_eq
   set u0 : ℝ := if b then -u j else u j
   have hu0_sq : u0 ^ 2 = (u j) ^ 2 := by simp only [u0]; split_ifs <;> ring
@@ -716,11 +742,13 @@ lemma cross_normSq_le_5 (j : Fin 5) (b : Bool) (u : Fin 5 → ℝ)
     have heven' : ∑ i ∈ S0, |u (σ i)| ≤ (35 / 32 : ℝ) * u0 := by
       change ∑ i ∈ S0, |u (σ i)| ≤ ((67 / 32 : ℝ) - 1) * u0 at heven
       linarith
-    have hsum_le : ∑ i : S0, |u (σ i.1)| ≤ (35 / 32 : ℝ) * u0 := by
+    have hsum_le : ∑ i : S0, |u (σ i.val)| ≤ (35 / 32 : ℝ) * u0 := by
       rwa [Finset.sum_coe_sort S0 (fun i => |u (σ i)|)]
-    have hsq := sum_sq_le_two_peak (a := fun i : S0 => |u (σ i.1)|) (M := u0) (S := (35 / 32 : ℝ) * u0)
-      (fun _ => abs_nonneg _) (fun i => hall (σ i.1)) hu0 hsum_le (by linarith) (by linarith)
-    have heq_sum : ∑ i ∈ Finset.univ.erase (0 : Fin 5), |u (σ i)| ^ 2 = ∑ i : S0, |u (σ i.1)| ^ 2 :=
+    have hsq := sum_sq_le_two_peak (a := fun i : S0 => |u (σ i.val)|)
+      (M := u0) (S := (35 / 32 : ℝ) * u0)
+      (fun _ => abs_nonneg _) (fun i => hall (σ i.val)) hu0 hsum_le (by linarith) (by linarith)
+    have heq_sum :
+        ∑ i ∈ Finset.univ.erase (0 : Fin 5), |u (σ i)| ^ 2 = ∑ i : S0, |u (σ i.val)| ^ 2 :=
       (Finset.sum_coe_sort S0 (fun i => |u (σ i)| ^ 2)).symm
     rw [heq_sum]; nlinarith
   · set t : ℝ := |u (σ 4)|
@@ -748,8 +776,10 @@ lemma cross_normSq_le_5 (j : Fin 5) (b : Bool) (u : Fin 5 → ℝ)
         t ^ 2 + ∑ i ∈ Mid, |u (σ i)| ^ 2 := by
       have h4mem : (4 : Fin 5) ∈ Finset.univ.erase (0 : Fin 5) := by decide
       exact (Finset.add_sum_erase _ (fun i => |u (σ i)| ^ 2) h4mem).symm
-    have hexp_Mid : ∑ i ∈ Mid, |u (σ i)| ^ 2 = (∑ i ∈ Mid, (|u (σ i)| - t) ^ 2) + 2 * t * B + 3 * t ^ 2 := by
-      have h1 : ∀ i ∈ Mid, |u (σ i)| ^ 2 = (|u (σ i)| - t) ^ 2 + 2 * t * (|u (σ i)| - t) + t ^ 2 := by
+    have hexp_Mid : ∑ i ∈ Mid, |u (σ i)| ^ 2 =
+        (∑ i ∈ Mid, (|u (σ i)| - t) ^ 2) + 2 * t * B + 3 * t ^ 2 := by
+      have h1 : ∀ i ∈ Mid,
+          |u (σ i)| ^ 2 = (|u (σ i)| - t) ^ 2 + 2 * t * (|u (σ i)| - t) + t ^ 2 := by
         intro i _; ring
       rw [Finset.sum_congr rfl h1, Finset.sum_add_distrib, Finset.sum_add_distrib,
           ← Finset.mul_sum, Finset.sum_const, hMid_card, nsmul_eq_mul]
@@ -765,25 +795,27 @@ lemma cross_normSq_le_5 (j : Fin 5) (b : Bool) (u : Fin 5 → ℝ)
                 Finset.single_le_sum (fun l hl => sub_nonneg.mpr (hge_t l hl)) hi
               nlinarith [sub_nonneg.mpr (hge_t i hi)]
           _ = B * B := (Finset.sum_mul _ _ _).symm
-      have hquad : B ^ 2 + 2 * t * B ≤ ((35 / 32 : ℝ) * u0 - 2 * t) ^ 2 + 2 * t * ((35 / 32 : ℝ) * u0 - 2 * t) := by
+      have hquad : B ^ 2 + 2 * t * B ≤
+          ((35 / 32 : ℝ) * u0 - 2 * t) ^ 2 + 2 * t * ((35 / 32 : ℝ) * u0 - 2 * t) := by
         nlinarith
       -- Check: `(1225/1024) u0^2 - [(35/32 u0 - 2 t)^2 + 2 t (35/32 u0 - 2 t) + 4 t^2]`
       -- = `t * ((35/16) u0 - 4 t) = 4 * t * ((35/64) u0 - t) ≥ 0`! (EXACT FACTORIZATION!!)
-      have hpoly : ((35 / 32 : ℝ) * u0 - 2 * t) ^ 2 + 2 * t * ((35 / 32 : ℝ) * u0 - 2 * t) + 4 * t ^ 2 ≤
+      have hpoly :
+          ((35 / 32 : ℝ) * u0 - 2 * t) ^ 2 + 2 * t * ((35 / 32 : ℝ) * u0 - 2 * t) + 4 * t ^ 2 ≤
           (1225 / 1024 : ℝ) * u0 ^ 2 := by
         have hrem : 0 ≤ 4 * t * ((35 / 64 : ℝ) * u0 - t) :=
           mul_nonneg (by linarith) (by linarith)
         nlinarith
       nlinarith
     · push Not at hB_small
-      have hsum_coe : ∑ i : Mid, (|u (σ i.1)| - t) ≤ (35 / 32 : ℝ) * u0 - 2 * t := by
+      have hsum_coe : ∑ i : Mid, (|u (σ i.val)| - t) ≤ (35 / 32 : ℝ) * u0 - 2 * t := by
         rwa [Finset.sum_coe_sort Mid (fun i => |u (σ i)| - t)]
-      have hsq_2 := sum_sq_le_two_peak (a := fun i : Mid => |u (σ i.1)| - t)
+      have hsq_2 := sum_sq_le_two_peak (a := fun i : Mid => |u (σ i.val)| - t)
         (M := u0 - t) (S := (35 / 32 : ℝ) * u0 - 2 * t)
-        (fun i => sub_nonneg.mpr (hge_t i.1 i.2))
-        (fun i => by linarith [hle_u0 i.1 i.2])
+        (fun i => sub_nonneg.mpr (hge_t i.val i.property))
+        (fun i => by linarith [hle_u0 i.val i.property])
         (by linarith) hsum_coe (le_of_lt hB_small) (by linarith)
-      have heq_m : ∑ i ∈ Mid, (|u (σ i)| - t) ^ 2 = ∑ i : Mid, (|u (σ i.1)| - t) ^ 2 :=
+      have heq_m : ∑ i ∈ Mid, (|u (σ i)| - t) ^ 2 = ∑ i : Mid, (|u (σ i.val)| - t) ^ 2 :=
         (Finset.sum_coe_sort Mid (fun i => (|u (σ i)| - t) ^ 2)).symm
       rw [heq_m]
       -- `(u0 - t)^2 + (3/32 u0 - t)^2 + 2 t (35/32 u0 - 2 t) + 4 t^2 = (1033/1024) u0^2 + 2 t^2`
@@ -798,7 +830,7 @@ lemma cross_normSq_le_5 (j : Fin 5) (b : Bool) (u : Fin 5 → ℝ)
     to `u'` satisfying `u' i + u' j ≥ 0` (`i ≠ j`) and `∑ l, u' l ≥ α * |u' j|`. -/
 lemma cube_cone_reduced_ineqs {k : ℕ} {α : ℝ} (s : EvenSign k) (u : Fin k → ℝ)
     (hu : inCone k α (ConeIdx.cube s) u) :
-    let u' : Fin k → ℝ := fun i => (if s.1 i then (-1 : ℝ) else 1) * u i
+    let u' : Fin k → ℝ := fun i => (if s.val i then (-1 : ℝ) else 1) * u i
     (∀ i j : Fin k, i ≠ j → 0 ≤ u' i + u' j) ∧
     (∀ j : Fin k, α * u' j ≤ ∑ i : Fin k, u' i) ∧
     (∀ j : Fin k, -α * u' j ≤ ∑ i : Fin k, u' i) := by
@@ -808,7 +840,7 @@ lemma cube_cone_reduced_ineqs {k : ℕ} {α : ℝ} (s : EvenSign k) (u : Fin k �
   refine ⟨?_, ?_, ?_⟩
   · intro i j hij
     -- Flip signs at `i` and `j`: changes count of `true` by -2, 0, or +2, preserving parity!
-    let s2 : Fin k → Bool := fun l => if l = i ∨ l = j then !s.1 l else s.1 l
+    let s2 : Fin k → Bool := fun l => if l = i ∨ l = j then !s.val l else s.val l
     have hpar2 : (Finset.univ.filter (fun l => s2 l = true)).card % 2 = 0 := by
       -- Two single-element toggles preserve parity mod 2!
       let toggle : Fin k → (Fin k → Bool) → (Fin k → Bool) :=
@@ -823,7 +855,8 @@ lemma cube_cone_reduced_ineqs {k : ℕ} {α : ℝ} (s : EvenSign k) (u : Fin k �
         by_cases hmem : a ∈ S
         · have hfa : f a = true := (Finset.mem_filter.mp hmem).2
           have hS' : S' = S.erase a := by
-            ext l; simp only [S', S, toggle, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_erase]
+            ext l; simp only [S', S, toggle, Finset.mem_filter, Finset.mem_univ, true_and,
+              Finset.mem_erase]
             by_cases hl : l = a
             · subst l; simp [hfa]
             · simp [hl]
@@ -834,82 +867,88 @@ lemma cube_cone_reduced_ineqs {k : ℕ} {α : ℝ} (s : EvenSign k) (u : Fin k �
             have hnot : ¬f a = true := fun h => hmem (Finset.mem_filter.mpr ⟨Finset.mem_univ a, h⟩)
             exact Bool.eq_false_iff.mpr hnot
           have hS' : S' = insert a S := by
-            ext l; simp only [S', S, toggle, Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert]
+            ext l; simp only [S', S, toggle, Finset.mem_filter, Finset.mem_univ, true_and,
+              Finset.mem_insert]
             by_cases hl : l = a
             · subst l; simp [hfa]
             · simp [hl]
           rw [hS', Finset.card_insert_of_notMem hmem]
-      have hs2_eq : s2 = toggle j (toggle i s.1) := by
+      have hs2_eq : s2 = toggle j (toggle i s.val) := by
         funext l; simp only [s2, toggle]
         by_cases hli : l = i <;> by_cases hlj : l = j <;> simp_all
       have hfilt : Finset.univ.filter (fun l => s2 l = true) =
-          Finset.univ.filter (fun l => toggle j (toggle i s.1) l = true) := by
+          Finset.univ.filter (fun l => toggle j (toggle i s.val) l = true) := by
         congr 1; funext l; rw [hs2_eq]
-      have h1 := htoggle_par j (toggle i s.1)
-      have h2 := htoggle_par i s.1
-      have hs_even := s.2
+      have h1 := htoggle_par j (toggle i s.val)
+      have h2 := htoggle_par i s.val
+      have hs_even := s.property
       rw [hfilt]; omega
     have hc := hu (ConeIdx.cube ⟨s2, hpar2⟩)
     rw [hself] at hc
-    have hdiff : dot (genVec k α (ConeIdx.cube s)) u - dot (genVec k α (ConeIdx.cube ⟨s2, hpar2⟩)) u =
+    have hdiff : dot (genVec k α (ConeIdx.cube s)) u -
+        dot (genVec k α (ConeIdx.cube ⟨s2, hpar2⟩)) u =
         2 * (u' i + u' j) := by
       simp only [dot, genVec, ← Finset.sum_sub_distrib, u', s2]
       rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ i)]
       have hj_mem : j ∈ Finset.univ.erase i := Finset.mem_erase.mpr ⟨hij.symm, Finset.mem_univ j⟩
       rw [← Finset.add_sum_erase (Finset.univ.erase i) _ hj_mem]
       have hrest : ∑ l ∈ (Finset.univ.erase i).erase j,
-          ((if s.1 l then (-1 : ℝ) else 1) * u l -
-            (if (if l = i ∨ l = j then !s.1 l else s.1 l) then (-1 : ℝ) else 1) * u l) = 0 := by
+          ((if s.val l then (-1 : ℝ) else 1) * u l -
+            (if (if l = i ∨ l = j then !s.val l else s.val l) then (-1 : ℝ) else 1) * u l) = 0 := by
         refine Finset.sum_eq_zero fun l hl => ?_
         have hlj : l ≠ j := (Finset.mem_erase.mp hl).1
         have hli : l ≠ i := (Finset.mem_erase.mp (Finset.mem_erase.mp hl).2).1
         simp [hli, hlj]
       rw [hrest, add_zero]
       simp only [true_or, or_true, ↓reduceIte]
-      cases s.1 i <;> cases s.1 j <;> simp <;> ring
+      cases s.val i <;> cases s.val j <;> simp <;> ring
     linarith
   · intro j
-    have hc := hu (ConeIdx.cross j (s.1 j))
+    have hc := hu (ConeIdx.cross j (s.val j))
     rw [hself] at hc
-    have hdot_c : dot (genVec k α (ConeIdx.cross j (s.1 j))) u = α * u' j := by
+    have hdot_c : dot (genVec k α (ConeIdx.cross j (s.val j))) u = α * u' j := by
       simp only [dot, genVec, u']
-      have h1 : ∀ l : Fin k, (if l = j then (if s.1 j then -α else α) else 0) * u l =
-          if l = j then α * ((if s.1 j then (-1 : ℝ) else 1) * u j) else 0 := by
+      have h1 : ∀ l : Fin k, (if l = j then (if s.val j then -α else α) else 0) * u l =
+          if l = j then α * ((if s.val j then (-1 : ℝ) else 1) * u j) else 0 := by
         intro l
         by_cases hlj : l = j
-        · subst l; cases s.1 j <;> simp
+        · subst l; cases s.val j <;> simp
         · simp [hlj]
       simp_rw [h1]
       rw [Finset.sum_ite_eq']
       simp only [Finset.mem_univ, ↓reduceIte]
     linarith
   · intro j
-    have hc := hu (ConeIdx.cross j (!s.1 j))
+    have hc := hu (ConeIdx.cross j (!s.val j))
     rw [hself] at hc
-    have hdot_c : dot (genVec k α (ConeIdx.cross j (!s.1 j))) u = -α * u' j := by
+    have hdot_c : dot (genVec k α (ConeIdx.cross j (!s.val j))) u = -α * u' j := by
       simp only [dot, genVec, u']
-      have h1 : ∀ l : Fin k, (if l = j then (if !s.1 j then -α else α) else 0) * u l =
-          if l = j then -α * ((if s.1 j then (-1 : ℝ) else 1) * u j) else 0 := by
+      have h1 : ∀ l : Fin k, (if l = j then (if !s.val j then -α else α) else 0) * u l =
+          if l = j then -α * ((if s.val j then (-1 : ℝ) else 1) * u j) else 0 := by
         intro l
         by_cases hlj : l = j
-        · subst l; cases s.1 j <;> simp
+        · subst l; cases s.val j <;> simp
         · simp [hlj]
       simp_rw [h1]
       rw [Finset.sum_ite_eq']
       simp only [Finset.mem_univ, ↓reduceIte]
     linarith
 
-/-! #### Explicit 15-ray integer certificate for `k = 7, α = 59/25` and 9-ray integer certificate for `k = 5, α = 67/32` -/
+/-! #### Explicit 15-ray (`k = 7, α = 59/25`) and 9-ray (`k = 5, α = 67/32`) certificates -/
 
+/-- Construct an integer vector in `ℤ^7` from seven explicit coordinates. -/
 def vec7 (a0 a1 a2 a3 a4 a5 a6 : ℤ) : Fin 7 → ℤ
   | 0 => a0 | 1 => a1 | 2 => a2 | 3 => a3 | 4 => a4 | 5 => a5 | 6 => a6
 
+/-- Construct an integer vector in `ℤ^5` from five explicit coordinates. -/
 def vec5 (a0 a1 a2 a3 a4 : ℤ) : Fin 5 → ℤ
   | 0 => a0 | 1 => a1 | 2 => a2 | 3 => a3 | 4 => a4
 
+/-- Recursive integer Euclidean inner product on `Fin k → ℤ` for decidable certificates. -/
 def dotZ : {k : ℕ} → (Fin k → ℤ) → (Fin k → ℤ) → ℤ
   | 0, _, _ => 0
-  | k + 1, x, y => dotZ (fun i : Fin k => x i.castSucc) (fun i : Fin k => y i.castSucc) + x (Fin.last k) * y (Fin.last k)
+  | k + 1, x, y => dotZ (fun i : Fin k => x i.castSucc) (fun i : Fin k => y i.castSucc) +
+      x (Fin.last k) * y (Fin.last k)
 
 lemma dotZ_eq_sum : ∀ {k : ℕ} (x y : Fin k → ℤ), dotZ x y = ∑ i : Fin k, x i * y i
   | 0, _, _ => by simp [dotZ]
@@ -935,13 +974,14 @@ def rays7Z : Fin 15 → Fin 7 → ℤ
   | 13 => vec7 50 17 17 17 17 17 (-17)
   | 14 => vec7 25 25 3 3 3 3 (-3)
 
-def c0_7Z : Fin 7 → ℤ := vec7 77 26 26 26 26 26 (-26)
+/-- Integer witness vector `c0` (`‖c0‖ ≤ 100`) certifying the 7D halved-cube cone angle. -/
+def c07Z : Fin 7 → ℤ := vec7 77 26 26 26 26 26 (-26)
 
-lemma c0_7Z_norm_le : dotZ c0_7Z c0_7Z ≤ 100 * 100 := by decide
-lemma c0_7Z_ray_nonneg : ∀ a : Fin 15, 0 ≤ dotZ c0_7Z (rays7Z a) := by decide
+lemma c07Z_norm_le : dotZ c07Z c07Z ≤ 100 * 100 := by decide
+lemma c07Z_ray_nonneg : ∀ a : Fin 15, 0 ≤ dotZ c07Z (rays7Z a) := by decide
 lemma rays7Z_bilinear_225 : ∀ a b : Fin 15,
     0 ≤ (1000 * 100 * 100 : ℤ) * dotZ (rays7Z a) (fun i => rays7Z b i.rev) +
-      61 * dotZ c0_7Z (rays7Z a) * dotZ c0_7Z (rays7Z b) := by
+      61 * dotZ c07Z (rays7Z a) * dotZ c07Z (rays7Z b) := by
   decide
 
 /-- Explicit 5-line algebraic decomposition of any sorted vector `x` in the `k = 7, α = 59/25`
@@ -965,7 +1005,8 @@ lemma decomp_chamber_7 (x : Fin 7 → ℝ)
   have hl2 : 0 ≤ l2 := sub_nonneg.mpr (hanti (by decide))
   have hl3 : 0 ≤ l3 := by simp only [l3]; linarith
   have hl4 : 0 ≤ l4 := by have := hanti (show (5 : Fin 7) ≤ 6 by decide); simp only [l4]; linarith
-  set S : ℝ := (16 / 25) * l0 + (41 / 25) * l1 + (66 / 25) * l2 + (116 / 25) * l3 + (66 / 25) * l4 with hS_def
+  set S : ℝ := (16 / 25) * l0 + (41 / 25) * l1 + (66 / 25) * l2 +
+    (116 / 25) * l3 + (66 / 25) * l4 with hS_def
   have hS_nonneg : 0 ≤ S := by positivity
   have hdef_le_S : (34 / 25 : ℝ) * a1 + (9 / 25 : ℝ) * a2 ≤ S := by
     have hsum7 : ∑ i : Fin 7, x i = x 0 + x 1 + x 2 + x 3 + x 4 + x 5 + x 6 := by
@@ -1019,7 +1060,8 @@ lemma decomp_chamber_7 (x : Fin 7 → ℝ)
     · intro a; fin_cases a <;> dsimp [p] <;> positivity
     · intro i
       have hsum15 : ∀ f : Fin 15 → ℝ, ∑ a : Fin 15, f a =
-          f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 + f 8 + f 9 + f 10 + f 11 + f 12 + f 13 + f 14 := by
+          f 0 + f 1 + f 2 + f 3 + f 4 + f 5 + f 6 + f 7 +
+            f 8 + f 9 + f 10 + f 11 + f 12 + f 13 + f 14 := by
         intro f; simp [Fin.sum_univ_succ]; ring
       rw [hsum15]
       have hS_ne : S ≠ 0 := ne_of_gt hSpos
@@ -1039,13 +1081,14 @@ def rays5Z : Fin 9 → Fin 5 → ℤ
   | 7 => vec5 64 35 35 35 (-35)
   | 8 => vec5 32 32 3 3 (-3)
 
-def c0_5Z : Fin 5 → ℤ := vec5 67 37 37 37 (-37)
+/-- Integer witness vector `c0` (`‖c0‖ ≤ 100`) certifying the 5D halved-cube cone angle. -/
+def c05Z : Fin 5 → ℤ := vec5 67 37 37 37 (-37)
 
-lemma c0_5Z_norm_le : dotZ c0_5Z c0_5Z ≤ 100 * 100 := by decide
-lemma c0_5Z_ray_nonneg : ∀ a : Fin 9, 0 ≤ dotZ c0_5Z (rays5Z a) := by decide
+lemma c05Z_norm_le : dotZ c05Z c05Z ≤ 100 * 100 := by decide
+lemma c05Z_ray_nonneg : ∀ a : Fin 9, 0 ≤ dotZ c05Z (rays5Z a) := by decide
 lemma rays5Z_bilinear_81 : ∀ a b : Fin 9,
     0 ≤ (100 * 100 * 100 : ℤ) * dotZ (rays5Z a) (fun i => rays5Z b i.rev) +
-      9 * dotZ c0_5Z (rays5Z a) * dotZ c0_5Z (rays5Z b) := by
+      9 * dotZ c05Z (rays5Z a) * dotZ c05Z (rays5Z b) := by
   decide
 
 lemma decomp_chamber_5 (x : Fin 5 → ℝ)
@@ -1120,7 +1163,8 @@ lemma decomp_chamber_5 (x : Fin 5 → ℝ)
 /-- Master integer bilinear-to-cone lemma: given integer rays, integer `c0` with `‖c0‖^2 ≤ D^2`,
     nonnegative `c0 · r_a`, and nonnegative integer bilinear entries
     `(μ_den * D * D) * (r_a · rev(r_b)) + μ_num * (c0 · r_a) * (c0 · r_b) ≥ 0`,
-    any two vectors in the ray cone satisfy `dot x (revVec y) ≥ -(μ_num / μ_den) √(normSq x) √(normSq y)`. -/
+    any two vectors in the ray cone satisfy
+    `dot x (revVec y) ≥ -(μ_num / μ_den) √(normSq x) √(normSq y)`. -/
 lemma bilinear_cone_bound_Z {k N : ℕ} {μ_num μ_den D : ℤ}
     (hμ_num : 0 ≤ μ_num) (hμ_den : 0 < μ_den) (hD : 0 < D)
     (rays : Fin N → Fin k → ℤ) (c0 : Fin k → ℤ)
@@ -1133,7 +1177,8 @@ lemma bilinear_cone_bound_Z {k N : ℕ} {μ_num μ_den D : ℤ}
     (p q : Fin N → ℝ) (hp : ∀ a, 0 ≤ p a) (hq : ∀ b, 0 ≤ q b)
     (hx : ∀ i, x i = ∑ a : Fin N, p a * (rays a i : ℝ))
     (hy : ∀ i, y i = ∑ b : Fin N, q b * (rays b i : ℝ)) :
-    -((μ_num : ℝ) / (μ_den : ℝ)) * Real.sqrt (normSq x) * Real.sqrt (normSq y) ≤ dot x (revVec y) := by
+    -((μ_num : ℝ) / (μ_den : ℝ)) * Real.sqrt (normSq x) * Real.sqrt (normSq y) ≤
+      dot x (revVec y) := by
   have hDR : (0 : ℝ) < (D : ℝ) := by exact_mod_cast hD
   have hμ_denR : (0 : ℝ) < (μ_den : ℝ) := by exact_mod_cast hμ_den
   have hμ_numR : (0 : ℝ) ≤ (μ_num : ℝ) := by exact_mod_cast hμ_num
@@ -1194,7 +1239,8 @@ lemma bilinear_cone_bound_Z {k N : ℕ} {μ_num μ_den D : ℤ}
     have h1 : dot x (revVec y) =
         ∑ a : Fin N, ∑ b : Fin N, p a * q b * (dotZ (rays a) (fun i => rays b i.rev) : ℝ) := by
       simp only [dot, revVec, hx, hy, hcast_dot]
-      calc ∑ i : Fin k, (∑ a : Fin N, p a * (rays a i : ℝ)) * (∑ b : Fin N, q b * (rays b i.rev : ℝ))
+      calc ∑ i : Fin k,
+            (∑ a : Fin N, p a * (rays a i : ℝ)) * (∑ b : Fin N, q b * (rays b i.rev : ℝ))
           = ∑ i : Fin k, ∑ a : Fin N, ∑ b : Fin N,
               p a * q b * ((rays a i : ℝ) * (rays b i.rev : ℝ)) := by
               refine Finset.sum_congr rfl fun i _ => ?_
@@ -1204,8 +1250,10 @@ lemma bilinear_cone_bound_Z {k N : ℕ} {μ_num μ_den D : ℤ}
               p a * q b * ((rays a i : ℝ) * (rays b i.rev : ℝ)) := by
               rw [Finset.sum_comm]
               refine Finset.sum_congr rfl fun a _ => Finset.sum_comm
-        _ = ∑ a : Fin N, ∑ b : Fin N, p a * q b * ∑ i : Fin k, (rays a i : ℝ) * (rays b i.rev : ℝ) := by
-              refine Finset.sum_congr rfl fun a _ => Finset.sum_congr rfl fun b _ => (Finset.mul_sum _ _ _).symm
+        _ = ∑ a : Fin N, ∑ b : Fin N,
+              p a * q b * ∑ i : Fin k, (rays a i : ℝ) * (rays b i.rev : ℝ) := by
+              refine Finset.sum_congr rfl fun a _ =>
+                Finset.sum_congr rfl fun b _ => (Finset.mul_sum _ _ _).symm
     have h2 : (μ_num : ℝ) * dot c0R x * dot c0R y =
         ∑ a : Fin N, ∑ b : Fin N, p a * q b *
           ((μ_num : ℝ) * (dotZ c0 (rays a) : ℝ) * (dotZ c0 (rays b) : ℝ)) := by
@@ -1230,33 +1278,38 @@ lemma bilinear_cone_bound_Z {k N : ℕ} {μ_num μ_den D : ℤ}
     rw [hexp]
     exact Finset.sum_nonneg fun a _ => Finset.sum_nonneg fun b _ =>
       mul_nonneg (mul_nonneg (hp a) (hq b)) (by exact_mod_cast hbilin a b)
-  have hprod : dot c0R x * dot c0R y ≤ (D : ℝ) ^ 2 * (Real.sqrt (normSq x) * Real.sqrt (normSq y)) := by
+  have hprod : dot c0R x * dot c0R y ≤
+      (D : ℝ) ^ 2 * (Real.sqrt (normSq x) * Real.sqrt (normSq y)) := by
     have hm := mul_le_mul hcx_le hcy_le hcy_nonneg (mul_nonneg (le_of_lt hDR) (Real.sqrt_nonneg _))
     linarith [show ((D : ℝ) * Real.sqrt (normSq x)) * ((D : ℝ) * Real.sqrt (normSq y)) =
         (D : ℝ) ^ 2 * (Real.sqrt (normSq x) * Real.sqrt (normSq y)) by ring]
   have hscale : (μ_num : ℝ) * dot c0R x * dot c0R y ≤
       (μ_num : ℝ) * (D : ℝ) ^ 2 * (Real.sqrt (normSq x) * Real.sqrt (normSq y)) := by
     have hm := mul_le_mul_of_nonneg_left hprod hμ_numR
-    linarith [show (μ_num : ℝ) * (dot c0R x * dot c0R y) = (μ_num : ℝ) * dot c0R x * dot c0R y by ring,
+    linarith [
+      show (μ_num : ℝ) * (dot c0R x * dot c0R y) = (μ_num : ℝ) * dot c0R x * dot c0R y by ring,
       show (μ_num : ℝ) * ((D : ℝ) ^ 2 * (Real.sqrt (normSq x) * Real.sqrt (normSq y))) =
         (μ_num : ℝ) * (D : ℝ) ^ 2 * (Real.sqrt (normSq x) * Real.sqrt (normSq y)) by ring]
   have hcomb : 0 ≤ (μ_den : ℝ) * (D : ℝ) ^ 2 * dot x (revVec y) +
       (μ_num : ℝ) * (D : ℝ) ^ 2 * (Real.sqrt (normSq x) * Real.sqrt (normSq y)) := by linarith
   have hfactor : (μ_den : ℝ) * (D : ℝ) ^ 2 *
-      (dot x (revVec y) + ((μ_num : ℝ) / (μ_den : ℝ)) * Real.sqrt (normSq x) * Real.sqrt (normSq y)) =
+      (dot x (revVec y) +
+        ((μ_num : ℝ) / (μ_den : ℝ)) * Real.sqrt (normSq x) * Real.sqrt (normSq y)) =
       (μ_den : ℝ) * (D : ℝ) ^ 2 * dot x (revVec y) +
       (μ_num : ℝ) * (D : ℝ) ^ 2 * (Real.sqrt (normSq x) * Real.sqrt (normSq y)) := by
     field_simp [ne_of_gt hμ_denR]
   have hpos_coeff : 0 < (μ_den : ℝ) * (D : ℝ) ^ 2 := by positivity
-  have hnonneg : 0 ≤ dot x (revVec y) + ((μ_num : ℝ) / (μ_den : ℝ)) * Real.sqrt (normSq x) * Real.sqrt (normSq y) := by
+  have hnonneg : 0 ≤ dot x (revVec y) +
+      ((μ_num : ℝ) / (μ_den : ℝ)) * Real.sqrt (normSq x) * Real.sqrt (normSq y) := by
     by_contra hlt; push Not at hlt
     have : (μ_den : ℝ) * (D : ℝ) ^ 2 *
-        (dot x (revVec y) + ((μ_num : ℝ) / (μ_den : ℝ)) * Real.sqrt (normSq x) * Real.sqrt (normSq y)) < 0 :=
+        (dot x (revVec y) +
+          ((μ_num : ℝ) / (μ_den : ℝ)) * Real.sqrt (normSq x) * Real.sqrt (normSq y)) < 0 :=
       mul_neg_of_pos_of_neg hpos_coeff hlt
     linarith
   linarith
 
-/-! ### Part 4: Main Cone Theorems for `k = 7` (78 cones, `μ = 61/1000`) and `k = 5` (26 cones, `μ = 9/100`) -/
+/-! ### Part 4: Main Cone Theorems (`k = 7`, 78 cones; `k = 5`, 26 cones) -/
 
 /-- **Main 78-Cone Theorem in `ℝ^7`**:
     Every pair `u, v` in the same cone of `W_7(59/25)` obeys `⟨u, v⟩ ≥ -(61/1000) ‖u‖ ‖v‖`. -/
@@ -1276,14 +1329,14 @@ theorem cone_dot_ge_7 (idx : ConeIdx 7) (u v : Fin 7 → ℝ)
     have hprod_nonneg : 0 ≤ Real.sqrt (normSq u) * Real.sqrt (normSq v) := by positivity
     nlinarith
   | cube s =>
-    let u' : Fin 7 → ℝ := fun i => (if s.1 i then (-1 : ℝ) else 1) * u i
-    let v' : Fin 7 → ℝ := fun i => (if s.1 i then (-1 : ℝ) else 1) * v i
+    let u' : Fin 7 → ℝ := fun i => (if s.val i then (-1 : ℝ) else 1) * u i
+    let v' : Fin 7 → ℝ := fun i => (if s.val i then (-1 : ℝ) else 1) * v i
     have hdot_eq : dot u' v' = dot u v := by
-      simp only [dot, u', v']; refine Finset.sum_congr rfl fun i _ => by cases s.1 i <;> simp
+      simp only [dot, u', v']; refine Finset.sum_congr rfl fun i _ => by cases s.val i <;> simp
     have hnu_eq : normSq u' = normSq u := by
-      simp only [normSq, u']; refine Finset.sum_congr rfl fun i _ => by cases s.1 i <;> simp
+      simp only [normSq, u']; refine Finset.sum_congr rfl fun i _ => by cases s.val i <;> simp
     have hnv_eq : normSq v' = normSq v := by
-      simp only [normSq, v']; refine Finset.sum_congr rfl fun i _ => by cases s.1 i <;> simp
+      simp only [normSq, v']; refine Finset.sum_congr rfl fun i _ => by cases s.val i <;> simp
     rw [← hdot_eq, ← hnu_eq, ← hnv_eq]
     obtain ⟨hup, hua, _⟩ := cube_cone_reduced_ineqs s u hu
     obtain ⟨hvp, hva, _⟩ := cube_cone_reduced_ineqs s v hv
@@ -1302,8 +1355,8 @@ theorem cone_dot_ge_7 (idx : ConeIdx 7) (u v : Fin 7 → ℝ)
     obtain ⟨p, hp, hpx⟩ := decomp_chamber_7 (u' ∘ σ) hσ hpair_u hsum_u
     obtain ⟨q, hq, hqy⟩ := decomp_chamber_7 (v' ∘ τ) hτ hpair_v hsum_v
     have hbil := bilinear_cone_bound_Z (μ_num := 61) (μ_den := 1000) (D := 100)
-      (by omega) (by omega) (by omega) rays7Z c0_7Z
-      c0_7Z_norm_le c0_7Z_ray_nonneg rays7Z_bilinear_225 (u' ∘ σ) (v' ∘ τ) p q hp hq hpx hqy
+      (by omega) (by omega) (by omega) rays7Z c07Z
+      c07Z_norm_le c07Z_ray_nonneg rays7Z_bilinear_225 (u' ∘ σ) (v' ∘ τ) p q hp hq hpx hqy
     have hrear := rearrangement_min hσ hτ (τ.symm * σ)
     have hcomp : (v' ∘ τ) ∘ ⇑(τ.symm * σ) = v' ∘ σ := by
       funext i; simp [Function.comp_apply]
@@ -1332,14 +1385,14 @@ theorem cone_dot_ge_5 (idx : ConeIdx 5) (u v : Fin 5 → ℝ)
     have hprod_nonneg : 0 ≤ Real.sqrt (normSq u) * Real.sqrt (normSq v) := by positivity
     nlinarith
   | cube s =>
-    let u' : Fin 5 → ℝ := fun i => (if s.1 i then (-1 : ℝ) else 1) * u i
-    let v' : Fin 5 → ℝ := fun i => (if s.1 i then (-1 : ℝ) else 1) * v i
+    let u' : Fin 5 → ℝ := fun i => (if s.val i then (-1 : ℝ) else 1) * u i
+    let v' : Fin 5 → ℝ := fun i => (if s.val i then (-1 : ℝ) else 1) * v i
     have hdot_eq : dot u' v' = dot u v := by
-      simp only [dot, u', v']; refine Finset.sum_congr rfl fun i _ => by cases s.1 i <;> simp
+      simp only [dot, u', v']; refine Finset.sum_congr rfl fun i _ => by cases s.val i <;> simp
     have hnu_eq : normSq u' = normSq u := by
-      simp only [normSq, u']; refine Finset.sum_congr rfl fun i _ => by cases s.1 i <;> simp
+      simp only [normSq, u']; refine Finset.sum_congr rfl fun i _ => by cases s.val i <;> simp
     have hnv_eq : normSq v' = normSq v := by
-      simp only [normSq, v']; refine Finset.sum_congr rfl fun i _ => by cases s.1 i <;> simp
+      simp only [normSq, v']; refine Finset.sum_congr rfl fun i _ => by cases s.val i <;> simp
     rw [← hdot_eq, ← hnu_eq, ← hnv_eq]
     obtain ⟨hup, hua, _⟩ := cube_cone_reduced_ineqs s u hu
     obtain ⟨hvp, hva, _⟩ := cube_cone_reduced_ineqs s v hv
@@ -1358,8 +1411,8 @@ theorem cone_dot_ge_5 (idx : ConeIdx 5) (u v : Fin 5 → ℝ)
     obtain ⟨p, hp, hpx⟩ := decomp_chamber_5 (u' ∘ σ) hσ hpair_u hsum_u
     obtain ⟨q, hq, hqy⟩ := decomp_chamber_5 (v' ∘ τ) hτ hpair_v hsum_v
     have hbil := bilinear_cone_bound_Z (μ_num := 9) (μ_den := 100) (D := 100)
-      (by omega) (by omega) (by omega) rays5Z c0_5Z
-      c0_5Z_norm_le c0_5Z_ray_nonneg rays5Z_bilinear_81 (u' ∘ σ) (v' ∘ τ) p q hp hq hpx hqy
+      (by omega) (by omega) (by omega) rays5Z c05Z
+      c05Z_norm_le c05Z_ray_nonneg rays5Z_bilinear_81 (u' ∘ σ) (v' ∘ τ) p q hp hq hpx hqy
     have hrear := rearrangement_min hσ hτ (τ.symm * σ)
     have hcomp : (v' ∘ τ) ∘ ⇑(τ.symm * σ) = v' ∘ σ := by
       funext i; simp [Function.comp_apply]
@@ -1371,5 +1424,7 @@ theorem cone_dot_ge_5 (idx : ConeIdx 5) (u v : Fin 5 → ℝ)
     linarith
 
 end BorsukCov
+
+end
 
 end Papers.borsuk_d6_d8
