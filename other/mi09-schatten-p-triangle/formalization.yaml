@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "mi09-schatten-p-triangle"
+  description: "Lean 4 formalization of non-Frobenius Schatten-p triangle constants for the arithmetic symmetric modulus: universal upper bounds, fixed-dimension all-p lower bounds, parity monotonicity, and dimension-3 pitchfork bifurcation (Hexagon 2612.01739v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Non-Frobenius Schatten-p Triangle Constants for the Arithmetic Symmetric Modulus: Universal Upper Bounds, Fixed-Dimension All-p Lower Bounds, Parity Monotonicity, and a Rank-One Pitchfork Bifurcation at Dimension Three"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01739v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01739v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/mi09-schatten-p-triangle-lean"
+    name: "mi09-schatten-p-triangle-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/mi09-schatten-p-triangle-lean/tree/2ca647b91a4c42ac19665d06b14e366490ddf1fd"
+    note: "Author's companion Lean 4.36.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout; long files split below 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Unconditional Lean 4 proofs of all lower-bound and pitchfork bifurcation theorems (Theorems 3C and 3E: fixed-dimension n = 5 beats Hernandez for all p != 2, strict parity monotonicity K_p^(n+2) > K_p^(n), unique dimension-3 pitchfork threshold p_* in (1.4154, 1.4155), all-p < p_* dim-3 witnesses, and concrete p = 5/4 witness), plus unconditional proofs of the square-root contraction Lemma 1B, word expansions for p = 3, 4, 5, unconditional p = 4 word inequality, and all scalar optimization and non-integer dominance theorems. The master upper-bound theorems (Theorem 2: mi09_thm2_p3, mi09_thm2_p4, mi09_thm2_p5, mi09_thm2_lt2_strict_beats_zhang, mi09_thm2_gt2_strict_beats_zhang) are conditional on explicit operator-inequality input structures (Theorem2IntInputs, Theorem2Lt2Inputs, Theorem2Gt2Inputs)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Lower.mi09_thm3C_dim5_beats_hernandez"
+      file: "Papers/mi09_schatten_p_triangle/LowerBoundsParity.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Lower.mi09_thm3C_parity_strict_mono"
+      file: "Papers/mi09_schatten_p_triangle/LowerBoundsParity.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Lower.mi09_thm3E_pitchfork_unique_threshold"
+      file: "Papers/mi09_schatten_p_triangle/PitchforkWitness.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Lower.mi09_thm3E_dim3_beats_hernandez_all_lt_pstar"
+      file: "Papers/mi09_schatten_p_triangle/PitchforkWitness.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Lower.mi09_thm3E_dim3_witness_p_five_fourths"
+      file: "Papers/mi09_schatten_p_triangle/PitchforkWitness.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Upper.mi09_sqrt_contraction"
+      file: "Papers/mi09_schatten_p_triangle/OperatorWords.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Upper.word_ineq_p4_unconditional"
+      file: "Papers/mi09_schatten_p_triangle/OperatorWords.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Upper.mi09_thm2_p3"
+      file: "Papers/mi09_schatten_p_triangle/ScalarDominanceAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Upper.mi09_thm2_p4"
+      file: "Papers/mi09_schatten_p_triangle/ScalarDominanceAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Upper.mi09_thm2_p5"
+      file: "Papers/mi09_schatten_p_triangle/ScalarDominanceAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Upper.mi09_thm2_lt2_strict_beats_zhang"
+      file: "Papers/mi09_schatten_p_triangle/ScalarDominanceAndMaster.lean"
+      sorry_count: 0
+    - declaration: "Papers.mi09_schatten_p_triangle.MI09.Upper.mi09_thm2_gt2_strict_beats_zhang"
+      file: "Papers/mi09_schatten_p_triangle/ScalarDominanceAndMaster.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Conditional upper-bound assembly theorems (Theorem 2)"
+      kind: "scope"
+      summary: "All lower-bound and pitchfork bifurcation theorems (Theorems 3C and 3E), the operator square-root contraction (Lemma 1B), word expansions (p = 3, 4, 5), unconditional p = 4 word inequality, and all scalar dominance theorems are proved unconditionally in Lean with zero custom axioms. However, the master Theorem 2 upper bounds (mi09_thm2_p3, mi09_thm2_p4, mi09_thm2_p5, mi09_thm2_lt2_strict_beats_zhang, mi09_thm2_gt2_strict_beats_zhang) are conditional on explicit operator-inequality hypothesis structures (Theorem2IntInputs, Theorem2Lt2Inputs, Theorem2Gt2Inputs, e.g., Araki-Lieb-Thirring / Bhatia-Kittaneh / Clarkson-Rotfel'd inputs)."
+      source_location: "Theorem 2 (p = 3, 4, 5 and non-integer p != 2)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib period_ci.py check-static, period_ci.py audit (lake build with warningAsError and style.header enabled, runLinter, module-system, and axioms), and lake env leanchecker on all modules."
