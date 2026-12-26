@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "marcus-m6k2-all-rank"
+  description: "Lean 4 formalization of the three-channel multi-bend walled-Brauer decomposition, exact rational LDL^T certificates across all 858 highest-weight blocks, 202,410-matrix orbit transfer, Pieri row-bound and equality criteria for Marcus's block-permanent conjecture at (m = 6, k = 2) (Hexagon 2612.01617v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Complete Unconditional Resolution of Marcus's Block-Permanent Conjecture at Order Six via a Three-Channel Multi-Bend Walled-Brauer Decomposition and Exact Rational LDL^T Certificates"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01617v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01617v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/marcus-m6k2-all-rank-lean"
+    name: "marcus-m6k2-all-rank-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/marcus-m6k2-all-rank-lean/tree/a6dce2be715c915219d20857f9a04a78dfa0332c"
+    note: "Author's companion Lean 4.36.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout; long files split below 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Unconditional Lean 4 proofs of all 858 exact rational scaled pivoted LDL^T block-positivity certificates across channels 5+1, 4+2, and 3+3 (hwBlocks858_grand_summary), kernel-checked transfer across all 202,410 routing matrices and 397 orbits (avgS6_eq_864M_splitInd), Pieri plethysm row-length bounds and universal Weyl dimension identities (pieri_dim_matches_all3), and the algebraic equality reduction (all_bent_contraction_zero_implies_isBlockDiag6x2). The final matrix permanent comparison theorems (marcus_m6k2_all_rank_ineq, marcus_m6k2_equality_no_zero_row, marcus_m6k2_equality_diagBlocksPosDef) are conditional on the representation-theoretic bridge hypothesis SchurWeyl3ChannelHWBridge."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.marcus_m6k2_all_rank.Marcus62.hwBlocks858_grand_summary"
+      file: "Papers/marcus_m6k2_all_rank/LDLtCertificates.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_m6k2_all_rank.Marcus62.avgS6_eq_864M_splitInd"
+      file: "Papers/marcus_m6k2_all_rank/TransferBatches/CoverAll202410Part2.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_m6k2_all_rank.Marcus62.pieri_dim_matches_all3"
+      file: "Papers/marcus_m6k2_all_rank/PieriAndEquality.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_m6k2_all_rank.Marcus62.marcus_m6k2_all_rank_ineq"
+      file: "Papers/marcus_m6k2_all_rank/PieriAndEquality.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_m6k2_all_rank.Marcus62.marcus_m6k2_equality_no_zero_row"
+      file: "Papers/marcus_m6k2_all_rank/PieriAndEquality.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_m6k2_all_rank.Marcus62.marcus_m6k2_equality_diagBlocksPosDef"
+      file: "Papers/marcus_m6k2_all_rank/PieriAndEquality.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Conditional Schur-Weyl three-channel transport bridge in main theorems"
+      kind: "scope"
+      summary: "All 858 exact rational LDL^T block-positivity certificates (channels 5+1, 4+2, 3+3), the exhaustive 202,410-matrix routing transfer, Pieri row-length/Weyl dimension identities, and the bent-contraction equality reduction are proved unconditionally in Lean with zero custom axioms. However, the final matrix permanent theorems (marcus_m6k2_all_rank_ineq, marcus_m6k2_equality_no_zero_row, marcus_m6k2_equality_diagBlocksPosDef) take bridge : SchurWeyl3ChannelHWBridge (packaging the representation-theoretic Schur-Weyl / walled-Brauer transport to the block permanent) as an explicit hypothesis."
+      source_location: "Main Theorem (Marcus conjecture at m = 6, k = 2 and equality characterizations)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib period_ci.py check-static, period_ci.py audit (lake build with warningAsError and style.header enabled, runLinter, module-system, and axioms), and lake env leanchecker on all modules."
