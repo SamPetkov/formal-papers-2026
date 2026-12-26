@@ -9,6 +9,7 @@
 - **Companion repository:** <https://github.com/SamPetkov/quantum-game-68/tree/425d08dff9da6a3aaff4cac7e9e78503d89e564a> (MIT-licensed Lean companion; adapted into this [Apache-2.0](LICENSE) Formal Papers package).
 - **Upstream framework attribution:** `BoundGame`, `PPTCore`, `UPB444`, `IcoGame100`, and `IcoGame` adapt Lucas Huff's MIT-licensed `BoundGame`/`PPTGame` framework from *Quantum Pseudo-Telepathy with Bound Entanglement* (`hexagon:2612.02235v1`, <https://github.com/lucashuff/dscdl-quantum/releases/tag/PPTGame-v1.0.1>).
 - **Changes made in this port:** Converted to Lean 4 `v4.37.0` and the `PaperLib` module layout under `Papers.quantum_game_68`, removed all `set_option` directives, split `IcoGame` into `IcoGame100` and `IcoGame` to satisfy the 1,500-line file limit, and kept all raw manuscripts outside Git.
+- **Port status:** Verified on Lean 4 `v4.37.0` (`lake build` with `style.header` enabled, `leanchecker --verbose` on all 6 modules, `period_ci.py check-static`, and `period_ci.py audit` covering 963 declarations).
 
 ## Main Results & Section Map
 

@@ -72,4 +72,4 @@ status:
 
 review:
   status: "agent-reviewed"
-  notes: "Ported from the author's published companion repository and verified with Lean 4 v4.37.0 and PaperLib CI gates."
+  notes: "Ported from the author's published companion repository to Lean 4 v4.37.0 and verified with lake build (style.header enabled), period_ci.py check-static, period_ci.py audit (6/6 modules, 963 declarations), and leanchecker --verbose replay."
