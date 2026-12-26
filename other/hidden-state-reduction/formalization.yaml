@@ -1,0 +1,71 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "hidden-state-reduction"
+  description: "Lean 4 formalization of the algebraic kernel-pencil resolvent identity for hidden-state reduction of Markov processes (Hexagon 2611.00657v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Entropy Production under Hidden-State Reduction: Exact Safety and Non-Testability"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2611.00657v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2611.00657v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/hidden-state-reduction"
+    name: "hidden-state-reduction"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/hidden-state-reduction/tree/25f8dbec6c7ea256acb002b702a3902ace3d1cb8"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Formalizes the algebraic kernel-pencil resolvent identity (Equations eq:H11 and eq:H12): kernel_rigidity_units over a real algebra, matrix_factors_nonsingular and kernel_rigidity_matrix for finite square real matrices (with nonsingularity of the occurrence matrix R and shifted hidden block K + s I as explicit hypotheses), and twoHiddenKilledBlock_shifted_det_pos discharging the shifted determinant condition for two hidden states with positive visible exit rates and nonnegative internal rates/shift. The Markov process representation, entropy production inequalities, classification, statistical claims, and interval arithmetic checks remain outside this Lean formalization."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.hidden_state_reduction.HiddenState.kernel_rigidity_units"
+      file: "Papers/hidden_state_reduction/KernelRigidity.lean"
+      sorry_count: 0
+    - declaration: "Papers.hidden_state_reduction.HiddenState.matrix_factors_nonsingular"
+      file: "Papers/hidden_state_reduction/KernelRigidity.lean"
+      sorry_count: 0
+    - declaration: "Papers.hidden_state_reduction.HiddenState.kernel_rigidity_matrix"
+      file: "Papers/hidden_state_reduction/KernelRigidity.lean"
+      sorry_count: 0
+    - declaration: "Papers.hidden_state_reduction.HiddenState.twoHiddenKilledBlock_shifted_det_pos"
+      file: "Papers/hidden_state_reduction/KernelRigidity.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Subset of paper: algebraic kernel-pencil resolvent identity only"
+      kind: "scope"
+      summary: "This formalization covers only the finite algebraic matrix-pencil resolvent identity R(R + sL)^{-1}R = A(K + sI)^{-1}C (eq:H11, eq:H12), factor nonsingularity from det(R) != 0, and shifted-determinant positivity for the two-hidden-state killed block. Nonsingularity of K + sI is an explicit hypothesis in kernel_rigidity_matrix; the CTMC killed-semigroup representation, entropy production bounds, non-testability family, and interval verification remain outside Lean."
+      source_location: "paper/sections/core.tex (eq:H11, eq:H12)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib period_ci.py check-static, period_ci.py audit (lake build with warningAsError and style.header enabled, runLinter, module-system, and axioms), and lake env leanchecker on all modules."
