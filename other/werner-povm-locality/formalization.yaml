@@ -1,0 +1,80 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "werner-povm-locality"
+  description: "Lean 4 formalization of two-qubit Werner state POVM locality reduction, exact Q(sqrt 5) arithmetic, I_60 spherical 2-design, Q_122 polytope inradius, and rank-1 residual absorption (Hexagon 2612.05955v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Bell Locality of Two-Qubit Werner States under Arbitrary General Measurements"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.05955v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.05955v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/werner-povm-locality"
+    name: "werner-povm-locality"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/werner-povm-locality/tree/3210b9574554181f20e8f144c485ac29ca266852"
+    note: "Author's companion Lean 4.31.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Unconditional Lean 4 proofs of exact Q(sqrt 5) and Z[sqrt 5] arithmetic and sign tests, I_60 subset SO(3) distinctness and symbolic spherical 2-design identities, Q_122 Euler-tight simplicial boundary closure and scaled inradius s = 31251/31250, arbitrary-POVM scaled finite-vertex post-processing, 4x4 Werner Born rule, O(3)-invariant Frobenius/Euclidean transport bounds, and rank-1 residual absorption. The master theorem arbitrary_povm_werner_locality_from_extreme_orbit_lhv takes the finite extreme-point LHV certificate on P_{Q_122} (verified externally in exact Q(sqrt 5) by the companion zero-float Python verifier) as an explicit hypothesis."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.werner_povm_locality.WernerPovmLhv.i60_exact_2design_all5"
+      file: "Papers/werner_povm_locality/I60Design.lean"
+      sorry_count: 0
+    - declaration: "Papers.werner_povm_locality.WernerPovmLhv.q122_all_240_faces_contain_scaled_ball"
+      file: "Papers/werner_povm_locality/PolytopeQ122.lean"
+      sorry_count: 0
+    - declaration: "Papers.werner_povm_locality.WernerPovmLhv.q122_closed_oriented_surface"
+      file: "Papers/werner_povm_locality/PolytopeQ122.lean"
+      sorry_count: 0
+    - declaration: "Papers.werner_povm_locality.WernerPovmLhv.scaled_finite_vertex_povm_reduction"
+      file: "Papers/werner_povm_locality/PolytopeQ122.lean"
+      sorry_count: 0
+    - declaration: "Papers.werner_povm_locality.WernerPovmLhv.coupled_lhv_reproduces_werner_born_rule"
+      file: "Papers/werner_povm_locality/CoupledLhv.lean"
+      sorry_count: 0
+    - declaration: "Papers.werner_povm_locality.WernerPovmLhv.repaired_visibility_exact_bound"
+      file: "Papers/werner_povm_locality/CoupledLhv.lean"
+      sorry_count: 0
+    - declaration: "Papers.werner_povm_locality.WernerPovmLhv.arbitrary_povm_werner_locality_from_extreme_orbit_lhv"
+      file: "Papers/werner_povm_locality/CoupledLhv.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Explicit hypothesis for finite extreme-point LHV certificate on P_{Q_122}"
+      kind: "scope"
+      summary: "All Q(sqrt 5)/Z[sqrt 5] arithmetic, I_60 2-design identities, Q_122 simplicial boundary and scaled inradius s = 31251/31250, rotation-invariant Frobenius/Euclidean transport bounds, rank-1 residual absorption, and arbitrary-POVM post-processing are proved unconditionally in Lean. The unscreened exact Z[sqrt 5] enumeration of the 922,571 extreme points (7,971 I_h-orbits) of P_{Q_122}, I_60/I_h group closure, and 12,000-state exact Q(sqrt 5) certificate evaluation reside in Tier 2 (checked by the companion zero-float Python verifier) and enter arbitrary_povm_werner_locality_from_extreme_orbit_lhv as an explicit theorem hypothesis. Zero custom axioms are declared."
+      source_location: "Main Theorem (arbitrary-POVM Werner locality through v = 157991/250000)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib period_ci.py check-static, period_ci.py audit (lake build with warningAsError and style.header enabled, runLinter, module-system, and axioms), and lake env leanchecker on all modules."
