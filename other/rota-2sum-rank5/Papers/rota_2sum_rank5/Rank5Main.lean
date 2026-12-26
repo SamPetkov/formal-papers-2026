@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and All Rank-Five Matroids Without Three-Connected Simplification",
+Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and
+All Rank-Five Matroids Without Three-Connected Simplification",
 Hexagon 2612.01721v1 (2026), https://hexagonmath.org/2612.01721v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/rota-2sum-rank5-lean/tree/7da42aa3642cb3119ff633caa0c3a49606685cbc
 -/
@@ -17,7 +18,9 @@ public import Papers.rota_2sum_rank5.Rank4TheoremB3
 /-!
 # Corollaries B3a and B3b: Rank <= 4 Two-Sums and Non-3-Connected Rank-5 Matroids
 
-Sections 3-4 of `Rank4PinnedAndRank5`: Rota's basis conjecture for two-sums of rank <= 4 matroids (given `Rank4LratBundle`) and rank-5 matroids whose simplification is not 3-connected (given `Rank4LratBundle` and `OxleyThm831Finite`).
+Sections 3-4 of `Rank4PinnedAndRank5`: Rota's basis conjecture for two-sums of rank <= 4 matroids
+(given `Rank4LratBundle`) and rank-5 matroids whose simplification is not 3-connected (given
+`Rank4LratBundle` and `OxleyThm831Finite`).
 -/
 
 namespace Papers.rota_2sum_rank5
@@ -99,7 +102,8 @@ theorem corollary_B3a_directSum_one_twoSum_rank_le_four_rota
     (fun s => rank_le_four_cyclic_band hcert (hNr s) (hNr1 s) (hNr4 s)
       (le_trans (single_le_fin_sum' r s) (Nat.le_add_left _ _)))
 
-/-- **Corollary B3a (Venn-4 Direct Sum of 2 Rank ≤ 4 Two-Sums + Arbitrarily Many Rank ≤ 4 Matroids):** -/
+/-- **Corollary B3a (Venn-4 Direct Sum of 2 Rank ≤ 4 Two-Sums + Arbitrarily Many Rank ≤ 4
+Matroids):** -/
 theorem corollary_B3a_directSum_two_twoSums_rank_le_four_rota
     {α₁ α₂ β₁ β₂ : Type*} {t : ℕ} {γ : Fin t → Type*}
     (M₁ : Matroid α₁) (p₁ : α₁) (M₂ : Matroid α₂) (p₂ : α₂)
@@ -190,14 +194,17 @@ theorem satisfiesRota_of_simplification {α β : Type*} {M : Matroid α} {N : Ma
 def IsSimpleMatroid {β : Type*} (N : Matroid β) : Prop :=
   (∀ e ∈ N.E, N.Indep {e}) ∧ (∀ a ∈ N.E, ∀ b ∈ N.E, a ≠ b → N.Indep {a, b})
 
-/-- Disconnected (reducible / 1-separated) matroid: nontrivial disjoint sum `N = (N ↾ X) ⊕ (N ↾ Y)`. -/
+/-- Disconnected (reducible / 1-separated) matroid: nontrivial disjoint sum
+`N = (N ↾ X) ⊕ (N ↾ Y)`. -/
 def IsDisconnectedMatroid {β : Type*} (N : Matroid β) : Prop :=
   ∃ (X Y : Set β) (hdisj : Disjoint X Y),
     X.Nonempty ∧ Y.Nonempty ∧
     N = (N ↾ X).disjointSum (N ↾ Y)
-      (Eq.mpr (congrArg₂ Disjoint (Matroid.restrict_ground_eq (M := N) (R := X)) (Matroid.restrict_ground_eq (M := N) (R := Y))) hdisj)
+      (Eq.mpr (congrArg₂ Disjoint (Matroid.restrict_ground_eq (M := N) (R := X))
+        (Matroid.restrict_ground_eq (M := N) (R := Y))) hdisj)
 
-/-- Standard Tutte/Oxley 2-separation: partition `(X, Y)` of `N.E` with `|X|, |Y| ≥ 2` and `r(X) + r(Y) ≤ r(N) + 1`. -/
+/-- Standard Tutte/Oxley 2-separation: partition `(X, Y)` of `N.E` with `|X|, |Y| ≥ 2` and
+`r(X) + r(Y) ≤ r(N) + 1`. -/
 def HasTwoSeparation {β : Type*} (N : Matroid β) : Prop :=
   ∃ X Y : Set β,
     Disjoint X Y ∧ X ∪ Y = N.E ∧
@@ -287,7 +294,8 @@ lemma eq_disjointSum_of_eRk_add_eq {β : Type*} (K : Matroid β) {r : ℕ} (hK :
   apply Matroid.ext_indep
   · simp [hU]
   · intro I hIE
-    simp only [Matroid.disjointSum_indep_iff, Matroid.restrict_indep_iff, Matroid.restrict_ground_eq]
+    simp only [Matroid.disjointSum_indep_iff, Matroid.restrict_indep_iff,
+      Matroid.restrict_ground_eq]
     constructor
     · intro hI
       exact ⟨⟨hI.subset inter_subset_left, inter_subset_right⟩,
@@ -312,30 +320,89 @@ lemma eq_disjointSum_of_eRk_add_eq {β : Type*} (K : Matroid β) {r : ℕ} (hK :
           hB₁.eRk_eq_eRk, hB₂.eRk_eq_eRk, hsum]
       have hrk_union : K.eRk (B₁ ∪ B₂) = K.eRank := by
         rw [← K.eRk_closure_eq, ← K.closure_union_closure_left_eq, hB₁.closure_eq_closure,
-          K.closure_union_closure_left_eq, ← K.closure_union_closure_right_eq, hB₂.closure_eq_closure,
-          K.closure_union_closure_right_eq, K.eRk_closure_eq, hU, K.eRk_ground]
+          K.closure_union_closure_left_eq, ← K.closure_union_closure_right_eq,
+          hB₂.closure_eq_closure, K.closure_union_closure_right_eq, K.eRk_closure_eq, hU,
+          K.eRk_ground]
       -- A finite set with `eRk = encard = eRank` is independent!
       obtain ⟨J, hJ⟩ := K.exists_isBasis' (B₁ ∪ B₂)
       have hJcard : J.encard = (B₁ ∪ B₂).encard := by
         rw [← hJ.indep.eRk_eq_encard, hJ.eRk_eq_eRk, hrk_union, hcard_union]
       have hJeq : J = B₁ ∪ B₂ :=
-        Set.Finite.eq_of_subset_of_encard_le ((hB₁_fin.union hB₂_fin).subset hJ.subset) hJ.subset (le_of_eq hJcard.symm)
+        Set.Finite.eq_of_subset_of_encard_le ((hB₁_fin.union hB₂_fin).subset hJ.subset)
+          hJ.subset (le_of_eq hJcard.symm)
       have hB₁₂_ind : K.Indep (B₁ ∪ B₂) := hJeq ▸ hJ.indep
       have hI_eq : I = (I ∩ A) ∪ (I ∩ B) := by
         ext x; constructor
-        · intro hx; rcases hIsub hx with h | h; exact Or.inl ⟨hx, h⟩; exact Or.inr ⟨hx, h⟩
+        · intro hx
+          rcases hIsub hx with h | h
+          · exact Or.inl ⟨hx, h⟩
+          · exact Or.inr ⟨hx, h⟩
         · rintro (⟨hx, _⟩ | ⟨hx, _⟩) <;> exact hx
       rw [hI_eq]
       exact hB₁₂_ind.subset (union_subset_union hIA_sub hIB_sub)
 
-/-- **Infinite-to-Finite Restriction Preservation Theorem (`finite_restriction_preserves_not_3connected`):**
+private lemma restrict_preserves_disconnected {β : Type*} {N : Matroid β} {S : Set β}
+    (hN5 : N.eRank = 5) (hNs : IsSimpleMatroid N) (hS_sub : S ⊆ N.E) (hNS_rk : (N ↾ S).eRank = 5)
+    {B0 : Set β} (hB0 : N.IsBase B0) (hB0S : B0 ⊆ S) (hdisc : IsDisconnectedMatroid N) :
+    IsDisconnectedMatroid (N ↾ S) := by
+  obtain ⟨X, Y, hdisj, hXne, hYne, hNeq⟩ := hdisc
+  have hNE : N.E = X ∪ Y := by rw [hNeq]; simp
+  have hXE : X ⊆ N.E := hNE ▸ subset_union_left
+  have hYE : Y ⊆ N.E := hNE ▸ subset_union_right
+  have hB0_disj : (N ↾ X).IsBase (B0 ∩ X) ∧ (N ↾ Y).IsBase (B0 ∩ Y) := by
+    have h0 : ((N ↾ X).disjointSum (N ↾ Y) (by simpa using hdisj)).IsBase B0 := hNeq ▸ hB0
+    have hiff := (Matroid.disjointSum_isBase_iff).mp h0
+    exact ⟨by simpa using hiff.1, by simpa using hiff.2.1⟩
+  have hXS_ne : (X ∩ S).Nonempty := by
+    obtain ⟨x, hx⟩ := hXne
+    have h1 : (1 : ℕ∞) ≤ (N ↾ X).eRank := by
+      rw [Matroid.eRank_restrict]
+      calc (1 : ℕ∞) = N.eRk {x} := by rw [(hNs.1 x (hXE hx)).eRk_eq_encard, Set.encard_singleton]
+        _ ≤ N.eRk X := N.eRk_mono (singleton_subset_iff.mpr hx)
+    have hne0 : (B0 ∩ X).Nonempty := Set.encard_pos.mp (by
+      rw [hB0_disj.1.encard_eq_eRank]; exact lt_of_lt_of_le (by decide : (0 : ℕ∞) < 1) h1)
+    obtain ⟨a, ha0, haX⟩ := hne0
+    exact ⟨a, haX, hB0S ha0⟩
+  have hYS_ne : (Y ∩ S).Nonempty := by
+    obtain ⟨y, hy⟩ := hYne
+    have h1 : (1 : ℕ∞) ≤ (N ↾ Y).eRank := by
+      rw [Matroid.eRank_restrict]
+      calc (1 : ℕ∞) = N.eRk {y} := by rw [(hNs.1 y (hYE hy)).eRk_eq_encard, Set.encard_singleton]
+        _ ≤ N.eRk Y := N.eRk_mono (singleton_subset_iff.mpr hy)
+    have hne0 : (B0 ∩ Y).Nonempty := Set.encard_pos.mp (by
+      rw [hB0_disj.2.encard_eq_eRank]; exact lt_of_lt_of_le (by decide : (0 : ℕ∞) < 1) h1)
+    obtain ⟨a, ha0, haY⟩ := hne0
+    exact ⟨a, haY, hB0S ha0⟩
+  have hdisjS : Disjoint (X ∩ S) (Y ∩ S) := hdisj.mono inter_subset_left inter_subset_left
+  have hUS : (X ∩ S) ∪ (Y ∩ S) = (N ↾ S).E := by
+    rw [Matroid.restrict_ground_eq, ← union_inter_distrib_right, ← hNE,
+      inter_eq_self_of_subset_right hS_sub]
+  have hsumS : (N ↾ S).eRk (X ∩ S) + (N ↾ S).eRk (Y ∩ S) = (N ↾ S).eRank := by
+    have hle_tot : (N ↾ S).eRank ≤ (N ↾ S).eRk (X ∩ S) + (N ↾ S).eRk (Y ∩ S) := by
+      rw [← (N ↾ S).eRk_ground, ← hUS]; exact (N ↾ S).eRk_union_le_eRk_add_eRk _ _
+    have hge_tot : (N ↾ S).eRk (X ∩ S) + (N ↾ S).eRk (Y ∩ S) ≤ (N ↾ S).eRank := by
+      rw [Matroid.restrict_eRk_eq N inter_subset_right,
+        Matroid.restrict_eRk_eq N inter_subset_right, hNS_rk, ← hN5]
+      have heq_rk : N.eRank = N.eRk X + N.eRk Y := by
+        conv_lhs => rw [hNeq]
+        rw [eRank_disjointSum, Matroid.eRank_restrict, Matroid.eRank_restrict]
+      rw [heq_rk]
+      exact add_le_add (N.eRk_mono inter_subset_left) (N.eRk_mono inter_subset_left)
+    exact le_antisymm hge_tot hle_tot
+  exact ⟨X ∩ S, Y ∩ S, hdisjS, hXS_ne, hYS_ne,
+    eq_disjointSum_of_eRk_add_eq (N ↾ S) hNS_rk hdisjS hUS hsumS⟩
+
+/-- **Infinite-to-Finite Restriction Preservation Theorem
+(`finite_restriction_preserves_not_3connected`):**
 For ANY (finite OR **infinite**!) simple rank-5 matroid `N` that is not 3-connected, and ANY 5
 bases `B : Fin 5 → Set β` of `N`, restricting `N` to the finite set `S := ⋃ i, B i` (`|S| ≤ 25`)
 yields a **finite** simple rank-5 matroid `N ↾ S` having the same 5 bases `B i` that is STILL
 not 3-connected!
 In particular, for a 2-separation `(X, Y)` of infinite `N`:
-- `|X ∩ S| = 0` is impossible (`r(X) ≥ 2` by simplicity, `r(Y) ≥ r(S) = 5`, contradicting `r(X) + r(Y) ≤ 6`);
-- `|X ∩ S| = 1` forces `r(Y ∩ S) = 4`, making the unique element a **coloop** of `N ↾ S` (disconnected!);
+- `|X ∩ S| = 0` is impossible (`r(X) ≥ 2` by simplicity, `r(Y) ≥ r(S) = 5`, contradicting
+  `r(X) + r(Y) ≤ 6`);
+- `|X ∩ S| = 1` forces `r(Y ∩ S) = 4`, making the unique element a **coloop** of `N ↾ S`
+  (disconnected!);
 - symmetric for `|Y ∩ S| ≤ 1`; otherwise `|X ∩ S|, |Y ∩ S| ≥ 2` is a genuine finite 2-separation! -/
 theorem finite_restriction_preserves_not_3connected {β : Type*} (N : Matroid β)
     (hN5 : N.eRank = 5) (hNs : IsSimpleMatroid N) (hNot3 : IsNot3Connected N)
@@ -376,53 +443,9 @@ theorem finite_restriction_preserves_not_3connected {β : Type*} (N : Matroid β
   have hNS_rk : (N ↾ S).eRank = 5 := by
     rw [← (hNS_base 0).encard_eq_eRank, (hB 0).encard_eq_eRank, hN5]
   refine ⟨N.restrict_finite hS_fin, hS_card, hNS_simple, hNS_rk, hNS_base, ?_⟩
-  rcases hNot3 with ⟨X, Y, hdisj, hXne, hYne, hNeq⟩ | ⟨X, Y, hdisj, hU, hXc, hYc, hsep⟩
-  · -- Case A: N is disconnected -> N ↾ S is disconnected on (X ∩ S, Y ∩ S)
-    left
-    have hNE : N.E = X ∪ Y := by rw [hNeq]; simp
-    have hXE : X ⊆ N.E := hNE ▸ subset_union_left
-    have hYE : Y ⊆ N.E := hNE ▸ subset_union_right
-    have hB0_disj : (N ↾ X).IsBase (B 0 ∩ X) ∧ (N ↾ Y).IsBase (B 0 ∩ Y) := by
-      have h0 : ((N ↾ X).disjointSum (N ↾ Y) (by simpa using hdisj)).IsBase (B 0) := hNeq ▸ hB 0
-      have hiff := (Matroid.disjointSum_isBase_iff).mp h0
-      exact ⟨by simpa using hiff.1, by simpa using hiff.2.1⟩
-    have hXS_ne : (X ∩ S).Nonempty := by
-      obtain ⟨x, hx⟩ := hXne
-      have h1 : (1 : ℕ∞) ≤ (N ↾ X).eRank := by
-        rw [Matroid.eRank_restrict]
-        calc (1 : ℕ∞) = N.eRk {x} := by rw [(hNs.1 x (hXE hx)).eRk_eq_encard, Set.encard_singleton]
-          _ ≤ N.eRk X := N.eRk_mono (singleton_subset_iff.mpr hx)
-      have hne0 : (B 0 ∩ X).Nonempty := Set.encard_pos.mp (by
-        rw [hB0_disj.1.encard_eq_eRank]; exact lt_of_lt_of_le (by decide : (0 : ℕ∞) < 1) h1)
-      obtain ⟨a, ha0, haX⟩ := hne0
-      exact ⟨a, haX, subset_iUnion B 0 ha0⟩
-    have hYS_ne : (Y ∩ S).Nonempty := by
-      obtain ⟨y, hy⟩ := hYne
-      have h1 : (1 : ℕ∞) ≤ (N ↾ Y).eRank := by
-        rw [Matroid.eRank_restrict]
-        calc (1 : ℕ∞) = N.eRk {y} := by rw [(hNs.1 y (hYE hy)).eRk_eq_encard, Set.encard_singleton]
-          _ ≤ N.eRk Y := N.eRk_mono (singleton_subset_iff.mpr hy)
-      have hne0 : (B 0 ∩ Y).Nonempty := Set.encard_pos.mp (by
-        rw [hB0_disj.2.encard_eq_eRank]; exact lt_of_lt_of_le (by decide : (0 : ℕ∞) < 1) h1)
-      obtain ⟨a, ha0, haY⟩ := hne0
-      exact ⟨a, haY, subset_iUnion B 0 ha0⟩
-    have hdisjS : Disjoint (X ∩ S) (Y ∩ S) := hdisj.mono inter_subset_left inter_subset_left
-    have hUS : (X ∩ S) ∪ (Y ∩ S) = (N ↾ S).E := by
-      rw [Matroid.restrict_ground_eq, ← union_inter_distrib_right, ← hNE, inter_eq_self_of_subset_right hS_sub]
-    have hsumS : (N ↾ S).eRk (X ∩ S) + (N ↾ S).eRk (Y ∩ S) = (N ↾ S).eRank := by
-      have hle_tot : (N ↾ S).eRank ≤ (N ↾ S).eRk (X ∩ S) + (N ↾ S).eRk (Y ∩ S) := by
-        rw [← (N ↾ S).eRk_ground, ← hUS]; exact (N ↾ S).eRk_union_le_eRk_add_eRk _ _
-      have hge_tot : (N ↾ S).eRk (X ∩ S) + (N ↾ S).eRk (Y ∩ S) ≤ (N ↾ S).eRank := by
-        rw [Matroid.restrict_eRk_eq N inter_subset_right, Matroid.restrict_eRk_eq N inter_subset_right,
-          hNS_rk, ← hN5]
-        have heq_rk : N.eRank = N.eRk X + N.eRk Y := by
-          conv_lhs => rw [hNeq]
-          rw [eRank_disjointSum, Matroid.eRank_restrict, Matroid.eRank_restrict]
-        rw [heq_rk]
-        exact add_le_add (N.eRk_mono inter_subset_left) (N.eRk_mono inter_subset_left)
-      exact le_antisymm hge_tot hle_tot
-    exact ⟨X ∩ S, Y ∩ S, hdisjS, hXS_ne, hYS_ne,
-      eq_disjointSum_of_eRk_add_eq (N ↾ S) hNS_rk hdisjS hUS hsumS⟩
+  rcases hNot3 with hdisc | ⟨X, Y, hdisj, hU, hXc, hYc, hsep⟩
+  · exact Or.inl
+      (restrict_preserves_disconnected hN5 hNs hS_sub hNS_rk (hB 0) (subset_iUnion B 0) hdisc)
   · -- Case B: N has a 2-separation (X, Y)
     have hXE : X ⊆ N.E := hU ▸ subset_union_left
     have hYE : Y ⊆ N.E := hU ▸ subset_union_right
@@ -481,8 +504,8 @@ theorem finite_restriction_preserves_not_3connected {β : Type*} (N : Matroid β
           _ ≤ N.eRk X := N.eRk_mono hSX
       have := h5X.trans hXr4
       exact absurd this (by decide)
-    have hXS_ne : XS.Nonempty := Set.nonempty_iff_ne_empty.mpr hXS_not0
-    have hYS_ne : YS.Nonempty := Set.nonempty_iff_ne_empty.mpr hYS_not0
+    have hXS_ne : XS.Nonempty := Set.ne_empty_iff_nonempty.mp hXS_not0
+    have hYS_ne : YS.Nonempty := Set.ne_empty_iff_nonempty.mp hYS_not0
     by_cases hXS2 : 2 ≤ XS.encard
     · by_cases hYS2 : 2 ≤ YS.encard
       · -- Both |XS| ≥ 2 and |YS| ≥ 2 -> genuine finite 2-separation of N ↾ S!
@@ -501,7 +524,8 @@ theorem finite_restriction_preserves_not_3connected {β : Type*} (N : Matroid β
             have : k ≤ 1 := by omega
             exact_mod_cast this
         have hrk_YS1 : (N ↾ S).eRk YS ≤ 1 := ((N ↾ S).eRk_le_encard YS).trans hYS_le1
-        have hrk_XS4 : (N ↾ S).eRk XS ≤ 4 := by rw [hrk_XS]; exact (N.eRk_mono inter_subset_left).trans hXr4
+        have hrk_XS4 : (N ↾ S).eRk XS ≤ 4 := by
+          rw [hrk_XS]; exact (N.eRk_mono inter_subset_left).trans hXr4
         have hle5 : (N ↾ S).eRk XS + (N ↾ S).eRk YS ≤ (N ↾ S).eRank := by
           rw [hNS_rk]; calc (N ↾ S).eRk XS + (N ↾ S).eRk YS ≤ 4 + 1 := add_le_add hrk_XS4 hrk_YS1
             _ = 5 := by norm_num
@@ -520,7 +544,8 @@ theorem finite_restriction_preserves_not_3connected {β : Type*} (N : Matroid β
           have : k ≤ 1 := by omega
           exact_mod_cast this
       have hrk_XS1 : (N ↾ S).eRk XS ≤ 1 := ((N ↾ S).eRk_le_encard XS).trans hXS_le1
-      have hrk_YS4 : (N ↾ S).eRk YS ≤ 4 := by rw [hrk_YS]; exact (N.eRk_mono inter_subset_left).trans hYr4
+      have hrk_YS4 : (N ↾ S).eRk YS ≤ 4 := by
+        rw [hrk_YS]; exact (N.eRk_mono inter_subset_left).trans hYr4
       have hle5 : (N ↾ S).eRk XS + (N ↾ S).eRk YS ≤ (N ↾ S).eRank := by
         rw [hNS_rk]; calc (N ↾ S).eRk XS + (N ↾ S).eRk YS ≤ 1 + 4 := add_le_add hrk_XS1 hrk_YS4
           _ = 5 := by norm_num
@@ -554,12 +579,15 @@ theorem simple_twoSum_eRank_ge_two
         have hk : 3 ≤ k + 1 := by exact_mod_cast h3
         have : 2 ≤ k := by omega
         exact_mod_cast this
-    obtain ⟨x, y, hx, hy, hxy⟩ := Set.one_lt_encard_iff.mp (lt_of_lt_of_le (by decide : (1 : ℕ∞) < 2) hdiff)
+    obtain ⟨x, y, hx, hy, hxy⟩ :=
+      Set.one_lt_encard_iff.mp (lt_of_lt_of_le (by decide : (1 : ℕ∞) < 2) hdiff)
     have hxT : Sum.inl x ∈ T.E := Or.inl ⟨x, hx, rfl⟩
     have hyT : Sum.inl y ∈ T.E := Or.inl ⟨y, hy, rfl⟩
-    have hind : T.Indep {Sum.inl x, Sum.inl y} := hsimp.2 _ hxT _ hyT (fun h => hxy (Sum.inl.inj h))
+    have hind : T.Indep {Sum.inl x, Sum.inl y} :=
+      hsimp.2 _ hxT _ hyT (fun h => hxy (Sum.inl.inj h))
     obtain ⟨B, hB, hsub⟩ := hind.exists_isBase_superset
-    have hxy_sub : ({x, y} : Set α₁) ⊆ {u | Sum.inl u ∈ B} := pair_subset (hsub (by simp)) (hsub (by simp))
+    have hxy_sub : ({x, y} : Set α₁) ⊆ {u | Sum.inl u ∈ B} :=
+      pair_subset (hsub (by simp)) (hsub (by simp))
     have hM₁_ind : M₁.Indep {x, y} := by
       rcases (twoSum_isBase_iff M₁ p₁ M₂ p₂ hp₁ hnc₁ hp₂ hnc₂ B).mp hB with ⟨_, ⟨hB₁, _⟩ | ⟨hB₁, _⟩⟩
       · exact hB₁.indep.subset hxy_sub
@@ -579,12 +607,15 @@ theorem simple_twoSum_eRank_ge_two
         have hk : 3 ≤ k + 1 := by exact_mod_cast h3
         have : 2 ≤ k := by omega
         exact_mod_cast this
-    obtain ⟨x, y, hx, hy, hxy⟩ := Set.one_lt_encard_iff.mp (lt_of_lt_of_le (by decide : (1 : ℕ∞) < 2) hdiff)
+    obtain ⟨x, y, hx, hy, hxy⟩ :=
+      Set.one_lt_encard_iff.mp (lt_of_lt_of_le (by decide : (1 : ℕ∞) < 2) hdiff)
     have hxT : Sum.inr x ∈ T.E := Or.inr ⟨x, hx, rfl⟩
     have hyT : Sum.inr y ∈ T.E := Or.inr ⟨y, hy, rfl⟩
-    have hind : T.Indep {Sum.inr x, Sum.inr y} := hsimp.2 _ hxT _ hyT (fun h => hxy (Sum.inr.inj h))
+    have hind : T.Indep {Sum.inr x, Sum.inr y} :=
+      hsimp.2 _ hxT _ hyT (fun h => hxy (Sum.inr.inj h))
     obtain ⟨B, hB, hsub⟩ := hind.exists_isBase_superset
-    have hxy_sub : ({x, y} : Set α₂) ⊆ {v | Sum.inr v ∈ B} := pair_subset (hsub (by simp)) (hsub (by simp))
+    have hxy_sub : ({x, y} : Set α₂) ⊆ {v | Sum.inr v ∈ B} :=
+      pair_subset (hsub (by simp)) (hsub (by simp))
     have hM₂_ind : M₂.Indep {x, y} := by
       rcases (twoSum_isBase_iff M₁ p₁ M₂ p₂ hp₁ hnc₁ hp₂ hnc₂ B).mp hB with ⟨_, ⟨_, hB₂⟩ | ⟨_, hB₂⟩⟩
       · exact hB₂.indep.subset (hxy_sub.trans (subset_insert p₂ _))
@@ -594,13 +625,14 @@ theorem simple_twoSum_eRank_ge_two
       _ ≤ M₂.eRank := M₂.eRk_le_eRank _
   exact ⟨h1, h2⟩
 
-/-- Helper: any finite simple rank-5 matroid that is not 3-connected satisfies `SatisfiesRota _ 5`. -/
+/-- Helper: any finite simple rank-5 matroid that is not 3-connected satisfies
+`SatisfiesRota _ 5`. -/
 theorem finite_simple_rank5_non3connected_rota.{u} {β : Type u} (N : Matroid β)
     (hfin : N.Finite) (hN5 : N.eRank = 5) (hNs : IsSimpleMatroid N) (hNot3 : IsNot3Connected N)
     (hcert : Rank4LratBundle) (hOxley : OxleyThm831Finite.{u}) :
     SatisfiesRota N 5 := by
   by_cases hdisc : IsDisconnectedMatroid N
-  · -- Disconnected simple rank-5 matroid -> nontrivial disjoint sum of ranks r₁ + r₂ = 5, 1 ≤ r₁, r₂ ≤ 4!
+  · -- Disconnected simple rank-5 matroid -> disjoint sum of ranks r₁ + r₂ = 5, 1 ≤ r₁, r₂ ≤ 4!
     obtain ⟨X, Y, hdisj, hXne, hYne, hNeq⟩ := hdisc
     have hNE : N.E = X ∪ Y := by rw [hNeq]; simp
     have hXE : X ⊆ N.E := hNE ▸ subset_union_left
@@ -635,7 +667,7 @@ theorem finite_simple_rank5_non3connected_rota.{u} {β : Type u} (N : Matroid β
             (rank_le_four_cyclic_band hcert hr2 hr2_pos (by omega) (by omega))
         rw [hadd] at hrota
         rwa [← hNeq] at hrota
-  · -- Connected finite simple rank-5 matroid with a 2-separation -> Oxley 8.3.1 2-sum of ranks {3,3} or {4,2}!
+  · -- Connected finite simple rank-5 matroid with a 2-separation -> Oxley 8.3.1 2-sum!
     have h2sep : HasTwoSeparation N := hNot3.resolve_left hdisc
     obtain ⟨n₁, n₂, M₁, p₁, M₂, p₂, hp₁, hnc₁, hp₂, hnc₂, φ, hE₁, hE₂, hiso⟩ :=
       hOxley N hfin hdisc h2sep
@@ -663,7 +695,8 @@ theorem finite_simple_rank5_non3connected_rota.{u} {β : Type u} (N : Matroid β
         (by omega) (by omega) (by omega) (by omega) hr₁ hr₂ hcert
     exact satisfiesRota_of_simplification hiso.toSimplification hT_rota
 
-/-- **Corollary B3b (Main Structural Theorem — ALL Rank-5 Matroids Whose Simplification Is Not 3-Connected):**
+/-- **Corollary B3b (Main Structural Theorem — ALL Rank-5 Matroids Whose Simplification Is Not
+3-Connected):**
 For EVERY rank-5 matroid `M : Matroid α` (**finite or infinite, simple or non-simple, representable
 or non-representable**!) whose simplification `N : Matroid β` (`IsSimplificationMap M N π`,
 `IsSimpleMatroid N`) is not 3-connected (`IsNot3Connected N`), `M` satisfies Rota's Basis
@@ -680,7 +713,8 @@ theorem corollary_B3b_rank5_non3connected_rota.{u, v} {α : Type u} {β : Type v
     finite_restriction_preserves_not_3connected N hN5 hNs hNot3 B hB
   have hS_sub : (⋃ i : Fin 5, B i) ⊆ N.E := iUnion_subset (fun i => (hB i).subset_ground)
   have hrotaS : SatisfiesRota (N ↾ ⋃ i : Fin 5, B i) 5 :=
-    finite_simple_rank5_non3connected_rota (N ↾ ⋃ i : Fin 5, B i) hfinS hrkS hsimpS hNot3S hcert hOxley
+    finite_simple_rank5_non3connected_rota (N ↾ ⋃ i : Fin 5, B i)
+      hfinS hrkS hsimpS hNot3S hcert hOxley
   obtain ⟨A, hArow, hAcol⟩ := hrotaS hrkS B hBS
   refine ⟨A, hArow, fun j => ⟨(hAcol j).1, ?_⟩⟩
   -- Every basis of `N ↾ S` has rank 5 = N.eRank and is N-independent, hence is a basis of N!
@@ -692,5 +726,7 @@ theorem corollary_B3b_rank5_non3connected_rota.{u, v} {α : Type u} {β : Type v
 end CorollaryB3b
 
 end Rota2Sum
+
+end
 
 end Papers.rota_2sum_rank5

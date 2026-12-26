@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and All Rank-Five Matroids Without Three-Connected Simplification",
+Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and
+All Rank-Five Matroids Without Three-Connected Simplification",
 Hexagon 2612.01721v1 (2026), https://hexagonmath.org/2612.01721v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/rota-2sum-rank5-lean/tree/7da42aa3642cb3119ff633caa0c3a49606685cbc
 -/
@@ -33,14 +34,383 @@ namespace Rota2Sum
 
 section TheoremB1
 
+private def twoSumPackingArray {α₁ α₂ : Type*} {r₁ r₂ k : ℕ}
+    (P : Fin k → Prop) [DecidablePred P]
+    (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂)
+    (f₁ : Fin k → Fin r₁ → α₁) (f₂ : Fin k → Fin r₂ → α₂) :
+    Fin k → Fin (r₁ + r₂ - 1) → α₁ ⊕ α₂ := fun i d =>
+  if hlt : d.val < r₁ - 1 then
+    Sum.inl (f₁ i ⟨r₁ - 1 - d.val,
+      Nat.lt_of_le_of_lt (Nat.sub_le (r₁ - 1) d.val) (Nat.sub_lt hr₁ Nat.zero_lt_one)⟩)
+  else if _heq : d.val = r₁ - 1 then
+    if P i then Sum.inl (f₁ i ⟨0, hr₁⟩) else Sum.inr (f₂ i ⟨0, hr₂⟩)
+  else
+    Sum.inr (f₂ i ⟨d.val - (r₁ - 1),
+      Nat.sub_lt_left_of_lt_add (Nat.le_of_not_lt hlt)
+        (Nat.lt_of_lt_of_eq d.isLt (Nat.sub_add_comm hr₁))⟩)
+
+private lemma twoSumPacking_mod_sub {r₁ r₂ k : ℕ}
+    (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂) (hk : r₁ + r₂ - 1 ≤ k)
+    (s : Fin k) (u : Fin r₁) (hu : u.val ≥ 1) :
+    (s.val + (r₁ - 1 - u.val)) % k =
+      ((s.val + (r₁ - 1)) % k + k - u.val % k) % k := by
+  have hu_lt : u.val < k := by omega
+  rw [Nat.mod_eq_of_lt hu_lt]
+  set a := s.val + (r₁ - 1)
+  have hdiv : k * (a / k) + a % k = a := Nat.div_add_mod a k
+  have h1 : a + k - u.val = k * (a / k) + (a % k + k - u.val) := by omega
+  have h2 : a + k - u.val = (s.val + (r₁ - 1 - u.val)) + k := by omega
+  calc (s.val + (r₁ - 1 - u.val)) % k
+      = (s.val + (r₁ - 1 - u.val) + k) % k := (Nat.add_mod_right _ k).symm
+    _ = (a + k - u.val) % k := by rw [← h2]
+    _ = (k * (a / k) + (a % k + k - u.val)) % k := by rw [h1]
+    _ = (a % k + k - u.val) % k := Nat.mul_add_mod k (a / k) _
+
+private lemma twoSumPacking_mod_add {r₁ r₂ k : ℕ} (s : Fin k) (v : Fin r₂) :
+    (s.val + (r₁ - 1 + v.val)) % k = ((s.val + (r₁ - 1)) % k + v.val) % k := by
+  calc (s.val + (r₁ - 1 + v.val)) % k
+      = (s.val + (r₁ - 1) + v.val) % k := by rw [Nat.add_assoc]
+    _ = ((s.val + (r₁ - 1)) % k + v.val) % k :=
+        (Nat.mod_add_mod (s.val + (r₁ - 1)) k v.val).symm
+
+private lemma twoSumPacking_diag_pos {α₁ α₂ : Type*}
+    (IsB₁ : Set α₁ → Prop) (p₁ : α₁) (IsB₂ : Set α₂ → Prop) (p₂ : α₂)
+    {r₁ r₂ k : ℕ} (P : Fin k → Prop) [DecidablePred P]
+    (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂) (hk : r₁ + r₂ - 1 ≤ k)
+    (f₁ : Fin k → Fin r₁ → α₁) (f₂ : Fin k → Fin r₂ → α₂)
+    (hpin₂ : ∀ i : Fin k, P i → f₂ i ⟨0, hr₂⟩ = p₂)
+    (hdiag₁ : ∀ j : Fin k,
+      IsB₁ (Set.range (fun u : Fin r₁ =>
+        f₁ ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ u)))
+    (hdiag₂ : ∀ j : Fin k,
+      IsB₂ (Set.range (fun v : Fin r₂ =>
+        f₂ ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ v)))
+    (s : Fin k) (hj : P ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩) :
+    IsTwoSumBase IsB₁ p₁ IsB₂ p₂
+      (Set.range (fun d : Fin (r₁ + r₂ - 1) =>
+        twoSumPackingArray P hr₁ hr₂ f₁ f₂
+          ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ d)) := by
+  let j : Fin k := ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩
+  let S : Set (α₁ ⊕ α₂) := Set.range (fun d : Fin (r₁ + r₂ - 1) =>
+    twoSumPackingArray P hr₁ hr₂ f₁ f₂ ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ d)
+  have hidx_eq : ∀ d : Fin (r₁ + r₂ - 1), d.val = r₁ - 1 →
+      (⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
+    fun d hd => Fin.ext (by dsimp [j]; rw [hd])
+  left; constructor
+  · have hset : {x | Sum.inl x ∈ S} = Set.range (fun u : Fin r₁ =>
+        f₁ ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ u) := by
+      ext x; constructor
+      · rintro ⟨d, hd⟩; dsimp only [twoSumPackingArray] at hd
+        by_cases hlt : d.val < r₁ - 1
+        · simp only [hlt, ↓reduceDIte] at hd; cases hd
+          let u : Fin r₁ := ⟨r₁ - 1 - d.val, by omega⟩
+          refine ⟨u, ?_⟩; dsimp only
+          have hidx := twoSumPacking_mod_sub hr₁ hr₂ hk s u (by dsimp [u]; omega)
+          have hd_eq : r₁ - 1 - u.val = d.val := by dsimp [u]; omega
+          rw [hd_eq] at hidx
+          have hfin : (⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+              ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext hidx.symm
+          rw [hfin]
+        · by_cases heq : d.val = r₁ - 1
+          · have hPj : P ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := by
+              rw [hidx_eq d heq]; exact hj
+            rw [dite_eq_right hlt, dite_eq_left heq, ite_eq_left hPj] at hd; cases hd
+            refine ⟨⟨0, hr₁⟩, ?_⟩; dsimp only
+            have h0 : (j.val + k - 0 % k) % k = j.val := by
+              simp [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt]
+            have hfin : (⟨(j.val + k - 0 % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+                ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ :=
+              (Fin.ext h0).trans (hidx_eq d heq).symm
+            rw [hfin]
+          · simp only [hlt, heq, ↓reduceDIte] at hd; cases hd
+      · rintro ⟨u, rfl⟩
+        by_cases hu0 : u.val = 0
+        · refine ⟨⟨r₁ - 1, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+          have h1 : ¬ (r₁ - 1 < r₁ - 1) := Nat.lt_irrefl _
+          have h3 : P ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩ := hj
+          simp only [h1, h3, ↓reduceDIte, ↓reduceIte]
+          have h0 : (j.val + k - u.val % k) % k = j.val := by
+            rw [hu0]; simp [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt]
+          have hfin1 : (⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+              ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext h0.symm
+          have hfin2 : (⟨0, hr₁⟩ : Fin r₁) = u := Fin.ext hu0.symm
+          rw [hfin1, hfin2]
+        · refine ⟨⟨r₁ - 1 - u.val, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+          have hlt : r₁ - 1 - u.val < r₁ - 1 := by omega
+          simp only [hlt, ↓reduceDIte]
+          have hfin1 : (⟨(s.val + (r₁ - 1 - u.val)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+              ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ :=
+            Fin.ext (twoSumPacking_mod_sub hr₁ hr₂ hk s u (by omega))
+          have hfin2 : (⟨r₁ - 1 - (r₁ - 1 - u.val), by omega⟩ : Fin r₁) = u :=
+            Fin.ext (by dsimp; omega)
+          rw [hfin1, hfin2]
+    rw [hset]; exact hdiag₁ j
+  · have hset : insert p₂ {y | Sum.inr y ∈ S} = Set.range (fun v : Fin r₂ =>
+        f₂ ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ v) := by
+      ext y; constructor
+      · rintro (rfl | ⟨d, hd⟩)
+        · refine ⟨⟨0, hr₂⟩, ?_⟩; dsimp only
+          have hfin : (⟨(j.val + 0) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
+            Fin.ext (by simp [Nat.mod_eq_of_lt j.isLt])
+          rw [hfin]; exact hpin₂ j hj
+        · dsimp only [twoSumPackingArray] at hd
+          by_cases hlt : d.val < r₁ - 1
+          · simp only [hlt, ↓reduceDIte] at hd; cases hd
+          · by_cases heq : d.val = r₁ - 1
+            · have hPj : P ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := by
+                rw [hidx_eq d heq]; exact hj
+              rw [dite_eq_right hlt, dite_eq_left heq, ite_eq_left hPj] at hd; cases hd
+            · simp only [hlt, heq, ↓reduceDIte] at hd; cases hd
+              let v : Fin r₂ := ⟨d.val - (r₁ - 1), by omega⟩
+              refine ⟨v, ?_⟩; dsimp only
+              have hidx := twoSumPacking_mod_add (r₁ := r₁) s v
+              have hd_eq : r₁ - 1 + v.val = d.val := by dsimp [v]; omega
+              rw [hd_eq] at hidx
+              have hfin : (⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+                  ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext hidx.symm
+              rw [hfin]
+      · rintro ⟨v, rfl⟩
+        by_cases hv0 : v.val = 0
+        · left; have hv_fin : v = ⟨0, hr₂⟩ := Fin.ext hv0
+          rw [hv_fin]; dsimp only
+          have hfin : (⟨(j.val + 0) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
+            Fin.ext (by simp [Nat.mod_eq_of_lt j.isLt])
+          rw [hfin, hpin₂ j hj]
+        · right; refine ⟨⟨r₁ - 1 + v.val, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+          have h1 : ¬ (r₁ - 1 + v.val < r₁ - 1) := by omega
+          have h2 : ¬ (r₁ - 1 + v.val = r₁ - 1) := by omega
+          simp only [h1, h2, ↓reduceDIte]
+          have hfin1 : (⟨(s.val + (r₁ - 1 + v.val)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+              ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ :=
+            Fin.ext (twoSumPacking_mod_add (r₁ := r₁) s v)
+          have hfin2 : (⟨r₁ - 1 + v.val - (r₁ - 1), by omega⟩ : Fin r₂) = v :=
+            Fin.ext (by dsimp; omega)
+          rw [hfin1, hfin2]
+    rw [hset]; exact hdiag₂ j
+
+private lemma twoSumPacking_diag_neg {α₁ α₂ : Type*}
+    (IsB₁ : Set α₁ → Prop) (p₁ : α₁) (IsB₂ : Set α₂ → Prop) (p₂ : α₂)
+    {r₁ r₂ k : ℕ} (P : Fin k → Prop) [DecidablePred P]
+    (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂) (hk : r₁ + r₂ - 1 ≤ k)
+    (f₁ : Fin k → Fin r₁ → α₁) (f₂ : Fin k → Fin r₂ → α₂)
+    (hpin₁ : ∀ i : Fin k, ¬ P i → f₁ i ⟨0, hr₁⟩ = p₁)
+    (hdiag₁ : ∀ j : Fin k,
+      IsB₁ (Set.range (fun u : Fin r₁ =>
+        f₁ ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ u)))
+    (hdiag₂ : ∀ j : Fin k,
+      IsB₂ (Set.range (fun v : Fin r₂ =>
+        f₂ ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ v)))
+    (s : Fin k) (hj : ¬ P ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩) :
+    IsTwoSumBase IsB₁ p₁ IsB₂ p₂
+      (Set.range (fun d : Fin (r₁ + r₂ - 1) =>
+        twoSumPackingArray P hr₁ hr₂ f₁ f₂
+          ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ d)) := by
+  let j : Fin k := ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩
+  let S : Set (α₁ ⊕ α₂) := Set.range (fun d : Fin (r₁ + r₂ - 1) =>
+    twoSumPackingArray P hr₁ hr₂ f₁ f₂ ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ d)
+  have hidx_eq : ∀ d : Fin (r₁ + r₂ - 1), d.val = r₁ - 1 →
+      (⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
+    fun d hd => Fin.ext (by dsimp [j]; rw [hd])
+  right; constructor
+  · have hset : insert p₁ {x | Sum.inl x ∈ S} = Set.range (fun u : Fin r₁ =>
+        f₁ ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ u) := by
+      ext x; constructor
+      · rintro (rfl | ⟨d, hd⟩)
+        · refine ⟨⟨0, hr₁⟩, ?_⟩; dsimp only
+          have hfin : (⟨(j.val + k - 0 % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
+            Fin.ext (by simp [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt])
+          rw [hfin]; exact hpin₁ j hj
+        · dsimp only [twoSumPackingArray] at hd
+          by_cases hlt : d.val < r₁ - 1
+          · simp only [hlt, ↓reduceDIte] at hd; cases hd
+            let u : Fin r₁ := ⟨r₁ - 1 - d.val, by omega⟩
+            refine ⟨u, ?_⟩; dsimp only
+            have hidx := twoSumPacking_mod_sub hr₁ hr₂ hk s u (by dsimp [u]; omega)
+            have hd_eq : r₁ - 1 - u.val = d.val := by dsimp [u]; omega
+            rw [hd_eq] at hidx
+            have hfin : (⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+                ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext hidx.symm
+            rw [hfin]
+          · by_cases heq : d.val = r₁ - 1
+            · have hPj : ¬ P ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := by
+                rw [hidx_eq d heq]; exact hj
+              rw [dite_eq_right hlt, dite_eq_left heq, ite_eq_right hPj] at hd; cases hd
+            · simp only [hlt, heq, ↓reduceDIte] at hd; cases hd
+      · rintro ⟨u, rfl⟩
+        by_cases hu0 : u.val = 0
+        · left; have hu_fin : u = ⟨0, hr₁⟩ := Fin.ext hu0
+          rw [hu_fin]; dsimp only
+          have hfin : (⟨(j.val + k - 0 % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
+            Fin.ext (by simp [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt])
+          rw [hfin, hpin₁ j hj]
+        · right; refine ⟨⟨r₁ - 1 - u.val, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+          have hlt : r₁ - 1 - u.val < r₁ - 1 := by omega
+          simp only [hlt, ↓reduceDIte]
+          have hfin1 : (⟨(s.val + (r₁ - 1 - u.val)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+              ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ :=
+            Fin.ext (twoSumPacking_mod_sub hr₁ hr₂ hk s u (by omega))
+          have hfin2 : (⟨r₁ - 1 - (r₁ - 1 - u.val), by omega⟩ : Fin r₁) = u :=
+            Fin.ext (by dsimp; omega)
+          rw [hfin1, hfin2]
+    rw [hset]; exact hdiag₁ j
+  · have hset : {y | Sum.inr y ∈ S} = Set.range (fun v : Fin r₂ =>
+        f₂ ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ v) := by
+      ext y; constructor
+      · rintro ⟨d, hd⟩; dsimp only [twoSumPackingArray] at hd
+        by_cases hlt : d.val < r₁ - 1
+        · simp only [hlt, ↓reduceDIte] at hd; cases hd
+        · by_cases heq : d.val = r₁ - 1
+          · have hPj : ¬ P ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := by
+              rw [hidx_eq d heq]; exact hj
+            rw [dite_eq_right hlt, dite_eq_left heq, ite_eq_right hPj] at hd; cases hd
+            refine ⟨⟨0, hr₂⟩, ?_⟩; dsimp only
+            have h0 : (j.val + 0) % k = j.val := by simp [Nat.mod_eq_of_lt j.isLt]
+            have hfin : (⟨(j.val + 0) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+                ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ :=
+              (Fin.ext h0).trans (hidx_eq d heq).symm
+            rw [hfin]
+          · simp only [hlt, heq, ↓reduceDIte] at hd; cases hd
+            let v : Fin r₂ := ⟨d.val - (r₁ - 1), by omega⟩
+            refine ⟨v, ?_⟩; dsimp only
+            have hidx := twoSumPacking_mod_add (r₁ := r₁) s v
+            have hd_eq : r₁ - 1 + v.val = d.val := by dsimp [v]; omega
+            rw [hd_eq] at hidx
+            have hfin : (⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+                ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext hidx.symm
+            rw [hfin]
+      · rintro ⟨v, rfl⟩
+        by_cases hv0 : v.val = 0
+        · refine ⟨⟨r₁ - 1, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+          have h1 : ¬ (r₁ - 1 < r₁ - 1) := Nat.lt_irrefl _
+          have h3 : ¬ P ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩ := hj
+          simp only [h1, h3, ↓reduceDIte, ↓reduceIte]
+          have h0 : (j.val + v.val) % k = j.val := by
+            rw [hv0]; simp [Nat.mod_eq_of_lt j.isLt]
+          have hfin1 : (⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+              ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext h0.symm
+          have hfin2 : (⟨0, hr₂⟩ : Fin r₂) = v := Fin.ext hv0.symm
+          rw [hfin1, hfin2]
+        · refine ⟨⟨r₁ - 1 + v.val, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+          have h1 : ¬ (r₁ - 1 + v.val < r₁ - 1) := by omega
+          have h2 : ¬ (r₁ - 1 + v.val = r₁ - 1) := by omega
+          simp only [h1, h2, ↓reduceDIte]
+          have hfin1 : (⟨(s.val + (r₁ - 1 + v.val)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
+              ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ :=
+            Fin.ext (twoSumPacking_mod_add (r₁ := r₁) s v)
+          have hfin2 : (⟨r₁ - 1 + v.val - (r₁ - 1), by omega⟩ : Fin r₂) = v :=
+            Fin.ext (by dsimp; omega)
+          rw [hfin1, hfin2]
+    rw [hset]; exact hdiag₂ j
+
+private lemma twoSumPacking_row_inj {α₁ α₂ : Type*} {r₁ r₂ k : ℕ}
+    (P : Fin k → Prop) [DecidablePred P] (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂)
+    (f₁ : Fin k → Fin r₁ → α₁) (f₂ : Fin k → Fin r₂ → α₂)
+    (hinj₁ : ∀ i : Fin k, Function.Injective (f₁ i))
+    (hinj₂ : ∀ i : Fin k, Function.Injective (f₂ i)) (i : Fin k) :
+    Function.Injective (twoSumPackingArray P hr₁ hr₂ f₁ f₂ i) := by
+  intro d₁ d₂ hEq
+  dsimp only [twoSumPackingArray] at hEq
+  split_ifs at hEq with h1 h2 h3 h4 h5 h6 h7 h8
+  all_goals
+    first
+    | exact Fin.ext (by omega)
+    | (have h := congrArg Fin.val (hinj₁ i (Sum.inl.inj hEq))
+       dsimp at h; exact Fin.ext (by omega))
+    | (have h := congrArg Fin.val (hinj₂ i (Sum.inr.inj hEq))
+       dsimp at h; exact Fin.ext (by omega))
+
+private lemma twoSumPacking_row_range_pos {α₁ α₂ : Type*} {r₁ r₂ k : ℕ}
+    (p₂ : α₂) (P : Fin k → Prop) [DecidablePred P] (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂)
+    (f₁ : Fin k → Fin r₁ → α₁) (f₂ : Fin k → Fin r₂ → α₂)
+    (hinj₂ : ∀ i : Fin k, Function.Injective (f₂ i))
+    (hpin₂ : ∀ i : Fin k, P i → f₂ i ⟨0, hr₂⟩ = p₂) (i : Fin k) (hi : P i) :
+    Set.range (twoSumPackingArray P hr₁ hr₂ f₁ f₂ i) =
+      (Sum.inl '' Set.range (f₁ i)) ∪ (Sum.inr '' (Set.range (f₂ i) \ {p₂})) := by
+  ext z; constructor
+  · rintro ⟨d, rfl⟩; dsimp only [twoSumPackingArray]
+    split_ifs with hlt heq
+    · left; exact ⟨_, ⟨_, rfl⟩, rfl⟩
+    · left; exact ⟨_, ⟨_, rfl⟩, rfl⟩
+    · right
+      refine ⟨f₂ i ⟨d.val - (r₁ - 1), by omega⟩, ⟨⟨_, rfl⟩, ?_⟩, rfl⟩
+      intro hne
+      rw [Set.mem_singleton_iff, ← hpin₂ i hi] at hne
+      have h := congrArg Fin.val (hinj₂ i hne); dsimp at h; omega
+  · rintro (⟨x, ⟨u, rfl⟩, rfl⟩ | ⟨y, ⟨⟨v, rfl⟩, hne⟩, rfl⟩)
+    · by_cases hu : u.val = 0
+      · refine ⟨⟨r₁ - 1, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+        have h1 : ¬ (r₁ - 1 < r₁ - 1) := Nat.lt_irrefl _
+        have huf : u = ⟨0, hr₁⟩ := Fin.ext hu
+        simp only [h1, hi, ↓reduceDIte, ↓reduceIte, huf]
+      · refine ⟨⟨r₁ - 1 - u.val, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+        have hlt : r₁ - 1 - u.val < r₁ - 1 := by omega
+        simp only [hlt, ↓reduceDIte]
+        have hfin : (⟨r₁ - 1 - (r₁ - 1 - u.val), by omega⟩ : Fin r₁) = u :=
+          Fin.ext (by dsimp; omega)
+        rw [hfin]
+    · have hv : v.val ≠ 0 := by
+        intro hv0; apply hne
+        have hvf : v = ⟨0, hr₂⟩ := Fin.ext hv0
+        rw [hvf, hpin₂ i hi]; exact Set.mem_singleton p₂
+      refine ⟨⟨r₁ - 1 + v.val, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+      have h1 : ¬ (r₁ - 1 + v.val < r₁ - 1) := by omega
+      have h2 : ¬ (r₁ - 1 + v.val = r₁ - 1) := by omega
+      simp only [h1, h2, ↓reduceDIte]
+      have hfin : (⟨r₁ - 1 + v.val - (r₁ - 1), by omega⟩ : Fin r₂) = v :=
+        Fin.ext (by dsimp; omega)
+      rw [hfin]
+
+private lemma twoSumPacking_row_range_neg {α₁ α₂ : Type*} {r₁ r₂ k : ℕ}
+    (p₁ : α₁) (P : Fin k → Prop) [DecidablePred P] (hr₁ : 1 ≤ r₁) (hr₂ : 1 ≤ r₂)
+    (f₁ : Fin k → Fin r₁ → α₁) (f₂ : Fin k → Fin r₂ → α₂)
+    (hinj₁ : ∀ i : Fin k, Function.Injective (f₁ i))
+    (hpin₁ : ∀ i : Fin k, ¬ P i → f₁ i ⟨0, hr₁⟩ = p₁) (i : Fin k) (hi : ¬ P i) :
+    Set.range (twoSumPackingArray P hr₁ hr₂ f₁ f₂ i) =
+      (Sum.inl '' (Set.range (f₁ i) \ {p₁})) ∪ (Sum.inr '' Set.range (f₂ i)) := by
+  ext z; constructor
+  · rintro ⟨d, rfl⟩; dsimp only [twoSumPackingArray]
+    split_ifs with hlt heq
+    · left
+      refine ⟨f₁ i ⟨r₁ - 1 - d.val, by omega⟩, ⟨⟨_, rfl⟩, ?_⟩, rfl⟩
+      intro hne
+      rw [Set.mem_singleton_iff, ← hpin₁ i hi] at hne
+      have h := congrArg Fin.val (hinj₁ i hne); dsimp at h; omega
+    · right; exact ⟨_, ⟨_, rfl⟩, rfl⟩
+    · right; exact ⟨_, ⟨_, rfl⟩, rfl⟩
+  · rintro (⟨x, ⟨⟨u, rfl⟩, hne⟩, rfl⟩ | ⟨y, ⟨v, rfl⟩, rfl⟩)
+    · have hu : u.val ≠ 0 := by
+        intro hu0; apply hne
+        have huf : u = ⟨0, hr₁⟩ := Fin.ext hu0
+        rw [huf, hpin₁ i hi]; exact Set.mem_singleton p₁
+      refine ⟨⟨r₁ - 1 - u.val, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+      have hlt : r₁ - 1 - u.val < r₁ - 1 := by omega
+      simp only [hlt, ↓reduceDIte]
+      have hfin : (⟨r₁ - 1 - (r₁ - 1 - u.val), by omega⟩ : Fin r₁) = u :=
+        Fin.ext (by dsimp; omega)
+      rw [hfin]
+    · by_cases hv : v.val = 0
+      · refine ⟨⟨r₁ - 1, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+        have h1 : ¬ (r₁ - 1 < r₁ - 1) := Nat.lt_irrefl _
+        have hvf : v = ⟨0, hr₂⟩ := Fin.ext hv
+        simp only [h1, hi, ↓reduceDIte, ↓reduceIte, hvf]
+      · refine ⟨⟨r₁ - 1 + v.val, by omega⟩, ?_⟩; dsimp only [twoSumPackingArray]
+        have h1 : ¬ (r₁ - 1 + v.val < r₁ - 1) := by omega
+        have h2 : ¬ (r₁ - 1 + v.val = r₁ - 1) := by omega
+        simp only [h1, h2, ↓reduceDIte]
+        have hfin : (⟨r₁ - 1 + v.val - (r₁ - 1), by omega⟩ : Fin r₂) = v :=
+          Fin.ext (by dsimp; omega)
+        rw [hfin]
+
 /-- **Theorem B1 (General Arbitrary-Subset Form, Warning-Free):**
 Given any `r₁, r₂ ≥ 1`, `k ≥ r₁ + r₂ - 1`, any predicate `P : Fin k → Prop` (identifying Type-I
 rows vs Type-II rows), a backward cyclic band `f₁` pinned to `p₁` on `¬ P i`, and a forward
 cyclic band `f₂` pinned to `p₂` on `P i`, the assembled `k × (r₁ + r₂ - 1)` array `g` satisfies:
 1. Every cyclic `(r₁ + r₂ - 1)`-diagonal of `g` satisfies `IsTwoSumBase IsB₁ p₁ IsB₂ p₂`;
 2. Every row of `g` is injective;
-3. Every Type-I row (`P i`) has exact range `(Sum.inl '' range (f₁ i)) ∪ (Sum.inr '' (range (f₂ i) \ {p₂}))`,
-   and every Type-II row (`¬ P i`) has exact range `(Sum.inl '' (range (f₁ i) \ {p₁})) ∪ (Sum.inr '' range (f₂ i))`. -/
+3. Every Type-I row (`P i`) has exact range
+   `(Sum.inl '' range (f₁ i)) ∪ (Sum.inr '' (range (f₂ i) \ {p₂}))`,
+   and every Type-II row (`¬ P i`) has exact range
+   `(Sum.inl '' (range (f₁ i) \ {p₁})) ∪ (Sum.inr '' range (f₂ i))`. -/
 theorem two_sum_arbitrary_pinned_packing
     {α₁ α₂ : Type*}
     (IsB₁ : Set α₁ → Prop) (p₁ : α₁)
@@ -56,21 +426,30 @@ theorem two_sum_arbitrary_pinned_packing
     (hpin₂ : ∀ i : Fin k, P i → f₂ i ⟨0, hr₂⟩ = p₂)
     (hdiag₁ : ∀ j : Fin k,
       IsB₁ (Set.range (fun u : Fin r₁ =>
-        f₁ ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (Nat.lt_of_lt_of_le (Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.add_le_add hr₁ hr₂))) hk)⟩ u)))
+        f₁ ⟨(j.val + k - u.val % k) % k,
+          Nat.mod_lt _ (Nat.lt_of_lt_of_le (Nat.sub_pos_of_lt
+            (Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.add_le_add hr₁ hr₂))) hk)⟩ u)))
     (hdiag₂ : ∀ j : Fin k,
       IsB₂ (Set.range (fun v : Fin r₂ =>
-        f₂ ⟨(j.val + v.val) % k, Nat.mod_lt _ (Nat.lt_of_lt_of_le (Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.add_le_add hr₁ hr₂))) hk)⟩ v))) :
+        f₂ ⟨(j.val + v.val) % k,
+          Nat.mod_lt _ (Nat.lt_of_lt_of_le (Nat.sub_pos_of_lt
+            (Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.add_le_add hr₁ hr₂))) hk)⟩ v))) :
     let r := r₁ + r₂ - 1
     let g : Fin k → Fin r → α₁ ⊕ α₂ := fun i d =>
       if hlt : d.val < r₁ - 1 then
-        Sum.inl (f₁ i ⟨r₁ - 1 - d.val, Nat.lt_of_le_of_lt (Nat.sub_le (r₁ - 1) d.val) (Nat.sub_lt hr₁ Nat.zero_lt_one)⟩)
+        Sum.inl (f₁ i ⟨r₁ - 1 - d.val,
+          Nat.lt_of_le_of_lt (Nat.sub_le (r₁ - 1) d.val) (Nat.sub_lt hr₁ Nat.zero_lt_one)⟩)
       else if _heq : d.val = r₁ - 1 then
         if P i then Sum.inl (f₁ i ⟨0, hr₁⟩) else Sum.inr (f₂ i ⟨0, hr₂⟩)
       else
-        Sum.inr (f₂ i ⟨d.val - (r₁ - 1), Nat.sub_lt_left_of_lt_add (Nat.le_of_not_lt hlt) (Nat.lt_of_lt_of_eq d.isLt (Nat.sub_add_comm hr₁))⟩)
+        Sum.inr (f₂ i ⟨d.val - (r₁ - 1),
+          Nat.sub_lt_left_of_lt_add (Nat.le_of_not_lt hlt)
+            (Nat.lt_of_lt_of_eq d.isLt (Nat.sub_add_comm hr₁))⟩)
     (∀ s : Fin k,
       IsTwoSumBase IsB₁ p₁ IsB₂ p₂
-        (Set.range (fun d : Fin r => g ⟨(s.val + d.val) % k, Nat.mod_lt _ (Nat.lt_of_lt_of_le (Nat.sub_pos_of_lt (Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.add_le_add hr₁ hr₂))) hk)⟩ d))) ∧
+        (Set.range (fun d : Fin r => g ⟨(s.val + d.val) % k,
+          Nat.mod_lt _ (Nat.lt_of_lt_of_le (Nat.sub_pos_of_lt
+            (Nat.lt_of_lt_of_le Nat.one_lt_two (Nat.add_le_add hr₁ hr₂))) hk)⟩ d))) ∧
     (∀ i : Fin k, Function.Injective (g i)) ∧
     (∀ i : Fin k, P i →
       Set.range (g i) =
@@ -79,361 +458,12 @@ theorem two_sum_arbitrary_pinned_packing
       Set.range (g i) =
         (Sum.inl '' (Set.range (f₁ i) \ {p₁})) ∪ (Sum.inr '' Set.range (f₂ i))) := by
   intro r g
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · -- Part 1: Every cyclic r-diagonal is a valid 2-sum basis
-    intro s
-    let j : Fin k := ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩
-    let S : Set (α₁ ⊕ α₂) :=
-      Set.range (fun d : Fin r => g ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ d)
-    have hmod_sub : ∀ u : Fin r₁, u.val ≥ 1 →
-        (s.val + (r₁ - 1 - u.val)) % k = (j.val + k - u.val % k) % k := by
-      intro u hu
-      have hu_lt : u.val < k := by omega
-      rw [Nat.mod_eq_of_lt hu_lt]
-      dsimp only [j]
-      set a := s.val + (r₁ - 1)
-      have hdiv : k * (a / k) + a % k = a := Nat.div_add_mod a k
-      have h1 : a + k - u.val = k * (a / k) + (a % k + k - u.val) := by omega
-      have h2 : a + k - u.val = (s.val + (r₁ - 1 - u.val)) + k := by omega
-      calc (s.val + (r₁ - 1 - u.val)) % k
-          = (s.val + (r₁ - 1 - u.val) + k) % k := (Nat.add_mod_right _ k).symm
-        _ = (a + k - u.val) % k := by rw [← h2]
-        _ = (k * (a / k) + (a % k + k - u.val)) % k := by rw [h1]
-        _ = (a % k + k - u.val) % k := Nat.mul_add_mod k (a / k) _
-    have hmod_add : ∀ v : Fin r₂,
-        (s.val + (r₁ - 1 + v.val)) % k = (j.val + v.val) % k := by
-      intro v
-      dsimp only [j]
-      calc (s.val + (r₁ - 1 + v.val)) % k
-          = (s.val + (r₁ - 1) + v.val) % k := by rw [Nat.add_assoc]
-        _ = ((s.val + (r₁ - 1)) % k + v.val) % k := (Nat.mod_add_mod (s.val + (r₁ - 1)) k v.val).symm
-    have hidx_eq : ∀ d : Fin r, d.val = r₁ - 1 →
-        (⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j := by
-      intro d hd; exact Fin.ext (by dsimp [j]; rw [hd])
-    by_cases hj : P j
-    · left
-      constructor
-      · have hset : {x | Sum.inl x ∈ S} =
-            Set.range (fun u : Fin r₁ =>
-              f₁ ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ u) := by
-          ext x
-          constructor
-          · rintro ⟨d, hd⟩
-            dsimp only [g] at hd
-            by_cases hlt : d.val < r₁ - 1
-            · simp only [hlt, ↓reduceDIte] at hd
-              cases hd
-              let u : Fin r₁ := ⟨r₁ - 1 - d.val, by omega⟩
-              refine ⟨u, ?_⟩
-              dsimp only
-              have hu1 : u.val ≥ 1 := by dsimp [u]; omega
-              have hidx := hmod_sub u hu1
-              have hd_eq : r₁ - 1 - u.val = d.val := by dsimp [u]; omega
-              rw [hd_eq] at hidx
-              have hfin : (⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                          ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext hidx.symm
-              rw [hfin]
-            · by_cases heq : d.val = r₁ - 1
-              · have hPj : P ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := by
-                  rw [hidx_eq d heq]; exact hj
-                rw [dite_eq_right hlt, dite_eq_left heq, ite_eq_left hPj] at hd
-                cases hd
-                refine ⟨⟨0, hr₁⟩, ?_⟩
-                dsimp only
-                have h0 : (j.val + k - 0 % k) % k = j.val := by
-                  simp [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt]
-                have hfin : (⟨(j.val + k - 0 % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                            ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ :=
-                  (Fin.ext h0).trans (hidx_eq d heq).symm
-                rw [hfin]
-              · simp only [hlt, heq, ↓reduceDIte] at hd
-                cases hd
-          · rintro ⟨u, rfl⟩
-            by_cases hu0 : u.val = 0
-            · refine ⟨⟨r₁ - 1, by omega⟩, ?_⟩
-              dsimp only [g]
-              have h1 : ¬ (r₁ - 1 < r₁ - 1) := Nat.lt_irrefl _
-              have h3 : P ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩ := hj
-              simp only [h1, h3, ↓reduceDIte, ↓reduceIte]
-              have h0 : (j.val + k - u.val % k) % k = j.val := by
-                rw [hu0]; simp [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt]
-              have hfin1 : (⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                           ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ :=
-                Fin.ext h0.symm
-              have hfin2 : (⟨0, hr₁⟩ : Fin r₁) = u := Fin.ext hu0.symm
-              rw [hfin1, hfin2]
-            · have hu1 : u.val ≥ 1 := by omega
-              refine ⟨⟨r₁ - 1 - u.val, by omega⟩, ?_⟩
-              dsimp only [g]
-              have hlt : r₁ - 1 - u.val < r₁ - 1 := by omega
-              simp only [hlt, ↓reduceDIte]
-              have hfin1 : (⟨(s.val + (r₁ - 1 - u.val)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                           ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ :=
-                Fin.ext (hmod_sub u hu1)
-              have hfin2 : (⟨r₁ - 1 - (r₁ - 1 - u.val), by omega⟩ : Fin r₁) = u :=
-                Fin.ext (by dsimp; omega)
-              rw [hfin1, hfin2]
-        rw [hset]; exact hdiag₁ j
-      · have hset : insert p₂ {y | Sum.inr y ∈ S} =
-            Set.range (fun v : Fin r₂ =>
-              f₂ ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ v) := by
-          ext y
-          constructor
-          · rintro (rfl | ⟨d, hd⟩)
-            · refine ⟨⟨0, hr₂⟩, ?_⟩
-              dsimp only
-              have hfin : (⟨(j.val + 0) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
-                Fin.ext (by simp [Nat.mod_eq_of_lt j.isLt])
-              rw [hfin]; exact hpin₂ j hj
-            · dsimp only [g] at hd
-              by_cases hlt : d.val < r₁ - 1
-              · simp only [hlt, ↓reduceDIte] at hd; cases hd
-              · by_cases heq : d.val = r₁ - 1
-                · have hPj : P ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := by
-                    rw [hidx_eq d heq]; exact hj
-                  rw [dite_eq_right hlt, dite_eq_left heq, ite_eq_left hPj] at hd; cases hd
-                · simp only [hlt, heq, ↓reduceDIte] at hd
-                  cases hd
-                  let v : Fin r₂ := ⟨d.val - (r₁ - 1), by omega⟩
-                  refine ⟨v, ?_⟩
-                  dsimp only
-                  have hidx := hmod_add v
-                  have hd_eq : r₁ - 1 + v.val = d.val := by dsimp [v]; omega
-                  rw [hd_eq] at hidx
-                  have hfin : (⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                              ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext hidx.symm
-                  rw [hfin]
-          · rintro ⟨v, rfl⟩
-            by_cases hv0 : v.val = 0
-            · left
-              have hv_fin : v = ⟨0, hr₂⟩ := Fin.ext hv0
-              rw [hv_fin]
-              dsimp only
-              have hfin : (⟨(j.val + 0) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
-                Fin.ext (by simp [Nat.mod_eq_of_lt j.isLt])
-              rw [hfin, hpin₂ j hj]
-            · right
-              refine ⟨⟨r₁ - 1 + v.val, by omega⟩, ?_⟩
-              dsimp only [g]
-              have h1 : ¬ (r₁ - 1 + v.val < r₁ - 1) := by omega
-              have h2 : ¬ (r₁ - 1 + v.val = r₁ - 1) := by omega
-              simp only [h1, h2, ↓reduceDIte]
-              have hfin1 : (⟨(s.val + (r₁ - 1 + v.val)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                           ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ :=
-                Fin.ext (hmod_add v)
-              have hfin2 : (⟨r₁ - 1 + v.val - (r₁ - 1), by omega⟩ : Fin r₂) = v :=
-                Fin.ext (by dsimp; omega)
-              rw [hfin1, hfin2]
-        rw [hset]; exact hdiag₂ j
-    · right
-      constructor
-      · have hset : insert p₁ {x | Sum.inl x ∈ S} =
-            Set.range (fun u : Fin r₁ =>
-              f₁ ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ u) := by
-          ext x
-          constructor
-          · rintro (rfl | ⟨d, hd⟩)
-            · refine ⟨⟨0, hr₁⟩, ?_⟩
-              dsimp only
-              have hfin : (⟨(j.val + k - 0 % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
-                Fin.ext (by simp [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt])
-              rw [hfin]; exact hpin₁ j hj
-            · dsimp only [g] at hd
-              by_cases hlt : d.val < r₁ - 1
-              · simp only [hlt, ↓reduceDIte] at hd
-                cases hd
-                let u : Fin r₁ := ⟨r₁ - 1 - d.val, by omega⟩
-                refine ⟨u, ?_⟩
-                dsimp only
-                have hu1 : u.val ≥ 1 := by dsimp [u]; omega
-                have hidx := hmod_sub u hu1
-                have hd_eq : r₁ - 1 - u.val = d.val := by dsimp [u]; omega
-                rw [hd_eq] at hidx
-                have hfin : (⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                            ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext hidx.symm
-                rw [hfin]
-              · by_cases heq : d.val = r₁ - 1
-                · have hPj : ¬ P ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := by
-                    rw [hidx_eq d heq]; exact hj
-                  rw [dite_eq_right hlt, dite_eq_left heq, ite_eq_right hPj] at hd; cases hd
-                · simp only [hlt, heq, ↓reduceDIte] at hd; cases hd
-          · rintro ⟨u, rfl⟩
-            by_cases hu0 : u.val = 0
-            · left
-              have hu_fin : u = ⟨0, hr₁⟩ := Fin.ext hu0
-              rw [hu_fin]
-              dsimp only
-              have hfin : (⟨(j.val + k - 0 % k) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) = j :=
-                Fin.ext (by simp [Nat.add_mod_right, Nat.mod_eq_of_lt j.isLt])
-              rw [hfin, hpin₁ j hj]
-            · right
-              have hu1 : u.val ≥ 1 := by omega
-              refine ⟨⟨r₁ - 1 - u.val, by omega⟩, ?_⟩
-              dsimp only [g]
-              have hlt : r₁ - 1 - u.val < r₁ - 1 := by omega
-              simp only [hlt, ↓reduceDIte]
-              have hfin1 : (⟨(s.val + (r₁ - 1 - u.val)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                           ⟨(j.val + k - u.val % k) % k, Nat.mod_lt _ (by omega)⟩ :=
-                Fin.ext (hmod_sub u hu1)
-              have hfin2 : (⟨r₁ - 1 - (r₁ - 1 - u.val), by omega⟩ : Fin r₁) = u :=
-                Fin.ext (by dsimp; omega)
-              rw [hfin1, hfin2]
-        rw [hset]; exact hdiag₁ j
-      · have hset : {y | Sum.inr y ∈ S} =
-            Set.range (fun v : Fin r₂ =>
-              f₂ ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ v) := by
-          ext y
-          constructor
-          · rintro ⟨d, hd⟩
-            dsimp only [g] at hd
-            by_cases hlt : d.val < r₁ - 1
-            · simp only [hlt, ↓reduceDIte] at hd; cases hd
-            · by_cases heq : d.val = r₁ - 1
-              · have hPj : ¬ P ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := by
-                  rw [hidx_eq d heq]; exact hj
-                rw [dite_eq_right hlt, dite_eq_left heq, ite_eq_right hPj] at hd
-                cases hd
-                refine ⟨⟨0, hr₂⟩, ?_⟩
-                dsimp only
-                have h0 : (j.val + 0) % k = j.val := by simp [Nat.mod_eq_of_lt j.isLt]
-                have hfin : (⟨(j.val + 0) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                            ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ :=
-                  (Fin.ext h0).trans (hidx_eq d heq).symm
-                rw [hfin]
-              · simp only [hlt, heq, ↓reduceDIte] at hd
-                cases hd
-                let v : Fin r₂ := ⟨d.val - (r₁ - 1), by omega⟩
-                refine ⟨v, ?_⟩
-                dsimp only
-                have hidx := hmod_add v
-                have hd_eq : r₁ - 1 + v.val = d.val := by dsimp [v]; omega
-                rw [hd_eq] at hidx
-                have hfin : (⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                            ⟨(s.val + d.val) % k, Nat.mod_lt _ (by omega)⟩ := Fin.ext hidx.symm
-                rw [hfin]
-          · rintro ⟨v, rfl⟩
-            by_cases hv0 : v.val = 0
-            · refine ⟨⟨r₁ - 1, by omega⟩, ?_⟩
-              dsimp only [g]
-              have h1 : ¬ (r₁ - 1 < r₁ - 1) := Nat.lt_irrefl _
-              have h3 : ¬ P ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩ := hj
-              simp only [h1, h3, ↓reduceDIte, ↓reduceIte]
-              have h0 : (j.val + v.val) % k = j.val := by
-                rw [hv0]; simp [Nat.mod_eq_of_lt j.isLt]
-              have hfin1 : (⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                           ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ :=
-                Fin.ext h0.symm
-              have hfin2 : (⟨0, hr₂⟩ : Fin r₂) = v := Fin.ext hv0.symm
-              rw [hfin1, hfin2]
-            · refine ⟨⟨r₁ - 1 + v.val, by omega⟩, ?_⟩
-              dsimp only [g]
-              have h1 : ¬ (r₁ - 1 + v.val < r₁ - 1) := by omega
-              have h2 : ¬ (r₁ - 1 + v.val = r₁ - 1) := by omega
-              simp only [h1, h2, ↓reduceDIte]
-              have hfin1 : (⟨(s.val + (r₁ - 1 + v.val)) % k, Nat.mod_lt _ (by omega)⟩ : Fin k) =
-                           ⟨(j.val + v.val) % k, Nat.mod_lt _ (by omega)⟩ :=
-                Fin.ext (hmod_add v)
-              have hfin2 : (⟨r₁ - 1 + v.val - (r₁ - 1), by omega⟩ : Fin r₂) = v :=
-                Fin.ext (by dsimp; omega)
-              rw [hfin1, hfin2]
-        rw [hset]; exact hdiag₂ j
-  · -- Part 2: Every row of g is injective (clean case split — ZERO linter warnings!)
-    intro i d₁ d₂ hEq
-    dsimp only [g] at hEq
-    split_ifs at hEq with h1 h2 h3 h4 h5 h6 h7 h8
-    all_goals
-      first
-      | exact Fin.ext (by omega)
-      | (have h := congrArg Fin.val (hinj₁ i (Sum.inl.inj hEq)); dsimp at h; exact Fin.ext (by omega))
-      | (have h := congrArg Fin.val (hinj₂ i (Sum.inr.inj hEq)); dsimp at h; exact Fin.ext (by omega))
-  · -- Part 3: Type-I row range (`P i`)
-    intro i hi
-    ext z
-    constructor
-    · rintro ⟨d, rfl⟩
-      dsimp only [g]
-      split_ifs with hlt heq
-      · left; exact ⟨_, ⟨_, rfl⟩, rfl⟩
-      · left; exact ⟨_, ⟨_, rfl⟩, rfl⟩
-      · right
-        refine ⟨f₂ i ⟨d.val - (r₁ - 1), by omega⟩, ⟨⟨_, rfl⟩, ?_⟩, rfl⟩
-        intro hne
-        rw [Set.mem_singleton_iff, ← hpin₂ i hi] at hne
-        have h := congrArg Fin.val (hinj₂ i hne)
-        dsimp at h
-        omega
-    · rintro (⟨x, ⟨u, rfl⟩, rfl⟩ | ⟨y, ⟨⟨v, rfl⟩, hne⟩, rfl⟩)
-      · by_cases hu : u.val = 0
-        · refine ⟨⟨r₁ - 1, by omega⟩, ?_⟩
-          dsimp only [g]
-          have h1 : ¬ (r₁ - 1 < r₁ - 1) := Nat.lt_irrefl _
-          have huf : u = ⟨0, hr₁⟩ := Fin.ext hu
-          simp only [h1, hi, ↓reduceDIte, ↓reduceIte, huf]
-        · refine ⟨⟨r₁ - 1 - u.val, by omega⟩, ?_⟩
-          dsimp only [g]
-          have hlt : r₁ - 1 - u.val < r₁ - 1 := by omega
-          simp only [hlt, ↓reduceDIte]
-          have hfin : (⟨r₁ - 1 - (r₁ - 1 - u.val), by omega⟩ : Fin r₁) = u :=
-            Fin.ext (by dsimp; omega)
-          rw [hfin]
-      · have hv : v.val ≠ 0 := by
-          intro hv0
-          apply hne
-          have hvf : v = ⟨0, hr₂⟩ := Fin.ext hv0
-          rw [hvf, hpin₂ i hi]
-          exact Set.mem_singleton p₂
-        refine ⟨⟨r₁ - 1 + v.val, by omega⟩, ?_⟩
-        dsimp only [g]
-        have h1 : ¬ (r₁ - 1 + v.val < r₁ - 1) := by omega
-        have h2 : ¬ (r₁ - 1 + v.val = r₁ - 1) := by omega
-        simp only [h1, h2, ↓reduceDIte]
-        have hfin : (⟨r₁ - 1 + v.val - (r₁ - 1), by omega⟩ : Fin r₂) = v :=
-          Fin.ext (by dsimp; omega)
-        rw [hfin]
-  · -- Part 4: Type-II row range (`¬ P i`)
-    intro i hi
-    ext z
-    constructor
-    · rintro ⟨d, rfl⟩
-      dsimp only [g]
-      split_ifs with hlt heq
-      · left
-        refine ⟨f₁ i ⟨r₁ - 1 - d.val, by omega⟩, ⟨⟨_, rfl⟩, ?_⟩, rfl⟩
-        intro hne
-        rw [Set.mem_singleton_iff, ← hpin₁ i hi] at hne
-        have h := congrArg Fin.val (hinj₁ i hne)
-        dsimp at h
-        omega
-      · right; exact ⟨_, ⟨_, rfl⟩, rfl⟩
-      · right; exact ⟨_, ⟨_, rfl⟩, rfl⟩
-    · rintro (⟨x, ⟨⟨u, rfl⟩, hne⟩, rfl⟩ | ⟨y, ⟨v, rfl⟩, rfl⟩)
-      · have hu : u.val ≠ 0 := by
-          intro hu0
-          apply hne
-          have huf : u = ⟨0, hr₁⟩ := Fin.ext hu0
-          rw [huf, hpin₁ i hi]
-          exact Set.mem_singleton p₁
-        refine ⟨⟨r₁ - 1 - u.val, by omega⟩, ?_⟩
-        dsimp only [g]
-        have hlt : r₁ - 1 - u.val < r₁ - 1 := by omega
-        simp only [hlt, ↓reduceDIte]
-        have hfin : (⟨r₁ - 1 - (r₁ - 1 - u.val), by omega⟩ : Fin r₁) = u :=
-          Fin.ext (by dsimp; omega)
-        rw [hfin]
-      · by_cases hv : v.val = 0
-        · refine ⟨⟨r₁ - 1, by omega⟩, ?_⟩
-          dsimp only [g]
-          have h1 : ¬ (r₁ - 1 < r₁ - 1) := Nat.lt_irrefl _
-          have hvf : v = ⟨0, hr₂⟩ := Fin.ext hv
-          simp only [h1, hi, ↓reduceDIte, ↓reduceIte, hvf]
-        · refine ⟨⟨r₁ - 1 + v.val, by omega⟩, ?_⟩
-          dsimp only [g]
-          have h1 : ¬ (r₁ - 1 + v.val < r₁ - 1) := by omega
-          have h2 : ¬ (r₁ - 1 + v.val = r₁ - 1) := by omega
-          simp only [h1, h2, ↓reduceDIte]
-          have hfin : (⟨r₁ - 1 + v.val - (r₁ - 1), by omega⟩ : Fin r₂) = v :=
-            Fin.ext (by dsimp; omega)
-          rw [hfin]
+  refine ⟨fun s => ?_, twoSumPacking_row_inj P hr₁ hr₂ f₁ f₂ hinj₁ hinj₂,
+    twoSumPacking_row_range_pos p₂ P hr₁ hr₂ f₁ f₂ hinj₂ hpin₂,
+    twoSumPacking_row_range_neg p₁ P hr₁ hr₂ f₁ f₂ hinj₁ hpin₁⟩
+  by_cases hj : P ⟨(s.val + (r₁ - 1)) % k, Nat.mod_lt _ (by omega)⟩
+  · exact twoSumPacking_diag_pos IsB₁ p₁ IsB₂ p₂ P hr₁ hr₂ hk f₁ f₂ hpin₂ hdiag₁ hdiag₂ s hj
+  · exact twoSumPacking_diag_neg IsB₁ p₁ IsB₂ p₂ P hr₁ hr₂ hk f₁ f₂ hpin₁ hdiag₁ hdiag₂ s hj
 
 /-- **Theorem B1 (Contiguous Form — Pinned Cyclic-Band Packing for 2-Sums):** -/
 theorem two_sum_pinned_cyclic_band_packing
@@ -494,7 +524,8 @@ private lemma rev_mod_sub_eq {k : ℕ} (j : Fin k) (u : ℕ) (hu : u < k) :
 /-- **Order-Preserving 2-Sum Cyclic-Band Packing on Cyclically Contiguous Type-I Arcs:**
 Given bases `B : Fin k → Set (α₁ ⊕ α₂)` of `twoSum M₁ p₁ M₂ p₂` whose Type-I bases form a
 cyclically contiguous arc `(i.val + k - off % k) % k < k₁`, contiguous pinned cyclic bands
-on `M₁` and `M₂` assemble directly into an **order-preserving** cyclic `(r₁ + r₂ - 1)`-band on `B`. -/
+on `M₁` and `M₂` assemble directly into an **order-preserving** cyclic `(r₁ + r₂ - 1)`-band
+on `B`. -/
 theorem twoSum_hasCyclicBand_of_contiguous_arc
     {α₁ α₂ : Type*}
     (M₁ : Matroid α₁) (p₁ : α₁) (M₂ : Matroid α₂) (p₂ : α₂)
@@ -538,8 +569,10 @@ theorem twoSum_hasCyclicBand_of_contiguous_arc
       rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hi])
   let Bsh : Fin k → Set (α₁ ⊕ α₂) := fun i => B (sh i)
   have hBsh_type : ∀ i : Fin k,
-      (i.val < k₁ → M₁.IsBase {x | Sum.inl x ∈ Bsh i} ∧ M₂.IsBase (insert p₂ {y | Sum.inr y ∈ Bsh i})) ∧
-      (k₁ ≤ i.val → M₁.IsBase (insert p₁ {x | Sum.inl x ∈ Bsh i}) ∧ M₂.IsBase {y | Sum.inr y ∈ Bsh i}) := by
+      (i.val < k₁ →
+        M₁.IsBase {x | Sum.inl x ∈ Bsh i} ∧ M₂.IsBase (insert p₂ {y | Sum.inr y ∈ Bsh i})) ∧
+      (k₁ ≤ i.val →
+        M₁.IsBase (insert p₁ {x | Sum.inl x ∈ Bsh i}) ∧ M₂.IsBase {y | Sum.inr y ∈ Bsh i}) := by
     intro i
     have hidx : ((sh i).val + k - off % k) % k = i.val := congrArg Fin.val (hunsh_sh i)
     simpa only [Bsh, hidx] using harc (sh i)
@@ -547,7 +580,8 @@ theorem twoSum_hasCyclicBand_of_contiguous_arc
   let rev : Fin k → Fin k := fun t => ⟨k - 1 - t.val, by omega⟩
   have hrev_rev : ∀ t : Fin k, rev (rev t) = t := fun t => Fin.ext (by dsimp [rev]; omega)
   let B₁_rev : Fin k → Set α₁ := fun t =>
-    if (rev t).val < k₁ then {x | Sum.inl x ∈ Bsh (rev t)} else insert p₁ {x | Sum.inl x ∈ Bsh (rev t)}
+    if (rev t).val < k₁ then {x | Sum.inl x ∈ Bsh (rev t)}
+    else insert p₁ {x | Sum.inl x ∈ Bsh (rev t)}
   have hB₁_rev_base : ∀ t, M₁.IsBase (B₁_rev t) := fun t => by
     dsimp only [B₁_rev]
     split_ifs with hlt
@@ -612,7 +646,9 @@ theorem twoSum_hasCyclicBand_of_contiguous_arc
         rw [(hf₂_row i).2]; simp only [B₂_sh, hi, ↓reduceIte]
         ext y; simp only [mem_sdiff, mem_insert_iff, mem_ofPred_eq, mem_singleton_iff]
         constructor
-        · rintro ⟨rfl | hy, hne⟩; exact absurd rfl hne; exact hy
+        · rintro ⟨rfl | hy, hne⟩
+          · exact absurd rfl hne
+          · exact hy
         · intro hy; exact ⟨Or.inr hy, fun h => hp₂_not (h ▸ hy)⟩
       rw [h1, h2]
       ext z; cases z <;> simp
@@ -623,7 +659,9 @@ theorem twoSum_hasCyclicBand_of_contiguous_arc
         rw [(hf₁_row (rev i)).2]; simp only [B₁_rev, hrev_rev, hi, ↓reduceIte]
         ext x; simp only [mem_sdiff, mem_insert_iff, mem_ofPred_eq, mem_singleton_iff]
         constructor
-        · rintro ⟨rfl | hx, hne⟩; exact absurd rfl hne; exact hx
+        · rintro ⟨rfl | hx, hne⟩
+          · exact absurd rfl hne
+          · exact hx
         · intro hx; exact ⟨Or.inr hx, fun h => hp₁_not (h ▸ hx)⟩
       have h2 : Set.range (f₂ i) = {y | Sum.inr y ∈ Bsh i} := by
         rw [(hf₂_row i).2]; simp [B₂_sh, hi]
@@ -650,7 +688,9 @@ theorem twoSum_hasCyclicBand_of_contiguous_arc
       have hlt_o : o < k := ho_lt
       have hdiv : (s.val + d.val) = k * ((s.val + d.val) / k) + (s.val + d.val) % k :=
         (Nat.div_add_mod (s.val + d.val) k).symm
-      have hsub : s.val + d.val + k - o = k * ((s.val + d.val) / k) + ((s.val + d.val) % k + k - o) := by
+      have hsub :
+          s.val + d.val + k - o =
+            k * ((s.val + d.val) / k) + ((s.val + d.val) % k + k - o) := by
         omega
       rw [hsub, Nat.mul_add_mod]
     rw [h1, show s.val + d.val + k - o = s.val + k - o + d.val by omega]
@@ -735,7 +775,9 @@ theorem twoSum_hasCyclicBand_of_arbitrary_pinned
         rw [(hf₂_row i).2]; simp only [B₂, hi, ↓reduceIte]
         ext y; simp only [mem_sdiff, mem_insert_iff, mem_ofPred_eq, mem_singleton_iff]
         constructor
-        · rintro ⟨rfl | hy, hne⟩; exact absurd rfl hne; exact hy
+        · rintro ⟨rfl | hy, hne⟩
+          · exact absurd rfl hne
+          · exact hy
         · intro hy; exact ⟨Or.inr hy, fun h => hp₂_not (h ▸ hy)⟩
       rw [h1, h2]; ext z; cases z <;> simp
     · rw [hpack.2.2.2 i hi]
@@ -744,7 +786,9 @@ theorem twoSum_hasCyclicBand_of_arbitrary_pinned
         simp only [B₁_rev, hrev_rev, hi, ↓reduceIte]
         ext x; simp only [mem_sdiff, mem_insert_iff, mem_ofPred_eq, mem_singleton_iff]
         constructor
-        · rintro ⟨rfl | hx, hne⟩; exact absurd rfl hne; exact hx
+        · rintro ⟨rfl | hx, hne⟩
+          · exact absurd rfl hne
+          · exact hx
         · intro hx; exact ⟨Or.inr hx, fun h => hp₁_not (h ▸ hx)⟩
       have h2 : Set.range (f₂ i) = {y | Sum.inr y ∈ B i} := by
         rw [(hf₂_row i).2]; simp [B₂, hi]
@@ -759,8 +803,9 @@ theorem twoSum_hasCyclicBand_of_arbitrary_pinned
 
 /-- Sorting helper: for any predicate `P : Fin k → Prop`, there is a permutation `σ` of `Fin k`
 and `k₁ ≤ k` such that `P (σ i) ↔ i.val < k₁`. -/
-lemma exists_perm_contiguous_one {k : ℕ} (P : Fin k → Prop) [DecidablePred P] :
+lemma exists_perm_contiguous_one {k : ℕ} (P : Fin k → Prop) :
     ∃ (σ : Equiv.Perm (Fin k)) (k₁ : ℕ), k₁ ≤ k ∧ ∀ i : Fin k, P (σ i) ↔ i.val < k₁ := by
+  classical
   let key : Fin k → ℕ := fun i => if P i then 0 else 1
   let σ : Equiv.Perm (Fin k) := Tuple.sort key
   have hmono : Monotone (key ∘ σ) := Tuple.monotone_sort key
@@ -817,12 +862,12 @@ For ANY two predicates `P₁, P₂ : Fin k → Prop`, there is a single permutat
 making BOTH `P₁ ∘ σ` AND `P₂ ∘ σ` contiguous intervals:
 - `P₁ (σ i) ↔ i.val < c₁` (arc starting at `0`, length `c₁`),
 - `P₂ (σ i) ↔ off₂ ≤ i.val ∧ i.val < off₂ + c₂` (arc starting at `off₂`, length `c₂`)! -/
-lemma exists_perm_contiguous_two {k : ℕ} (P₁ P₂ : Fin k → Prop)
-    [DecidablePred P₁] [DecidablePred P₂] :
+lemma exists_perm_contiguous_two {k : ℕ} (P₁ P₂ : Fin k → Prop) :
     ∃ (σ : Equiv.Perm (Fin k)) (c₁ off₂ c₂ : ℕ),
       c₁ ≤ k ∧ off₂ + c₂ ≤ k ∧
       (∀ i : Fin k, P₁ (σ i) ↔ i.val < c₁) ∧
       (∀ i : Fin k, P₂ (σ i) ↔ (i.val + k - off₂ % k) % k < c₂) := by
+  classical
   -- 4-bucket Venn order: (T,F) -> 0, (T,T) -> 1, (F,T) -> 2, (F,F) -> 3
   let bkt : Fin k → ℕ := fun i =>
     if P₁ i then (if P₂ i then 1 else 0) else (if P₂ i then 2 else 3)
@@ -959,5 +1004,7 @@ theorem twoSum_satisfiesRota
 end TheoremB1
 
 end Rota2Sum
+
+end
 
 end Papers.rota_2sum_rank5

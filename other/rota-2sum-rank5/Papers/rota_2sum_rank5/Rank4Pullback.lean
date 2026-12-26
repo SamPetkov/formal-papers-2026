@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and All Rank-Five Matroids Without Three-Connected Simplification",
+Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and
+All Rank-Five Matroids Without Three-Connected Simplification",
 Hexagon 2612.01721v1 (2026), https://hexagonmath.org/2612.01721v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/rota-2sum-rank5-lean/tree/7da42aa3642cb3119ff633caa0c3a49606685cbc
 -/
@@ -17,7 +18,8 @@ public import Papers.rota_2sum_rank5.CorollariesB2
 /-!
 # Finite Rank-4 CNF-UNSAT Interfaces and `Matroid.comap` Pullback Bridge
 
-Section 1 of `Rank4PinnedAndRank5`: explicit `Rank4LratBundle` specification (zero custom axioms) and universal `Matroid.comap` pullback proofs.
+Section 1 of `Rank4PinnedAndRank5`: explicit `Rank4LratBundle` specification
+(zero custom axioms) and universal `Matroid.comap` pullback proofs.
 -/
 
 namespace Papers.rota_2sum_rank5
@@ -144,9 +146,11 @@ structure LooplessRank4Axioms (N : ℕ)
 def comapI2 (M : Matroid α) {N : ℕ} (φ : Fin N → α) (a b : Fin N) : Prop :=
   (M.comap φ).Indep {a, b} ∧ a ≠ b
 
+/-- Comap 3-element independence predicate on `Fin N` pulled back from `M : Matroid α`. -/
 def comapI3 (M : Matroid α) {N : ℕ} (φ : Fin N → α) (a b c : Fin N) : Prop :=
   (M.comap φ).Indep {a, b, c} ∧ a ≠ b ∧ a ≠ c ∧ b ≠ c
 
+/-- Comap 4-element independence predicate on `Fin N` pulled back from `M : Matroid α`. -/
 def comapI4 (M : Matroid α) {N : ℕ} (φ : Fin N → α) (a b c d : Fin N) : Prop :=
   (M.comap φ).Indep {a, b, c, d} ∧ a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d
 
@@ -183,7 +187,8 @@ theorem comap_satisfies_looplessRank4Axioms (M : Matroid α) {N : ℕ} (φ : Fin
     ⟨by rwa [show ({a, b, d, c} : Set (Fin N)) = {a, b, c, d} by ext x; simp; tauto],
       h1, h3, h2, h5, h4, h6.symm⟩
   hered43 := fun a b c d ⟨h, h1, h2, _, h4, _, _⟩ =>
-    ⟨h.subset (by intro x hx; simp only [mem_insert_iff, mem_singleton_iff] at hx ⊢; tauto), h1, h2, h4⟩
+    ⟨h.subset (by intro x hx; simp only [mem_insert_iff, mem_singleton_iff] at hx ⊢; tauto),
+      h1, h2, h4⟩
   hered32 := fun a b c ⟨h, h1, _, _⟩ =>
     ⟨h.subset (by intro x hx; simp only [mem_insert_iff, mem_singleton_iff] at hx ⊢; tauto), h1⟩
   aug12 := fun a b c hab hac hbc ⟨hbcI, _⟩ => by
@@ -275,7 +280,7 @@ lemma isBase_of_comapI4 {M : Matroid α} (hM : M.eRank = 4) {N : ℕ} (φ : Fin 
 
 /-- **Certificate P1 (`P1_14el_24swap`, 14 elements, 2,328 pure-RUP LRAT lemmas, 0 RAT):**
 Exact finite statement matching `build_P1_cnf()` in `anc/verify_rota_2sum_all.py`. -/
-def P1_14el_24swap_UNSAT : Prop :=
+def P114el24swapUnsat : Prop :=
   ∀ (I2 : Fin 14 → Fin 14 → Prop)
     (I3 : Fin 14 → Fin 14 → Fin 14 → Prop)
     (I4 : Fin 14 → Fin 14 → Fin 14 → Fin 14 → Prop),
@@ -291,7 +296,7 @@ def P1_14el_24swap_UNSAT : Prop :=
 
 /-- **Certificate P3 (`P3_11el_k3m2`, 11 elements, 14,501 pure-RUP LRAT lemmas, 0 RAT):**
 Exact finite statement matching `build_P3_cnf()` in `anc/verify_rota_2sum_all.py`. -/
-def P3_11el_k3m2_UNSAT : Prop :=
+def P311elK3m2Unsat : Prop :=
   ∀ (I2 : Fin 11 → Fin 11 → Prop)
     (I3 : Fin 11 → Fin 11 → Fin 11 → Prop)
     (I4 : Fin 11 → Fin 11 → Fin 11 → Fin 11 → Prop),
@@ -305,8 +310,9 @@ def P3_11el_k3m2_UNSAT : Prop :=
 
 /-- **Certificate P2 (`P2_15el_72R_p`, 15 elements, 45,738 pure-RUP LRAT lemmas, 0 RAT):**
 Exact finite statement matching `build_P2_cnf()` in `anc/verify_rota_2sum_all.py`.
-Crucially omits `I2 0 10`, so `a₃ = f(2, 3) ∥ p` at `m = 2` is handled without any simplicity restriction! -/
-def P2_15el_72R_p_UNSAT : Prop :=
+Crucially omits `I2 0 10`, so `a₃ = f(2, 3) ∥ p` at `m = 2` is handled without any
+simplicity restriction! -/
+def P215el72RpUnsat : Prop :=
   ∀ (I2 : Fin 15 → Fin 15 → Prop)
     (I3 : Fin 15 → Fin 15 → Fin 15 → Prop)
     (I4 : Fin 15 → Fin 15 → Fin 15 → Fin 15 → Prop),
@@ -320,8 +326,9 @@ def P2_15el_72R_p_UNSAT : Prop :=
       ({x0, x1, x2, x3} : Set (Fin 15)) = {11, 12, 13, 14} ∧
       I4 0 1 u2 x3 ∧ I4 0 u1 v3 x2 ∧ I4 u0 v2 q3 x1 ∧ I4 x0 v1 q2 10
 
-/-- **Companion Direct-Sum Certificate (`Insertion144_16el`, 16 elements, 27,818 pure-RUP LRAT lemmas, 0 RAT):** -/
-def Insertion144_16el_UNSAT : Prop :=
+/-- **Companion Direct-Sum Certificate (`Insertion144_16el`, 16 elements,
+27,818 pure-RUP LRAT lemmas, 0 RAT):** -/
+def Insertion14416elUnsat : Prop :=
   ∀ (I2 : Fin 16 → Fin 16 → Prop)
     (I3 : Fin 16 → Fin 16 → Fin 16 → Prop)
     (I4 : Fin 16 → Fin 16 → Fin 16 → Fin 16 → Prop),
@@ -336,8 +343,9 @@ def Insertion144_16el_UNSAT : Prop :=
       ({p0, p1, p2, p3} : Set (Fin 16)) = {12, 13, 14, 15} ∧
       I4 0 m1 u2 p3 ∧ I4 m0 u1 v2 p2 ∧ I4 u0 v1 q1 p1 ∧ I4 v0 q0 11 p0
 
-/-- **Companion Direct-Sum Kernel-Verified Certificate (`Cyclic3_12el`, 12 elements, 780-lemma kernel refutation):** -/
-def Cyclic3_12el_UNSAT : Prop :=
+/-- **Companion Direct-Sum Kernel-Verified Certificate (`Cyclic3_12el`, 12 elements,
+780-lemma kernel refutation):** -/
+def Cyclic312elUnsat : Prop :=
   ∀ (I2 : Fin 12 → Fin 12 → Prop)
     (I3 : Fin 12 → Fin 12 → Fin 12 → Prop)
     (I4 : Fin 12 → Fin 12 → Fin 12 → Fin 12 → Prop),
@@ -349,16 +357,18 @@ def Cyclic3_12el_UNSAT : Prop :=
       ({p2, a2, b2, q2} : Set (Fin 12)) = {8, 9, 10, 11} ∧
       I4 p0 q0 a1 b2 ∧ I4 p1 q1 a2 b0 ∧ I4 p2 q2 a0 b1
 
-/-- Clean `Prop`-typed bundle of the 5 finite rank-4 LRAT/kernel-verified refutations (ZERO custom axioms!). -/
+/-- Clean `Prop`-typed bundle of the 5 finite rank-4 LRAT/kernel-verified refutations
+(ZERO custom axioms!). -/
 structure Rank4LratBundle : Prop where
-  hP1 : P1_14el_24swap_UNSAT
-  hP2 : P2_15el_72R_p_UNSAT
-  hP3 : P3_11el_k3m2_UNSAT
-  hIns : Insertion144_16el_UNSAT
-  hC3 : Cyclic3_12el_UNSAT
+  hP1 : P114el24swapUnsat
+  hP2 : P215el72RpUnsat
+  hP3 : P311elK3m2Unsat
+  hIns : Insertion14416elUnsat
+  hC3 : Cyclic312elUnsat
 
 /-! #### Matroid-Level Predicates & Formal Pullback Proofs -/
 
+/-- Matroid-level P1 pinned 24-swap insertion predicate for a rank-4 matroid `M`. -/
 def Rank4P1Pinned24Swap (M : Matroid α) : Prop :=
   ∀ (p a1 u1 u2 v1 v2 v3 q2 q3 a9 : α) (B : Set α),
     M.IsBase {p, a1, u2, v3} →
@@ -378,6 +388,7 @@ def Rank4P1Pinned24Swap (M : Matroid α) : Prop :=
       M.IsBase {p, v2', q3', x1} ∧
       M.IsBase {x0, v1', q2', a9}
 
+/-- Matroid-level P3 base-case predicate (`k = 3, m = 2`) for a rank-4 matroid `M`. -/
 def Rank4P3BaseK3M2 (M : Matroid α) : Prop :=
   ∀ (p : α) (B0 B1 B2 : Set α),
     M.IsBase B0 → M.IsBase B1 → M.IsBase B2 → p ∈ B0 → p ∈ B1 →
@@ -389,6 +400,7 @@ def Rank4P3BaseK3M2 (M : Matroid α) : Prop :=
       M.IsBase {p, c1, a2, b3} ∧
       M.IsBase {c0, a1, b2, c3}
 
+/-- Matroid-level P2 pinned 72-swap insertion predicate for a rank-4 matroid `M`. -/
 def Rank4P2Pinned72Swap (M : Matroid α) : Prop :=
   ∀ (p a1 u0 u1 u2 v1 v2 v3 q2 q3 a10 : α) (B : Set α),
     M.IsBase {p, a1, u2, v3} →
@@ -408,6 +420,7 @@ def Rank4P2Pinned72Swap (M : Matroid α) : Prop :=
       M.IsBase {u0', v2', q3', x1} ∧
       M.IsBase {x0, v1', q2', a10}
 
+/-- Matroid-level unpinned basis-insertion predicate for a rank-4 matroid `M`. -/
 def Rank4BasisInsertion (M : Matroid α) : Prop :=
   ∀ (dm2 m0 m1 u0 u1 u2 v0 v1 v2 q0 q1 a3 : α) (B : Set α),
     M.IsBase {dm2, m1, u2, v2} →
@@ -433,13 +446,15 @@ private lemma image_pair {β γ : Type*} (φ : β → γ) (a b : β) :
     φ '' ({a, b} : Set β) = {φ a, φ b} := by simp only [Set.image_insert_eq, Set.image_singleton]
 
 private lemma image_triple {β γ : Type*} (φ : β → γ) (a b c : β) :
-    φ '' ({a, b, c} : Set β) = {φ a, φ b, φ c} := by simp only [Set.image_insert_eq, Set.image_singleton]
+    φ '' ({a, b, c} : Set β) = {φ a, φ b, φ c} := by
+  simp only [Set.image_insert_eq, Set.image_singleton]
 
 private lemma image_quad {β γ : Type*} (φ : β → γ) (a b c d : β) :
-    φ '' ({a, b, c, d} : Set β) = {φ a, φ b, φ c, φ d} := by simp only [Set.image_insert_eq, Set.image_singleton]
+    φ '' ({a, b, c, d} : Set β) = {φ a, φ b, φ c, φ d} := by
+  simp only [Set.image_insert_eq, Set.image_singleton]
 
-/-- Pullback of `P1_14el_24swap_UNSAT` to ANY rank-4 matroid `M`. -/
-theorem rank4_p1_of_unsat (hP1 : P1_14el_24swap_UNSAT) {M : Matroid α} (hM : M.eRank = 4) :
+/-- Pullback of `P114el24swapUnsat` to ANY rank-4 matroid `M`. -/
+theorem rank4_p1_of_unsat (hP1 : P114el24swapUnsat) {M : Matroid α} (hM : M.eRank = 4) :
     Rank4P1Pinned24Swap M := by
   intro p a1 u1 u2 v1 v2 v3 q2 q3 a9 B hD1 hD2 hD3 hB hB0 hu hq
   obtain ⟨b0, b1, b2, b3, _, _, _, _, _, _, hBeq⟩ := isBase_rank4_exists hM hB
@@ -469,11 +484,16 @@ theorem rank4_p1_of_unsat (hP1 : P1_14el_24swap_UNSAT) {M : Matroid α} (hM : M.
   obtain ⟨u1', u2', v1', v2', v3', q2', q3', x0, x1, x2, x3,
     hu_eq, hv_eq, hq_eq, hx_eq, hN1, hN2, hN3, hN4⟩ :=
     hP1 (comapI2 M φ) (comapI3 M φ) (comapI4 M φ) hax
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hD1)
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hD2)
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hD3)
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB')
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB0)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hD1)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hD2)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hD3)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB')
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB0)
       (comapI3_of_indep3 φ (by decide) (by decide) (by decide) hu)
       (comapI3_of_indep3 φ (by decide) (by decide) (by decide) hq)
   refine ⟨φ u1', φ u2', φ v1', φ v2', φ v3', φ q2', φ q3', φ x0, φ x1, φ x2, φ x3, ?_, ?_, ?_, ?_,
@@ -484,8 +504,8 @@ theorem rank4_p1_of_unsat (hP1 : P1_14el_24swap_UNSAT) {M : Matroid α} (hM : M.
   · rw [← image_pair φ, hq_eq, image_pair]; rfl
   · rw [← image_quad φ, hx_eq, image_quad]; exact hBeq.symm
 
-/-- Pullback of `P3_11el_k3m2_UNSAT` to ANY rank-4 matroid `M`. -/
-theorem rank4_p3_of_unsat (hP3 : P3_11el_k3m2_UNSAT) {M : Matroid α} (hM : M.eRank = 4) :
+/-- Pullback of `P311elK3m2Unsat` to ANY rank-4 matroid `M`. -/
+theorem rank4_p3_of_unsat (hP3 : P311elK3m2Unsat) {M : Matroid α} (hM : M.eRank = 4) :
     Rank4P3BaseK3M2 M := by
   intro p B0 B1 B2 hB0 hB1 hB2 hp0 hp1
   have hsplit : ∀ B, M.IsBase B → p ∈ B → ∃ a1 a2 a3, B = {p, a1, a2, a3} := by
@@ -529,17 +549,20 @@ theorem rank4_p3_of_unsat (hP3 : P3_11el_k3m2_UNSAT) {M : Matroid α} (hM : M.eR
   have hax := comap_satisfies_looplessRank4Axioms M φ hnl
   obtain ⟨a1', a2', a3', b1', b2', b3', c0', c1', c2', c3', ha_eq, hb_eq, hc_eq, hN0, hN1, hN2⟩ :=
     hP3 (comapI2 M φ) (comapI3 M φ) (comapI4 M φ) hax
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB0')
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB1')
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB2')
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB0')
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB1')
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB2')
   refine ⟨φ a1', φ a2', φ a3', φ b1', φ b2', φ b3', φ c0', φ c1', φ c2', φ c3', ?_, ?_, ?_,
     isBase_of_comapI4 hM φ hN0, isBase_of_comapI4 hM φ hN1, isBase_of_comapI4 hM φ hN2⟩
   · rw [quad_union13, ← image_triple φ, ha_eq, image_triple, ← quad_union13]; exact hB0eq.symm
   · rw [quad_union13, ← image_triple φ, hb_eq, image_triple, ← quad_union13]; exact hB1eq.symm
   · rw [← image_quad φ, hc_eq, image_quad]; exact hB2eq.symm
 
-/-- Pullback of `P2_15el_72R_p_UNSAT` to ANY rank-4 matroid `M` (explicitly allowing `a10 ∥ p`!). -/
-theorem rank4_p2_of_unsat (hP2 : P2_15el_72R_p_UNSAT) {M : Matroid α} (hM : M.eRank = 4) :
+/-- Pullback of `P215el72RpUnsat` to ANY rank-4 matroid `M` (explicitly allowing `a10 ∥ p`!). -/
+theorem rank4_p2_of_unsat (hP2 : P215el72RpUnsat) {M : Matroid α} (hM : M.eRank = 4) :
     Rank4P2Pinned72Swap M := by
   intro p a1 u0 u1 u2 v1 v2 v3 q2 q3 a10 B hD1 hD2 hD3 hB hB0 hu hq
   obtain ⟨b0, b1, b2, b3, _, _, _, _, _, _, hBeq⟩ := isBase_rank4_exists hM hB
@@ -570,11 +593,16 @@ theorem rank4_p2_of_unsat (hP2 : P2_15el_72R_p_UNSAT) {M : Matroid α} (hM : M.e
   obtain ⟨u0', u1', u2', v1', v2', v3', q2', q3', x0, x1, x2, x3,
     hu_eq, hv_eq, hq_eq, hx_eq, hN1, hN2, hN3, hN4⟩ :=
     hP2 (comapI2 M φ) (comapI3 M φ) (comapI4 M φ) hax
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hD1)
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hD2)
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hD3)
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB')
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB0)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hD1)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hD2)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hD3)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB')
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB0)
       (comapI3_of_indep3 φ (by decide) (by decide) (by decide) hu)
       (comapI3_of_indep3 φ (by decide) (by decide) (by decide) hq)
   refine ⟨φ u0', φ u1', φ u2', φ v1', φ v2', φ v3', φ q2', φ q3', φ x0, φ x1, φ x2, φ x3,
@@ -586,8 +614,9 @@ theorem rank4_p2_of_unsat (hP2 : P2_15el_72R_p_UNSAT) {M : Matroid α} (hM : M.e
   · rw [← image_pair φ, hq_eq, image_pair]; rfl
   · rw [← image_quad φ, hx_eq, image_quad]; exact hBeq.symm
 
-/-- Pullback of `Insertion144_16el_UNSAT` to ANY rank-4 matroid `M`. -/
-theorem rank4_insertion_of_unsat (hIns : Insertion144_16el_UNSAT) {M : Matroid α} (hM : M.eRank = 4) :
+/-- Pullback of `Insertion14416elUnsat` to ANY rank-4 matroid `M`. -/
+theorem rank4_insertion_of_unsat (hIns : Insertion14416elUnsat)
+    {M : Matroid α} (hM : M.eRank = 4) :
     Rank4BasisInsertion M := by
   intro dm2 m0 m1 u0 u1 u2 v0 v1 v2 q0 q1 a3 B hD1 hD2 hD3 hB hm hu hv hq
   obtain ⟨b0, b1, b2, b3, _, _, _, _, _, _, hBeq⟩ := isBase_rank4_exists hM hB
@@ -619,10 +648,14 @@ theorem rank4_insertion_of_unsat (hIns : Insertion144_16el_UNSAT) {M : Matroid �
   obtain ⟨m0', m1', u0', u1', u2', v0', v1', v2', q0', q1', p0, p1, p2, p3,
     hm_eq, hu_eq, hv_eq, hq_eq, hp_eq, hN0, hN1, hN2, hN3⟩ :=
     hIns (comapI2 M φ) (comapI3 M φ) (comapI4 M φ) hax
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hD1)
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hD2)
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hD3)
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB')
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hD1)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hD2)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hD3)
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB')
       (comapI2_of_indep2 φ (by decide) hm)
       (comapI3_of_indep3 φ (by decide) (by decide) (by decide) hu)
       (comapI3_of_indep3 φ (by decide) (by decide) (by decide) hv)
@@ -637,8 +670,8 @@ theorem rank4_insertion_of_unsat (hIns : Insertion144_16el_UNSAT) {M : Matroid �
   · rw [← image_pair φ, hq_eq, image_pair]; rfl
   · rw [← image_quad φ, hp_eq, image_quad]; exact hBeq.symm
 
-/-- Pullback of `Cyclic3_12el_UNSAT` to `HasCyclicBand M 4 3` for ANY rank-4 matroid `M`. -/
-theorem rank4_cyclic3_of_unsat (hC3 : Cyclic3_12el_UNSAT) {M : Matroid α} (hM : M.eRank = 4) :
+/-- Pullback of `Cyclic312elUnsat` to `HasCyclicBand M 4 3` for ANY rank-4 matroid `M`. -/
+theorem rank4_cyclic3_of_unsat (hC3 : Cyclic312elUnsat) {M : Matroid α} (hM : M.eRank = 4) :
     HasCyclicBand M 4 3 := by
   apply hasCyclicBand_of_range hM
   intro B hB
@@ -670,9 +703,12 @@ theorem rank4_cyclic3_of_unsat (hC3 : Cyclic3_12el_UNSAT) {M : Matroid α} (hM :
   have hax := comap_satisfies_looplessRank4Axioms M φ hnl
   obtain ⟨p0, x0, y0, q0, p1, x1, y1, q1, p2, x2, y2, q2, he0, he1, he2, hN0, hN1, hN2⟩ :=
     hC3 (comapI2 M φ) (comapI3 M φ) (comapI4 M φ) hax
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB0')
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB1')
-      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide) (by decide) (by decide) (by decide) hB2')
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB0')
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB1')
+      (comapI4_of_isBase hM φ (by decide) (by decide) (by decide)
+        (by decide) (by decide) (by decide) hB2')
   let f : Fin 3 → Fin 4 → α := fun i d =>
     match i.val, d.val with
     | 0, 0 => φ p0 | 0, 1 => φ x0 | 0, 2 => φ y0 | 0, _ => φ q0
@@ -697,5 +733,7 @@ theorem rank4_cyclic3_of_unsat (hC3 : Cyclic3_12el_UNSAT) {M : Matroid α} (hM :
 end Rank4Pullback
 
 end Rota2Sum
+
+end
 
 end Papers.rota_2sum_rank5

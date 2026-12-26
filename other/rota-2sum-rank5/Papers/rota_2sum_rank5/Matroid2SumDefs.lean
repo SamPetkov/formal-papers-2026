@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and All Rank-Five Matroids Without Three-Connected Simplification",
+Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and
+All Rank-Five Matroids Without Three-Connected Simplification",
 Hexagon 2612.01721v1 (2026), https://hexagonmath.org/2612.01721v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/rota-2sum-rank5-lean/tree/7da42aa3642cb3119ff633caa0c3a49606685cbc
 -/
@@ -34,7 +35,8 @@ public import Mathlib.Tactic.Tauto
 /-!
 # Core Rota Basis Definitions and Matroid Two-Sum Construction
 
-Sections 1-2 of `Matroid2SumCore`: pinned cyclic-band definitions and the Mathlib `twoSum` matroid construction.
+Sections 1-2 of `Matroid2SumCore`: pinned cyclic-band definitions and the Mathlib
+`twoSum` matroid construction.
 -/
 
 namespace Papers.rota_2sum_rank5
@@ -65,7 +67,8 @@ def SatisfiesRota (M : Matroid α) (n : ℕ) : Prop :=
 
 /-- Order-preserving cyclic `r`-band of length `k` on `M`:
 for every `k` bases `B 0, ..., B (k-1)` in their given order, there is a `k × r` array `f`
-with bijective rows onto `B i` whose cyclic `r`-diagonals `D_j = {f ((j + d) % k) d}` are all bases. -/
+with bijective rows onto `B i` whose cyclic `r`-diagonals `D_j = {f ((j + d) % k) d}` are
+all bases. -/
 def HasCyclicBand (M : Matroid α) (r k : ℕ) : Prop :=
   ∀ B : Fin k → Set α, (∀ i, M.IsBase (B i)) →
   ∃ f : Fin k → Fin r → α,
@@ -83,7 +86,8 @@ def HasCyclicBandUpToPerm (M : Matroid α) (r k : ℕ) : Prop :=
 
 /-- Arbitrary-subset `P`-pinned cyclic `r`-band of length `k` at element `p`:
 every row `i` with `P i` has `p` pinned at column `0`. -/
-def HasArbitraryPinnedCyclicBand (M : Matroid α) (r : ℕ) (p : α) (k : ℕ) (P : Fin k → Prop) : Prop :=
+def HasArbitraryPinnedCyclicBand (M : Matroid α) (r : ℕ) (p : α) (k : ℕ)
+    (P : Fin k → Prop) : Prop :=
   ∀ B : Fin k → Set α, (∀ i, M.IsBase (B i)) → (∀ i, P i → p ∈ B i) →
   ∃ f : Fin k → Fin r → α,
     (∀ i, Function.Injective (f i) ∧ Set.range (f i) = B i) ∧
@@ -114,7 +118,8 @@ lemma satisfiesRota_of_range {M : Matroid α} {n : ℕ}
     SatisfiesRota M n := by
   intro hr B hB
   obtain ⟨A, hrow, hcol⟩ := h hr B hB
-  refine ⟨A, fun i => ⟨injective_of_range_encard (hrow i) ((hB i).encard_eq_eRank.trans hr), hrow i⟩,
+  refine ⟨A,
+    fun i => ⟨injective_of_range_encard (hrow i) ((hB i).encard_eq_eRank.trans hr), hrow i⟩,
     fun j => ⟨injective_of_range_encard rfl ((hcol j).encard_eq_eRank.trans hr), hcol j⟩⟩
 
 lemma hasCyclicBand_of_range {M : Matroid α} {r k : ℕ} (hM : M.eRank = r)
@@ -126,7 +131,9 @@ lemma hasCyclicBand_of_range {M : Matroid α} {r k : ℕ} (hM : M.eRank = r)
     HasCyclicBand M r k := by
   intro B hB
   obtain ⟨f, hrow, hcol⟩ := h B hB
-  exact ⟨f, fun i => ⟨injective_of_range_encard (hrow i) ((hB i).encard_eq_eRank.trans hM), hrow i⟩, hcol⟩
+  exact ⟨f,
+    fun i => ⟨injective_of_range_encard (hrow i) ((hB i).encard_eq_eRank.trans hM), hrow i⟩,
+    hcol⟩
 
 /-- Modular subtraction inverse identity on `Fin n`. -/
 lemma shift_cancel_right {n : ℕ} (i k : Fin n) :
@@ -153,7 +160,8 @@ lemma shift_cancel_left {n : ℕ} (j k : Fin n) :
       rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
     rw [h1, show j.val + k.val - n + n - j.val = k.val by omega, Nat.mod_eq_of_lt hk]
 
-/-- An unordered cyclic `n`-band of length `n` immediately yields Rota's Basis Conjecture at rank `n`. -/
+/-- An unordered cyclic `n`-band of length `n` immediately yields Rota's Basis Conjecture
+at rank `n`. -/
 theorem satisfiesRota_of_hasCyclicBandUpToPerm {M : Matroid α} {n : ℕ}
     (hcb : HasCyclicBandUpToPerm M n n) : SatisfiesRota M n := by
   apply satisfiesRota_of_range
@@ -466,7 +474,9 @@ private lemma twoSum_exchange_left {M₁ : Matroid α₁} {p₁ : α₁} {M₂ :
         have hCdiff : insert p₂ C \ {p₂} = C := by
           ext y; simp only [mem_sdiff, mem_insert_iff, mem_singleton_iff]
           constructor
-          · rintro ⟨rfl | hy, hne⟩; exact absurd rfl hne; exact hy
+          · rintro ⟨rfl | hy, hne⟩
+            · exact absurd rfl hne
+            · exact hy
           · intro hy; exact ⟨Or.inr hy, fun h => hp₂C (h ▸ hy)⟩
         rw [hCdiff] at hCg
         refine ⟨Sum.inr g, ⟨hgC', hgC_not⟩, hsub_of _ hgC', Or.inr ⟨?_, ?_⟩⟩
@@ -486,7 +496,8 @@ private lemma twoSum_exchange_left {M₁ : Matroid α₁} {p₁ : α₁} {M₂ :
       · simpa only [inl_preimage_insert_inl, inl_preimage_diff_inl] using hAf
       · simpa only [inr_preimage_insert_inl, inr_preimage_diff_inl] using hC
     · -- Type II / Type II
-      have ha_diff : a ∈ insert p₁ A \ insert p₁ A' := ⟨mem_insert_of_mem p₁ haA, by simp [hap₁, haA']⟩
+      have ha_diff : a ∈ insert p₁ A \ insert p₁ A' :=
+        ⟨mem_insert_of_mem p₁ haA, by simp [hap₁, haA']⟩
       obtain ⟨f, ⟨hf1, hf2⟩, hAf⟩ := hA.exchange hA' ha_diff
       have hfp₁ : f ≠ p₁ := fun h => hf2 (h ▸ mem_insert p₁ A)
       have hfA' : f ∈ A' := hf1.resolve_left hfp₁
@@ -510,11 +521,17 @@ lemma twoSum_exchange (M₁ : Matroid α₁) (p₁ : α₁) (M₂ : Matroid α�
       intro S
       have hL : {y | Sum.inl y ∈ sw '' S} = {y | Sum.inr y ∈ S} := by
         ext y; constructor
-        · rintro ⟨z, hz, hEq⟩; cases z <;> simp [sw] at hEq; cases hEq; exact hz
+        · rintro ⟨z, hz, hEq⟩
+          cases z with
+          | inl a => cases hEq
+          | inr b => cases hEq; exact hz
         · intro hy; exact ⟨Sum.inr y, hy, rfl⟩
       have hR : {x | Sum.inr x ∈ sw '' S} = {x | Sum.inl x ∈ S} := by
         ext x; constructor
-        · rintro ⟨z, hz, hEq⟩; cases z <;> simp [sw] at hEq; cases hEq; exact hz
+        · rintro ⟨z, hz, hEq⟩
+          cases z with
+          | inl a => cases hEq; exact hz
+          | inr b => cases hEq
         · intro hx; exact ⟨Sum.inl x, hx, rfl⟩
       have hsub : S ⊆ twoSumGround M₁ p₁ M₂ p₂ ↔ sw '' S ⊆ twoSumGround M₂ p₂ M₁ p₁ := by
         constructor
@@ -524,15 +541,20 @@ lemma twoSum_exchange (M₁ : Matroid α₁) (p₁ : α₁) (M₂ : Matroid α�
           · exact Or.inl ⟨y, hy, rfl⟩
         · intro hS z hz
           rcases hS ⟨z, hz, rfl⟩ with ⟨y, hy, hEq⟩ | ⟨x, hx, hEq⟩
-          · cases z <;> simp [sw] at hEq; cases hEq; exact Or.inr ⟨y, hy, rfl⟩
-          · cases z <;> simp [sw] at hEq; cases hEq; exact Or.inl ⟨x, hx, rfl⟩
+          · cases z with
+            | inl a => cases hEq
+            | inr b => cases hEq; exact Or.inr ⟨y, hy, rfl⟩
+          · cases z with
+            | inl a => cases hEq; exact Or.inl ⟨x, hx, rfl⟩
+            | inr b => cases hEq
       simp only [twoSumIsBasePred, IsTwoSumBase, hL, hR, hsub]
       tauto
     have hc_mem : Sum.inl c ∈ sw '' B \ sw '' B' := by
       refine ⟨⟨Sum.inr c, he.1, rfl⟩, ?_⟩
       rintro ⟨z, hz, hEq⟩
-      cases z <;> simp [sw] at hEq
-      cases hEq; exact he.2 hz
+      cases z with
+      | inl a => cases hEq
+      | inr b => cases hEq; exact he.2 hz
     obtain ⟨f', ⟨hfB', hfB⟩, hres⟩ :=
       twoSum_exchange_left ((hpred_swap B).mp hB) ((hpred_swap B').mp hB') hc_mem
     obtain ⟨f, hfB'_orig, rfl⟩ := hfB'
@@ -661,5 +683,7 @@ theorem eRank_twoSum (M₁ : Matroid α₁) (p₁ : α₁) (M₂ : Matroid α₂
 end TwoSumConstruction
 
 end Rota2Sum
+
+end
 
 end Papers.rota_2sum_rank5

@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and All Rank-Five Matroids Without Three-Connected Simplification",
+Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and
+All Rank-Five Matroids Without Three-Connected Simplification",
 Hexagon 2612.01721v1 (2026), https://hexagonmath.org/2612.01721v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/rota-2sum-rank5-lean/tree/7da42aa3642cb3119ff633caa0c3a49606685cbc
 -/
@@ -17,7 +18,8 @@ public import Papers.rota_2sum_rank5.Matroid2SumTheoremB1
 /-!
 # Direct-Sum and Sigma-Gluing Lifting Theorems
 
-Section 4 of `Matroid2SumCore`: arbitrary `Matroid.sigma`, `disjointSum`, and two-sum direct-sum lifting.
+Section 4 of `Matroid2SumCore`: arbitrary `Matroid.sigma`, `disjointSum`,
+and two-sum direct-sum lifting.
 -/
 
 namespace Papers.rota_2sum_rank5
@@ -29,7 +31,8 @@ open scoped BigOperators
 
 namespace Rota2Sum
 
-/-! ### Section 4: Direct-Sum Lifting Theorems (Arbitrary `Matroid.sigma`, `disjointSum`, `sum`, & Venn-4 Two-Sum Direct Sums) -/
+/-! ### Section 4: Direct-Sum Lifting Theorems
+(Arbitrary `Matroid.sigma`, `disjointSum`, `sum`, & Venn-4 Two-Sum Direct Sums) -/
 
 section DirectSumLifting
 
@@ -264,8 +267,10 @@ theorem sum_hasCyclicBand_of_components {α β : Type*} (M₁ : Matroid α) (M�
     rw [eRank_sum, h1, h2]; norm_cast
   apply hasCyclicBand_of_range hMr
   intro B hB
-  obtain ⟨f₁, hrow₁, hcol₁⟩ := hc₁ (fun i => Sum.inl ⁻¹' B i) (fun i => (Matroid.sum_isBase_iff.mp (hB i)).1)
-  obtain ⟨f₂, hrow₂, hcol₂⟩ := hc₂ (fun i => Sum.inr ⁻¹' B i) (fun i => (Matroid.sum_isBase_iff.mp (hB i)).2)
+  obtain ⟨f₁, hrow₁, hcol₁⟩ :=
+    hc₁ (fun i => Sum.inl ⁻¹' B i) (fun i => (Matroid.sum_isBase_iff.mp (hB i)).1)
+  obtain ⟨f₂, hrow₂, hcol₂⟩ :=
+    hc₂ (fun i => Sum.inr ⁻¹' B i) (fun i => (Matroid.sum_isBase_iff.mp (hB i)).2)
   let F : Fin k → Fin (r₁ + r₂) → α ⊕ β := fun i d =>
     if hlt : d.val < r₁ then Sum.inl (f₁ i ⟨d.val, hlt⟩)
     else Sum.inr (f₂ i ⟨d.val - r₁, by omega⟩)
@@ -355,7 +360,8 @@ theorem disjointSum_satisfiesRota_of_components {α : Type*} (M₁ M₂ : Matroi
   apply hasCyclicBand_of_range hMr
   intro B hB
   have hB1 : ∀ i, M₁.IsBase (B i ∩ M₁.E) := fun i => ((Matroid.disjointSum_isBase_iff).mp (hB i)).1
-  have hB2 : ∀ i, M₂.IsBase (B i ∩ M₂.E) := fun i => ((Matroid.disjointSum_isBase_iff).mp (hB i)).2.1
+  have hB2 : ∀ i, M₂.IsBase (B i ∩ M₂.E) :=
+    fun i => ((Matroid.disjointSum_isBase_iff).mp (hB i)).2.1
   have hBsub : ∀ i, B i ⊆ M₁.E ∪ M₂.E := fun i => ((Matroid.disjointSum_isBase_iff).mp (hB i)).2.2
   obtain ⟨f₁, hrow₁, hcol₁⟩ := hc₁ _ hB1
   obtain ⟨f₂, hrow₂, hcol₂⟩ := hc₂ _ hB2
@@ -413,7 +419,8 @@ theorem disjointSum_satisfiesRota_of_components {α : Type*} (M₁ M₂ : Matroi
           · refine ⟨⟨d.val - r₁, by omega⟩, ?_⟩
             have hival : (jr.val + (d.val - r₁)) % (r₁ + r₂) = (j.val + d.val) % (r₁ + r₂) := by
               dsimp only [jr]; rw [Nat.mod_add_mod]; congr 1; omega
-            have hfin : (⟨(jr.val + (d.val - r₁)) % (r₁ + r₂), Nat.mod_lt _ hn_pos⟩ : Fin (r₁ + r₂)) =
+            have hfin :
+                (⟨(jr.val + (d.val - r₁)) % (r₁ + r₂), Nat.mod_lt _ hn_pos⟩ : Fin (r₁ + r₂)) =
                 ⟨(j.val + d.val) % (r₁ + r₂), Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
             rw [hfin]
         · rintro ⟨d, rfl⟩
@@ -422,7 +429,8 @@ theorem disjointSum_satisfiesRota_of_components {α : Type*} (M₁ M₂ : Matroi
           dsimp only [F]; rw [dite_eq_right hnot]
           have hival : (j.val + (r₁ + d.val)) % (r₁ + r₂) = (jr.val + d.val) % (r₁ + r₂) := by
             dsimp only [jr]; rw [Nat.mod_add_mod, Nat.add_assoc]
-          have hfin : (⟨(j.val + (r₁ + d.val)) % (r₁ + r₂), Nat.mod_lt _ hn_pos⟩ : Fin (r₁ + r₂)) =
+          have hfin :
+              (⟨(j.val + (r₁ + d.val)) % (r₁ + r₂), Nat.mod_lt _ hn_pos⟩ : Fin (r₁ + r₂)) =
               ⟨(jr.val + d.val) % (r₁ + r₂), Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
           rw [hfin]; congr 1; exact Fin.ext (by dsimp; omega)
       rw [heq]; exact hcol₂ jr
@@ -472,9 +480,11 @@ theorem rota_directSum_one_twoSum
   obtain ⟨σ, k₁, hk₁, hσ⟩ := exists_perm_contiguous_one P
   have harc : ∀ i : Fin n,
       ((i.val + n - 0 % n) % n < k₁ →
-        M₁.IsBase {x | Sum.inl x ∈ BT (σ i)} ∧ M₂.IsBase (insert p₂ {y | Sum.inr y ∈ BT (σ i)})) ∧
+        M₁.IsBase {x | Sum.inl x ∈ BT (σ i)} ∧
+        M₂.IsBase (insert p₂ {y | Sum.inr y ∈ BT (σ i)})) ∧
       (k₁ ≤ (i.val + n - 0 % n) % n →
-        M₁.IsBase (insert p₁ {x | Sum.inl x ∈ BT (σ i)}) ∧ M₂.IsBase {y | Sum.inr y ∈ BT (σ i)}) := by
+        M₁.IsBase (insert p₁ {x | Sum.inl x ∈ BT (σ i)}) ∧
+        M₂.IsBase {y | Sum.inr y ∈ BT (σ i)}) := by
     intro i
     have hm : (i.val + n - 0 % n) % n = i.val := by
       simp [Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
@@ -518,7 +528,9 @@ theorem rota_directSum_one_twoSum
         have hnot : ¬ (rT + d.val < rT) := by omega
         dsimp only [F]; rw [dite_eq_right hnot]; congr 2; exact Fin.ext (by dsimp; omega)
   have hMr : (T.sum S).eRank = (n : ℕ) := by rw [eRank_sum, hT_rk, hS_rk]; norm_cast
-  refine ⟨σ, F, fun i => ⟨injective_of_range_encard (hFrow i) ((hB (σ i)).encard_eq_eRank.trans hMr), hFrow i⟩, fun j => ?_⟩
+  refine ⟨σ, F,
+    fun i => ⟨injective_of_range_encard (hFrow i) ((hB (σ i)).encard_eq_eRank.trans hMr), hFrow i⟩,
+    fun j => ?_⟩
   have hn_pos : 0 < n := Nat.zero_lt_of_lt j.isLt
   rw [Matroid.sum_isBase_iff]
   constructor
@@ -561,6 +573,158 @@ theorem rota_directSum_one_twoSum
             ⟨(jr.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
         rw [hfin]; congr 2; exact Fin.ext (by dsimp; omega)
     rw [heq]; exact hfS_col jr
+
+private lemma sum_sum_band_glue {α β γ : Type*}
+    (T₁ : Matroid α) (T₂ : Matroid β) (S : Matroid γ)
+    {rT₁ rT₂ rS : ℕ}
+    (hT₁_rk : T₁.eRank = (rT₁ : ℕ)) (hT₂_rk : T₂.eRank = (rT₂ : ℕ))
+    (hS_rk : S.eRank = (rS : ℕ))
+    (B : Fin (rT₁ + rT₂ + rS) → Set ((α ⊕ β) ⊕ γ))
+    (hB : ∀ i, ((T₁.sum T₂).sum S).IsBase (B i))
+    (fT₁ : Fin (rT₁ + rT₂ + rS) → Fin rT₁ → α)
+    (hfT₁_row : ∀ i, Set.range (fT₁ i) = Sum.inl ⁻¹' (Sum.inl ⁻¹' B i))
+    (hfT₁_col : ∀ j : Fin (rT₁ + rT₂ + rS), T₁.IsBase (Set.range fun d : Fin rT₁ =>
+      fT₁ ⟨(j.val + d.val) % (rT₁ + rT₂ + rS), Nat.mod_lt _ (Nat.zero_lt_of_lt j.isLt)⟩ d))
+    (fT₂ : Fin (rT₁ + rT₂ + rS) → Fin rT₂ → β)
+    (hfT₂_row : ∀ i, Set.range (fT₂ i) = Sum.inr ⁻¹' (Sum.inl ⁻¹' B i))
+    (hfT₂_col : ∀ j : Fin (rT₁ + rT₂ + rS), T₂.IsBase (Set.range fun d : Fin rT₂ =>
+      fT₂ ⟨(j.val + d.val) % (rT₁ + rT₂ + rS), Nat.mod_lt _ (Nat.zero_lt_of_lt j.isLt)⟩ d))
+    (fS : Fin (rT₁ + rT₂ + rS) → Fin rS → γ)
+    (hfS_row : ∀ i, Set.range (fS i) = Sum.inr ⁻¹' B i)
+    (hfS_col : ∀ j : Fin (rT₁ + rT₂ + rS), S.IsBase (Set.range fun d : Fin rS =>
+      fS ⟨(j.val + d.val) % (rT₁ + rT₂ + rS), Nat.mod_lt _ (Nat.zero_lt_of_lt j.isLt)⟩ d)) :
+    ∃ F : Fin (rT₁ + rT₂ + rS) → Fin (rT₁ + rT₂ + rS) → (α ⊕ β) ⊕ γ,
+      (∀ i, Function.Injective (F i) ∧ Set.range (F i) = B i) ∧
+      (∀ j : Fin (rT₁ + rT₂ + rS), ((T₁.sum T₂).sum S).IsBase
+        (Set.range fun d : Fin (rT₁ + rT₂ + rS) =>
+          F ⟨(j.val + d.val) % (rT₁ + rT₂ + rS), Nat.mod_lt _ (Nat.zero_lt_of_lt j.isLt)⟩ d)) := by
+  let n := rT₁ + rT₂ + rS
+  let F : Fin n → Fin n → (α ⊕ β) ⊕ γ := fun i d =>
+    if h1d : d.val < rT₁ then Sum.inl (Sum.inl (fT₁ i ⟨d.val, h1d⟩))
+    else if h2d : d.val < rT₁ + rT₂ then Sum.inl (Sum.inr (fT₂ i ⟨d.val - rT₁, by omega⟩))
+    else Sum.inr (fS i ⟨d.val - (rT₁ + rT₂), by omega⟩)
+  have hFrow : ∀ i, Set.range (F i) = B i := by
+    intro i; ext z; rcases z with (x | y) | w
+    · simp only [mem_range]; constructor
+      · rintro ⟨d, hd⟩; dsimp only [F] at hd
+        by_cases h1d : d.val < rT₁
+        · rw [dite_eq_left h1d] at hd; cases hd
+          have : fT₁ i ⟨d.val, h1d⟩ ∈ Set.range (fT₁ i) := ⟨_, rfl⟩
+          rw [hfT₁_row i] at this; exact this
+        · by_cases h2d : d.val < rT₁ + rT₂
+          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
+          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
+      · intro hx; have hmem : x ∈ Set.range (fT₁ i) := by rw [hfT₁_row i]; exact hx
+        obtain ⟨d, rfl⟩ := hmem
+        exact ⟨⟨d.val, by omega⟩, by dsimp only [F]; rw [dite_eq_left d.isLt]⟩
+    · simp only [mem_range]; constructor
+      · rintro ⟨d, hd⟩; dsimp only [F] at hd
+        by_cases h1d : d.val < rT₁
+        · rw [dite_eq_left h1d] at hd; cases hd
+        · by_cases h2d : d.val < rT₁ + rT₂
+          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
+            have : fT₂ i ⟨d.val - rT₁, by omega⟩ ∈ Set.range (fT₂ i) := ⟨_, rfl⟩
+            rw [hfT₂_row i] at this; exact this
+          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
+      · intro hy; have hmem : y ∈ Set.range (fT₂ i) := by rw [hfT₂_row i]; exact hy
+        obtain ⟨d, rfl⟩ := hmem
+        refine ⟨⟨rT₁ + d.val, by omega⟩, ?_⟩
+        have h1f : ¬ (rT₁ + d.val < rT₁) := by omega
+        have h2t : rT₁ + d.val < rT₁ + rT₂ := by omega
+        dsimp only [F]; rw [dite_eq_right h1f, dite_eq_left h2t]
+        congr 3; exact Fin.ext (by dsimp; omega)
+    · simp only [mem_range]; constructor
+      · rintro ⟨d, hd⟩; dsimp only [F] at hd
+        by_cases h1d : d.val < rT₁
+        · rw [dite_eq_left h1d] at hd; cases hd
+        · by_cases h2d : d.val < rT₁ + rT₂
+          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
+          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
+            have : fS i ⟨d.val - (rT₁ + rT₂), by omega⟩ ∈ Set.range (fS i) := ⟨_, rfl⟩
+            rw [hfS_row i] at this; exact this
+      · intro hw; have hmem : w ∈ Set.range (fS i) := by rw [hfS_row i]; exact hw
+        obtain ⟨d, rfl⟩ := hmem
+        refine ⟨⟨rT₁ + rT₂ + d.val, by omega⟩, ?_⟩
+        have h1f : ¬ (rT₁ + rT₂ + d.val < rT₁) := by omega
+        have h2f : ¬ (rT₁ + rT₂ + d.val < rT₁ + rT₂) := by omega
+        dsimp only [F]; rw [dite_eq_right h1f, dite_eq_right h2f]
+        congr 2; exact Fin.ext (by dsimp; omega)
+  have hMr : ((T₁.sum T₂).sum S).eRank = (n : ℕ) := by
+    rw [eRank_sum, eRank_sum, hT₁_rk, hT₂_rk, hS_rk]; norm_cast
+  refine ⟨F,
+    fun i => ⟨injective_of_range_encard (hFrow i) ((hB i).encard_eq_eRank.trans hMr), hFrow i⟩,
+    fun j => ?_⟩
+  have hn_pos : 0 < n := Nat.zero_lt_of_lt j.isLt
+  rw [Matroid.sum_isBase_iff, Matroid.sum_isBase_iff]
+  refine ⟨⟨?_, ?_⟩, ?_⟩
+  · have heq : Sum.inl ⁻¹' (Sum.inl ⁻¹' Set.range (fun d : Fin n =>
+        F ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d)) =
+        Set.range (fun d : Fin rT₁ => fT₁ ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d) := by
+      ext x; simp only [mem_preimage, mem_range]; constructor
+      · rintro ⟨d, hd⟩; dsimp only [F] at hd
+        by_cases h1d : d.val < rT₁
+        · rw [dite_eq_left h1d] at hd; cases hd; exact ⟨⟨d.val, h1d⟩, rfl⟩
+        · by_cases h2d : d.val < rT₁ + rT₂
+          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
+          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
+      · rintro ⟨d, rfl⟩; exact ⟨⟨d.val, by omega⟩, by dsimp only [F]; rw [dite_eq_left d.isLt]⟩
+    rw [heq]; exact hfT₁_col j
+  · let j₁ : Fin n := ⟨(j.val + rT₁) % n, Nat.mod_lt _ hn_pos⟩
+    have heq : Sum.inr ⁻¹' (Sum.inl ⁻¹' Set.range (fun d : Fin n =>
+        F ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d)) =
+        Set.range (fun d : Fin rT₂ => fT₂ ⟨(j₁.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d) := by
+      ext y; simp only [mem_preimage, mem_range]; constructor
+      · rintro ⟨d, hd⟩; dsimp only [F] at hd
+        by_cases h1d : d.val < rT₁
+        · rw [dite_eq_left h1d] at hd; cases hd
+        · by_cases h2d : d.val < rT₁ + rT₂
+          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
+            refine ⟨⟨d.val - rT₁, by omega⟩, ?_⟩
+            have hival : (j₁.val + (d.val - rT₁)) % n = (j.val + d.val) % n := by
+              dsimp only [j₁]; rw [Nat.mod_add_mod]; congr 1; omega
+            have hfin : (⟨(j₁.val + (d.val - rT₁)) % n, Nat.mod_lt _ hn_pos⟩ : Fin n) =
+                ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
+            rw [hfin]
+          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
+      · rintro ⟨d, rfl⟩
+        refine ⟨⟨rT₁ + d.val, by omega⟩, ?_⟩
+        have h1f : ¬ (rT₁ + d.val < rT₁) := by omega
+        have h2t : rT₁ + d.val < rT₁ + rT₂ := by omega
+        dsimp only [F]; rw [dite_eq_right h1f, dite_eq_left h2t]
+        have hival : (j.val + (rT₁ + d.val)) % n = (j₁.val + d.val) % n := by
+          dsimp only [j₁]; rw [Nat.mod_add_mod]; congr 1; omega
+        have hfin : (⟨(j.val + (rT₁ + d.val)) % n, Nat.mod_lt _ hn_pos⟩ : Fin n) =
+            ⟨(j₁.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
+        rw [hfin]; congr 3; exact Fin.ext (by dsimp; omega)
+    rw [heq]; exact hfT₂_col j₁
+  · let j₂ : Fin n := ⟨(j.val + (rT₁ + rT₂)) % n, Nat.mod_lt _ hn_pos⟩
+    have heq : Sum.inr ⁻¹' Set.range (fun d : Fin n =>
+        F ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d) =
+        Set.range (fun d : Fin rS => fS ⟨(j₂.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d) := by
+      ext w; simp only [mem_preimage, mem_range]; constructor
+      · rintro ⟨d, hd⟩; dsimp only [F] at hd
+        by_cases h1d : d.val < rT₁
+        · rw [dite_eq_left h1d] at hd; cases hd
+        · by_cases h2d : d.val < rT₁ + rT₂
+          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
+          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
+            refine ⟨⟨d.val - (rT₁ + rT₂), by omega⟩, ?_⟩
+            have hival : (j₂.val + (d.val - (rT₁ + rT₂))) % n = (j.val + d.val) % n := by
+              dsimp only [j₂]; rw [Nat.mod_add_mod]; congr 1; omega
+            have hfin : (⟨(j₂.val + (d.val - (rT₁ + rT₂))) % n, Nat.mod_lt _ hn_pos⟩ : Fin n) =
+                ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
+            rw [hfin]
+      · rintro ⟨d, rfl⟩
+        refine ⟨⟨rT₁ + rT₂ + d.val, by omega⟩, ?_⟩
+        have h1f : ¬ (rT₁ + rT₂ + d.val < rT₁) := by omega
+        have h2f : ¬ (rT₁ + rT₂ + d.val < rT₁ + rT₂) := by omega
+        dsimp only [F]; rw [dite_eq_right h1f, dite_eq_right h2f]
+        have hival : (j.val + (rT₁ + rT₂ + d.val)) % n = (j₂.val + d.val) % n := by
+          dsimp only [j₂]; rw [Nat.mod_add_mod]; congr 1; omega
+        have hfin : (⟨(j.val + (rT₁ + rT₂ + d.val)) % n, Nat.mod_lt _ hn_pos⟩ : Fin n) =
+            ⟨(j₂.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
+        rw [hfin]; congr 2; exact Fin.ext (by dsimp; omega)
+    rw [heq]; exact hfS_col j₂
 
 /-- **Direct Sum with 2 Two-Sum Summands + Arbitrarily Many Cyclic-Band Summands (Venn-4 Lifting):**
 Using `exists_perm_contiguous_two`, a single row permutation simultaneously makes the Type-I
@@ -622,19 +786,24 @@ theorem rota_directSum_two_twoSums
   obtain ⟨σ, c₁, off₂, c₂, hc₁, hoff₂, hσ₁, hσ₂⟩ := exists_perm_contiguous_two P₁ P₂
   have harc₁ : ∀ i : Fin n,
       ((i.val + n - 0 % n) % n < c₁ →
-        M₁.IsBase {x | Sum.inl x ∈ BT₁ (σ i)} ∧ M₂.IsBase (insert p₂ {y | Sum.inr y ∈ BT₁ (σ i)})) ∧
+        M₁.IsBase {x | Sum.inl x ∈ BT₁ (σ i)} ∧
+        M₂.IsBase (insert p₂ {y | Sum.inr y ∈ BT₁ (σ i)})) ∧
       (c₁ ≤ (i.val + n - 0 % n) % n →
-        M₁.IsBase (insert p₁ {x | Sum.inl x ∈ BT₁ (σ i)}) ∧ M₂.IsBase {y | Sum.inr y ∈ BT₁ (σ i)}) := by
+        M₁.IsBase (insert p₁ {x | Sum.inl x ∈ BT₁ (σ i)}) ∧
+        M₂.IsBase {y | Sum.inr y ∈ BT₁ (σ i)}) := by
     intro i
-    have hm : (i.val + n - 0 % n) % n = i.val := by simp [Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
+    have hm : (i.val + n - 0 % n) % n = i.val := by
+      simp [Nat.add_mod_right, Nat.mod_eq_of_lt i.isLt]
     rw [hm]
     exact ⟨fun hlt => (hσ₁ i).mpr hlt, fun hge =>
       (hBT₁ (σ i)).2.resolve_left (fun hp => Nat.not_lt.mpr hge ((hσ₁ i).mp hp))⟩
   have harc₂ : ∀ i : Fin n,
       ((i.val + n - off₂ % n) % n < c₂ →
-        K₁.IsBase {x | Sum.inl x ∈ BT₂ (σ i)} ∧ K₂.IsBase (insert q₂ {y | Sum.inr y ∈ BT₂ (σ i)})) ∧
+        K₁.IsBase {x | Sum.inl x ∈ BT₂ (σ i)} ∧
+        K₂.IsBase (insert q₂ {y | Sum.inr y ∈ BT₂ (σ i)})) ∧
       (c₂ ≤ (i.val + n - off₂ % n) % n →
-        K₁.IsBase (insert q₁ {x | Sum.inl x ∈ BT₂ (σ i)}) ∧ K₂.IsBase {y | Sum.inr y ∈ BT₂ (σ i)}) := by
+        K₁.IsBase (insert q₁ {x | Sum.inl x ∈ BT₂ (σ i)}) ∧
+        K₂.IsBase {y | Sum.inr y ∈ BT₂ (σ i)}) := by
     intro i
     exact ⟨fun hlt => (hσ₂ i).mpr hlt, fun hge =>
       (hBT₂ (σ i)).2.resolve_left (fun hp => Nat.not_lt.mpr hge ((hσ₂ i).mp hp))⟩
@@ -645,140 +814,17 @@ theorem rota_directSum_two_twoSums
     twoSum_hasCyclicBand_of_contiguous_arc K₁ q₁ K₂ q₂ hq₁ hncq₁ hq₂ hncq₂ hs₁ hs₂ (by omega)
       hpinK₁ hpinK₂ (fun i => BT₂ (σ i)) (fun i => hBT₂ (σ i)) off₂ c₂ (by omega) harc₂
   obtain ⟨fS, hfS_row, hfS_col⟩ := hS_cb (fun i => BS (σ i)) (fun i => hBS (σ i))
-  let F : Fin n → Fin n → ((α₁ ⊕ α₂) ⊕ (β₁ ⊕ β₂)) ⊕ ((u : Fin t) × γ u) := fun i d =>
-    if h1d : d.val < rT₁ then Sum.inl (Sum.inl (fT₁ i ⟨d.val, h1d⟩))
-    else if h2d : d.val < rT₁ + rT₂ then Sum.inl (Sum.inr (fT₂ i ⟨d.val - rT₁, by omega⟩))
-    else Sum.inr (fS i ⟨d.val - (rT₁ + rT₂), by omega⟩)
-  have hFrow : ∀ i, Set.range (F i) = B (σ i) := by
-    intro i; ext z; rcases z with (x | y) | w
-    · simp only [mem_range]
-      constructor
-      · rintro ⟨d, hd⟩; dsimp only [F] at hd
-        by_cases h1d : d.val < rT₁
-        · rw [dite_eq_left h1d] at hd; cases hd
-          have : fT₁ i ⟨d.val, h1d⟩ ∈ Set.range (fT₁ i) := ⟨_, rfl⟩
-          rw [(hfT₁_row i).2] at this; exact this
-        · by_cases h2d : d.val < rT₁ + rT₂
-          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
-          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
-      · intro hx; have hmem : x ∈ Set.range (fT₁ i) := by rw [(hfT₁_row i).2]; exact hx
-        obtain ⟨d, rfl⟩ := hmem
-        refine ⟨⟨d.val, by omega⟩, ?_⟩
-        dsimp only [F]; rw [dite_eq_left d.isLt]
-    · simp only [mem_range]
-      constructor
-      · rintro ⟨d, hd⟩; dsimp only [F] at hd
-        by_cases h1d : d.val < rT₁
-        · rw [dite_eq_left h1d] at hd; cases hd
-        · by_cases h2d : d.val < rT₁ + rT₂
-          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
-            have : fT₂ i ⟨d.val - rT₁, by omega⟩ ∈ Set.range (fT₂ i) := ⟨_, rfl⟩
-            rw [(hfT₂_row i).2] at this; exact this
-          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
-      · intro hy; have hmem : y ∈ Set.range (fT₂ i) := by rw [(hfT₂_row i).2]; exact hy
-        obtain ⟨d, rfl⟩ := hmem
-        refine ⟨⟨rT₁ + d.val, by omega⟩, ?_⟩
-        have h1f : ¬ (rT₁ + d.val < rT₁) := by omega
-        have h2t : rT₁ + d.val < rT₁ + rT₂ := by omega
-        dsimp only [F]; rw [dite_eq_right h1f, dite_eq_left h2t]; congr 3; exact Fin.ext (by dsimp; omega)
-    · simp only [mem_range]
-      constructor
-      · rintro ⟨d, hd⟩; dsimp only [F] at hd
-        by_cases h1d : d.val < rT₁
-        · rw [dite_eq_left h1d] at hd; cases hd
-        · by_cases h2d : d.val < rT₁ + rT₂
-          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
-          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
-            have : fS i ⟨d.val - (rT₁ + rT₂), by omega⟩ ∈ Set.range (fS i) := ⟨_, rfl⟩
-            rw [(hfS_row i).2] at this; exact this
-      · intro hw; have hmem : w ∈ Set.range (fS i) := by rw [(hfS_row i).2]; exact hw
-        obtain ⟨d, rfl⟩ := hmem
-        refine ⟨⟨rT₁ + rT₂ + d.val, by omega⟩, ?_⟩
-        have h1f : ¬ (rT₁ + rT₂ + d.val < rT₁) := by omega
-        have h2f : ¬ (rT₁ + rT₂ + d.val < rT₁ + rT₂) := by omega
-        dsimp only [F]; rw [dite_eq_right h1f, dite_eq_right h2f]; congr 2; exact Fin.ext (by dsimp; omega)
-  have hMr : ((T₁.sum T₂).sum S).eRank = (n : ℕ) := by
-    rw [eRank_sum, eRank_sum, hT₁_rk, hT₂_rk, hS_rk]; norm_cast
-  refine ⟨σ, F, fun i => ⟨injective_of_range_encard (hFrow i) ((hB (σ i)).encard_eq_eRank.trans hMr), hFrow i⟩, fun j => ?_⟩
-  have hn_pos : 0 < n := Nat.zero_lt_of_lt j.isLt
-  rw [Matroid.sum_isBase_iff, Matroid.sum_isBase_iff]
-  refine ⟨⟨?_, ?_⟩, ?_⟩
-  · have heq : Sum.inl ⁻¹' (Sum.inl ⁻¹' Set.range (fun d : Fin n =>
-        F ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d)) =
-        Set.range (fun d : Fin rT₁ => fT₁ ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d) := by
-      ext x; simp only [mem_preimage, mem_range]
-      constructor
-      · rintro ⟨d, hd⟩; dsimp only [F] at hd
-        by_cases h1d : d.val < rT₁
-        · rw [dite_eq_left h1d] at hd; cases hd; exact ⟨⟨d.val, h1d⟩, rfl⟩
-        · by_cases h2d : d.val < rT₁ + rT₂
-          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
-          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
-      · rintro ⟨d, rfl⟩
-        refine ⟨⟨d.val, by omega⟩, ?_⟩
-        dsimp only [F]; rw [dite_eq_left d.isLt]
-    rw [heq]; exact hfT₁_col j
-  · let j₁ : Fin n := ⟨(j.val + rT₁) % n, Nat.mod_lt _ hn_pos⟩
-    have heq : Sum.inr ⁻¹' (Sum.inl ⁻¹' Set.range (fun d : Fin n =>
-        F ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d)) =
-        Set.range (fun d : Fin rT₂ => fT₂ ⟨(j₁.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d) := by
-      ext y; simp only [mem_preimage, mem_range]
-      constructor
-      · rintro ⟨d, hd⟩; dsimp only [F] at hd
-        by_cases h1d : d.val < rT₁
-        · rw [dite_eq_left h1d] at hd; cases hd
-        · by_cases h2d : d.val < rT₁ + rT₂
-          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
-            refine ⟨⟨d.val - rT₁, by omega⟩, ?_⟩
-            have hival : (j₁.val + (d.val - rT₁)) % n = (j.val + d.val) % n := by
-              dsimp only [j₁]; rw [Nat.mod_add_mod]; congr 1; omega
-            have hfin : (⟨(j₁.val + (d.val - rT₁)) % n, Nat.mod_lt _ hn_pos⟩ : Fin n) =
-                ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
-            rw [hfin]
-          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
-      · rintro ⟨d, rfl⟩
-        refine ⟨⟨rT₁ + d.val, by omega⟩, ?_⟩
-        have h1f : ¬ (rT₁ + d.val < rT₁) := by omega
-        have h2t : rT₁ + d.val < rT₁ + rT₂ := by omega
-        dsimp only [F]; rw [dite_eq_right h1f, dite_eq_left h2t]
-        have hival : (j.val + (rT₁ + d.val)) % n = (j₁.val + d.val) % n := by
-          dsimp only [j₁]; rw [Nat.mod_add_mod, Nat.add_assoc]
-        have hfin : (⟨(j.val + (rT₁ + d.val)) % n, Nat.mod_lt _ hn_pos⟩ : Fin n) =
-            ⟨(j₁.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
-        rw [hfin]; congr 3; exact Fin.ext (by dsimp; omega)
-    rw [heq]; exact hfT₂_col j₁
-  · let j₂ : Fin n := ⟨(j.val + (rT₁ + rT₂)) % n, Nat.mod_lt _ hn_pos⟩
-    have heq : Sum.inr ⁻¹' Set.range (fun d : Fin n =>
-        F ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d) =
-        Set.range (fun d : Fin rS => fS ⟨(j₂.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ d) := by
-      ext w; simp only [mem_preimage, mem_range]
-      constructor
-      · rintro ⟨d, hd⟩; dsimp only [F] at hd
-        by_cases h1d : d.val < rT₁
-        · rw [dite_eq_left h1d] at hd; cases hd
-        · by_cases h2d : d.val < rT₁ + rT₂
-          · rw [dite_eq_right h1d, dite_eq_left h2d] at hd; cases hd
-          · rw [dite_eq_right h1d, dite_eq_right h2d] at hd; cases hd
-            refine ⟨⟨d.val - (rT₁ + rT₂), by omega⟩, ?_⟩
-            have hival : (j₂.val + (d.val - (rT₁ + rT₂))) % n = (j.val + d.val) % n := by
-              dsimp only [j₂]; rw [Nat.mod_add_mod]; congr 1; omega
-            have hfin : (⟨(j₂.val + (d.val - (rT₁ + rT₂))) % n, Nat.mod_lt _ hn_pos⟩ : Fin n) =
-                ⟨(j.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
-            rw [hfin]
-      · rintro ⟨d, rfl⟩
-        refine ⟨⟨rT₁ + rT₂ + d.val, by omega⟩, ?_⟩
-        have h1f : ¬ (rT₁ + rT₂ + d.val < rT₁) := by omega
-        have h2f : ¬ (rT₁ + rT₂ + d.val < rT₁ + rT₂) := by omega
-        dsimp only [F]; rw [dite_eq_right h1f, dite_eq_right h2f]
-        have hival : (j.val + (rT₁ + rT₂ + d.val)) % n = (j₂.val + d.val) % n := by
-          dsimp only [j₂]; rw [Nat.mod_add_mod]; congr 1; omega
-        have hfin : (⟨(j.val + (rT₁ + rT₂ + d.val)) % n, Nat.mod_lt _ hn_pos⟩ : Fin n) =
-            ⟨(j₂.val + d.val) % n, Nat.mod_lt _ hn_pos⟩ := Fin.ext hival
-        rw [hfin]; congr 2; exact Fin.ext (by dsimp; omega)
-    rw [heq]; exact hfS_col j₂
+  obtain ⟨F, hFrow, hFcol⟩ := sum_sum_band_glue T₁ T₂ S hT₁_rk hT₂_rk hS_rk
+    (fun i => B (σ i)) (fun i => hB (σ i))
+    fT₁ (fun i => (hfT₁_row i).2) hfT₁_col
+    fT₂ (fun i => (hfT₂_row i).2) hfT₂_col
+    fS (fun i => (hfS_row i).2) hfS_col
+  exact ⟨σ, F, hFrow, hFcol⟩
 
 end DirectSumLifting
 
 end Rota2Sum
+
+end
 
 end Papers.rota_2sum_rank5

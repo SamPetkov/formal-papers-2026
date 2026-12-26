@@ -1,11 +1,22 @@
 name = "other-rota-2sum-rank5"
 defaultTargets = ["Papers_rota_2sum_rank5"]
+platformIndependent = true
+enableArtifactCache = true
+restoreAllArtifacts = true
 
 [leanOptions]
+pp.unicode.fun = true
 autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3
+warn.sorry = true
 warningAsError = true
+weak.linter.flexible = true
 weak.linter.mathlibStandardSet = true
+weak.linter.sorryStatement = true
+weak.linter.structurePropField = true
 weak.linter.style.longFile = 1500
+weak.linter.style.longFileDefValue = 1500
 
 [[require]]
 name = "PaperLib"
