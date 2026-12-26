@@ -1,0 +1,68 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "erdos-625"
+  description: "Lean 4 formalization of \"A Full-Sequence Quantitative Gap Between the Chromatic and Cochromatic Numbers of a Random Graph\" (Hexagon 2611.00562v1, Erdős Problem 625)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "A Full-Sequence Quantitative Gap Between the Chromatic and Cochromatic Numbers of a Random Graph"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2611.00562v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2611.00562v1"
+    source_category: "other"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CO"
+    - "math.PR"
+  msc2020:
+    - "05C15"
+    - "05C80"
+    - "60C05"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/Erdos625-formalization"
+    name: "Erdos625-formalization"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/Erdos625-formalization/tree/e9035271c5ccffa3ee351412b0864ed7017e1904"
+    note: "Author's companion Lean 4 formalization ported from v4.31.0 to Lean 4 v4.37.0 and PaperLib module layout under Apache-2.0, excluding the 3-sorry Challenge.lean benchmark stub and 89,538-line Erdos625SelfContained.lean bundle, and splitting the three modules over 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Complete 486-module Lean 4 v4.37.0 formalization of the uniform full-sequence quantitative theorem resolving Erdős Problem 625 for G(n, 1/2): with probability tending to 1 along all natural numbers n, chromaticNumber(G) - cochromaticNumber(G) >= ((log 2)^2 / 4) * log(200 / 153) * n / (log n)^3. The companion manuscript's nonconstant phase-resolved A_4(delta_n) refinement is outside the formalized top-level theorem. All proofs use only standard Lean axioms [propext, Classical.choice, Quot.sound] with zero sorry, zero admit, zero native_decide, and zero set_option overrides."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.erdos_625.Erdos625.erdos625"
+      file: "Papers/erdos_625/Section15FinalInstantiation.lean"
+      sorry_count: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published companion repository and verified with Lean 4 v4.37.0, PaperLib CI gates, and leanchecker."
