@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and All Rank-Five Matroids Without Three-Connected Simplification",
+Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and
+All Rank-Five Matroids Without Three-Connected Simplification",
 Hexagon 2612.01721v1 (2026), https://hexagonmath.org/2612.01721v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/rota-2sum-rank5-lean/tree/7da42aa3642cb3119ff633caa0c3a49606685cbc
 -/
@@ -17,7 +18,8 @@ public import Papers.rota_2sum_rank5.Rank3PinnedBands
 /-!
 # Unconditional Corollaries B2a and B2b (Rank <= 3 Two-Sums and Direct Sums)
 
-Section 4 of `Rank2And3PinnedBands`: purely analytic, zero-SAT Rota basis theorems for two-sums and direct sums of rank <= 3 matroids.
+Section 4 of `Rank2And3PinnedBands`: purely analytic, zero-SAT Rota basis theorems for two-sums
+and direct sums of rank <= 3 matroids.
 -/
 
 namespace Papers.rota_2sum_rank5
@@ -50,7 +52,8 @@ theorem corollary_B2a_twoSum_rank_le_three_cyclicBandUpToPerm
     (fun m hm => rank_le_three_pinned_cyclic_band h1 hr₁ hr₁3 (by omega) hm p₁)
     (fun m hm => rank_le_three_pinned_cyclic_band h2 hr₂ hr₂3 (by omega) hm p₂)
 
-/-- **Corollary B2a (Rota's Basis Conjecture — 100% Unconditional, Zero SAT, Zero External Hypotheses!):**
+/-- **Corollary B2a (Rota's Basis Conjecture — 100% Unconditional, Zero SAT,
+Zero External Hypotheses!):**
 Every 2-sum of rank ≤ 3 matroids — including connected rank-5 girth-3 non-paving non-SBO
 non-representable `F₇ ⊕₂ F₇⁻` and parallel-to-`p` extensions `F₇^{+p} ⊕₂ F₇⁻` — satisfies
 Rota's Basis Conjecture! -/
@@ -67,7 +70,8 @@ theorem corollary_B2a_twoSum_rank_le_three_rota
     (corollary_B2a_twoSum_rank_le_three_cyclicBandUpToPerm M₁ p₁ M₂ p₂ hp₁ hnc₁ hp₂ hnc₂
       hr₁ hr₁3 hr₂ hr₂3 h1 h2 le_rfl)
 
-/-- **Order-Preserving Cyclic Bands for All 2-Sums of Rank ≤ 2 Matroids (Arbitrary-Subset Pinned Bands):** -/
+/-- **Order-Preserving Cyclic Bands for All 2-Sums of Rank ≤ 2 Matroids
+(Arbitrary-Subset Pinned Bands):** -/
 theorem corollary_B2b_twoSum_rank_le_two_cyclicBand
     {α₁ α₂ : Type*}
     (M₁ : Matroid α₁) (p₁ : α₁) (M₂ : Matroid α₂) (p₂ : α₂)
@@ -99,7 +103,8 @@ theorem corollary_B2b_sigma_rank_le_three_rota {t : ℕ} {γ : Fin t → Type*}
   sigma_satisfiesRota_of_components N r hNr (fun s =>
     rank_le_three_cyclic_band (hNr s) (hr1 s) (hr3 s) (single_le_fin_sum r s))
 
-/-- **Corollary B2b (Direct Sum of 1 Rank ≤ 3 Two-Sum + Arbitrarily Many Rank ≤ 3 Matroids — Zero SAT):** -/
+/-- **Corollary B2b (Direct Sum of 1 Rank ≤ 3 Two-Sum + Arbitrarily Many Rank ≤ 3 Matroids —
+Zero SAT):** -/
 theorem corollary_B2b_directSum_one_twoSum_rank_le_three_rota
     {α₁ α₂ : Type*} {t : ℕ} {γ : Fin t → Type*}
     (M₁ : Matroid α₁) (p₁ : α₁) (M₂ : Matroid α₂) (p₂ : α₂)
@@ -118,7 +123,8 @@ theorem corollary_B2b_directSum_one_twoSum_rank_le_three_rota
     (fun s => rank_le_three_cyclic_band (hNr s) (hNr1 s) (hNr3 s)
       (le_trans (single_le_fin_sum r s) (Nat.le_add_left _ _)))
 
-/-- **Corollary B2b (Venn-4 Direct Sum of 2 Rank ≤ 3 Two-Sums + Arbitrarily Many Rank ≤ 3 Matroids — Zero SAT):** -/
+/-- **Corollary B2b (Venn-4 Direct Sum of 2 Rank ≤ 3 Two-Sums + Arbitrarily Many Rank ≤ 3 Matroids
+— Zero SAT):** -/
 theorem corollary_B2b_directSum_two_twoSums_rank_le_three_rota
     {α₁ α₂ β₁ β₂ : Type*} {t : ℕ} {γ : Fin t → Type*}
     (M₁ : Matroid α₁) (p₁ : α₁) (M₂ : Matroid α₂) (p₂ : α₂)
@@ -151,5 +157,7 @@ theorem corollary_B2b_directSum_two_twoSums_rank_le_three_rota
 end CorollariesB2
 
 end Rota2Sum
+
+end
 
 end Papers.rota_2sum_rank5

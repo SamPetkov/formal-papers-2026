@@ -7,7 +7,8 @@ Authors: Samuil Petkov
 -/
 
 /- Source paper attribution (adapted work):
-Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and All Rank-Five Matroids Without Three-Connected Simplification",
+Samuil Petkov, "Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and
+All Rank-Five Matroids Without Three-Connected Simplification",
 Hexagon 2612.01721v1 (2026), https://hexagonmath.org/2612.01721v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/rota-2sum-rank5-lean/tree/7da42aa3642cb3119ff633caa0c3a49606685cbc
 -/
@@ -209,7 +210,8 @@ lemma isBase_rank3_iff {a b c : α} (hM : M.eRank = 3) (hab : Indep2 M a b) (hc 
 
 lemma isBase_rank3_indep2_12 {a b c : α} (hM : M.eRank = 3) (hB : M.IsBase {a, b, c}) :
     Indep2 M a b := by
-  refine ⟨hB.indep.subset (by intro x hx; simp only [mem_insert_iff, mem_singleton_iff] at hx ⊢; tauto), ?_⟩
+  refine ⟨hB.indep.subset
+    (by intro x hx; simp only [mem_insert_iff, mem_singleton_iff] at hx ⊢; tauto), ?_⟩
   intro hab
   have hc : ({a, b, c} : Set α).encard = 3 := hB.encard_eq_eRank.trans hM
   rw [hab] at hc
@@ -338,7 +340,8 @@ theorem all_pinned_of_contract_cyclic_band {r k : ℕ} {p : α}
   have hB' : ∀ i, (M.contract {p}).IsBase (B' i) := fun i => by
     rw [hp_ind.contract_isBase_iff]
     refine ⟨?_, Set.disjoint_sdiff_left⟩
-    have hunion : B i \ {p} ∪ {p} = B i := Set.sdiff_union_of_subset (singleton_subset_iff.mpr (hp_mem i))
+    have hunion : B i \ {p} ∪ {p} = B i :=
+      Set.sdiff_union_of_subset (singleton_subset_iff.mpr (hp_mem i))
     rw [hunion]; exact hB i
   obtain ⟨g, hgrow, hgcol⟩ := hcon hp_ind B' hB'
   let f : Fin k → Fin r → α := fun i d =>
@@ -360,7 +363,8 @@ theorem all_pinned_of_contract_cyclic_band {r k : ℕ} {p : α}
         have hne : u.val + 1 ≠ 0 := by omega
         dsimp only [f]; rw [dite_eq_right hne]
         rfl
-  refine ⟨f, fun i => ⟨injective_of_range_encard (hfrow i) ((hB i).encard_eq_eRank.trans hM), hfrow i⟩,
+  refine ⟨f,
+    fun i => ⟨injective_of_range_encard (hfrow i) ((hB i).encard_eq_eRank.trans hM), hfrow i⟩,
     fun _ i _ => by simp [f], fun j => ?_⟩
   have hk_pos : 0 < k := hk
   let j1 : Fin k := ⟨(j.val + 1) % k, Nat.mod_lt _ hk_pos⟩
@@ -412,7 +416,8 @@ theorem rank1_arbitrary_pinned_cyclic_band {M : Matroid α} (hM : M.eRank = 1)
   let f : Fin k → Fin 1 → α := fun i _ => a i
   have hfrow : ∀ i, Set.range (f i) = B i := fun i => by
     rw [ha i]; ext x; simp [f]
-  refine ⟨f, fun i => ⟨injective_of_range_encard (hfrow i) ((hB i).encard_eq_eRank.trans hM), hfrow i⟩,
+  refine ⟨f,
+    fun i => ⟨injective_of_range_encard (hfrow i) ((hB i).encard_eq_eRank.trans hM), hfrow i⟩,
     fun _ i hi => ?_, fun j => ?_⟩
   · have hpm : p ∈ B i := hpin i hi
     rw [ha i, mem_singleton_iff] at hpm
@@ -436,7 +441,8 @@ theorem rank1_cyclic_band {M : Matroid α} (hM : M.eRank = 1) {k : ℕ} (hk : 1 
     HasCyclicBand M 1 k := by
   intro B hB
   obtain ⟨a, _⟩ := isBase_rank1_exists hM (hB ⟨0, hk⟩)
-  obtain ⟨f, hrow, _, hcol⟩ := rank1_pinned_cyclic_band hM hk a 0 B hB (fun _ h => absurd h (Nat.not_lt_zero _))
+  obtain ⟨f, hrow, _, hcol⟩ :=
+    rank1_pinned_cyclic_band hM hk a 0 B hB (fun _ h => absurd h (Nat.not_lt_zero _))
   exact ⟨f, hrow, hcol⟩
 
 /-- Pair form of the Rank-2 Cyclic-Band Theorem (all `k ≥ 2`). -/
@@ -476,8 +482,8 @@ theorem rank2_cyclic_band_pairs {M : Matroid α} (hM : M.eRank = 2) {k : ℕ} (h
         · exact absurd (hu1.trans hv1.symm) (hcl_ne i)
     choose x y hxy hx hy using hchoice
     refine ⟨x, y, hxy, fun j => ?_⟩
-    have hyj : M.Indep {y j} :=
-      indep_singleton_of_isBase_mem (hB j) (by rw [← hxy j]; exact mem_insert_of_mem _ (mem_singleton _))
+    have hyj : M.Indep {y j} := indep_singleton_of_isBase_mem (hB j)
+      (by rw [← hxy j]; exact mem_insert_of_mem _ (mem_singleton _))
     have hxj1 : M.Indep {x ⟨(j.val + 1) % k, Nat.mod_lt _ (by omega)⟩} :=
       indep_singleton_of_isBase_mem (hB _) (by rw [← hxy _]; exact mem_insert _ _)
     rw [isBase_rank2_pair_iff hM hyj hxj1, hy j, hx _]
@@ -555,8 +561,8 @@ theorem rank2_cyclic_band_pairs {M : Matroid α} (hM : M.eRank = 2) {k : ℕ} (h
     have hxy_B : ∀ i, {x i, y i} = B i := fun i => by
       have := hseq_B (off i); rwa [hidx_off i] at this
     refine ⟨x, y, hxy_B, fun j => ?_⟩
-    have hyj : M.Indep {y j} :=
-      indep_singleton_of_isBase_mem (hB j) (by rw [← hxy_B j]; exact mem_insert_of_mem _ (mem_singleton _))
+    have hyj : M.Indep {y j} := indep_singleton_of_isBase_mem (hB j)
+      (by rw [← hxy_B j]; exact mem_insert_of_mem _ (mem_singleton _))
     let j1 : Fin k := ⟨(j.val + 1) % k, Nat.mod_lt _ (by omega)⟩
     have hxj1 : M.Indep {x j1} :=
       indep_singleton_of_isBase_mem (hB j1) (by rw [← hxy_B j1]; exact mem_insert _ _)
@@ -695,6 +701,73 @@ lemma hasArbitraryPinnedCyclicBand_rotate {M : Matroid α} {r k : ℕ} {p : α}
       rw [h1, show j.val + d.val + k - off % k = j.val + k - off % k + d.val by omega]
     rw [hdiag]; exact hfcol (unsh j)
 
+private lemma rank2_arbitrary_pinned_base {M : Matroid α} (hM : M.eRank = 2) (p : α)
+    (P : Fin 2 → Prop) : HasArbitraryPinnedCyclicBand M 2 p 2 P := by
+  intro B hB hpin
+  by_cases hAll : ∀ i : Fin 2, P i
+  · obtain ⟨f, hrow, hpf, hcol⟩ := all_pinned_of_contract_cyclic_band hM (by decide) (by decide)
+      (fun hp => rank1_cyclic_band (eRank_contract_singleton hp hM (by decide)) (by decide))
+      B hB (fun i _ => hpin i (hAll i))
+    exact ⟨f, hrow, fun hr i _ => hpf hr i i.isLt, hcol⟩
+  · by_cases hNone : ∀ i : Fin 2, ¬ P i
+    · obtain ⟨f, hrow, hcol⟩ := rank2_cyclic_band hM le_rfl B hB
+      exact ⟨f, hrow, fun _ i hi => absurd hi (hNone i), hcol⟩
+    · push Not at hAll hNone
+      obtain ⟨i_p, hi_p⟩ := hNone
+      obtain ⟨i_u, hi_u⟩ := hAll
+      have hne : i_p ≠ i_u := fun h => hi_u (h ▸ hi_p)
+      obtain ⟨u, v, huv, hBp⟩ := isBase_rank2_exists hM (hB i_p)
+      have hp_mem : p ∈ B i_p := hpin i_p hi_p
+      have hBp_pq : ∃ q, B i_p = {p, q} := by
+        rw [hBp] at hp_mem ⊢
+        rcases hp_mem with rfl | rfl
+        · exact ⟨v, rfl⟩
+        · exact ⟨u, pair_comm u p⟩
+      obtain ⟨q, hq⟩ := hBp_pq
+      obtain ⟨a, b, hBu, hpb, haq⟩ := rank2_orient_between hM (hq ▸ hB i_p) (hB i_u)
+      let f : Fin 2 → Fin 2 → α := fun i d =>
+        if i = i_p then (if d.val = 0 then p else q)
+        else (if d.val = 0 then a else b)
+      have hfrow : ∀ i, Set.range (f i) = B i := by
+        intro i; by_cases hi : i = i_p
+        · subst hi; rw [hq]; ext z
+          simp only [mem_range, mem_insert_iff, mem_singleton_iff, f, ite_true]
+          constructor
+          · rintro ⟨d, rfl⟩; fin_cases d <;> simp
+          · rintro (rfl | rfl)
+            · exact ⟨0, by simp⟩
+            · exact ⟨1, by simp⟩
+        · have hiu : i = i_u := by
+            fin_cases i <;> fin_cases i_p <;> fin_cases i_u <;> simp_all
+          subst hiu; rw [← hBu]; ext z
+          simp only [mem_range, mem_insert_iff, mem_singleton_iff, f, ite_eq_right hne.symm]
+          constructor
+          · rintro ⟨d, rfl⟩; fin_cases d <;> simp
+          · rintro (rfl | rfl)
+            · exact ⟨0, by simp⟩
+            · exact ⟨1, by simp⟩
+      refine ⟨f,
+        fun i => ⟨injective_of_range_encard (hfrow i) ((hB i).encard_eq_eRank.trans hM), hfrow i⟩,
+        fun _ i hi => ?_, fun j => ?_⟩
+      · have hip : i = i_p := by
+          by_contra hc
+          have : i = i_u := by fin_cases i <;> fin_cases i_p <;> fin_cases i_u <;> simp_all
+          exact hi_u (this ▸ hi)
+        simp [f, hip]
+      · have hdiag : Set.range (fun d : Fin 2 =>
+            f ⟨(j.val + d.val) % 2, Nat.mod_lt _ (by omega)⟩ d) =
+            {f j 0, f ⟨(j.val + 1) % 2, Nat.mod_lt _ (by omega)⟩ 1} := by
+          ext z; simp only [mem_range, mem_insert_iff, mem_singleton_iff]
+          constructor
+          · rintro ⟨d, rfl⟩; fin_cases d
+            · left; simp [Nat.mod_eq_of_lt j.isLt]
+            · right; rfl
+          · rintro (rfl | rfl)
+            · exact ⟨0, by simp [Nat.mod_eq_of_lt j.isLt]⟩
+            · exact ⟨1, rfl⟩
+        rw [hdiag]
+        fin_cases j <;> fin_cases i_p <;> fin_cases i_u <;> simp_all [f]
+
 /-- **Rank-2 Arbitrary-Subset Pinned Cyclic-Band Theorem:**
 For ANY rank-2 matroid `M`, ANY `k ≥ 2`, ANY element `p`, and ANY (possibly non-contiguous!)
 predicate `P : Fin k → Prop`, `HasArbitraryPinnedCyclicBand M 2 p k P` holds unconditionally! -/
@@ -702,66 +775,7 @@ theorem rank2_arbitrary_pinned_cyclic_band {M : Matroid α} (hM : M.eRank = 2)
     {k : ℕ} (hk : 2 ≤ k) (p : α) :
     ∀ P : Fin k → Prop, HasArbitraryPinnedCyclicBand M 2 p k P := by
   induction k, hk using Nat.le_induction with
-  | base =>
-    intro P B hB hpin
-    by_cases hAll : ∀ i : Fin 2, P i
-    · obtain ⟨f, hrow, hpf, hcol⟩ := all_pinned_of_contract_cyclic_band hM (by decide) (by decide)
-        (fun hp => rank1_cyclic_band (eRank_contract_singleton hp hM (by decide)) (by decide))
-        B hB (fun i _ => hpin i (hAll i))
-      exact ⟨f, hrow, fun hr i _ => hpf hr i i.isLt, hcol⟩
-    · by_cases hNone : ∀ i : Fin 2, ¬ P i
-      · obtain ⟨f, hrow, hcol⟩ := rank2_cyclic_band hM le_rfl B hB
-        exact ⟨f, hrow, fun _ i hi => absurd hi (hNone i), hcol⟩
-      · -- Exactly one of {0, 1} satisfies P
-        push Not at hAll hNone
-        obtain ⟨i_p, hi_p⟩ := hNone
-        obtain ⟨i_u, hi_u⟩ := hAll
-        have hne : i_p ≠ i_u := fun h => hi_u (h ▸ hi_p)
-        obtain ⟨u, v, huv, hBp⟩ := isBase_rank2_exists hM (hB i_p)
-        have hp_mem : p ∈ B i_p := hpin i_p hi_p
-        have hBp_pq : ∃ q, B i_p = {p, q} := by
-          rw [hBp] at hp_mem ⊢
-          rcases hp_mem with rfl | rfl
-          · exact ⟨v, rfl⟩
-          · exact ⟨u, pair_comm u p⟩
-        obtain ⟨q, hq⟩ := hBp_pq
-        obtain ⟨a, b, hBu, hpb, haq⟩ := rank2_orient_between hM (hq ▸ hB i_p) (hB i_u)
-        let f : Fin 2 → Fin 2 → α := fun i d =>
-          if i = i_p then (if d.val = 0 then p else q)
-          else (if d.val = 0 then a else b)
-        have hfrow : ∀ i, Set.range (f i) = B i := by
-          intro i; by_cases hi : i = i_p
-          · subst hi; rw [hq]; ext z; simp only [mem_range, mem_insert_iff, mem_singleton_iff, f, ite_true]
-            constructor
-            · rintro ⟨d, rfl⟩; fin_cases d <;> simp
-            · rintro (rfl | rfl); exact ⟨0, by simp⟩; exact ⟨1, by simp⟩
-          · have hiu : i = i_u := by
-              fin_cases i <;> fin_cases i_p <;> fin_cases i_u <;> simp_all
-            subst hiu; rw [← hBu]; ext z
-            simp only [mem_range, mem_insert_iff, mem_singleton_iff, f, ite_eq_right hne.symm]
-            constructor
-            · rintro ⟨d, rfl⟩; fin_cases d <;> simp
-            · rintro (rfl | rfl); exact ⟨0, by simp⟩; exact ⟨1, by simp⟩
-        refine ⟨f, fun i => ⟨injective_of_range_encard (hfrow i) ((hB i).encard_eq_eRank.trans hM), hfrow i⟩,
-          fun _ i hi => ?_, fun j => ?_⟩
-        · have hip : i = i_p := by
-            by_contra hc
-            have : i = i_u := by fin_cases i <;> fin_cases i_p <;> fin_cases i_u <;> simp_all
-            exact hi_u (this ▸ hi)
-          simp [f, hip]
-        · have hdiag : Set.range (fun d : Fin 2 =>
-              f ⟨(j.val + d.val) % 2, Nat.mod_lt _ (by omega)⟩ d) =
-              {f j 0, f ⟨(j.val + 1) % 2, Nat.mod_lt _ (by omega)⟩ 1} := by
-            ext z; simp only [mem_range, mem_insert_iff, mem_singleton_iff]
-            constructor
-            · rintro ⟨d, rfl⟩; fin_cases d
-              · left; simp [Nat.mod_eq_of_lt j.isLt]
-              · right; rfl
-            · rintro (rfl | rfl)
-              · exact ⟨0, by simp [Nat.mod_eq_of_lt j.isLt]⟩
-              · exact ⟨1, rfl⟩
-          rw [hdiag]
-          fin_cases j <;> fin_cases i_p <;> fin_cases i_u <;> simp_all [f]
+  | base => exact rank2_arbitrary_pinned_base hM p
   | succ k hk ih =>
     intro P
     by_cases hAll : ∀ i : Fin (k + 1), P i
@@ -775,13 +789,15 @@ theorem rank2_arbitrary_pinned_cyclic_band {M : Matroid α} (hM : M.eRank = 2)
       -- Cyclically rotate by `r_u + 1` so the unpinned row sits at index `k`!
       apply hasArbitraryPinnedCyclicBand_rotate (by omega) (r_u.val + 1) P
       intro B hB hpin
-      let P' : Fin (k + 1) → Prop := fun i => P ⟨(i.val + (r_u.val + 1)) % (k + 1), Nat.mod_lt _ (by omega)⟩
+      let P' : Fin (k + 1) → Prop :=
+        fun i => P ⟨(i.val + (r_u.val + 1)) % (k + 1), Nat.mod_lt _ (by omega)⟩
       have hnotPk : ¬ P' ⟨k, by omega⟩ := by
         dsimp only [P']
         have hmod : (k + (r_u.val + 1)) % (k + 1) = r_u.val := by
           rw [show k + (r_u.val + 1) = r_u.val + (k + 1) by omega,
             Nat.add_mod_right, Nat.mod_eq_of_lt r_u.isLt]
-        have hfin : (⟨(k + (r_u.val + 1)) % (k + 1), Nat.mod_lt _ (by omega)⟩ : Fin (k + 1)) = r_u :=
+        have hfin :
+            (⟨(k + (r_u.val + 1)) % (k + 1), Nat.mod_lt _ (by omega)⟩ : Fin (k + 1)) = r_u :=
           Fin.ext hmod
         rwa [hfin]
       -- Apply IH to the first `k` rows
@@ -800,10 +816,14 @@ theorem rank2_arbitrary_pinned_cyclic_band {M : Matroid α} (hM : M.eRank = 2)
           constructor
           · rintro ⟨d, rfl⟩; fin_cases d
             · left; congr 1; exact Fin.ext (by dsimp [ik1]; exact Nat.mod_eq_of_lt (by omega))
-            · right; congr 1; exact Fin.ext (by dsimp [ik1, i0]; rw [show k - 1 + 1 = k by omega, Nat.mod_self])
+            · right; congr 1
+              exact Fin.ext (by dsimp [ik1, i0]; rw [show k - 1 + 1 = k by omega, Nat.mod_self])
           · rintro (rfl | rfl)
-            · exact ⟨0, by congr 1; exact Fin.ext (by dsimp [ik1]; exact Nat.mod_eq_of_lt (by omega))⟩
-            · exact ⟨1, by congr 1; exact Fin.ext (by dsimp [ik1, i0]; rw [show k - 1 + 1 = k by omega, Nat.mod_self])⟩
+            · exact ⟨0, by
+                congr 1; exact Fin.ext (by dsimp [ik1]; exact Nat.mod_eq_of_lt (by omega))⟩
+            · exact ⟨1, by
+                congr 1
+                exact Fin.ext (by dsimp [ik1, i0]; rw [show k - 1 + 1 = k by omega, Nat.mod_self])⟩
         rwa [heq] at h
       obtain ⟨ak, bk, hBk, hxb, hay⟩ := rank2_orient_between hM hseam (hB ⟨k, by omega⟩)
       -- Insert `(ak, bk)` at row `k` with ZERO modifications to rows `0..k-1`!
@@ -816,11 +836,15 @@ theorem rank2_arbitrary_pinned_cyclic_band {M : Matroid α} (hM : M.eRank = 2)
             congr 1; funext d; simp [f', hi]
           rw [heq, (hfrow ⟨i.val, hi⟩).2]
         · have hik : i = ⟨k, by omega⟩ := Fin.ext (by have := i.isLt; dsimp; omega)
-          rw [hik, ← hBk]; ext z; simp only [mem_range, mem_insert_iff, mem_singleton_iff, f', lt_irrefl, dite_false]
+          rw [hik, ← hBk]; ext z
+          simp only [mem_range, mem_insert_iff, mem_singleton_iff, f', lt_irrefl, dite_false]
           constructor
           · rintro ⟨d, rfl⟩; fin_cases d <;> simp
-          · rintro (rfl | rfl); exact ⟨0, by simp⟩; exact ⟨1, by simp⟩
-      refine ⟨f', fun i => ⟨injective_of_range_encard (hf'row i) ((hB i).encard_eq_eRank.trans hM), hf'row i⟩,
+          · rintro (rfl | rfl)
+            · exact ⟨0, by simp⟩
+            · exact ⟨1, by simp⟩
+      refine ⟨f',
+        fun i => ⟨injective_of_range_encard (hf'row i) ((hB i).encard_eq_eRank.trans hM), hf'row i⟩,
         fun hr i hi => ?_, fun j => ?_⟩
       · have hilt : i.val < k := by
           by_contra hc
@@ -842,10 +866,12 @@ theorem rank2_arbitrary_pinned_cyclic_band {M : Matroid α} (hM : M.eRank = 2)
         rw [hdiag_pair]
         by_cases hjlt : j.val < k - 1
         · have hm1 : (j.val + 1) % (k + 1) = j.val + 1 := Nat.mod_eq_of_lt (by omega)
-          have h1 : f' j 0 = f ⟨j.val, by omega⟩ 0 := by dsimp only [f']; rw [dite_eq_left (by omega)]
-          have h2 : f' ⟨(j.val + 1) % (k + 1), Nat.mod_lt _ (by omega)⟩ 1 = f ⟨j.val + 1, by omega⟩ 1 := by
-            have hfin : (⟨(j.val + 1) % (k + 1), Nat.mod_lt _ (by omega)⟩ : Fin (k + 1)) = ⟨j.val + 1, by omega⟩ :=
-              Fin.ext hm1
+          have h1 : f' j 0 = f ⟨j.val, by omega⟩ 0 := by
+            dsimp only [f']; rw [dite_eq_left (by omega)]
+          have h2 : f' ⟨(j.val + 1) % (k + 1), Nat.mod_lt _ (by omega)⟩ 1 =
+              f ⟨j.val + 1, by omega⟩ 1 := by
+            have hfin : (⟨(j.val + 1) % (k + 1), Nat.mod_lt _ (by omega)⟩ : Fin (k + 1)) =
+                ⟨j.val + 1, by omega⟩ := Fin.ext hm1
             rw [hfin]; dsimp only [f']; rw [dite_eq_left (by omega)]
           rw [h1, h2]
           have h := hfcol ⟨j.val, by omega⟩
@@ -865,7 +891,8 @@ theorem rank2_arbitrary_pinned_cyclic_band {M : Matroid α} (hM : M.eRank = 2)
           · have h1 : f' j 0 = f ik1 0 := by
               dsimp only [f']; rw [dite_eq_left (by omega)]; congr 1; exact Fin.ext hjeq
             have h2 : f' ⟨(j.val + 1) % (k + 1), Nat.mod_lt _ (by omega)⟩ 1 = bk := by
-              have hm : (j.val + 1) % (k + 1) = k := by rw [hjeq, show k - 1 + 1 = k by omega]; exact Nat.mod_eq_of_lt (by omega)
+              have hm : (j.val + 1) % (k + 1) = k := by
+                rw [hjeq, show k - 1 + 1 = k by omega]; exact Nat.mod_eq_of_lt (by omega)
               dsimp only [f']; simp [hm]
             rw [h1, h2]; exact hxb
           · have hjk : j.val = k := by omega
@@ -884,5 +911,7 @@ theorem rank2_pinned_cyclic_band {M : Matroid α} (hM : M.eRank = 2)
 end Rank1And2
 
 end Rota2Sum
+
+end
 
 end Papers.rota_2sum_rank5

@@ -7,7 +7,7 @@
 - **Source paper:** Samuil Petkov, *Rota's Basis Conjecture for Two-Sums of Rank at Most Four Matroids and All Rank-Five Matroids Without Three-Connected Simplification*, Hexagon `2612.01721v1` (2026), <https://hexagonmath.org/2612.01721v1>.
 - **Source license:** [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/).
 - **Companion repository:** <https://github.com/SamPetkov/rota-2sum-rank5-lean/tree/7da42aa3642cb3119ff633caa0c3a49606685cbc> (Apache-2.0).
-- **Port status:** Static-checked (`period_ci.py check-static` exit 0); Cloud Lean 4 `v4.37.0` `lake build` + `leanchecker` verification pending.
+- **Port status:** Verified on Lean 4 `v4.37.0` (`period_ci.py check-static`, `period_ci.py audit` across all 10 modules / 1,309 declarations with standard axioms only, and `lake env leanchecker --verbose` on every module all exit 0).
 
 ## Main Results
 
@@ -21,5 +21,5 @@
 
 ## Formalization Notes
 
-- `Matroid2SumCore.lean`, `Rank2And3PinnedBands.lean`, and `Rank4PinnedAndRank5.lean` were split along section boundaries to satisfy the 1,500-line file limit.
+- `Matroid2SumCore.lean`, `Rank2And3PinnedBands.lean`, and `Rank4PinnedAndRank5.lean` were split along section boundaries (including separating `Rank3HallBridge.lean` from `Rank3PinnedBands.lean`) to satisfy the 1,500-line file limit and style checks.
 - Zero custom axioms are declared. The rank-4 and rank-5 theorems take `Rank4LratBundle` (and `OxleyThm831Finite` for Corollary B3b) as explicit `Prop` arguments; all rank <= 3 theorems are unconditional.

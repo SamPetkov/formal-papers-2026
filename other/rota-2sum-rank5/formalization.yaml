@@ -73,5 +73,5 @@ fidelity:
       source_location: "Theorem B3, Corollaries B3a-B3b"
 
 review:
-  status: "unchecked"
-  notes: "Staged from the author's published v4.36.0 companion repository and verified with PaperLib period_ci.py check-static; Cloud Lean 4 v4.37.0 lake build and leanchecker replay pending."
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib period_ci.py check-static (exit 0), period_ci.py audit (exit 0: lake build with warningAsError and style.header enabled, runLinter, module-system, and axioms auditing 1,309 declarations across 10/10 modules using only [propext, Classical.choice, Quot.sound] with 0 duplicates), and lake env leanchecker --verbose on all 10 modules (exit 0)."
