@@ -1,0 +1,85 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "tucker-crlb"
+  description: "Lean 4 formalization of \"General-Rank Intrinsic Cramér–Rao Lower Bounds and Curvature Geometry on Tucker Manifolds\" (Hexagon 2612.01057v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "General-Rank Intrinsic Cramér–Rao Lower Bounds and Curvature Geometry on Tucker Manifolds"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01057v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01057v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/tucker-crlb-lean"
+    name: "tucker-crlb-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/tucker-crlb-lean/tree/d0de2c50a5c798576f5e88943bd70189560ae060"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes the seven-conjunct master theorem (Theorems 4.2(1)-(2), 4.4, 2.3(1)-(3), 3.2, 3.4 and Lemma 2.2(3)) and existential witnesses for Propositions 3.5(1)-(2) and 4.5 using self-contained Daniell-Lebesgue and Gaussian foundations; Propositions 2.1, 3.3, 3.5(3), 4.6, the Ricci block formula in Theorem 2.3(3), and Section 5 are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.tucker_crlb.SolveAll.TuckerManifoldIntrinsicCRLB"
+      file: "Papers/tucker_crlb/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.tucker_crlb.SolveAll.TuckerManifoldIntrinsicCRLB.positive_sectionalCurvature_witness"
+      file: "Papers/tucker_crlb/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.tucker_crlb.SolveAll.TuckerManifoldIntrinsicCRLB.swijsen_bound_failure_witness"
+      file: "Papers/tucker_crlb/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.tucker_crlb.SolveAll.TuckerManifoldIntrinsicCRLB.strict_curvature_tightening_witness"
+      file: "Papers/tucker_crlb/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Real-analytic curve regularity"
+      kind: "convention"
+      summary: "IsSmoothCurveIn uses Mathlib's ContDiff R top, which denotes real-analytic (C^omega) rather than C^infty curves."
+      lean_decls:
+        - "Papers.tucker_crlb.SolveAll.TuckerManifoldIntrinsicCRLB"
+    - title: "Unnormalized Gauss sectional curvature expression and custom integration foundations"
+      kind: "convention"
+      summary: "sectionalCurvature is the unnormalized Gauss expression bounded for unit vectors (matching sectional curvature on orthonormal pairs), and probability/integration foundations are built directly via Daniell-Lebesgue boxes rather than Mathlib MeasureTheory."
+      lean_decls:
+        - "Papers.tucker_crlb.SolveAll.TuckerManifoldIntrinsicCRLB"
+    - title: "Partial paper scope and existential witness statements"
+      kind: "scope"
+      summary: "Propositions 3.5(1)-(2) and 4.5 are stated existentially; Propositions 2.1, 3.3, 3.5(3), 4.6, the Ricci block formula in Theorem 2.3(3), and Section 5 are not formalized."
+      lean_decls:
+        - "Papers.tucker_crlb.SolveAll.TuckerManifoldIntrinsicCRLB.positive_sectionalCurvature_witness"
+        - "Papers.tucker_crlb.SolveAll.TuckerManifoldIntrinsicCRLB.swijsen_bound_failure_witness"
+        - "Papers.tucker_crlb.SolveAll.TuckerManifoldIntrinsicCRLB.strict_curvature_tightening_witness"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
