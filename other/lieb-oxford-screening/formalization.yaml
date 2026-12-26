@@ -1,0 +1,83 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "lieb-oxford-screening"
+  description: "Lean 4 formalization of local charge fluctuation screening bounds, exact rational layer-cake certificates, Palsson bridge, and V2 frontier levers for the Lieb-Oxford constant (Hexagon 2612.03324v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Local Charge Fluctuations and a Screening Bound for the Lieb-Oxford Constant"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.03324v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.03324v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/lieb-oxford-screening"
+    name: "lieb-oxford-screening"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/lieb-oxford-screening/tree/98e163b25435f85fc38aae70f351b424f0ceaa53"
+    note: "Author's companion Lean 4.31.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout; ExactBinCertificates and V2Levers split below 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Unconditional Lean 4 proofs of the cubic c_min certificate, discrete non-separable variance identity, 1-Lipschitz dip and radial ladder bounds, singularity-free occupancy moment bounds, closed-form transport envelopes and 3D Blichfeldt/lens inequalities, 35-decimal Machin pi bracket, 10-bin exact rational layer-cake certificates (V1 endpoint 1.450792756325144650505193072407), and V2 frontier levers (monotone psiTilde, tent packing, directional-mean C_g = 1, shifted slab lens volume, and V2 cube inequality). The final Lieb-Oxford upper endpoint implications (palsson_bridge_upper_bound and v2_certified_upper_endpoint_closure) are conditional on explicit screening/layer-cake/decrement hypotheses; the 12-bin V2 numerical decrement and floating-crystal lower bound reside in the companion Python verifier."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.lieb_oxford_screening.LiebOxford.cMin_ge_of_cubic_cert"
+      file: "Papers/lieb_oxford_screening/CubicCMin.lean"
+      sorry_count: 0
+    - declaration: "Papers.lieb_oxford_screening.LiebOxford.discrete_nonseparable_variance_identity"
+      file: "Papers/lieb_oxford_screening/NonSeparableVariance.lean"
+      sorry_count: 0
+    - declaration: "Papers.lieb_oxford_screening.LiebOxford.A0_integral_eq_closed_form"
+      file: "Papers/lieb_oxford_screening/TransportEnvelopes.lean"
+      sorry_count: 0
+    - declaration: "Papers.lieb_oxford_screening.LiebOxford.machin_pi_bounds"
+      file: "Papers/lieb_oxford_screening/ExactBinCore.lean"
+      sorry_count: 0
+    - declaration: "Papers.lieb_oxford_screening.LiebOxford.exact_certified_upper_closure"
+      file: "Papers/lieb_oxford_screening/ExactBinCerts9AndAssembly.lean"
+      sorry_count: 0
+    - declaration: "Papers.lieb_oxford_screening.LiebOxford.Palsson.palsson_bridge_upper_bound"
+      file: "Papers/lieb_oxford_screening/PalssonBridge.lean"
+      sorry_count: 0
+    - declaration: "Papers.lieb_oxford_screening.LiebOxford.v2_certified_cube_ineq"
+      file: "Papers/lieb_oxford_screening/V2LeversPart2.lean"
+      sorry_count: 0
+    - declaration: "Papers.lieb_oxford_screening.LiebOxford.v2_certified_upper_endpoint_closure"
+      file: "Papers/lieb_oxford_screening/V2LeversPart2.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Conditional upper-endpoint implications and external screening/12-bin steps"
+      kind: "scope"
+      summary: "All structural inequalities, transport integrals, 35-digit Machin pi bounds, 10-bin V1 rational certificates, and V2 frontier levers are proved unconditionally in Lean with zero custom axioms. However, PalssonBridge.palsson_bridge_upper_bound takes Palsson's screening interfaces (PalssonInputs) and LayerCakeReserveBound as explicit hypotheses, and V2LeversPart2.v2_certified_upper_endpoint_closure takes the screening inequality, decrement bounds [deltaCertLoV2, 9/10], and pi bracket as explicit hypotheses. The continuous analytic passage from the finite estimates to the screening inequality, the sharper 12-bin V2 decrement computation (1.450792753073456318164256229312), and the BCC floating-crystal lower bound remain outside Lean."
+      source_location: "Theorem 1.1, Section 2, Section 7.1, Section 7.2"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib period_ci.py check-static, period_ci.py audit (lake build with warningAsError and style.header enabled, runLinter, module-system, and axioms), and lake env leanchecker on all modules."
