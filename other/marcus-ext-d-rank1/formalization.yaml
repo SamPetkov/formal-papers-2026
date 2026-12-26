@@ -1,0 +1,74 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "marcus-ext-d-rank1"
+  description: "Lean 4 formalization of the strong modulus Marcus permanent inequality and sub-Pate permanental domination for rank-one diagonal block matrices across all m >= 1, k >= 2 (Hexagon 2612.01706v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Strong Modulus Marcus Inequality and Sub-Pate Permanental Domination for Rank-One Diagonal Block Matrices Across All m >= 1, k >= 3"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01706v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01706v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/marcus-ext-d-rank1-lean"
+    name: "marcus-ext-d-rank1-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/marcus-ext-d-rank1-lean/tree/f59da80a598ec68b4962a5c892969840927b6f9f"
+    note: "Author's companion Lean 4.36.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout; BernsteinRayCertificates and RankOneDiagonalMarcus split below 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Unconditional Lean 4 proofs of all Pade and transcendental bounds, all 31/31 kernel-checked rational Bernstein and shifted-ray certificates, the master scalar gap theorems for all k >= 2 (scalar_gap_all_kge2), block-diagonal multiplicativity, rank-one diagonal-block factorization, exact-equality balancing on C_2, and spectral-Jensen concavity. The main matrix permanent theorems (extensionD_rank1_kge3_strong_modulus, extensionD_rank1_all_kge2_strong_modulus, extensionD_rank1_equality_iff) are proved with zero custom axioms, taking two external analytic estimates (GaussianSubharmonicBoundRankOne and AnariRezaeiEntropyBound) as explicit theorem hypotheses; the equality characterization additionally takes a nonzero-diagonal hypothesis."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.marcus_ext_d_rank1.ExtensionD.scalar_gap_all_kge2"
+      file: "Papers/marcus_ext_d_rank1/BernsteinRayBridges.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_ext_d_rank1.ExtensionD.rankOneDiagBlocks_factorization"
+      file: "Papers/marcus_ext_d_rank1/RankOneFactorization.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_ext_d_rank1.ExtensionD.extensionD_rank1_kge3_strong_modulus"
+      file: "Papers/marcus_ext_d_rank1/RankOneDiagonalMarcus.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_ext_d_rank1.ExtensionD.extensionD_rank1_all_kge2_strong_modulus"
+      file: "Papers/marcus_ext_d_rank1/RankOneDiagonalMarcus.lean"
+      sorry_count: 0
+    - declaration: "Papers.marcus_ext_d_rank1.ExtensionD.extensionD_rank1_equality_iff"
+      file: "Papers/marcus_ext_d_rank1/RankOneDiagonalMarcus.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Explicit analytic hypotheses in main matrix permanent comparison"
+      kind: "scope"
+      summary: "All Pade/transcendental bounds, all 31 rational Bernstein/shifted-ray certificates, the master scalar gap theorem scalar_gap_all_kge2, rank-one factorization, and balancing/concavity lemmas are proved unconditionally in Lean with zero custom axioms. However, the main matrix permanent theorems (extensionD_rank1_kge3_strong_modulus, extensionD_rank1_all_kge2_strong_modulus, extensionD_rank1_equality_iff) take GaussianSubharmonicBoundRankOne and AnariRezaeiEntropyBound as explicit Prop hypotheses, and extensionD_rank1_equality_iff requires a nonzero-diagonal hypothesis. The formalization treats rank <= 1 diagonal blocks and does not cover arbitrary diagonal-block ranks."
+      source_location: "Main Theorem (Extension D for rank-one diagonal blocks)"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib period_ci.py check-static, period_ci.py audit (lake build with warningAsError and style.header enabled, runLinter, module-system, and axioms), and lake env leanchecker on all modules."
