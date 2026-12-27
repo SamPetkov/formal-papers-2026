@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "scrambling-rank"
+  description: "Lean 4 formalization of \"A Sharp Dimension Dichotomy for Rank-Deficiency Bounds under Random Linear Scrambling\" (Hexagon 2612.01050v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "A Sharp Dimension Dichotomy for Rank-Deficiency Bounds under Random Linear Scrambling"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01050v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01050v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/scrambling-rank-lean"
+    name: "scrambling-rank-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/scrambling-rank-lean/tree/8fa88acc21e33ab0ff116648288bb11fc07ecd5a"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes Theorem 1.2 (sharp_dichotomy for nonsingular and sharp_dichotomy_arbitrary for arbitrary square generating matrices over F_2 at infinite precision E = infinity), universal lower bounds (Theorem 1.3), existential Corollary 1.4 (disproof_for_dim_ge_three, disproof_linear_r_regime), and Theorem 1.6 with a custom base-2 logarithm log2; Remarks 1.1 and 1.5, parenthetical parameter specifications in Corollary 1.4, and identification of (I_m, J_m) as a (0,m,2)-net are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.scrambling_rank.SolveAll.LinearScramblingRankDeficiency.sharp_dichotomy"
+      file: "Papers/scrambling_rank/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.scrambling_rank.SolveAll.LinearScramblingRankDeficiency.sharp_dichotomy_arbitrary"
+      file: "Papers/scrambling_rank/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.scrambling_rank.SolveAll.LinearScramblingRankDeficiency.not_exists_uniform_linear_bound"
+      file: "Papers/scrambling_rank/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Square matrices, infinite-precision E = infinity semantics, and custom log2"
+      kind: "convention"
+      summary: "Covers square generating matrices over F_2 with infinite precision (E = infinity via finite projective levels) and defines its own base-2 logarithm log2."
+      lean_decls:
+        - "Papers.scrambling_rank.SolveAll.LinearScramblingRankDeficiency.sharp_dichotomy"
+        - "Papers.scrambling_rank.SolveAll.LinearScramblingRankDeficiency.sharp_dichotomy_arbitrary"
+    - title: "Partial paper scope"
+      kind: "scope"
+      summary: "Remarks 1.1 and 1.5, parenthetical parameter regimes in Corollary 1.4, and identification of (I_m, J_m) as a (0,m,2)-net are not formalized."
+      lean_decls:
+        - "Papers.scrambling_rank.SolveAll.LinearScramblingRankDeficiency.sharp_dichotomy"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
