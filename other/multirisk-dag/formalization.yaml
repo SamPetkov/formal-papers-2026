@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "multirisk-dag"
+  description: "Lean 4 formalization of \"Graph-Structured Multiple Risk Control via Iterative Score Thresholding\" (Hexagon 2612.01051v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Graph-Structured Multiple Risk Control via Iterative Score Thresholding"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01051v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01051v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/multirisk-dag-lean"
+    name: "multirisk-dag-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/multirisk-dag-lean/tree/057c9e5bc11d43a2172bc567cdeacb096b2f16a1"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes the 11-conjunct master theorem (Theorems 3.3(ii), 3.6(ii), 3.7, 4.4, 4.5, 4.8(ii), 5.1, 5.3, 5.5; Propositions 6.3 and 6.7) plus Theorem 3.8 and Propositions 6.1, 6.2, 6.4, 6.5, 6.6, and 6.8 using an axiomatic expectation functional ProbSpace and custom real exp/log/pow; bridges to standard probability measures, Remark 3.4, threshold-count statements, Boolean-to-bimonotone reductions, and the expected-risk reading of Theorem 3.7 are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.multirisk_dag.SolveAll.GraphStructuredMultipleRiskControl"
+      file: "Papers/multirisk_dag/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Axiomatic expectation functional and custom elementary analysis"
+      kind: "convention"
+      summary: "Uses an axiomatic expectation functional ProbSpace (with IsExchangeable, IsIID) and custom real exp/log/powers instead of Mathlib MeasureTheory."
+      lean_decls:
+        - "Papers.multirisk_dag.SolveAll.GraphStructuredMultipleRiskControl"
+    - title: "Partial paper scope"
+      kind: "scope"
+      summary: "Bridges to standard probability measures, Remark 3.4, threshold-count statements, arbitrary-Boolean-to-bimonotone reductions, and the expected-risk reading of Theorem 3.7 are not formalized."
+      lean_decls:
+        - "Papers.multirisk_dag.SolveAll.GraphStructuredMultipleRiskControl"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
