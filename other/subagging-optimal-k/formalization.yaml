@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "subagging-optimal-k"
+  description: "Lean 4 formalization of \"Underparameterized Optimal Subsample Sizes in Infinite-Ensemble M-Estimator Subagging\" (Hexagon 2612.01042v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Underparameterized Optimal Subsample Sizes in Infinite-Ensemble M-Estimator Subagging"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01042v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01042v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/subagging-optimal-k-lean"
+    name: "subagging-optimal-k-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/subagging-optimal-k-lean/tree/fbb1cfba74831159484aba0ef6ad7c68fb8976ab"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes Theorem 1.1 (SolveAll.SubaggingOptimalSubsampleSize) and Theorems 3.3, 4.6, 5.5 for one explicit Gaussian-design Huber-loss mixture-noise instance with n(p) = 6400p and lambda_p = 10^-14/p, showing limsup k*(p)/min(n(p), p) >= 101/100 > 1 using self-contained iterated improper Riemann integrals; agreement with Lebesgue expectation, explicit threshold P1 = 10^27 in the statement, Assumptions A-D of Koriyama et al., full support/smooth density of noise, excess-vs-full risk equivalence, and random risk are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.subagging_optimal_k.SolveAll.SubaggingOptimalSubsampleSize"
+      file: "Papers/subagging_optimal_k/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Iterated improper Riemann expectation and existential threshold P1"
+      kind: "convention"
+      summary: "Defines expected risk via self-contained iterated improper Riemann integrals and Givens-rotation invariance instead of Mathlib MeasureTheory; P1 = 10^27 appears in the proof while the theorem states existence of P1."
+      lean_decls:
+        - "Papers.subagging_optimal_k.SolveAll.SubaggingOptimalSubsampleSize"
+    - title: "Koriyama et al. Assumptions A-D and auxiliary properties not formalized"
+      kind: "scope"
+      summary: "Does not encode or verify Assumptions A-D of Koriyama et al. (Assumption D(3) remains unverified), Lebesgue-integral equivalence, smooth full-support noise density, excess-vs-full risk equivalence, or data-conditional risk."
+      lean_decls:
+        - "Papers.subagging_optimal_k.SolveAll.SubaggingOptimalSubsampleSize"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
