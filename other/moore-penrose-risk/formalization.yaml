@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "moore-penrose-risk"
+  description: "Lean 4 formalization of \"Counterexamples to Uniform Frobenius Risk Dominance for Transformed Moore–Penrose Precision Estimators\" (Hexagon 2612.01043v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Counterexamples to Uniform Frobenius Risk Dominance for Transformed Moore–Penrose Precision Estimators"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01043v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01043v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/moore-penrose-risk-lean"
+    name: "moore-penrose-risk-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/moore-penrose-risk-lean/tree/727f8fcbe16e44420c6b38fd366ce337e7b43aed"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes Corollary 1.3 (main_disproof) and supporting quantitative Theorems 1.1-1.2 refuting uniform Frobenius risk dominance over m*I <= Sigma <= M*I under explicit n-dependent elliptical scale-mixture and independent-entry noise laws using custom PSD, square-root, Moore-Penrose pseudoinverse, and finite probability definitions; other noise laws, unscaled ridge (S + lambda*I)^{-1}, linear shrinkage under independent entries, Borel measurability, Section 1.2, and Remark 1.4 are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.moore_penrose_risk.SolveAll.MoorePenroseUniformRiskDominance.main_disproof"
+      file: "Papers/moore_penrose_risk/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Explicit n-dependent finite triangular-array noise models and custom matrix/probability defs"
+      kind: "convention"
+      summary: "Uses explicit n-dependent finite noise laws (ellipticalNoiseModel, iidEntryNoiseModel) and custom PSD, square-root, Moore-Penrose pseudoinverse, and finite probability definitions rather than Mathlib MeasureTheory."
+      lean_decls:
+        - "Papers.moore_penrose_risk.SolveAll.MoorePenroseUniformRiskDominance.main_disproof"
+    - title: "Partial paper scope"
+      kind: "scope"
+      summary: "Does not cover other noise laws, unscaled ridge (S + lambda*I)^{-1}, linear shrinkage under independent entries, Borel measurability, Section 1.2, or Remark 1.4."
+      lean_decls:
+        - "Papers.moore_penrose_risk.SolveAll.MoorePenroseUniformRiskDominance.main_disproof"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
