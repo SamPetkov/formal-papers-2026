@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "colt19-bad-queries"
+  description: "Lean 4 formalization of \"Anytime Query Sub-Optimality of Non-Adaptive First-Order Algorithms in Stochastic Least Squares\" (Hexagon 2612.01041v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Anytime Query Sub-Optimality of Non-Adaptive First-Order Algorithms in Stochastic Least Squares"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01041v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01041v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/colt19-bad-queries-lean"
+    name: "colt19-bad-queries-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/colt19-bad-queries-lean/tree/6737e036469fe5648da26345795f108d07ab140e"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes Theorem 1.2 (SolveAll.NonAdaptiveAlgorithmsQueryBadPoints) for non-adaptive affine-matrix algorithms on additive-noise finite-support stochastic least squares across mu = 0, 0 < mu < L, and mu = L using lightweight custom complex numbers, exp/log, and a discrete Hadamard three-lines theorem; streaming multiplicative-noise oracles, constrained/non-smooth/gradient-norm settings, general non-finite-support noise laws, and Remark 1.3's condition-number inversion are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.colt19_bad_queries.SolveAll.NonAdaptiveAlgorithmsQueryBadPoints"
+      file: "Papers/colt19_bad_queries/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Additive finite-support noise model and custom complex analysis"
+      kind: "convention"
+      summary: "Formalizes additive-noise least squares with finite-support noise laws and builds lightweight custom C2, exp/log, and discrete Hadamard three-lines machinery."
+      lean_decls:
+        - "Papers.colt19_bad_queries.SolveAll.NonAdaptiveAlgorithmsQueryBadPoints"
+    - title: "Partial scope relative to COLT 2019 general question and Remark 1.3"
+      kind: "scope"
+      summary: "Streaming multiplicative-noise oracles, constrained/non-smooth/gradient-norm settings, Section 1.1, and Remark 1.3 (general noise laws and condition-number inversion) are not formalized."
+      lean_decls:
+        - "Papers.colt19_bad_queries.SolveAll.NonAdaptiveAlgorithmsQueryBadPoints"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
