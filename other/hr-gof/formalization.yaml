@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "hr-gof"
+  description: "Lean 4 formalization of \"Unconditional Impossibility of Consistent and Everywhere-Nontrivial Goodness-of-Fit Testing for the Hüsler–Reiss Domain of Attraction\" (Hexagon 2612.00918v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Unconditional Impossibility of Consistent and Everywhere-Nontrivial Goodness-of-Fit Testing for the Hüsler–Reiss Domain of Attraction"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.00918v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.00918v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/hr-gof-lean"
+    name: "hr-gof-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/hr-gof-lean/tree/db7115ccf2bdbad16c307770f93df95fb476e4e5"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes Theorem 1.4 (SolveAll.HuslerReissDomainGoodnessOfFit: unconditional impossibility of consistent or everywhere-nontrivial goodness-of-fit testing for the Husler-Reiss max-domain of attraction for d >= 2 and 0 < alpha < 1) using self-contained elementary real analysis and probability foundations; Section 7 numerical illustrations and the bridge to Mathlib's MeasureTheory are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.hr_gof.SolveAll.HuslerReissDomainGoodnessOfFit"
+      file: "Papers/hr_gof/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Self-contained elementary analysis and probability foundations"
+      kind: "convention"
+      summary: "Constructs custom real exp/log, Riemann integration, Borel sigma-algebra, sub-probability measures, dyadic layer-cake expectations, Caratheodory CDF extension, and Gaussian vectors instead of Mathlib MeasureTheory."
+      lean_decls:
+        - "Papers.hr_gof.SolveAll.HuslerReissDomainGoodnessOfFit"
+    - title: "Partial paper scope"
+      kind: "scope"
+      summary: "Section 7 numerical illustrations and the bridge from custom probability foundations to Mathlib MeasureTheory are not formalized."
+      lean_decls:
+        - "Papers.hr_gof.SolveAll.HuslerReissDomainGoodnessOfFit"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
