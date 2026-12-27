@@ -1,0 +1,76 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "small-snr-monotonicity"
+  description: "Lean 4 formalization of \"Noise-Induced Spectral Outliers and Non-Monotonicity in SNR for High-Dimensional Mixture Models\" (Hexagon 2612.01055v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Noise-Induced Spectral Outliers and Non-Monotonicity in SNR for High-Dimensional Mixture Models"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01055v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01055v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/small-snr-monotonicity-lean"
+    name: "small-snr-monotonicity-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/small-snr-monotonicity-lean/tree/e3628960cc343105228fad220a247d0ea617bd0f"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes existence and uniqueness of the effective bulk law (Theorem 1.1) and existential counterexamples refuting small-SNR no-outlier regimes and SNR monotonicity across all feasible Gram matrices (Theorems 1.2 and 1.3, the latter for M = I with positive-definite G and nonzero class mean) using self-contained complex/integral/CDF foundations; the original symmetric setting of Ben Arous et al. (C = k, orthonormal means, equal weights), Remark 1.4, and Section 6 are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.small_snr_monotonicity.SolveAll.SmallSNRMonotonicity.existsUnique_effectiveBulkLaw"
+      file: "Papers/small_snr_monotonicity/Part13.lean"
+      sorry_count: 0
+    - declaration: "Papers.small_snr_monotonicity.SolveAll.SmallSNRMonotonicity.disproof_all_four"
+      file: "Papers/small_snr_monotonicity/Part16.lean"
+      sorry_count: 0
+    - declaration: "Papers.small_snr_monotonicity.SolveAll.SmallSNRMonotonicity.disproof_O_I_posDef"
+      file: "Papers/small_snr_monotonicity/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Existential counterexample statements outside Ben Arous et al.'s restricted setting"
+      kind: "scope"
+      summary: "disproof_all_four and disproof_O_I_posDef state existential refutations over general feasible Gram matrices (witnesses G_A and G_B(epsilon) appear in the proofs); they do not settle the equal-weight orthonormal-mean C = k setting of Ben Arous et al. (arXiv:2502.15655). Remark 1.4 and Section 6 are not formalized."
+      lean_decls:
+        - "Papers.small_snr_monotonicity.SolveAll.SmallSNRMonotonicity.disproof_all_four"
+        - "Papers.small_snr_monotonicity.SolveAll.SmallSNRMonotonicity.disproof_O_I_posDef"
+    - title: "Custom complex, exponential, integral, and probability foundations"
+      kind: "convention"
+      summary: "Defines custom Cx, rexp, Riemann/improper integrals, gaussExpect, and CDF-based ProbLaw instead of Mathlib's Complex, Real.exp, and MeasureTheory."
+      lean_decls:
+        - "Papers.small_snr_monotonicity.SolveAll.SmallSNRMonotonicity.existsUnique_effectiveBulkLaw"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
