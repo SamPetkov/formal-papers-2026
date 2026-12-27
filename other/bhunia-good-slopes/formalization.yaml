@@ -1,0 +1,64 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "bhunia-good-slopes"
+  description: "Lean 4 formalization of \"Extremal Permutations and Good-Slope Gap Bounds over Residue Rings: Fibre-Join Classifications and Infinite Families for n = 3pq (q ≥ 2p − 3) and n = 25q\" (Hexagon 2612.01054v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Extremal Permutations and Good-Slope Gap Bounds over Residue Rings: Fibre-Join Classifications and Infinite Families for n = 3pq (q ≥ 2p − 3) and n = 25q"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01054v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01054v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/bhunia-good-slopes-lean"
+    name: "bhunia-good-slopes-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/bhunia-good-slopes-lean/tree/2da45f83e8fbb7cee53b56520a127a8d45643c07"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes Theorem 1.2 Parts (I)-(VI) on extremal permutations and good-slope gap bounds over ZMod n (universal foundations, Fibre-Join classifications and closed-form counts for 2q, 4q, p^2*q, Redei's theorem, sharp gap bounds for n = 3pq with q >= 2p - 3 and n = 25q with q >= 7, and non-extremal constructions); Lemmas 3.4 and 6.5 are formalized in weaker intermediate form, and Remark 7.3 as well as Bhunia's general Questions 11.1-11.2 and n = 135 remain open/unformalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.bhunia_good_slopes.BhuniaGoodSlopes.MainResolution"
+      file: "Papers/bhunia_good_slopes/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Weaker intermediate Lemmas 3.4 and 6.5 and partial scope of Bhunia's questions"
+      kind: "scope"
+      summary: "MainResolution proves Theorem 1.2 Parts (I)-(VI); intermediate Lemma 3.4 states existence without uniqueness, Lemma 6.5 treats finite directions of non-collinear sets only, and Remark 7.3 as well as general Questions 11.1-11.2 and n = 135 are not settled."
+      lean_decls:
+        - "Papers.bhunia_good_slopes.BhuniaGoodSlopes.MainResolution"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
