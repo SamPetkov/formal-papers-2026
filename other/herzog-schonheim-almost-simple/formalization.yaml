@@ -1,0 +1,77 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "herzog-schonheim-almost-simple"
+  description: "Lean 4 formalization of the Herzog-Schonheim conjecture (Erdos Problem #274) for finite almost simple groups: coset-fiber criterion, supersolvable and S4 x C quotient theorems, unconditional A6 almost-simple proof, and conditional almost-simple assembly (Hexagon 2612.01969v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Complete Resolution of the Herzog-Schonheim Conjecture (Erdos Problem #274) for All Finite Almost Simple Groups"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01969v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01969v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/herzog-schonheim-almost-simple-lean"
+    name: "herzog-schonheim-almost-simple-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/herzog-schonheim-almost-simple-lean/tree/7719ab671bae327a550715d7b77bfc9793b1ef05"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout; long files split below 1,500 lines."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
+
+status:
+  scope: "Unconditional Lean 4 proofs of the coset-fiber and second-index-jump criteria (coset_fiber_criterion, second_index_jump_criterion), Theorem Q1 for all finite supersolvable groups (satisfiesHS_of_isSupersolvable), Theorem Q2 for all subgroups of S4 x C with C finite cyclic (satisfiesHS_subgroup_S4_mul_cyclic), the complete unconditional A6 almost-simple theorem (almost_simple_A6_satisfiesHS), and exact rational index-sum certificates. The general almost-simple assembly theorem (almost_simple_satisfies_HS) and family-specific PSL2/classical corollaries are conditional on explicit CFSG structural/index-bound hypotheses (ClassicalCFSGAnalyticBounds: out_embedding and quantitative_bound)."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.herzog_schonheim_almost_simple.CosetFiberHS.coset_fiber_criterion"
+      file: "Papers/herzog_schonheim_almost_simple/CosetFiberHS.lean"
+      sorry_count: 0
+    - declaration: "Papers.herzog_schonheim_almost_simple.CosetFiberHS.second_index_jump_criterion"
+      file: "Papers/herzog_schonheim_almost_simple/CosetFiberHS.lean"
+      sorry_count: 0
+    - declaration: "Papers.herzog_schonheim_almost_simple.QuotientHS.satisfiesHS_of_isSupersolvable"
+      file: "Papers/herzog_schonheim_almost_simple/SupersolvableHSPart2.lean"
+      sorry_count: 0
+    - declaration: "Papers.herzog_schonheim_almost_simple.QuotientHS.satisfiesHS_subgroup_S4_mul_cyclic"
+      file: "Papers/herzog_schonheim_almost_simple/QuotientHSPart3.lean"
+      sorry_count: 0
+    - declaration: "Papers.herzog_schonheim_almost_simple.ExactCertificates.almost_simple_A6_satisfiesHS"
+      file: "Papers/herzog_schonheim_almost_simple/ExactCertificatesPart1.lean"
+      sorry_count: 0
+    - declaration: "Papers.herzog_schonheim_almost_simple.AnalyticBounds.almost_simple_satisfies_HS"
+      file: "Papers/herzog_schonheim_almost_simple/AnalyticBounds.lean"
+      sorry_count: 0
+
+fidelity:
+  notes:
+    - title: "Conditional general almost-simple theorem taking ClassicalCFSGAnalyticBounds"
+      kind: "scope"
+      summary: "The coset-fiber and second-index-jump reductions, Theorem Q1 (supersolvable groups), Theorem Q2 (subgroups of S4 x C), the complete A6 almost-simple theorem (almost_simple_A6_satisfiesHS), and exact rational certificates are proved unconditionally in Lean with zero custom axioms. However, the master theorem AnalyticBounds.almost_simple_satisfies_HS takes ClassicalCFSGAnalyticBounds (packaging the CFSG outer-automorphism quotient embedding out_embedding and the quantitative index/second-index bound data quantitative_bound) as an explicit hypothesis, and family-specific PSL2/classical corollaries take group-order/index restrictions as explicit parameters."
+      source_location: "Theorem 1.1 (thm:main), Proposition prop:cfsg-out, Subsections subsec:psl2 and subsec:classical"
+
+review:
+  status: "agent-reviewed"
+  notes: "Verified on Lean 4 v4.37.0 with PaperLib period_ci.py check-static, period_ci.py audit (lake build with warningAsError and style.header enabled, runLinter, module-system, and axioms), and lake env leanchecker on all modules."
