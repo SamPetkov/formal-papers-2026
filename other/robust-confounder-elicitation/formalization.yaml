@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "robust-confounder-elicitation"
+  description: "Lean 4 formalization of \"Robust Confounder Selection Under Imperfect Primary-Set Elicitation: Sharp Thresholds and Adaptive Query Complexity\" (Hexagon 2612.01047v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Robust Confounder Selection Under Imperfect Primary-Set Elicitation: Sharp Thresholds and Adaptive Query Complexity"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01047v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01047v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/robust-confounder-elicitation-lean"
+    name: "robust-confounder-elicitation-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/robust-confounder-elicitation-lean/tree/3bfe0a146ccdf52894b899235501ee806be6f5c8"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes Theorem 1.2 (nine-clause master theorem covering mis-elicitation and bounded set-error thresholds, constructive upper budgets, adaptive TV/KL lower bounds, barriers for epsilon >= 1/2 and delta >= 1, n = 2 split, 0-query guessing boundary, and graph-level facts of Propositions 6.1-6.6) using graphical generalized adjustment and custom rexp/rlog; equivalence with distributional adjustment, Algorithm 1 consequences of Propositions 6.4-6.6, literal-criterion remarks in Theorems 4.2 and 4.4, and Remarks 1.1, 1.3, 6.7 are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.robust_confounder_elicitation.SolveAll.RobustConfounderSelectionElicitation"
+      file: "Papers/robust_confounder_elicitation/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Graphical adjustment criterion, soundness-and-completeness event, and custom rexp/rlog"
+      kind: "convention"
+      summary: "Defines valid adjustment sets graphically (without formalizing distributional equivalence), uses the paper's soundness-and-completeness event, and defines custom rexp/rlog."
+      lean_decls:
+        - "Papers.robust_confounder_elicitation.SolveAll.RobustConfounderSelectionElicitation"
+    - title: "Partial scope for Propositions 6.4-6.6 and remarks"
+      kind: "scope"
+      summary: "Only graph-level facts of Propositions 6.4-6.6 are formalized; Algorithm 1 consequences, literal-criterion remarks in Theorems 4.2 and 4.4, and Remarks 1.1, 1.3, and 6.7 are not formalized."
+      lean_decls:
+        - "Papers.robust_confounder_elicitation.SolveAll.RobustConfounderSelectionElicitation"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
