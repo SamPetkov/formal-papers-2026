@@ -1,0 +1,100 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "wow284"
+  description: "Lean 4 formalization of \"Counterexamples, Spectral Obstructions, and Deletion Stability for WOW-284\" (Hexagon 2611.00564v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Counterexamples, Spectral Obstructions, and Deletion Stability for WOW-284"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2611.00564v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2611.00564v1"
+    source_category: "other"
+    language: "en"
+
+classification:
+  arxiv:
+    - "math.CO"
+  msc2020:
+    - "05C50"
+    - "05C12"
+    - "05C35"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/wow284"
+    name: "wow284"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/wow284/tree/17413ac60ecc"
+    note: "Author's companion Lean 4.31 formalization ported to Lean 4 v4.37.0 and PaperLib module layout under Apache-2.0, excluding the 32,017-line concatenated bundle Wow284Standalone.lean, the unused True-placeholder PuncturedMooreSkeleton.lean, and interactive #print axioms audit scripts. All 3,011 modular set_option maxRecDepth overrides were eliminated via structurally recursive balanced-tree evaluators, O(1) bitmask graph reflection, and exact fraction-free Bareiss LDL^T certificates. The three Section 9 ancillary Lean files from arxiv/anc/lean/ are also ported."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Complete sorry-free Lean 4 v4.37.0 port of Samuil Petkov's WOW-284 formalization (111 modules): (1) 50-vertex Hoffman-Singleton coordinate graph (symmetry, irreflexivity, 7-regularity, exact common-neighbor certificate, diameter two, girth five, adjacency-square identity, distance formula, and exact rational diagonalization {91^1, (-4)^28, 1^21} refuting WOW-284 with strict gap 7 - 4 = 3); (2) scalar Moore, diameter-three, Moore-second-subconstituent, and punctured-Moore threshold inequalities; (3) graph-level diameter-three distance matrix identities (regular and irregular forms) over SimpleGraph.dist; (4) complete analytic one-variable all-degree two-sided nonbacktracking LP optimum B_k = (k+2)(k^2+3)/6, explicit optimizer attainment, and polynomial and coefficient rigidity for all k >= 4; (5) kernel-checked finite spectral certificates for induced subgraphs of orders 38, 39, 40 (regular (6,5)-cage diagonalization plus three irregular Hoffman-Singleton subgraphs Induced40X/Y/Z), and 42; and (6) Section 9 minimum-order four-step contradiction, Rayleigh neighborhood arithmetic, and diameter-three order elimination table. Scope boundaries preserved honestly from the companion repository: the all-degree LP theorem is graph-independent (the trace bridge, integral optimal-slack excess bound, and 3-to-1 excess theorem remain conventional proofs in the manuscript); and for the non-50 constructions, separate finite structural lemmas are verified in Lean, while the public spectral endpoints certify the explicit semantic 0/1/2/3 distance matrices rather than bundling SimpleGraph.dist identification into one combined theorem. All proofs use strictly standard Lean axioms [propext, Classical.choice, Quot.sound] with zero sorry, zero admit, zero native_decide, and zero set_option overrides."
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.wow284.Wow284.distance_diagonalization"
+      file: "Papers/wow284/DiagonalizationDistance.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.distance_diagonal_counts"
+      file: "Papers/wow284/DiagonalizationData.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.moore_wow_bound_fails_of_three_lt"
+      file: "Papers/wow284/MooreThreshold.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.DiameterThreeMatrix.distMatrix_eq"
+      file: "Papers/wow284/DiameterThreeMatrix.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.LP.twoSidedLP_exact_optimum_and_coefficient_rigidity"
+      file: "Papers/wow284/LPCeiling.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.Induced40.exact_counterexample_certificate"
+      file: "Papers/wow284/Induced40/Counterexample.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.Induced38.counterexample_endpoint"
+      file: "Papers/wow284/Induced38/Counterexample.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.Induced39.counterexample_endpoint"
+      file: "Papers/wow284/Induced39/Counterexample.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.Induced40X.counterexample_endpoint"
+      file: "Papers/wow284/Induced40X/Counterexample.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.Induced40Y.counterexample_endpoint"
+      file: "Papers/wow284/Induced40Y/Counterexample.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.Induced40Z.counterexample_endpoint"
+      file: "Papers/wow284/Induced40Z/Counterexample.lean"
+      sorry_count: 0
+    - declaration: "Papers.wow284.Wow284.Induced42.counterexample_endpoint"
+      file: "Papers/wow284/Induced42/Counterexample.lean"
+      sorry_count: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published companion repository (SamPetkov/wow284 commit 17413ac60ecc) and verified with Lean 4 v4.37.0, PaperLib CI gates (check-static, audit), and leanchecker."

@@ -1,0 +1,58 @@
+module
+
+/-
+Copyright (c) 2026 Samuil Petkov. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Samuil Petkov
+-/
+
+/- Source paper attribution (adapted work):
+Samuil Petkov, "Counterexamples, Spectral Obstructions, and Deletion Stability
+for WOW-284", Hexagon 2611.00564v1 (2026), https://hexagonmath.org/2611.00564v1,
+CC BY 4.0.
+Adapted from https://github.com/SamPetkov/wow284
+(commit 17413ac60ecc).
+-/
+
+public import Papers.wow284.Induced39.LDLIdentity
+public import Papers.wow284.Induced39.LDLLeft
+
+/-!
+# Public LDL positivity and submatrix embedding data for Induced39
+-/
+
+namespace Papers.wow284
+
+@[expose] public section
+
+namespace Wow284.Induced39
+
+open Matrix Wow284.FastEval
+
+theorem pivotPad_positive (i : PadVertex) : 0 < pivotPad i :=
+  bareissPivot_pos dPadTree.get dPad_zero dPad_pos i
+
+/-- Inclusion of `Vertex` into `PadVertex`. -/
+def embedPad (v : Vertex) : PadVertex := ⟨v.val, by omega⟩
+
+lemma embedPad_injective : Function.Injective embedPad := by
+  intro u v h
+  apply Fin.ext
+  simpa [embedPad] using congrArg Fin.val h
+
+lemma Mpad_submatrix : Mpad.submatrix embedPad embedPad = Mcore := by
+  ext i j
+  simp only [Matrix.submatrix_apply, Mpad, Mcore, castPadMatrix, Matrix.map_apply,
+    Int.coe_castRingHom, MpadInt, McoreInt, Dcert, ofNatFun, MpadIntFn, embedPad,
+    Fin.ext_iff]
+  have hi : i.val < 39 := i.isLt
+  have hj : j.val < 39 := j.isLt
+  by_cases hij : i.val = j.val <;> simp [hi, hj, hij]
+
+
+
+end Wow284.Induced39
+
+end
+
+end Papers.wow284
