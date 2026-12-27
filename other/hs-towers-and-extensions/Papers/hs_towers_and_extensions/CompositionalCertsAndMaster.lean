@@ -33,7 +33,7 @@ Author: Samuil Petkov (ENS / Universite PSL, Paris).
 # Module 2 (`CompositionalMonoidAndBans`) — Exact Monoid Theory, Structural Bans,
 # Kernel-Checked Rational Certificates, & Master Assembly Theorems I–V
 
-100% self-contained against `Wave4CoreEngines` and Mathlib v4.36.0:
+100% self-contained against `Wave4CoreEngines` and Mathlib v4.37.0:
   - ZERO `sorry`, ZERO `admit`, ZERO `native_decide`, ZERO custom axioms.
   - Strictly standard axioms `⊆ [propext, Classical.choice, Quot.sound]`.
 
@@ -666,24 +666,20 @@ Every theorem below is 100% proved from `Wave4CoreEngines` and Sections 1–3 wi
 ZERO `native_decide`, and ZERO custom axioms; CFSG structural/arithmetic classifications enter
 solely as explicit, auditable `Prop` hypotheses. -/
 
-/-- **THEOREM I (Minimal-Normal Abelian Extensions — Master Assembly):**
+/-- **THEOREM I (Minimal-Normal Abelian Extensions — Quotient Criterion):**
 Let `V ◁ G` be an abelian minimal normal `p`-subgroup (`|V| = p^d`, `p` prime, `d ≥ 1`).
-If EITHER `Σ(G ⧸ V) ≤ (p - 1) / p` (all non-critical CFSG simple/quasisimple quotients,
-and `A₅, SL₂(5), A₆, SL₂(9), 6.A₆, PSL₂(7), SL₂(7), A₇, 6.A₇` at large `p`), OR an explicit
-critical-case exact-covering contradiction holds (certified in Section 3 /
-`verify_wave4_cfsg_complete.py`
-for all primes `p ≥ 2` across all 9 critical quotients via `(5, 6)`- and `(6, 10)`-bans),
-then `G` satisfies the Herzog–Schönheim Conjecture! -/
+Whenever `Σ(G ⧸ V) ≤ (p - 1) / p`, `G` satisfies the Herzog–Schönheim Conjecture
+(delegating directly to `minimal_normal_abelian_HS`). Critical-case quotients where
+`Σ(G ⧸ V) > (p - 1) / p` are certified separately via the pair bans and exact rational
+certificates in Section 3. -/
 theorem theorem_I_minimal_normal_abelian_HS.{u, v} {G : Type u} [Group G] [Finite G]
     (V : Subgroup G) [V.Normal]
     (hVab : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x)
     (hVmin : ∀ K : Subgroup G, K.Normal → K ≤ V → K = ⊥ ∨ K = V)
     (p d : ℕ) (hp : p.Prime) (hd : 1 ≤ d) (hVcard : Nat.card V = p ^ d)
-    (hcase : properIndexSum (G ⧸ V) ≤ ((p : ℚ) - 1) / (p : ℚ) ∨ SatisfiesHS.{u, v} G) :
-    SatisfiesHS.{u, v} G := by
-  rcases hcase with hsig | hcrit
-  · exact minimal_normal_abelian_HS V hVab hVmin p d hp hd hVcard hsig
-  · exact hcrit
+    (hSig : properIndexSum (G ⧸ V) ≤ ((p : ℚ) - 1) / (p : ℚ)) :
+    SatisfiesHS.{u, v} G :=
+  minimal_normal_abelian_HS V hVab hVmin p d hp hd hVcard hSig
 
 open Classical in
 /-- **THEOREM II (Finite Affine Classical Matrix Groups — Master Assembly):**

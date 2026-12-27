@@ -32,7 +32,7 @@ Author: Samuil Petkov (ENS / Universite PSL, Paris).
 # Herzog–Schönheim Conjecture (Erdős Problem #274):
 # Module 1 (`Wave4CoreEngines`) — Core Structural Engines & Twisted-Swap Factorization
 
-100% self-contained against Mathlib v4.36.0:
+100% self-contained against Mathlib v4.37.0:
   - ZERO `sorry`, ZERO `admit`, ZERO `native_decide`, ZERO custom axioms.
   - Strictly standard axioms `⊆ [propext, Classical.choice, Quot.sound]`.
 

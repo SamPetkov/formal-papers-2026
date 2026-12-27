@@ -42,7 +42,7 @@ automation:
   notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 staging port."
 
 status:
-  scope: "Unconditional Lean 4 proofs of the five core lifting/dichotomy/monoid engines, exact A5 multiplicative-closure reciprocal sum Sigma_infty(A5) = 5611/5852 < 1 and arbitrary-length A5-tower Herzog-Schonheim theorem (a5_tower_HS), pure-algebra (5,6)-ban on A5 and (6,10)-bans on A6 and S6, order-6 and order-12 r = 4 geometry bans, three-factor star-or-triangle dichotomy, and kernel-checked exact rational certificates. The master extension assembly theorems (Theorems I, II, III.1, III.2, III.3, IV.1, IV.2, V) are conditional on explicit CFSG structural/index hypotheses; in particular, theorem_I_minimal_normal_abelian_HS takes a disjunction hcase whose second branch directly assumes SatisfiesHS G."
+  scope: "Unconditional Lean 4 proofs of the five core lifting/dichotomy/monoid engines (including the minimal-normal-abelian quotient reciprocal-sum criterion minimal_normal_abelian_HS), exact A5 multiplicative-closure reciprocal sum Sigma_infty(A5) = 5611/5852 < 1 and arbitrary-length A5-tower Herzog-Schonheim theorem (a5_tower_HS), pure-algebra (5,6)-ban on A5 and (6,10)-bans on A6 and S6, order-6 and order-12 r = 4 geometry bans, three-factor star-or-triangle dichotomy, and kernel-checked exact rational certificates. The master extension assembly theorems (Theorems II, III.1, III.2, III.3, IV.1, IV.2, V, plus the critical-case CFSG quotients for Theorem I outside minimal_normal_abelian_HS) are conditional on explicit CFSG structural/index hypotheses."
   sorry_count: 0
   sorry_in_definitions: 0
   main_results:
@@ -58,8 +58,8 @@ status:
     - declaration: "Papers.hs_towers_and_extensions.Wave4HS.s6_six_ten_ban"
       file: "Papers/hs_towers_and_extensions/CompositionalBansPart2.lean"
       sorry_count: 0
-    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.theorem_I_minimal_normal_abelian_HS"
-      file: "Papers/hs_towers_and_extensions/CompositionalCertsAndMaster.lean"
+    - declaration: "Papers.hs_towers_and_extensions.Wave4HS.minimal_normal_abelian_HS"
+      file: "Papers/hs_towers_and_extensions/Wave4CoreEnginesPart1.lean"
       sorry_count: 0
     - declaration: "Papers.hs_towers_and_extensions.Wave4HS.theorem_II_affine_classical_HS"
       file: "Papers/hs_towers_and_extensions/CompositionalCertsAndMaster.lean"
@@ -84,7 +84,7 @@ fidelity:
   notes:
     - title: "Conditional extension theorems taking CFSG index/classification hypotheses"
       kind: "scope"
-      summary: "The five core engines, A5 multiplicative-closure sum Sigma_infty(A5) = 5611/5852 < 1, a5_tower_HS (for any finite group whose proper subgroup indices lie in the A5 monoid), the pure-algebra A5/A6/S6 pair bans, and all exact rational certificates are proved unconditionally in Lean with zero custom axioms. However, the master extension theorems (Theorems I, II, III.1, III.2, III.3, IV.1, IV.2, V) take CFSG structural, quotient, or subgroup-index data as explicit theorem hypotheses. In particular, theorem_I_minimal_normal_abelian_HS takes a disjunction hcase whose second branch already assumes SatisfiesHS G, requiring an independent justification of that case."
+      summary: "The five core engines (including minimal_normal_abelian_HS whenever properIndexSum (G / V) <= (p - 1) / p), A5 multiplicative-closure sum Sigma_infty(A5) = 5611/5852 < 1, a5_tower_HS (for any finite group whose proper subgroup indices lie in the A5 monoid), the pure-algebra A5/A6/S6 pair bans, and all exact rational certificates are proved unconditionally in Lean with zero custom axioms. However, the master extension assembly theorems (Theorems II, III.1, III.2, III.3, IV.1, IV.2, V) take CFSG structural, quotient, or subgroup-index data as explicit theorem hypotheses, and for Theorem I the Lean theorem minimal_normal_abelian_HS (and its wrapper theorem_I_minimal_normal_abelian_HS) covers the quotient reciprocal-sum regime properIndexSum (G / V) <= (p - 1) / p while critical-case CFSG quotients outside that threshold are certified separately via the pair bans and exact rational certificates."
       source_location: "Theorems I, II, III.1-III.3, IV.1-IV.2, V"
 
 review:

@@ -34,7 +34,7 @@ Author: Samuil Petkov (ENS / Universite PSL, Paris).
 # Module 2 (`CompositionalMonoidAndBans`) — Exact Monoid Theory, Structural Bans,
 # Kernel-Checked Rational Certificates, & Master Assembly Theorems I–V
 
-100% self-contained against `Wave4CoreEngines` and Mathlib v4.36.0:
+100% self-contained against `Wave4CoreEngines` and Mathlib v4.37.0:
   - ZERO `sorry`, ZERO `admit`, ZERO `native_decide`, ZERO custom axioms.
   - Strictly standard axioms `⊆ [propext, Classical.choice, Quot.sound]`.
 
