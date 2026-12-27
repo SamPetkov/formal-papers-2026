@@ -1,0 +1,69 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "adaptive-minimax-testing"
+  description: "Lean 4 formalization of \"Two-Sided Non-Asymptotic Kraft Duality and Adaptive Minimax Testing over Noncompact and Anisotropic Sobolev Classes\" (Hexagon 2612.01046v1)."
+  authors:
+    - "Samuil Petkov"
+  license: "Apache-2.0"
+  lean_toolchain: "leanprover/lean4:v4.37.0"
+
+sources:
+  - title: "Two-Sided Non-Asymptotic Kraft Duality and Adaptive Minimax Testing over Noncompact and Anisotropic Sobolev Classes"
+    authors:
+      - "Samuil Petkov"
+    id: "hexagon:2612.01046v1"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "participated"
+    year: 2026
+    url: "https://hexagonmath.org/2612.01046v1"
+    source_category: "other"
+    language: "en"
+
+related_formalizations:
+  - id: "https://github.com/SamPetkov/adaptive-minimax-testing-lean"
+    name: "adaptive-minimax-testing-lean"
+    relationship: "adapts"
+    url: "https://github.com/SamPetkov/adaptive-minimax-testing-lean/tree/fb61616fd1f7e02d471cc3955397adea2d097ef3"
+    note: "Author's companion Lean 4.27.0 formalization ported to Lean 4 v4.37.0 and PaperLib module layout."
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+  notes: "AI coding assistance was used in the companion formalization and this Lean 4 v4.37.0 port."
+
+status:
+  scope: "Formalizes the 18-conjunct master theorem SolveAll.AdaptiveMinimaxNonparametricTesting (Theorems 1.4-1.8 in the Gaussian sequence model: baseline structural guardrails, non-adaptive minimax radii, two-sided Kraft duality, noncompact isotropic and anisotropic adaptive bounds) using self-contained elementary analysis and probability foundations; the white-noise-to-sequence reduction (Section 1.1), Section 1.3 prose consequences, Lemmas 3.1-3.4 and 5.1, and numerical Remarks 2.1 and 5.2 are not formalized."
+  sorry_count: 0
+  sorry_in_definitions: 0
+  main_results:
+    - declaration: "Papers.adaptive_minimax_testing.SolveAll.AdaptiveMinimaxNonparametricTesting"
+      file: "Papers/adaptive_minimax_testing/Main.lean"
+      sorry_count: 0
+
+fidelity:
+  divergences: "See README.md#formalization-notes"
+  notes:
+    - title: "Self-contained probability foundations and rlog/rpow zero-extension conventions"
+      kind: "convention"
+      summary: "Uses custom power-series rexp/rlog/rpow (with rlog y = 0 for y <= 0 and rpow a s = 0 for a <= 0), Borel measures, dyadic integrals, and infinite Gaussian product measures instead of Mathlib's MeasureTheory."
+      lean_decls:
+        - "Papers.adaptive_minimax_testing.SolveAll.AdaptiveMinimaxNonparametricTesting"
+    - title: "Partial paper scope"
+      kind: "scope"
+      summary: "Section 1.1 white-noise reduction, Section 1.3 prose consequences, paper-statement Lemmas 3.1-3.4 and 5.1, and Remarks 2.1 and 5.2 are not formalized."
+      lean_decls:
+        - "Papers.adaptive_minimax_testing.SolveAll.AdaptiveMinimaxNonparametricTesting"
+
+review:
+  status: "agent-reviewed"
+  notes: "Ported from the author's published v4.27.0 companion repository and verified with Lean 4 v4.37.0, leanchecker, and PaperLib CI gates."
