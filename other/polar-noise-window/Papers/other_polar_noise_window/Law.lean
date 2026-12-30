@@ -22,6 +22,7 @@ public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Ring
 public import Mathlib.Tactic.Positivity
+public import Papers.other_polar_noise_window.Risk
 
 /-!
 # Prediction risk for both noise laws
@@ -37,11 +38,8 @@ namespace Papers.other_polar_noise_window
 
 namespace Law
 open Matrix MeasureTheory
+open Risk (spectralRisk)
 noncomputable section
-
-/-- Spectral mean of the sum of squared bias and variance. -/
-def spectralRisk {T : ℕ} (lam : Fin T → ℝ) (nu : ℝ) (g : ℝ → ℝ) : ℝ :=
-  (∑ i, ((lam i * g (lam i) - 1) ^ 2 + nu * lam i * (g (lam i)) ^ 2)) / (T : ℝ)
 
 variable {T : ℕ} {lam : Fin T → ℝ} {ν : ℝ}
 

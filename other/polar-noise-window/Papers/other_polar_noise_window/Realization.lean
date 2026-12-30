@@ -181,7 +181,8 @@ theorem levels_pos (hT : 3 ≤ T) (p : Fin T) : ∀ i, 0 < levels p i := by
   · exact hp
   · exact div_pos zero_lt_one hp
 
-private lemma identity_orthogonal (T : ℕ) :
+/-- The identity matrix serves as both the target and the left singular frame. -/
+theorem identity_orthogonal (T : ℕ) :
     (1 : Matrix (Fin T) (Fin T) ℝ)ᵀ * 1 = 1 := by
   rw [transpose_one, Matrix.one_mul]
 
@@ -208,7 +209,8 @@ theorem inputs_gram (hT : 3 ≤ T) (p : Fin T) :
   simp only [htop, hbottom]
   rfl
 
-private lemma gram_regular (hT : 3 ≤ T) (p : Fin T) :
+/-- The input Gram matrix has trace `T` and differs from the identity. -/
+theorem gram_regular (hT : 3 ≤ T) (p : Fin T) :
     trace ((inputs p)ᵀ * inputs p) = (T : ℝ) ∧ (inputs p)ᵀ * inputs p ≠ 1 := by
   rw [inputs_gram hT p]
   constructor

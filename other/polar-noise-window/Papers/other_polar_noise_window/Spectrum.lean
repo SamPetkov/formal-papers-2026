@@ -213,15 +213,12 @@ def window (R : (ℝ → ℝ) → ℝ) (lam : Fin T → ℝ) (ν : ℝ) : Prop :
 private lemma transfer_window {R : (ℝ → ℝ) → ℝ}
     (hl : ∀ i, 0 < lam i) (hs : ∑ i, lam i = (T : ℝ))
     (hnc : ∃ i j, lam i ≠ lam j) (hν : 0 < ν)
-    (hr : ∀ g, R g = Law.spectralRisk lam ν g) :
+    (hr : ∀ g, R g = Risk.spectralRisk lam ν g) :
     window R lam ν := by
   have hT : 0 < T := by
     obtain ⟨i, _, _⟩ := hnc
     exact Nat.lt_of_le_of_lt (Nat.zero_le i.val) i.isLt
-  have he : R = Risk.spectralRisk lam ν := by
-    funext g
-    exact hr g
-  rw [he]
+  rw [show R = Risk.spectralRisk lam ν from funext hr]
   obtain ⟨hta, htsv, hjls, hlo, hhi, _, _, hiff, hratio⟩ :=
     four_regime_risk_bridge T lam ν hT hl hs hnc hν
   refine ⟨hta, htsv, hjls, hlo, hhi, ?_, hratio, nine_iff_balanced hl hs hnc⟩

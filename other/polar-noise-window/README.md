@@ -10,7 +10,7 @@ Samuil Petkov, [*A Sharp Noise Window for Polar Filtering*](https://github.com/S
 
 The package adapts Samuil Petkov's [five Lean files](https://github.com/SamPetkov/polar-noise-window/tree/f06f1b53e7cf86419853ef92a98382425479cbe9/lean) directly. The author released the companion code under [Apache 2.0](https://github.com/SamPetkov/polar-noise-window/blob/f06f1b53e7cf86419853ef92a98382425479cbe9/LICENSE). This package and its documentation use [Apache 2.0](LICENSE).
 
-AI assistants contributed to the analysis, drafting and original proofs. OpenAI Codex prepared the port. It changes imports, namespaces, module boundaries, visibility and documentation. The package uses the repository's axiom audit in place of inline diagnostic commands.
+AI assistants contributed to the analysis, drafting and original proofs. OpenAI Codex prepared the port and the concrete noise examples. It changes imports, namespaces, module boundaries, visibility and documentation. The package uses the repository's axiom audit in place of inline diagnostic commands.
 
 ## Reading the proofs
 
@@ -25,6 +25,13 @@ All declarations below are relative to `Papers.other_polar_noise_window`. In the
 | §4, sharpness and midpoint | [Realization](Papers/other_polar_noise_window/Realization.lean) | `Realization.critical_realization`, `Realization.sharp_endpoints`, `Realization.midpoint`, `Realization.realized_window` |
 | §5, unconstrained optimum | [Law](Papers/other_polar_noise_window/Law.lean), [Realization](Papers/other_polar_noise_window/Realization.lean) | `Law.wiener_decomposition`, `Law.wiener_optimal`, `Law.wiener_attains`, `Realization.wiener_match` |
 | Corollary 6.1 and the Hellinger comparison | [Divergence](Papers/other_polar_noise_window/Divergence.lean) | `Divergence.shifted_product`, `Divergence.sum_product_bounds`, `Divergence.deficit_gt_twice_one_sub_affinity` |
+
+## Concrete noise laws
+
+For each $T \ge 3$ and $\nu>0$, the same sharp design works in both experiments. The examples below prove the moment assumptions directly. Both risk reductions now use `Risk.spectralRisk`.
+
+- [Map noise](Papers/other_polar_noise_window/WeightWitness.lean). A fair sign multiplies $\sqrt{\nu} I$. The two matrices have mean zero and the same Gram matrix $\nu I$. `WeightWitness.sharp` gives the strict interval and the equality at its midpoint. In `WeightWitness.conditional`, a second fair coin chooses the exceptional spectral index before the noise is drawn.
+- [Input noise](Papers/other_polar_noise_window/InputWitness.lean). Choose a coordinate uniformly and a sign with equal probabilities. Repeat that signed coordinate vector, scaled by $\sqrt{\nu}$, in every column. Each column has second moment $(\nu/T)I$. `InputWitness.realized_input_window` applies even though all columns coincide.
 
 ## Formalization Notes
 
