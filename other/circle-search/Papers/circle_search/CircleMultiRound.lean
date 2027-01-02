@@ -52,7 +52,7 @@ private lemma cut_test_threshold {N wMin wMax G : ℕ} (hN : 0 < N)
     unfold inArc
     set v := shiftV N hN x₀ t
     have hrec : (u.val + (v.val + N - u.val) % N) % N = v.val := by
-      rw [add_mod_right_eq]
+      rw [Nat.add_mod_mod]
       have : u.val + (v.val + N - u.val) = v.val + N := by
         have := u.isLt; omega
       rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt v.isLt]
@@ -60,7 +60,7 @@ private lemma cut_test_threshold {N wMin wMax G : ℕ} (hN : 0 < N)
     · have hrec2 : (u.val + (t - t_cut)) % N = v.val := by
         rw [hu_eq]
         change ((x₀.val + t_cut) % N + (t - t_cut)) % N = (x₀.val + t) % N
-        rw [mod_add_left_eq]
+        rw [Nat.mod_add_mod]
         congr 1
         omega
       have hdist : (v.val + N - u.val) % N = t - t_cut :=
@@ -71,7 +71,7 @@ private lemma cut_test_threshold {N wMin wMax G : ℕ} (hN : 0 < N)
       have hrec2 : (u.val + (N - (t_cut - t))) % N = v.val := by
         rw [hu_eq]
         change ((x₀.val + t_cut) % N + (N - (t_cut - t))) % N = (x₀.val + t) % N
-        rw [mod_add_left_eq]
+        rw [Nat.mod_add_mod]
         have heq : x₀.val + t_cut + (N - (t_cut - t)) = (x₀.val + t) + N := by omega
         rw [heq, Nat.add_mod_right]
       have hdist : (v.val + N - u.val) % N = N - (t_cut - t) :=
@@ -83,7 +83,7 @@ private lemma cut_test_threshold {N wMin wMax G : ℕ} (hN : 0 < N)
     unfold inArc
     set v := shiftV N hN x₀ t
     have hrec : (u.val + (v.val + N - u.val) % N) % N = v.val := by
-      rw [add_mod_right_eq]
+      rw [Nat.add_mod_mod]
       have : u.val + (v.val + N - u.val) = v.val + N := by
         have := u.isLt; omega
       rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt v.isLt]
@@ -91,11 +91,11 @@ private lemma cut_test_threshold {N wMin wMax G : ℕ} (hN : 0 < N)
     · set d := w - (t_cut - t)
       have hd_lt : d < w := by omega
       have h1 : ((t_cut - t) + (u.val + d) % N) % N = ((t_cut - t) + v.val) % N := by
-        rw [add_mod_right_eq]
+        rw [Nat.add_mod_mod]
         have heq1 : (t_cut - t) + (u.val + d) = u.val + w := by omega
         rw [heq1, hu_end]
         change (x₀.val + t_cut) % N = ((t_cut - t) + (x₀.val + t) % N) % N
-        rw [add_mod_right_eq]
+        rw [Nat.add_mod_mod]
         congr 1
         omega
       have hrec2 : (u.val + d) % N = v.val :=
@@ -109,9 +109,9 @@ private lemma cut_test_threshold {N wMin wMax G : ℕ} (hN : 0 < N)
       have hrec2 : (u.val + d) % N = v.val := by
         calc
           (u.val + d) % N = ((u.val + w) + (t - t_cut)) % N := by congr 1; omega
-          _ = ((u.val + w) % N + (t - t_cut)) % N := (mod_add_left_eq _ _ _).symm
+          _ = ((u.val + w) % N + (t - t_cut)) % N := (Nat.mod_add_mod _ _ _).symm
           _ = ((x₀.val + t_cut) % N + (t - t_cut)) % N := by rw [hu_end]; rfl
-          _ = (x₀.val + t_cut + (t - t_cut)) % N := mod_add_left_eq _ _ _
+          _ = (x₀.val + t_cut + (t - t_cut)) % N := Nat.mod_add_mod _ _ _
           _ = (x₀.val + t) % N := by congr 1; omega
       have hdist : (v.val + N - u.val) % N = d :=
         mod_add_cancel (Nat.mod_lt _ hN) hd_ltN (hrec.trans hrec2.symm)
@@ -278,12 +278,8 @@ theorem exists_subdivision {N wMin wMax : ℕ} {Allowed : (Fin N → Bool) → P
               have hb'_spec := Classical.choose_spec hex_b
               apply Fin.ext
               by_contra hne_b
-              have hdiv_b' : (b'.val * B) / B = b'.val := by
-                rw [Nat.mul_comm]
-                simpa using mul_add_div_eq (M := B) (t := b'.val) (d := 0) hBpos
-              have hdiv_b0 : (b₀.val * B) / B = b₀.val := by
-                rw [Nat.mul_comm]
-                simpa using mul_add_div_eq (M := B) (t := b₀.val) (d := 0) hBpos
+              have hdiv_b' : (b'.val * B) / B = b'.val := Nat.mul_div_left _ hBpos
+              have hdiv_b0 : (b₀.val * B) / B = b₀.val := Nat.mul_div_left _ hBpos
               rcases lt_or_gt_of_ne hne_b with hlt | hgt
               · rcases hsep_diff_blocks hb'_spec.1 hb₀_lt (by rw [hdiv_b', hdiv_b0]; exact hlt) with
                   ⟨j, hj⟩
@@ -679,13 +675,13 @@ theorem exists_trivial_polygon_strategy {N a r : ℕ} (ha0 : 0 < a) (haN : a < N
       refine ⟨u_q, ?_⟩
       have hrec : ∀ z : Fin N, (u_q.val + (z.val + N - u_q.val) % N) % N = z.val := by
         intro z
-        rw [add_mod_right_eq]
+        rw [Nat.add_mod_mod]
         have : u_q.val + (z.val + N - u_q.val) = z.val + N := by have := u_q.isLt; omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt z.isLt]
       have hy_dist : (y.val + N - u_q.val) % N = a := by
         have h2 : (u_q.val + a) % N = y.val := by
           change ((y.val + N - a) % N + a) % N = y.val
-          rw [mod_add_left_eq]
+          rw [Nat.mod_add_mod]
           have : y.val + N - a + a = y.val + N := by omega
           rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt y.isLt]
         exact mod_add_cancel (Nat.mod_lt _ hN) haN ((hrec y).trans h2.symm)
@@ -693,12 +689,12 @@ theorem exists_trivial_polygon_strategy {N a r : ℕ} (ha0 : 0 < a) (haN : a < N
         have h2 : (u_q.val + (a - d)) % N = x.val := by
           have hy_eq : (x.val + d) % N = y.val := congrArg Fin.val (shiftV_distMod hN x y)
           have h3 : (d + (u_q.val + (a - d)) % N) % N = (d + x.val) % N := by
-            rw [add_mod_right_eq]
+            rw [Nat.add_mod_mod]
             have heq : d + (u_q.val + (a - d)) = u_q.val + a := by omega
             rw [heq]
             have : (u_q.val + a) % N = y.val := by
               change ((y.val + N - a) % N + a) % N = y.val
-              rw [mod_add_left_eq]
+              rw [Nat.mod_add_mod]
               have : y.val + N - a + a = y.val + N := by omega
               rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt y.isLt]
             rw [this, ← hy_eq, Nat.add_comm]
@@ -809,7 +805,7 @@ private lemma polygon_asymptotic_ub {p q r L : ℕ}
     have h3M_R : 3 * (M : ℝ) ≤ (L : ℝ) := by
       have hX_pow_u : (m : ℝ) * (L : ℝ) = X * X ^ u := by rw [← hX_pow, ← hru, pow_succ']
       have hX_u_ge1 : (1 : ℝ) ≤ X ^ u := by
-        simpa using pow_le_pow_nn (by norm_num : (0 : ℝ) ≤ 1) hX_ge_1 u
+        simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) hX_ge_1 u
       have h1 : 3 * (M : ℝ) ≤ 6 * X ^ u := by linarith only [hM_le_real, hX_u_ge1]
       have h6m : 6 * (m : ℝ) ≤ X := by
         have hr_nn : (0 : ℝ) ≤ (r : ℝ) := Nat.cast_nonneg r
@@ -843,7 +839,7 @@ private lemma polygon_asymptotic_ub {p q r L : ℕ}
       calc
         (M : ℝ) ≤ X ^ u + 1 := hM_le_real
         _ ≤ (X + 1) ^ u := pow_add_one_le_add_one_pow hX_nn hu
-        _ ≤ ((K + 1 : ℕ) : ℝ) ^ u := pow_le_pow_nn (by linarith only [hX_nn]) hK1_ge u
+        _ ≤ ((K + 1 : ℕ) : ℝ) ^ u := pow_le_pow_left₀ (by linarith only [hX_nn]) hK1_ge u
     exact_mod_cast hR
   rcases polygon_multi_round_upper hp h2p hL hk3 hr hcop h3M hMK with ⟨S_up, hS_up⟩
   have hR : (polyCost r (q * L) (p * L) : ℝ) ≤ (m : ℝ) * (k : ℝ) + (u : ℝ) * (K : ℝ) := by
@@ -905,7 +901,7 @@ private lemma polygon_asymptotic_lb {p q r L : ℕ}
       push_cast
       linarith only [hs_le, hcost_ub, huR, hX_ge_6m, hmpos, hX_le_rX, h2rX]
     have hpow1 : ((u + s : ℕ) : ℝ) ^ u ≤ ((2 * (r : ℝ)) * X) ^ u :=
-      pow_le_pow_nn (Nat.cast_nonneg _) hus_le u
+      pow_le_pow_left₀ (Nat.cast_nonneg _) hus_le u
     have h2r_le : ((2 * (r : ℝ)) * X) ^ u ≤ (L : ℝ) := by
       rw [mul_pow]
       have hX_pow_u : (m : ℝ) * (L : ℝ) = X * X ^ u := by rw [← hX_pow, ← hru, pow_succ']
@@ -915,7 +911,7 @@ private lemma polygon_asymptotic_lb {p q r L : ℕ}
       exact le_of_mul_le_mul_left hle_m hmpos
     have hu_pow_ge1 : (1 : ℝ) ≤ (u : ℝ) ^ u := by
       have h1 : (1 : ℝ) ≤ (u : ℝ) := by exact_mod_cast hu
-      simpa using pow_le_pow_nn (by norm_num : (0 : ℝ) ≤ 1) h1 u
+      simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) h1 u
     have hcap_R : (capF u s : ℝ) ≤ (L : ℝ) := by
       calc
         (capF u s : ℝ) = 1 * (capF u s : ℝ) := (one_mul _).symm
@@ -981,7 +977,7 @@ theorem polygon_asymptotic_poly {p q r : ℕ}
         Real.rpow_one, hAN_eq]
     push_cast; ring
   have hX_ge : (X₀ : ℝ) ≤ X := by
-    apply le_of_pow_le_pow_nn (by omega : 1 ≤ r) (Nat.cast_nonneg X₀) hX_nn
+    apply le_of_pow_le_pow_left₀ (by omega : r ≠ 0) hX_nn
     rw [hX_pow]
     have hL_ge : ((X₀ ^ r : ℕ) : ℝ) ≤ (L : ℝ) := by exact_mod_cast (show X₀ ^ r ≤ L by omega)
     have hm1 : (1 : ℝ) ≤ (m : ℝ) := by exact_mod_cast hm

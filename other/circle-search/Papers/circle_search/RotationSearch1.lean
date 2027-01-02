@@ -12,7 +12,9 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Data.Finset.Max
+public import Mathlib.NumberTheory.Real.Irrational
 public import Papers.circle_search.PairedCover
 public import Papers.circle_search.CircleSearch
 public import Papers.circle_search.CircleMultiRound
@@ -33,67 +35,7 @@ open CircleMultiRound
 
 namespace RotationSearch
 
-/-! ## Private Modular Helpers (copied from `CircleSearch.lean`) -/
-
-lemma mod_add_left_eq (a b n : ℕ) : (a % n + b) % n = (a + b) % n := by
-  rw [Nat.add_mod (a % n) b n, Nat.mod_mod, ← Nat.add_mod]
-
-lemma add_mod_right_eq (a b n : ℕ) : (a + b % n) % n = (a + b) % n := by
-  rw [Nat.add_mod a (b % n) n, Nat.mod_mod, ← Nat.add_mod]
-
-lemma mod_add_cancel {N u a b : ℕ} (ha : a < N) (hb : b < N)
-    (h : (u + a) % N = (u + b) % N) : a = b := by
-  have hN : 0 < N := Nat.lt_of_le_of_lt (Nat.zero_le a) ha
-  have step : ∀ {x y : ℕ}, x ≤ y → y < N → (u + x) % N = (u + y) % N → x = y := by
-    intro x y hxy hy hmod
-    set r := (u + x) % N
-    have hr : r < N := Nat.mod_lt _ hN
-    have h1 : (r + (y - x)) % N = r := by
-      calc
-        (r + (y - x)) % N
-            = (u + x + (y - x)) % N := mod_add_left_eq (u + x) (y - x) N
-        _ = (u + y) % N := by congr 1; omega
-        _ = r := hmod.symm
-    by_cases hlt : r + (y - x) < N
-    · rw [Nat.mod_eq_of_lt hlt] at h1
-      omega
-    · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at h1
-      omega
-  rcases le_total a b with hab | hba
-  · exact step hab hb h
-  · exact (step hba ha h.symm).symm
-
-/-! ## Elementary Floor & Fractional Part Helpers -/
-
-lemma floor_add_int (a : ℝ) (z : ℤ) : ⌊a + (z : ℝ)⌋ = ⌊a⌋ + z := by
-  rw [Int.floor_eq_iff]
-  have h1 := Int.floor_le a
-  have h2 := Int.lt_floor_add_one a
-  push_cast
-  constructor <;> linarith
-
-lemma floor_sub_int (a : ℝ) (z : ℤ) : ⌊a - (z : ℝ)⌋ = ⌊a⌋ - z := by
-  have h := floor_add_int a (-z)
-  simpa [sub_eq_add_neg] using h
-
-lemma fract_add_int (a : ℝ) (z : ℤ) : Int.fract (a + (z : ℝ)) = Int.fract a := by
-  unfold Int.fract
-  rw [floor_add_int]
-  push_cast
-  ring
-
-lemma fract_sub_int (a : ℝ) (z : ℤ) : Int.fract (a - (z : ℝ)) = Int.fract a := by
-  have h := fract_add_int a (-z)
-  simpa [sub_eq_add_neg] using h
-
-lemma fract_eq_self_of_mem {a : ℝ} (h0 : 0 ≤ a) (h1 : a < 1) : Int.fract a = a := by
-  have hf : ⌊a⌋ = 0 := by
-    rw [Int.floor_eq_iff]
-    norm_num
-    exact ⟨h0, h1⟩
-  unfold Int.fract
-  rw [hf]
-  simp
+/-! ## Floor differences and irrational rotations -/
 
 lemma floor_diff_bounds (A B : ℝ) :
     ⌊A - B⌋ ≤ ⌊A⌋ - ⌊B⌋ ∧ ⌊A⌋ - ⌊B⌋ ≤ ⌊A - B⌋ + 1 := by
@@ -281,7 +223,7 @@ theorem rotBit_iff_cyclic {α : ℝ} (hirr : Irrational α) (hα0 : 0 < α) (hα
     have h1 : z + ((i + 1 : ℕ) : ℝ) * α = (z + f + α) + (n : ℝ) := by
       push_cast; linarith
     have h2 : z + (i : ℝ) * α = (z + f) + (n : ℝ) := by linarith
-    rw [h1, h2, floor_add_int, floor_add_int]
+    rw [h1, h2, Int.floor_add_intCast, Int.floor_add_intCast]
     omega
   rw [hdiff]
   by_cases hi0 : i = 0
@@ -291,7 +233,8 @@ theorem rotBit_iff_cyclic {α : ℝ} (hirr : Irrational α) (hα0 : 0 < α) (hα
     have ha_eq : phasePt α 1 = 1 - α := by
       unfold phasePt
       have h1 : -((1 : ℕ) : ℝ) * α = (1 - α) + ((-1 : ℤ) : ℝ) := by push_cast; ring
-      rw [h1, fract_add_int, fract_eq_self_of_mem (by linarith) (by linarith)]
+      rw [h1, Int.fract_add_intCast]
+      exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
     rw [hf0, hb0, ha_eq, ite_eq_right (by linarith)]
     have hfz : ⌊z + 0⌋ = 0 := by
       rw [add_zero, Int.floor_eq_iff]; norm_num; exact ⟨hz0, hz1⟩
@@ -311,7 +254,8 @@ theorem rotBit_iff_cyclic {α : ℝ} (hirr : Irrational α) (hα0 : 0 < α) (hα
     have hb_eq : phasePt α i = 1 - f := by
       unfold phasePt
       have h1 : -(i : ℝ) * α = (1 - f) + ((-(n + 1) : ℤ) : ℝ) := by push_cast; linarith
-      rw [h1, fract_add_int, fract_eq_self_of_mem (by linarith) (by linarith)]
+      rw [h1, Int.fract_add_intCast]
+      exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
     have hfa_ne1 : f + α ≠ 1 := by
       intro h1
       have hmul : ((i + 1 : ℕ) : ℝ) * α = ((n + 1 : ℤ) : ℝ) := by push_cast; linarith
@@ -321,7 +265,8 @@ theorem rotBit_iff_cyclic {α : ℝ} (hirr : Irrational α) (hα0 : 0 < α) (hα
         unfold phasePt
         have h1 : -((i + 1 : ℕ) : ℝ) * α = (1 - f - α) + ((-(n + 1) : ℤ) : ℝ) := by
           push_cast; linarith
-        rw [h1, fract_add_int, fract_eq_self_of_mem (by linarith) (by linarith)]
+        rw [h1, Int.fract_add_intCast]
+        exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
       rw [ha_eq, hb_eq, ite_eq_left (by linarith)]
       by_cases h1 : z < 1 - f - α
       · have hf1 : ⌊z + f⌋ = 0 := by rw [Int.floor_eq_iff]; norm_num; constructor <;> linarith
@@ -338,7 +283,8 @@ theorem rotBit_iff_cyclic {α : ℝ} (hirr : Irrational α) (hα0 : 0 < α) (hα
         unfold phasePt
         have h1 : -((i + 1 : ℕ) : ℝ) * α = (2 - f - α) + ((-(n + 2) : ℤ) : ℝ) := by
           push_cast; linarith
-        rw [h1, fract_add_int, fract_eq_self_of_mem (by linarith) (by linarith)]
+        rw [h1, Int.fract_add_intCast]
+        exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
       rw [ha_eq, hb_eq, ite_eq_right (by linarith)]
       by_cases h1 : z < 1 - f
       · have hf1 : ⌊z + f⌋ = 0 := by rw [Int.floor_eq_iff]; norm_num; constructor <;> linarith
@@ -567,7 +513,8 @@ theorem rotTestWidth_telescoping {N : ℕ} {α : ℝ} (hirr : Irrational α)
     have hf_inj : Function.Injective f := by
       intro t₁ t₂ heq
       have hv : (u.val + t₁.val) % N = (u.val + t₂.val) % N := congrArg Fin.val heq
-      exact Fin.ext (mod_add_cancel (Nat.lt_trans t₁.isLt hd_lt) (Nat.lt_trans t₂.isLt hd_lt) hv)
+      exact Fin.ext (CircleSearch.mod_add_cancel
+        (Nat.lt_trans t₁.isLt hd_lt) (Nat.lt_trans t₂.isLt hd_lt) hv)
     have hset_eq : (Finset.univ : Finset (Fin N)).filter (fun r => inArc N d u r = true) =
         Finset.univ.image f := by
       ext r
@@ -584,13 +531,13 @@ theorem rotTestWidth_telescoping {N : ℕ} {α : ℝ} (hirr : Irrational α)
         unfold inArc
         have hrec : (u.val + ((shiftV N hN u t.val).val + N - u.val) % N) % N =
             (u.val + t.val) % N := by
-          rw [add_mod_right_eq]
+          rw [Nat.add_mod_mod]
           have : u.val + ((shiftV N hN u t.val).val + N - u.val) =
               (shiftV N hN u t.val).val + N := by have := u.isLt; omega
           rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (shiftV N hN u t.val).isLt]
           rfl
         have hdist : ((shiftV N hN u t.val).val + N - u.val) % N = t.val :=
-          mod_add_cancel (Nat.mod_lt _ hN) (Nat.lt_trans t.isLt hd_lt) hrec
+          CircleSearch.mod_add_cancel (Nat.mod_lt _ hN) (Nat.lt_trans t.isLt hd_lt) hrec
         rw [hdist]
         simp [t.isLt]
     rw [hset_eq, Finset.card_image_of_injective Finset.univ hf_inj]
@@ -628,7 +575,7 @@ theorem rotTestWidth_telescoping {N : ℕ} {α : ℝ} (hirr : Irrational α)
         (((i.val + 1 : ℤ) - (j : ℤ)) : ℝ) * α - (m : ℝ) := by push_cast; ring
     have hb : -(j : ℝ) * α - (m : ℝ) + (i.val : ℝ) * α =
         (((i.val + 1 : ℤ) - ((j + 1 : ℕ) : ℤ)) : ℝ) * α - (m : ℝ) := by push_cast; ring
-    rw [ha, hb, floor_sub_int, floor_sub_int]
+    rw [ha, hb, Int.floor_sub_intCast, Int.floor_sub_intCast]
     dsimp only [g]
     omega
   have htel : ∀ n : ℕ, ∑ j ∈ Finset.range n, (g j - g (j + 1)) = g 0 - g n := by

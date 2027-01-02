@@ -12,7 +12,7 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
+public import Mathlib.Data.Nat.Prime.Basic
 public import Papers.circle_search.PairedCover
 public import Papers.circle_search.CircleSearch
 public import Papers.circle_search.CircleMultiRound
@@ -33,76 +33,7 @@ open CircleMultiRound
 
 namespace CircleMultiWidth
 
-/-! ## Elementary Modular, Division, and Power Helpers -/
-
-lemma mod_add_left_eq (a b n : ℕ) : (a % n + b) % n = (a + b) % n := by
-  rw [Nat.add_mod (a % n) b n, Nat.mod_mod, ← Nat.add_mod]
-
-lemma add_mul_mod_eq (x c N : ℕ) : (x + c * N) % N = x % N := by
-  rw [Nat.add_mod, Nat.mul_mod, Nat.mod_self, Nat.mul_zero, Nat.zero_mod, Nat.add_zero,
-      Nat.mod_mod]
-
-lemma mod_add_cancel {N u a b : ℕ} (ha : a < N) (hb : b < N)
-    (h : (u + a) % N = (u + b) % N) : a = b := by
-  have hN : 0 < N := Nat.lt_of_le_of_lt (Nat.zero_le a) ha
-  have step : ∀ {x y : ℕ}, x ≤ y → y < N → (u + x) % N = (u + y) % N → x = y := by
-    intro x y hxy hy hmod
-    set r := (u + x) % N
-    have hr : r < N := Nat.mod_lt _ hN
-    have h1 : (r + (y - x)) % N = r := by
-      calc
-        (r + (y - x)) % N
-            = (u + x + (y - x)) % N := mod_add_left_eq (u + x) (y - x) N
-        _ = (u + y) % N := by congr 1; omega
-        _ = r := hmod.symm
-    by_cases hlt : r + (y - x) < N
-    · rw [Nat.mod_eq_of_lt hlt] at h1
-      omega
-    · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at h1
-      omega
-  rcases le_total a b with hab | hba
-  · exact step hab hb h
-  · exact (step hba ha h.symm).symm
-
-lemma mul_add_div_eq {M t d : ℕ} (hd : d < M) : (M * t + d) / M = t := by
-  have hM : 0 < M := Nat.lt_of_le_of_lt (Nat.zero_le d) hd
-  have h1 : M * ((M * t + d) / M) + (M * t + d) % M = M * t + d := Nat.div_add_mod (M * t + d) M
-  have h2 : (M * t + d) % M < M := Nat.mod_lt _ hM
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hgt
-  · have : (M * t + d) / M + 1 ≤ t := hlt
-    nlinarith
-  · have hmul : M * (t + 1) ≤ M * ((M * t + d) / M) := Nat.mul_le_mul_left M hgt
-    have hexp : M * (t + 1) = M * t + M := by ring
-    omega
-
-lemma dvd_mod_of_dvd_of_dvd {d x Q : ℕ} (hx : d ∣ x) (hQ : d ∣ Q) : d ∣ x % Q := by
-  rcases hx with ⟨a, ha⟩
-  rcases hQ with ⟨b, hb⟩
-  by_cases hd0 : d = 0
-  · subst hd0
-    have hx0 : x = 0 := by simpa using ha
-    rw [hx0, Nat.zero_mod]
-  · have hd_pos : 0 < d := Nat.pos_of_ne_zero hd0
-    set q := x / Q
-    have hdiv : Q * q + x % Q = x := Nat.div_add_mod x Q
-    have hle : d * (b * q) ≤ d * a := by
-      calc
-        d * (b * q) = (d * b) * q := by ring
-        _ = Q * q := by rw [← hb]
-        _ ≤ Q * q + x % Q := Nat.le_add_right _ _
-        _ = x := hdiv
-        _ = d * a := ha
-    have hsub : b * q ≤ a := Nat.le_of_mul_le_mul_left hle hd_pos
-    refine ⟨a - b * q, ?_⟩
-    have h1 : Q * q + x % Q = Q * q + d * (a - b * q) := by
-      calc
-        Q * q + x % Q = x := hdiv
-        _ = d * a := ha
-        _ = d * ((a - b * q) + b * q) := by rw [Nat.sub_add_cancel hsub]
-        _ = (d * b) * q + d * (a - b * q) := by ring
-        _ = Q * q + d * (a - b * q) := by rw [← hb]
-    exact (show ∀ u v w : ℕ, u + v = u + w → v = w by intros; omega) _ _ _ h1
+/-! ## A power estimate -/
 
 lemma pow_add_one_le_add_one_pow {X : ℝ} (hX : 0 ≤ X) :
     ∀ {u : ℕ}, 1 ≤ u → X ^ u + 1 ≤ (X + 1) ^ u
@@ -176,9 +107,6 @@ lemma listGcd_dvd_mem (Q : ℕ) : ∀ (steps : List ℕ) (s : ℕ), s ∈ steps 
       · exact Nat.gcd_dvd_left s (listGcd Q ss)
       · exact dvd_trans (Nat.gcd_dvd_right s' (listGcd Q ss)) (listGcd_dvd_mem Q ss s hmem)
 
-lemma mul_div_left_eq {n m : ℕ} (hn : 0 < n) : (n * m) / n = m := by
-  simpa using mul_add_div_eq (M := n) (t := m) (d := 0) hn
-
 /-- The scaled steps `s_j = p_j * (Q / q_j)` together with `Q = lcm q_j` have GCD `1`. -/
 theorem listGcd_scaledSteps_eq_one (widths : List (ℕ × ℕ))
     (hvalid : ∀ w ∈ widths, 0 < w.2 ∧ Nat.Coprime w.1 w.2) :
@@ -208,7 +136,7 @@ theorem listGcd_scaledSteps_eq_one (widths : List (ℕ × ℕ))
           _ = w.2 * (Q / w.2) := by rw [← hk]
           _ = Q := hmul
       have hQdiv : Q / ℓ = w.2 * k := by
-        rw [← hQeq, mul_div_left_eq (by omega)]
+        rw [← hQeq, Nat.mul_div_right _ hℓ_prime.pos]
       exact ⟨k, hQdiv⟩
     have hQ_dvd : Q ∣ Q / ℓ := denomLcm_dvd widths (Q / ℓ) hcm
     rcases hℓ_dvd_Q with ⟨m, hm⟩
@@ -218,7 +146,7 @@ theorem listGcd_scaledSteps_eq_one (widths : List (ℕ × ℕ))
       rw [this, Nat.mul_zero] at hm
       omega
     have hQdiv_eq : Q / ℓ = m := by
-      rw [hm, mul_div_left_eq (by omega)]
+      rw [hm, Nat.mul_div_right _ hℓ_prime.pos]
     rw [hQdiv_eq] at hQ_dvd
     have hle : Q ≤ m := Nat.le_of_dvd hm_pos hQ_dvd
     nlinarith
@@ -297,7 +225,7 @@ private lemma cosetPath_inj {Q s d : ℕ} (hQ : 0 < Q) (hd_dvd_Q : d ∣ Q)
       calc d' * (t * M) = (d' * t) * M := by ring
         _ = d * M := by rw [ht_mul]
         _ = Q := hM_mul
-    rw [← h1, mul_div_left_eq hd'_pos]
+    rw [← h1, Nat.mul_div_right _ hd'_pos]
   set c₁ := idx₁.val / M
   set r₁ := idx₁.val % M
   set c₂ := idx₂.val / M
@@ -324,7 +252,7 @@ private lemma cosetPath_inj {Q s d : ℕ} (hQ : 0 < Q) (hd_dvd_Q : d ∣ Q)
           _ = (d * M) * (x / Q) + x % Q := h1.symm
           _ = x % Q + (M * (x / Q)) * d := by ring
       conv_rhs => rw [hx]
-      rw [add_mul_mod_eq]
+      rw [Nat.add_mul_mod_self_right]
     have h1 : (c₁ * s) % d = (c₂ * s) % d := by
       have hmd : ((path (cosetPathPos M hM_pos c₁ r₁) + c₁ * s) % Q) % d =
           ((path (cosetPathPos M hM_pos c₂ r₂) + c₂ * s) % Q) % d := congrArg (· % d) heq
@@ -333,7 +261,7 @@ private lemma cosetPath_inj {Q s d : ℕ} (hQ : 0 < Q) (hd_dvd_Q : d ∣ Q)
       rcases (hpath_prop (cosetPathPos M hM_pos c₂ r₂)).2 with ⟨k₂, hk₂⟩
       rw [hk₁, hk₂] at hmd
       have hdrop : ∀ (k y : ℕ), (d * k + y) % d = y % d := fun k y => by
-        rw [Nat.add_comm, Nat.mul_comm d k, add_mul_mod_eq]
+        rw [Nat.add_comm, Nat.mul_comm d k, Nat.add_mul_mod_self_right]
       rwa [hdrop, hdrop] at hmd
     have hstep_c : ∀ {a b : ℕ}, a ≤ b → b < t → (a * s) % d = (b * s) % d → a = b := by
       intro a b hab hb hm
@@ -418,7 +346,7 @@ private lemma cosetPath_step {Q s d : ℕ} {ss : List ℕ} (hM_pos : 0 < Q / d)
   by_cases hr1 : r + 1 < M
   · have hdiv_s : (i + 1) / M = c := by
       have heq : i + 1 = M * c + (r + 1) := by dsimp only [c, r]; omega
-      rw [heq]; exact mul_add_div_eq hr1
+      rw [heq, Nat.mul_add_div hM_pos, Nat.div_eq_of_lt hr1, Nat.add_zero]
     have hmod_s : (i + 1) % M = r + 1 := by
       have h1 := Nat.div_add_mod (i + 1) M
       rw [hdiv_s] at h1; dsimp only [c, r] at h1 ⊢; omega
@@ -426,9 +354,9 @@ private lemma cosetPath_step {Q s d : ℕ} {ss : List ℕ} (hM_pos : 0 < Q / d)
         ((a + c * s) % Q + s₀) % Q = (b + c * s) % Q := by
       intro a b s₀ h
       calc ((a + c * s) % Q + s₀) % Q
-          = (a + c * s + s₀) % Q := mod_add_left_eq _ _ _
+          = (a + c * s + s₀) % Q := Nat.mod_add_mod _ _ _
         _ = ((a + s₀) + c * s) % Q := by congr 1; ring
-        _ = ((a + s₀) % Q + c * s) % Q := (mod_add_left_eq _ _ _).symm
+        _ = ((a + s₀) % Q + c * s) % Q := (Nat.mod_add_mod _ _ _).symm
         _ = (b + c * s) % Q := by rw [h]
     by_cases hpar : c % 2 = 0
     · rcases hpath_step r hr1 with ⟨s₀, hs₀_mem, hs₀_dir⟩
@@ -473,7 +401,7 @@ private lemma cosetPath_step {Q s d : ℕ} {ss : List ℕ} (hM_pos : 0 < Q / d)
       calc i + 1 = M * c + (r + 1) := by omega
         _ = M * c + M := by rw [this]
         _ = M * (c + 1) := by ring
-    have hdiv_s : (i + 1) / M = c + 1 := by rw [hi1_eq, mul_div_left_eq hM_pos]
+    have hdiv_s : (i + 1) / M = c + 1 := by rw [hi1_eq, Nat.mul_div_right _ hM_pos]
     have hmod_s : (i + 1) % M = 0 := by
       rw [hi1_eq, Nat.mul_mod, Nat.mod_self, Nat.zero_mul, Nat.zero_mod]
     have hpos_same : cosetPathPos M hM_pos c r =
@@ -490,7 +418,7 @@ private lemma cosetPath_step {Q s d : ℕ} {ss : List ℕ} (hM_pos : 0 < Q / d)
     dsimp only [path']
     change ((path (cosetPathPos M hM_pos c r) + c * s) % Q + s) % Q =
       (path (cosetPathPos M hM_pos ((i + 1) / M) ((i + 1) % M)) + ((i + 1) / M) * s) % Q
-    rw [hpos_same, hdiv_s, mod_add_left_eq]
+    rw [hpos_same, hdiv_s, Nat.mod_add_mod]
     congr 1; ring
 
 /-- Coset-reversing path induction: for any list `steps` with `d = listGcd Q steps`,
@@ -537,7 +465,7 @@ theorem exists_subgroup_path (Q : ℕ) (hQ : 0 < Q) :
       have hp_dvd : d' ∣ path (cosetPathPos M hM_pos (idx.val / M) (idx.val % M)) :=
         dvd_trans hd'_dvd_d (hpath_prop _).2
       have hcs_dvd : d' ∣ (idx.val / M) * s := dvd_mul_of_dvd_right hd'_dvd_s _
-      exact dvd_mod_of_dvd_of_dvd (dvd_add hp_dvd hcs_dvd) hd'_dvd_Q
+      exact (Nat.dvd_mod_iff hd'_dvd_Q).mpr (dvd_add hp_dvd hcs_dvd)
 
 /-- Hamiltonian path through all `Q` rows (`0, ..., Q - 1`) using steps in `± (scaledSteps widths)`
     modulo `Q = denomLcm widths`. -/

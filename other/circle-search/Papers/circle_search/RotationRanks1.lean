@@ -12,7 +12,13 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.NumberTheory.Real.Irrational
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Ring
 
 /-!
 # RotationRanks1
@@ -27,27 +33,6 @@ namespace Papers.circle_search
 namespace RotationRanks
 
 /-! ## Section 1: Elementary Floor, Sum, and Modular Helpers -/
-
-lemma fract_eq_sub_floor (a : ℝ) : Int.fract a = a - (⌊a⌋ : ℝ) := rfl
-
-lemma floor_add_int (a : ℝ) (z : ℤ) : ⌊a + (z : ℝ)⌋ = ⌊a⌋ + z := by
-  rw [Int.floor_eq_iff]
-  push_cast
-  constructor
-  · linarith [Int.floor_le a]
-  · linarith [Int.lt_floor_add_one a]
-
-lemma floor_sub_int (a : ℝ) (z : ℤ) : ⌊a - (z : ℝ)⌋ = ⌊a⌋ - z := by
-  rw [Int.floor_eq_iff]
-  push_cast
-  constructor
-  · linarith [Int.floor_le a]
-  · linarith [Int.lt_floor_add_one a]
-
-lemma floor_eq_zero_of_mem_Ico {a : ℝ} (h0 : 0 ≤ a) (h1 : a < 1) : ⌊a⌋ = 0 := by
-  rw [Int.floor_eq_iff]
-  push_cast
-  constructor <;> linarith
 
 lemma floor_eq_neg_one_of_mem_Ico {a : ℝ} (h0 : -1 ≤ a) (h1 : a < 0) : ⌊a⌋ = -1 := by
   rw [Int.floor_eq_iff]
@@ -70,38 +55,6 @@ lemma floor_add_sub_floor_mem (a b : ℝ) :
     push_cast
     linarith [Int.lt_floor_add_one a, Int.lt_floor_add_one b]
   omega
-
-lemma natFloor_cast_eq_intFloor {a : ℝ} (ha : 0 ≤ a) : (⌊a⌋₊ : ℤ) = ⌊a⌋ := by
-  symm
-  rw [Int.floor_eq_iff]
-  push_cast
-  exact ⟨Nat.floor_le ha, Nat.lt_floor_add_one a⟩
-
-lemma sum_range_sub_succ (f : ℕ → ℤ) (n : ℕ) :
-    (∑ i ∈ Finset.range n, (f (i + 1) - f i)) = f n - f 0 := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    rw [Finset.sum_range_succ, ih]
-    ring
-
-lemma sum_range_sub_pred (g : ℕ → ℤ) (n : ℕ) :
-    (∑ j ∈ Finset.range n, (g j - g (j + 1))) = g 0 - g n := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    rw [Finset.sum_range_succ, ih]
-    ring
-
-lemma sum_fin_eq_sum_range (N : ℕ) (f : ℕ → ℤ) :
-    (∑ j : Fin N, f j.val) = ∑ j ∈ Finset.range N, f j := by
-  induction N with
-  | zero => simp
-  | succ n ih =>
-    rw [Fin.sum_univ_castSucc, Finset.sum_range_succ]
-    have h1 : (∑ j : Fin n, f (j.castSucc).val) = ∑ j : Fin n, f j.val := rfl
-    have h2 : f (Fin.last n).val = f n := rfl
-    rw [h1, h2, ih]
 
 lemma mod_eq_sub_of_ge_of_lt_two_mul {N a : ℕ} (hge : N ≤ a) (hlt : a < 2 * N) :
     a % N = a - N := by
@@ -139,19 +92,13 @@ noncomputable def cyclicIco (a b : ℝ) : Set ℝ :=
   if a ≤ b then Set.Ico a b else Set.Ico a 1 ∪ Set.Ico 0 b
 
 theorem cutPoint_zero (α : ℝ) : cutPoint α 0 = 0 := by
-  rw [cutPoint, fract_eq_sub_floor]
-  have h0 : -((0 : ℕ) : ℝ) * α = 0 := by simp
-  rw [h0, floor_eq_zero_of_mem_Ico (le_refl (0 : ℝ)) (by norm_num)]
-  norm_num
+  simp [cutPoint]
 
-theorem cutPoint_mem_Ico (α : ℝ) (i : ℕ) : cutPoint α i ∈ Set.Ico (0 : ℝ) 1 := by
-  rw [cutPoint, fract_eq_sub_floor]
-  constructor
-  · linarith [Int.floor_le (-(i : ℝ) * α)]
-  · linarith [Int.lt_floor_add_one (-(i : ℝ) * α)]
+theorem cutPoint_mem_Ico (α : ℝ) (i : ℕ) : cutPoint α i ∈ Set.Ico (0 : ℝ) 1 :=
+  ⟨Int.fract_nonneg (-(i : ℝ) * α), Int.fract_lt_one (-(i : ℝ) * α)⟩
 
 theorem cutPoint_one {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) : cutPoint α 1 = 1 - α := by
-  rw [cutPoint, fract_eq_sub_floor]
+  rw [cutPoint, ← Int.self_sub_floor]
   have h1 : -((1 : ℕ) : ℝ) * α = -α := by simp
   rw [h1, floor_eq_neg_one_of_mem_Ico (by linarith) (by linarith)]
   push_cast
@@ -160,7 +107,7 @@ theorem cutPoint_one {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) : cutPoint α 1 
 theorem cutPoint_injective {α : ℝ} (hα : Irrational α) : Function.Injective (cutPoint α) := by
   intro i j hij
   by_contra hne
-  rw [cutPoint, cutPoint, fract_eq_sub_floor, fract_eq_sub_floor] at hij
+  rw [cutPoint, cutPoint, ← Int.self_sub_floor, ← Int.self_sub_floor] at hij
   set z₁ : ℤ := ⌊-(i : ℝ) * α⌋ - ⌊-(j : ℝ) * α⌋
   set z₂ : ℤ := (j : ℤ) - (i : ℤ)
   have hz₂ : z₂ ≠ 0 := by
@@ -198,12 +145,12 @@ theorem cutPoint_succ_of_le {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {i : ℕ}
   have _ : α < 1 := hα1
   have hb1 : cutPoint α i < 1 := (cutPoint_mem_Ico α i).2
   have hstep : -((i + 1 : ℕ) : ℝ) * α = (cutPoint α i - α) + (⌊-(i : ℝ) * α⌋ : ℝ) := by
-    rw [cutPoint, fract_eq_sub_floor]
+    rw [cutPoint, ← Int.self_sub_floor]
     push_cast
     ring
   have hfl : ⌊cutPoint α i - α⌋ = 0 :=
-    floor_eq_zero_of_mem_Ico (by linarith) (by linarith)
-  rw [cutPoint, fract_eq_sub_floor, hstep, floor_add_int, hfl]
+    Int.floor_eq_zero_iff.mpr ⟨by linarith, by linarith⟩
+  rw [cutPoint, ← Int.self_sub_floor, hstep, Int.floor_add_intCast, hfl]
   push_cast
   ring
 
@@ -212,12 +159,12 @@ theorem cutPoint_succ_of_lt {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) {i : ℕ}
   have _ : 0 < α := hα0
   have hb0 : 0 ≤ cutPoint α i := (cutPoint_mem_Ico α i).1
   have hstep : -((i + 1 : ℕ) : ℝ) * α = (cutPoint α i - α) + (⌊-(i : ℝ) * α⌋ : ℝ) := by
-    rw [cutPoint, fract_eq_sub_floor]
+    rw [cutPoint, ← Int.self_sub_floor]
     push_cast
     ring
   have hfl : ⌊cutPoint α i - α⌋ = -1 :=
     floor_eq_neg_one_of_mem_Ico (by linarith) (by linarith)
-  rw [cutPoint, fract_eq_sub_floor, hstep, floor_add_int, hfl]
+  rw [cutPoint, ← Int.self_sub_floor, hstep, Int.floor_add_intCast, hfl]
   push_cast
   ring
 
@@ -233,11 +180,11 @@ theorem cutPoint_succ_ne {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (i : ℕ) :
 
 theorem sum_wordBit_eq_floor (α : ℝ) (j : ℕ) {x : ℝ} (hx : x ∈ Set.Ico (0 : ℝ) 1) :
     (∑ i ∈ Finset.range j, wordBit α i x) = ⌊x + (j : ℝ) * α⌋ := by
-  have htel := sum_range_sub_succ (fun k : ℕ => ⌊x + (k : ℝ) * α⌋) j
+  have htel := Finset.sum_range_sub (fun k : ℕ => ⌊x + (k : ℝ) * α⌋) j
   have h0 : ⌊x + ((0 : ℕ) : ℝ) * α⌋ = 0 := by
     have : x + ((0 : ℕ) : ℝ) * α = x := by simp
     rw [this]
-    exact floor_eq_zero_of_mem_Ico hx.1 hx.2
+    exact Int.floor_eq_zero_iff.mpr hx
   calc
     (∑ i ∈ Finset.range j, wordBit α i x)
         = ∑ i ∈ Finset.range j, (⌊x + ((i + 1 : ℕ) : ℝ) * α⌋ - ⌊x + (i : ℝ) * α⌋) := rfl
@@ -247,9 +194,9 @@ theorem sum_wordBit_eq_floor (α : ℝ) (j : ℕ) {x : ℝ} (hx : x ∈ Set.Ico 
 theorem floor_add_mul_eq (α : ℝ) (j : ℕ) (x : ℝ) :
     ⌊x + (j : ℝ) * α⌋ = ⌊x - cutPoint α j⌋ - ⌊-(j : ℝ) * α⌋ := by
   have h : x + (j : ℝ) * α = (x - cutPoint α j) - (⌊-(j : ℝ) * α⌋ : ℝ) := by
-    rw [cutPoint, fract_eq_sub_floor]
+    rw [cutPoint, ← Int.self_sub_floor]
     ring
-  rw [h, floor_sub_int]
+  rw [h, Int.floor_sub_intCast]
 
 theorem floor_add_mul_of_lt (α : ℝ) (j : ℕ) {x : ℝ} (hx : x ∈ Set.Ico (0 : ℝ) 1)
     (hlt : x < cutPoint α j) :
@@ -262,7 +209,9 @@ theorem floor_add_mul_of_le (α : ℝ) (j : ℕ) {x : ℝ} (hx : x ∈ Set.Ico (
     (hle : cutPoint α j ≤ x) :
     ⌊x + (j : ℝ) * α⌋ = -⌊-(j : ℝ) * α⌋ := by
   have ht0 : 0 ≤ cutPoint α j := (cutPoint_mem_Ico α j).1
-  rw [floor_add_mul_eq, floor_eq_zero_of_mem_Ico (by linarith) (by linarith [hx.2])]
+  have hzero : ⌊x - cutPoint α j⌋ = 0 :=
+    Int.floor_eq_zero_iff.mpr ⟨sub_nonneg.mpr hle, by linarith [hx.2]⟩
+  rw [floor_add_mul_eq, hzero]
   ring
 
 theorem prefixSum_jump_at_cutPoint (α : ℝ) (j : ℕ) {x y : ℝ}
@@ -278,13 +227,13 @@ theorem wordBit_eq_floor_sub_cutPoint (α : ℝ) (i : ℕ) (x : ℝ) :
   unfold wordBit
   have h1 : x + ((i + 1 : ℕ) : ℝ) * α =
       (x - cutPoint α i + α) - (⌊-(i : ℝ) * α⌋ : ℝ) := by
-    rw [cutPoint, fract_eq_sub_floor]
+    rw [cutPoint, ← Int.self_sub_floor]
     push_cast
     ring
   have h0 : x + (i : ℝ) * α = (x - cutPoint α i) - (⌊-(i : ℝ) * α⌋ : ℝ) := by
-    rw [cutPoint, fract_eq_sub_floor]
+    rw [cutPoint, ← Int.self_sub_floor]
     ring
-  rw [h1, h0, floor_sub_int, floor_sub_int]
+  rw [h1, h0, Int.floor_sub_intCast, Int.floor_sub_intCast]
   ring
 
 theorem wordBit_eq_zero_or_one {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (i : ℕ) (x : ℝ) :
@@ -294,7 +243,7 @@ theorem wordBit_eq_zero_or_one {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (i : �
     push_cast
     ring
   rw [h]
-  have hfl : ⌊α⌋ = 0 := floor_eq_zero_of_mem_Ico (le_of_lt hα0) hα1
+  have hfl : ⌊α⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨hα0.le, hα1⟩
   have hmem := floor_add_sub_floor_mem (x + (i : ℝ) * α) α
   rw [hfl] at hmem
   simpa using hmem
@@ -318,7 +267,7 @@ theorem wordBit_eq_one_iff_mem_cyclicIco {α : ℝ} (hα0 : 0 < α) (hα1 : α <
     · have hfl0 : ⌊x - b⌋ = -1 := floor_eq_neg_one_of_mem_Ico (by linarith) (by linarith)
       rw [hfl0]
       rcases le_or_gt a x with hxa | hax
-      · have hfl1 : ⌊x - b + α⌋ = 0 := floor_eq_zero_of_mem_Ico (by linarith) (by linarith)
+      · have hfl1 : ⌊x - b + α⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by linarith, by linarith⟩
         rw [hfl1]
         exact ⟨fun _ => ⟨hxa, hxb⟩, fun _ => by norm_num⟩
       · have hfl1 : ⌊x - b + α⌋ = -1 := floor_eq_neg_one_of_mem_Ico (by linarith) (by linarith)
@@ -326,8 +275,8 @@ theorem wordBit_eq_one_iff_mem_cyclicIco {α : ℝ} (hα0 : 0 < α) (hα1 : α <
         constructor
         · intro h; omega
         · intro hmem; exact False.elim (not_lt_of_ge hmem.1 hax)
-    · have hfl0 : ⌊x - b⌋ = 0 := floor_eq_zero_of_mem_Ico (by linarith) (by linarith)
-      have hfl1 : ⌊x - b + α⌋ = 0 := floor_eq_zero_of_mem_Ico (by linarith) (by linarith)
+    · have hfl0 : ⌊x - b⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by linarith, by linarith⟩
+      have hfl1 : ⌊x - b + α⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by linarith, by linarith⟩
       rw [hfl0, hfl1]
       constructor
       · intro h; omega
@@ -338,16 +287,16 @@ theorem wordBit_eq_one_iff_mem_cyclicIco {α : ℝ} (hα0 : 0 < α) (hα1 : α <
     rw [ite_eq_right hnot]
     rcases lt_or_ge x b with hxb | hbx
     · have hfl0 : ⌊x - b⌋ = -1 := floor_eq_neg_one_of_mem_Ico (by linarith) (by linarith)
-      have hfl1 : ⌊x - b + α⌋ = 0 := floor_eq_zero_of_mem_Ico (by linarith) (by linarith)
+      have hfl1 : ⌊x - b + α⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by linarith, by linarith⟩
       rw [hfl0, hfl1]
       exact ⟨fun _ => Or.inr ⟨hx0, hxb⟩, fun _ => by norm_num⟩
-    · have hfl0 : ⌊x - b⌋ = 0 := floor_eq_zero_of_mem_Ico (by linarith) (by linarith)
+    · have hfl0 : ⌊x - b⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by linarith, by linarith⟩
       rw [hfl0]
       rcases le_or_gt a x with hxa | hax
       · have hfl1 : ⌊x - b + α⌋ = 1 := floor_eq_one_of_mem_Ico (by linarith) (by linarith)
         rw [hfl1]
         exact ⟨fun _ => Or.inl ⟨hxa, hx1⟩, fun _ => by norm_num⟩
-      · have hfl1 : ⌊x - b + α⌋ = 0 := floor_eq_zero_of_mem_Ico (by linarith) (by linarith)
+      · have hfl1 : ⌊x - b + α⌋ = 0 := Int.floor_eq_zero_iff.mpr ⟨by linarith, by linarith⟩
         rw [hfl1]
         constructor
         · intro h; omega
@@ -382,14 +331,14 @@ theorem wordBit_cutPoint (α : ℝ) (i j : ℕ) :
   unfold wordBit
   have h1 : cutPoint α j + ((i + 1 : ℕ) : ℝ) * α =
       ((i : ℝ) + 1 - (j : ℝ)) * α - (⌊-(j : ℝ) * α⌋ : ℝ) := by
-    rw [cutPoint, fract_eq_sub_floor]
+    rw [cutPoint, ← Int.self_sub_floor]
     push_cast
     ring
   have h0 : cutPoint α j + (i : ℝ) * α =
       ((i : ℝ) - (j : ℝ)) * α - (⌊-(j : ℝ) * α⌋ : ℝ) := by
-    rw [cutPoint, fract_eq_sub_floor]
+    rw [cutPoint, ← Int.self_sub_floor]
     ring
-  rw [h1, h0, floor_sub_int, floor_sub_int]
+  rw [h1, h0, Int.floor_sub_intCast, Int.floor_sub_intCast]
   ring
 
 /-! ## Section 4: Ranks and the `N` Distinct Half-Open Cells (Including `t_0`) -/

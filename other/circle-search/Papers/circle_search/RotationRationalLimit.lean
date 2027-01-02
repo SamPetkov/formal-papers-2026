@@ -12,7 +12,7 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Papers.circle_search.CircleMultiRound
 public import Papers.circle_search.RotationSearch
 
@@ -35,9 +35,8 @@ and a sequence of (eventually) irrational slopes `α_N` satisfying
 `N^(1/r) * |α_N - p/q| → 0` as `N → ∞`,
 `D_r(N, α_N) / N^(1/r) → r * A^(1/r)`.
 
-Uses only the unmodified declarations from `CircleMultiRound` (`capF_pow_le`, `r_round_am_gm_real`,
-`pow_le_pow_nn`, `le_of_pow_le_pow_nn`) and `RotationSearch`
-(`rotCost_lower_bound`, `rotCost_grid_upper`, `fract_add_int`, `fract_eq_self_of_mem`).
+Uses `CircleMultiRound` (`capF_pow_le`, `r_round_am_gm_real`) and `RotationSearch`
+(`rotCost_lower_bound`, `rotCost_grid_upper`).
 -/
 
 open Filter
@@ -52,27 +51,6 @@ private lemma rpow_inv_nat_pow {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 ≤ x)
     (x ^ (1 / (n : ℝ))) ^ n = x := by
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
   rw [← Real.rpow_natCast, ← Real.rpow_mul hx, one_div_mul_cancel hn0, Real.rpow_one]
-
-private lemma rpow_inv_nat_pos {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 < x) :
-    0 < x ^ (1 / (n : ℝ)) := by
-  have hnn : 0 ≤ x ^ (1 / (n : ℝ)) := Real.rpow_nonneg (le_of_lt hx) _
-  by_contra hle
-  have h0 : x ^ (1 / (n : ℝ)) = 0 := le_antisymm (not_lt.mp hle) hnn
-  have hpow := rpow_inv_nat_pow hn (le_of_lt hx)
-  rw [h0, zero_pow (by omega)] at hpow
-  linarith
-
-private lemma rpow_inv_nat_mul {n : ℕ} (hn : 1 ≤ n) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    (x * y) ^ (1 / (n : ℝ)) = x ^ (1 / (n : ℝ)) * y ^ (1 / (n : ℝ)) := by
-  have hxy : 0 ≤ x * y := mul_nonneg hx hy
-  have h1 : ((x * y) ^ (1 / (n : ℝ))) ^ n = (x ^ (1 / (n : ℝ)) * y ^ (1 / (n : ℝ))) ^ n := by
-    rw [mul_pow, rpow_inv_nat_pow hn hxy, rpow_inv_nat_pow hn hx, rpow_inv_nat_pow hn hy]
-  have hlhs_nn : 0 ≤ (x * y) ^ (1 / (n : ℝ)) := Real.rpow_nonneg hxy _
-  have hrhs_nn : 0 ≤ x ^ (1 / (n : ℝ)) * y ^ (1 / (n : ℝ)) :=
-    mul_nonneg (Real.rpow_nonneg hx _) (Real.rpow_nonneg hy _)
-  exact le_antisymm
-    (le_of_pow_le_pow_nn hn hlhs_nn hrhs_nn (le_of_eq h1))
-    (le_of_pow_le_pow_nn hn hrhs_nn hlhs_nn (le_of_eq h1.symm))
 
 private lemma le_pow_self_of_one_le {x : ℝ} (hx : 1 ≤ x) : ∀ {u : ℕ}, 1 ≤ u → x ≤ x ^ u
   | 0, hu => by omega
@@ -99,7 +77,7 @@ private lemma pow_le_self_of_mem_Icc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
 
 private lemma self_le_rpow_inv_of_mem_Icc {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     x ≤ x ^ (1 / (n : ℝ)) := by
-  apply le_of_pow_le_pow_nn hn hx0 (Real.rpow_nonneg hx0 _)
+  apply le_of_pow_le_pow_left₀ (Nat.one_le_iff_ne_zero.mp hn) (Real.rpow_nonneg hx0 _)
   rw [rpow_inv_nat_pow hn hx0]
   exact pow_le_self_of_mem_Icc hx0 hx1 hn
 
@@ -122,7 +100,7 @@ private lemma rpow_ge_of_nat_ge {r : ℕ} (hr : 1 ≤ r) (B_min : ℝ) {N : ℕ}
     push_cast at hnat
     exact hnat
   have hM₀_le : (M₀ : ℝ) ≤ (N : ℝ) ^ (1 / (r : ℝ)) :=
-    le_of_pow_le_pow_nn hr (Nat.cast_nonneg M₀) (Real.rpow_nonneg hN_nn _) hpow
+    le_of_pow_le_pow_left₀ (Nat.one_le_iff_ne_zero.mp hr) (Real.rpow_nonneg hN_nn _) hpow
   exact le_trans (Nat.le_ceil B_min) hM₀_le
 
 private lemma div_lt_of_lt_mul_right {a b c : ℝ} (hb : 0 < b) (h : a < c * b) : a / b < c := by
@@ -355,8 +333,8 @@ private lemma rational_upper_fract_max {p q b : ℕ} {αN B δ ξ : ℝ}
       linarith
     rcases abs_lt.mp herr_b_lt_q with ⟨hl, hr_lt⟩
     dsimp only [f]
-    rw [hdecomp, fract_add_int]
-    exact fract_eq_self_of_mem (by linarith) (by linarith)
+    rw [hdecomp, Int.fract_add_intCast]
+    exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
   have hq2_le_A : ((q / 2 : ℕ) : ℝ) / (q : ℝ) ≤ A := by
     have h1 : ((q / 2 : ℕ) : ℝ) ≤ (m : ℝ) := by
       exact_mod_cast (show q / 2 ≤ m by dsimp only [m]; omega)
@@ -428,7 +406,7 @@ private lemma rational_upper_grid_finish {r q N b : ℕ} {αN ε B A cA α_lo δ
     have hcomb : (cA * B) ^ u * (1 + δ) + δ * (cA * B) ^ u = (cA * B) ^ u * (1 + 2 * δ) := by ring
     linarith
   have hG_le_a : G ≤ Nat.floor ((N : ℝ) * αN) := by
-    have hcAu_le1 : cA ^ u ≤ 1 := by simpa using pow_le_pow_nn (le_of_lt hcA_pos) hcA_le1 u
+    have hcAu_le1 : cA ^ u ≤ 1 := by simpa using pow_le_pow_left₀ (le_of_lt hcA_pos) hcA_le1 u
     have hcABu_le_Bu : (cA * B) ^ u ≤ B ^ u := by
       rw [mul_pow]
       calc cA ^ u * B ^ u ≤ 1 * B ^ u := mul_le_mul_of_nonneg_right hcAu_le1 (by linarith)
@@ -464,7 +442,7 @@ private lemma rational_upper_grid_finish {r q N b : ℕ} {αN ε B A cA α_lo δ
         _ ≤ (cA * B) ^ u * (1 + 2 * δ) ^ u :=
             mul_le_mul_of_nonneg_left h12_le (pow_nonneg (by linarith) u)
         _ = (cA * B * (1 + 2 * δ)) ^ u := (mul_pow _ _ u).symm
-        _ ≤ ((K + 1 : ℕ) : ℝ) ^ u := pow_le_pow_nn hK_nn (le_of_lt hK1_gt) u
+        _ ≤ ((K + 1 : ℕ) : ℝ) ^ u := pow_le_pow_left₀ hK_nn (le_of_lt hK1_gt) u
     exact_mod_cast hR
   have hcost_le : rotCost r N αN ≤ b + u * K :=
     rotCost_grid_upper (N := N) (r := r) (b := b) (K := K) (α := αN)
@@ -540,10 +518,10 @@ theorem rotCost_rational_upper_eventually {r p q : ℕ}
   have hru : u + 1 = r := by omega
   have hrpos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast (show 0 < r by omega)
   set cA : ℝ := A ^ (1 / (r : ℝ))
-  have hcA_pos : 0 < cA := rpow_inv_nat_pos (by omega) hA_pos
+  have hcA_pos : 0 < cA := Real.rpow_pos_of_pos hA_pos _
   have hcA_pow : cA ^ r = A := rpow_inv_nat_pow (by omega) (le_of_lt hA_pos)
   have hcA_le1 : cA ≤ 1 := by
-    apply le_of_pow_le_pow_nn (by omega : 1 ≤ r) (le_of_lt hcA_pos) (by norm_num)
+    apply le_of_pow_le_pow_left₀ (by omega : r ≠ 0) (by norm_num)
     rw [hcA_pow, one_pow]; exact hA_le1
   have hcA_split : cA * cA ^ u = A := by rw [← pow_succ', hru, hcA_pow]
   set pq : ℝ := (p : ℝ) / (q : ℝ)
@@ -669,7 +647,7 @@ private lemma rational_lower_cap_bounds {r q N s : ℕ} {αN B α_lo C_cap : ℝ
       exact_mod_cast capF_pow_le hu s
     have hu_pow_ge1 : (1 : ℝ) ≤ (u : ℝ) ^ u := by
       have h1 : (1 : ℝ) ≤ (u : ℝ) := by exact_mod_cast hu
-      simpa using pow_le_pow_nn (by norm_num : (0 : ℝ) ≤ 1) h1 u
+      simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) h1 u
     have hus_le : ((u + s : ℕ) : ℝ) ≤ (2 * (r : ℝ) + 1) * B := by
       have hu_le_rB : (u : ℝ) ≤ (r : ℝ) * B := by
         have h1 : (u : ℝ) ≤ (r : ℝ) := by exact_mod_cast (show u ≤ r by omega)
@@ -682,7 +660,7 @@ private lemma rational_lower_cap_bounds {r q N s : ℕ} {αN B α_lo C_cap : ℝ
       _ ≤ (u : ℝ) ^ u * (capF u s : ℝ) :=
           mul_le_mul_of_nonneg_right hu_pow_ge1 (Nat.cast_nonneg _)
       _ ≤ ((u + s : ℕ) : ℝ) ^ u := hcap_pow
-      _ ≤ ((2 * (r : ℝ) + 1) * B) ^ u := pow_le_pow_nn (Nat.cast_nonneg _) hus_le u
+      _ ≤ ((2 * (r : ℝ) + 1) * B) ^ u := pow_le_pow_left₀ (Nat.cast_nonneg _) hus_le u
       _ = C_cap * B ^ u := by rw [hC_cap_def, mul_pow]
   have hNα_ge_lo : (α_lo * B) * B ^ u ≤ (N : ℝ) * αN := by
     have h1 : (N : ℝ) * α_lo ≤ (N : ℝ) * αN :=
@@ -816,8 +794,8 @@ private lemma rational_lower_amgm_finish {r q m N b s E : ℕ} {αN ε B A cA θ
     (mul_nonneg hA1θ_nn (le_of_lt hN_pos)) hX_le
   have hXrpow : ((A * (1 - θ)) * (N : ℝ)) ^ (1 / (r : ℝ)) =
       (cA * (1 - θ) ^ (1 / (r : ℝ))) * B := by
-    rw [rpow_inv_nat_mul (by omega) hA1θ_nn (le_of_lt hN_pos),
-        rpow_inv_nat_mul (by omega) (le_of_lt hA_pos) h1θ_nn, ← hcA_def, ← hB_def]
+    rw [Real.mul_rpow hA1θ_nn (le_of_lt hN_pos),
+        Real.mul_rpow (le_of_lt hA_pos) h1θ_nn, ← hcA_def, ← hB_def]
   have h1θ_rpow : 1 - θ ≤ (1 - θ) ^ (1 / (r : ℝ)) :=
     self_le_rpow_inv_of_mem_Icc (by omega) h1θ_nn (by linarith)
   have hbsR : (b + s : ℝ) = (rotCost r N αN : ℝ) := by exact_mod_cast hbs
@@ -894,10 +872,10 @@ theorem rotCost_rational_lower_eventually {r p q : ℕ}
   have hrpos : (0 : ℝ) < (r : ℝ) := by exact_mod_cast (show 0 < r by omega)
   have hr_nn : (0 : ℝ) ≤ (r : ℝ) := le_of_lt hrpos
   set cA : ℝ := A ^ (1 / (r : ℝ))
-  have hcA_pos : 0 < cA := rpow_inv_nat_pos (by omega) hA_pos
+  have hcA_pos : 0 < cA := Real.rpow_pos_of_pos hA_pos _
   have hcA_pow : cA ^ r = A := rpow_inv_nat_pow (by omega) (le_of_lt hA_pos)
   have hcA_le1 : cA ≤ 1 := by
-    apply le_of_pow_le_pow_nn (by omega : 1 ≤ r) (le_of_lt hcA_pos) (by norm_num)
+    apply le_of_pow_le_pow_left₀ (by omega : r ≠ 0) (by norm_num)
     rw [hcA_pow, one_pow]; exact hA_le1
   rcases rotCost_rational_upper_eventually hr hp h2p hcop hirr hlim
     (show (0 : ℝ) < 1 by norm_num) with ⟨N_up, hN_up⟩

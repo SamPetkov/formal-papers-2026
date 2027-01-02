@@ -240,13 +240,13 @@ theorem buildTwoRound_injective {N a b s G : ℕ} (ha0 : 0 < a) (h2a : 2 * a ≤
       unfold inArc
       have hdist : (z₁.val + N - z₂.val) % N = N - (dz₂ - dz₁) := by
         have hrec : (z₂.val + (z₁.val + N - z₂.val) % N) % N = z₁.val := by
-          rw [add_mod_right_eq]
+          rw [Nat.add_mod_mod]
           have : z₂.val + (z₁.val + N - z₂.val) = z₁.val + N := by omega
           rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt z₁.isLt]
         have hrec2 : (z₂.val + (N - (dz₂ - dz₁))) % N = z₁.val := by
           rw [← hz₂, ← hz₁]
           change ((u.val + dz₂) % N + (N - (dz₂ - dz₁))) % N = (u.val + dz₁) % N
-          rw [mod_add_left_eq]
+          rw [Nat.mod_add_mod]
           have heq : u.val + dz₂ + (N - (dz₂ - dz₁)) = (u.val + dz₁) + N := by omega
           rw [heq, Nat.add_mod_right]
         exact mod_add_cancel (Nat.mod_lt _ hN) (by omega) (hrec.trans hrec2.symm)
@@ -409,7 +409,7 @@ private lemma polygonFirst_end_eq {p q L : ℕ} (hq : 0 < q) (_hL : 0 < L)
   have hR : (r + p) % q = ((t + 1) * p) % q := by
     calc
       (r + p) % q = ((t * p) % q + p) % q := rfl
-      _ = (t * p + p) % q := mod_add_left_eq _ _ _
+      _ = (t * p + p) % q := Nat.mod_add_mod _ _ _
       _ = ((t + 1) * p) % q := by congr 1; ring
   have hR_lt : ((t + 1) * p) % q < q := Nat.mod_lt _ hq
   have hlt : (((t + 1) * p) % q) * L + col < q * L := by
@@ -422,7 +422,7 @@ private lemma polygonFirst_end_eq {p q L : ℕ} (hq : 0 < q) (_hL : 0 < L)
       (r * L + col) + p * L = (r + p) * L + col := by ring
       _ = (q * ((r + p) / q) + (r + p) % q) * L + col := by rw [hdiv]
       _ = (((r + p) % q) * L + col) + ((r + p) / q) * (q * L) := by ring
-  rw [heq, add_mul_mod_eq, Nat.mod_eq_of_lt hlt]
+  rw [heq, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hlt]
 
 theorem polygonFirst_all_endpoints {p q L k : ℕ}
     (hq : 0 < q) (hL : 0 < L) (hk : 0 < k) (hcop : Nat.Coprime p q)

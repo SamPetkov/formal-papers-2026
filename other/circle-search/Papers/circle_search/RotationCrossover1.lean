@@ -12,7 +12,7 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 public import Papers.circle_search.CircleMultiRound
 public import Papers.circle_search.RotationSearch
 
@@ -49,34 +49,6 @@ lemma rpow_inv_nat_pow {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 ≤ x) :
   have hn0 : (n : ℝ) ≠ 0 := by exact_mod_cast (show n ≠ 0 by omega)
   rw [← Real.rpow_natCast, ← Real.rpow_mul hx, one_div_mul_cancel hn0, Real.rpow_one]
 
-lemma rpow_inv_nat_pos {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx : 0 < x) :
-    0 < x ^ (1 / (n : ℝ)) := by
-  have hnn : 0 ≤ x ^ (1 / (n : ℝ)) := Real.rpow_nonneg (le_of_lt hx) _
-  by_contra hle
-  have h0 : x ^ (1 / (n : ℝ)) = 0 := le_antisymm (not_lt.mp hle) hnn
-  have hpow := rpow_inv_nat_pow hn (le_of_lt hx)
-  rw [h0, zero_pow (by omega)] at hpow
-  linarith
-
-lemma rpow_inv_nat_mono {n : ℕ} (hn : 1 ≤ n) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) :
-    x ^ (1 / (n : ℝ)) ≤ y ^ (1 / (n : ℝ)) := by
-  have hy : 0 ≤ y := le_trans hx hxy
-  apply le_of_pow_le_pow_nn hn (Real.rpow_nonneg hx _) (Real.rpow_nonneg hy _)
-  rw [rpow_inv_nat_pow hn hx, rpow_inv_nat_pow hn hy]
-  exact hxy
-
-lemma rpow_inv_nat_mul {n : ℕ} (hn : 1 ≤ n) {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
-    (x * y) ^ (1 / (n : ℝ)) = x ^ (1 / (n : ℝ)) * y ^ (1 / (n : ℝ)) := by
-  have hxy : 0 ≤ x * y := mul_nonneg hx hy
-  have h1 : ((x * y) ^ (1 / (n : ℝ))) ^ n = (x ^ (1 / (n : ℝ)) * y ^ (1 / (n : ℝ))) ^ n := by
-    rw [mul_pow, rpow_inv_nat_pow hn hxy, rpow_inv_nat_pow hn hx, rpow_inv_nat_pow hn hy]
-  have hlhs_nn : 0 ≤ (x * y) ^ (1 / (n : ℝ)) := Real.rpow_nonneg hxy _
-  have hrhs_nn : 0 ≤ x ^ (1 / (n : ℝ)) * y ^ (1 / (n : ℝ)) :=
-    mul_nonneg (Real.rpow_nonneg hx _) (Real.rpow_nonneg hy _)
-  exact le_antisymm
-    (le_of_pow_le_pow_nn hn hlhs_nn hrhs_nn (le_of_eq h1))
-    (le_of_pow_le_pow_nn hn hrhs_nn hlhs_nn (le_of_eq h1.symm))
-
 lemma le_pow_self_of_one_le {x : ℝ} (hx : 1 ≤ x) : ∀ {u : ℕ}, 1 ≤ u → x ≤ x ^ u
   | 0, hu => by omega
   | 1, _ => by simp
@@ -102,7 +74,7 @@ lemma pow_le_self_of_mem_Icc {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
 
 lemma self_le_rpow_inv_of_mem_Icc {n : ℕ} (hn : 1 ≤ n) {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) :
     x ≤ x ^ (1 / (n : ℝ)) := by
-  apply le_of_pow_le_pow_nn hn hx0 (Real.rpow_nonneg hx0 _)
+  apply le_of_pow_le_pow_left₀ (Nat.one_le_iff_ne_zero.mp hn) (Real.rpow_nonneg hx0 _)
   rw [rpow_inv_nat_pow hn hx0]
   exact pow_le_self_of_mem_Icc hx0 hx1 hn
 
@@ -125,7 +97,7 @@ lemma rpow_ge_of_nat_ge {r : ℕ} (hr : 1 ≤ r) (B_min : ℝ) {N : ℕ}
     push_cast at hnat
     exact hnat
   have hM₀_le : (M₀ : ℝ) ≤ (N : ℝ) ^ (1 / (r : ℝ)) :=
-    le_of_pow_le_pow_nn hr (Nat.cast_nonneg M₀) (Real.rpow_nonneg hN_nn _) hpow
+    le_of_pow_le_pow_left₀ (Nat.one_le_iff_ne_zero.mp hr) (Real.rpow_nonneg hN_nn _) hpow
   exact le_trans (Nat.le_ceil B_min) hM₀_le
 
 lemma div_lt_of_lt_mul_right {a b c : ℝ} (hb : 0 < b) (h : a < c * b) : a / b < c := by
@@ -296,13 +268,13 @@ lemma half_obj_mono_ge {r : ℕ} (hr : 2 ≤ r) {T t : ℝ}
   intro u
   have hu : 1 ≤ u := by dsimp only [u]; omega
   have hru : u + 1 = r := by dsimp only [u]; omega
-  have ht₀_pos : 0 < (1 / 2 : ℝ) ^ (1 / (r : ℝ)) := rpow_inv_nat_pos (by omega) (by norm_num)
+  have ht₀_pos : 0 < (1 / 2 : ℝ) ^ (1 / (r : ℝ)) := Real.rpow_pos_of_pos (by norm_num) _
   have hT_pos : 0 < T := lt_of_lt_of_le ht₀_pos hT0
   have ht_pos : 0 < t := lt_of_lt_of_le hT_pos hTt
   set y : ℝ := (1 / (2 * T)) ^ (1 / (u : ℝ))
   set z : ℝ := (1 / (2 * t)) ^ (1 / (u : ℝ))
-  have hy_pos : 0 < y := rpow_inv_nat_pos hu (div_pos (by norm_num) (by linarith))
-  have hz_pos : 0 < z := rpow_inv_nat_pos hu (div_pos (by norm_num) (by linarith))
+  have hy_pos : 0 < y := Real.rpow_pos_of_pos (div_pos (by norm_num) (by linarith)) _
+  have hz_pos : 0 < z := Real.rpow_pos_of_pos (div_pos (by norm_num) (by linarith)) _
   have hy_pow : y ^ u = 1 / (2 * T) := rpow_inv_nat_pow hu (div_nonneg (by norm_num) (by linarith))
   have hz_pow : z ^ u = 1 / (2 * t) := rpow_inv_nat_pow hu (div_nonneg (by norm_num) (by linarith))
   have h2T0 : 2 * T ≠ 0 := by linarith
@@ -312,7 +284,7 @@ lemma half_obj_mono_ge {r : ℕ} (hr : 2 ≤ r) {T t : ℝ}
   have h2tz : 2 * t * z ^ u = 1 := by
     rw [hz_pow]; field_simp [ne_of_gt ht_pos, h2t0]
   have hz_le_y : z ≤ y := by
-    apply le_of_pow_le_pow_nn hu (le_of_lt hz_pos) (le_of_lt hy_pos)
+    apply le_of_pow_le_pow_left₀ (Nat.one_le_iff_ne_zero.mp hu) hy_pos.le
     rw [hz_pow, hy_pow]
     have hmul : (2 * T * (2 * t)) * (1 / (2 * t)) ≤ (2 * T * (2 * t)) * (1 / (2 * T)) := by
       have hl : (2 * T * (2 * t)) * (1 / (2 * t)) = 2 * T := by
@@ -322,9 +294,9 @@ lemma half_obj_mono_ge {r : ℕ} (hr : 2 ≤ r) {T t : ℝ}
       linarith
     exact le_of_mul_le_mul_left hmul (mul_pos (by linarith) (by linarith))
   have hy_le_T : y ≤ T := by
-    apply le_of_pow_le_pow_nn hu (le_of_lt hy_pos) (le_of_lt hT_pos)
+    apply le_of_pow_le_pow_left₀ (Nat.one_le_iff_ne_zero.mp hu) hT_pos.le
     rw [hy_pow]
-    have hpow := pow_le_pow_nn (le_of_lt ht₀_pos) hT0 r
+    have hpow := pow_le_pow_left₀ (le_of_lt ht₀_pos) hT0 r
     rw [rpow_inv_nat_pow (by omega) (by norm_num), ← hru, pow_succ'] at hpow
     have hmul : (2 * T) * (1 / (2 * T)) ≤ (2 * T) * T ^ u := by
       have hl : (2 * T) * (1 / (2 * T)) = 1 := by field_simp [ne_of_gt hT_pos, h2T0]
@@ -334,7 +306,7 @@ lemma half_obj_mono_ge {r : ℕ} (hr : 2 ≤ r) {T t : ℝ}
   have hbern_step : (u : ℝ) * z ^ u * (y - z) ≤ z * (y ^ u - z ^ u) := by
     set w : ℝ := (y - z) / z
     have hw_nn : 0 ≤ w := div_nonneg (by linarith) (le_of_lt hz_pos)
-    have hbern := bernoulli_ineq (by linarith : -1 ≤ w) u
+    have hbern := one_add_mul_le_pow (by linarith : -2 ≤ w) u
     have h1w : 1 + w = y / z := by
       dsimp only [w]; field_simp [ne_of_gt hz_pos]; ring
     rw [h1w, div_pow] at hbern
@@ -356,7 +328,7 @@ lemma half_obj_mono_ge {r : ℕ} (hr : 2 ≤ r) {T t : ℝ}
       _ = 2 * T * y ^ u := by ring
       _ = 1 := h2Ty
   have hyu_sub_zu_nn : 0 ≤ y ^ u - z ^ u := by
-    have := pow_le_pow_nn (le_of_lt hz_pos) hz_le_y u
+    have := pow_le_pow_left₀ (le_of_lt hz_pos) hz_le_y u
     linarith
   have hmul_le : (2 * y ^ u * z ^ u) * ((u : ℝ) * (y - z)) ≤ (2 * y ^ u * z ^ u) * (t - T) := by
     have hident_r : (2 * y ^ u * z ^ u) * (t - T) = y ^ u - z ^ u := by
@@ -397,7 +369,7 @@ theorem exists_crossover_minimizer {r q : ℕ} (hr : 2 ≤ r) (hq3 : 3 ≤ q) (h
   rcases eq_or_lt_of_le hc0 with rfl | hc_pos
   · -- Case `c = 0`: global minimizer is `t_star = A^(1/r)` by `am_gm_step_real`.
     set t_star : ℝ := A ^ (1 / (r : ℝ))
-    have ht_star_pos : 0 < t_star := rpow_inv_nat_pos (by omega) hA_pos
+    have ht_star_pos : 0 < t_star := Real.rpow_pos_of_pos hA_pos _
     have ht_star_pow : t_star ^ r = A := rpow_inv_nat_pow (by omega) (le_of_lt hA_pos)
     refine ⟨t_star, ht_star_pos, by rw [mul_zero]; exact div_nonneg (by norm_num) (by linarith), ?_⟩
     intro t ht
@@ -417,13 +389,11 @@ theorem exists_crossover_minimizer {r q : ℕ} (hr : 2 ≤ r) (hq3 : 3 ≤ q) (h
             have hl : t_star * (A / t_star) = A := by field_simp [ne_of_gt ht_star_pos]
             rw [hl, ← pow_succ', hru, ht_star_pow]
           exact mul_left_cancel₀ (ne_of_gt ht_star_pos) hmul
+        have hu0 := Nat.one_le_iff_ne_zero.mp hu
         exact le_antisymm
-          (le_of_pow_le_pow_nn hu (Real.rpow_nonneg (div_nonneg (le_of_lt hA_pos) (le_of_lt
-            ht_star_pos)) _)
-            (le_of_lt ht_star_pos) (le_of_eq hpow_eq))
-          (le_of_pow_le_pow_nn hu (le_of_lt ht_star_pos)
-            (Real.rpow_nonneg (div_nonneg (le_of_lt hA_pos) (le_of_lt ht_star_pos)) _)
-            (le_of_eq hpow_eq.symm))
+          (le_of_pow_le_pow_left₀ hu0 ht_star_pos.le hpow_eq.le)
+          (le_of_pow_le_pow_left₀ hu0
+            (Real.rpow_nonneg (div_nonneg hA_pos.le ht_star_pos.le) _) hpow_eq.ge)
       change t_star + (u : ℝ) * (A / t_star) ^ (1 / (u : ℝ)) = (r : ℝ) * t_star
       rw [hroot]
       have huR : (u : ℝ) + 1 = (r : ℝ) := by exact_mod_cast hru
@@ -461,12 +431,10 @@ theorem exists_crossover_minimizer {r q : ℕ} (hr : 2 ≤ r) (hq3 : 3 ≤ q) (h
         rw [h2, h1, ← h3]
         exact hamgm
       exact le_of_mul_le_mul_left hmul hu_pow_pos
-    exact le_of_pow_le_pow_nn (by omega : 1 ≤ r)
-      (mul_nonneg (Nat.cast_nonneg r) (le_of_lt ht_star_pos))
-      (by linarith) hpow_le
+    exact le_of_pow_le_pow_left₀ (by omega : r ≠ 0) (by linarith) hpow_le
   · -- Case `0 < c ≤ 1 / (2 * q * t₀)`: minimize on compact `[t_lo, T]` with `T = 1 / (2 * q * c)`.
     set t₀ : ℝ := (1 / 2 : ℝ) ^ (1 / (r : ℝ))
-    have ht₀_pos : 0 < t₀ := rpow_inv_nat_pos (by omega) (by norm_num)
+    have ht₀_pos : 0 < t₀ := Real.rpow_pos_of_pos (by norm_num) _
     set T : ℝ := 1 / (2 * (q : ℝ) * c)
     have h2qc_pos : 0 < 2 * (q : ℝ) * c := mul_pos (by linarith) hc_pos
     have hT_pos : 0 < T := div_pos (by norm_num) h2qc_pos
@@ -544,7 +512,7 @@ theorem exists_crossover_minimizer {r q : ℕ} (hr : 2 ≤ r) (hq3 : 3 ≤ q) (h
           exact le_of_mul_le_mul_left hmul (by linarith)
         exact le_trans h2 (le_max_left _ _)
       have hroot_ge : M_T + 1 ≤ (crossoverG q c t) ^ (1 / (u : ℝ)) := by
-        apply le_of_pow_le_pow_nn hu (by linarith)
+        apply le_of_pow_le_pow_left₀ (Nat.one_le_iff_ne_zero.mp hu)
           (Real.rpow_nonneg (le_trans (pow_nonneg (by linarith) u) hgt_ge) _)
         rw [rpow_inv_nat_pow hu (le_trans (pow_nonneg (by linarith) u) hgt_ge)]
         exact hgt_ge

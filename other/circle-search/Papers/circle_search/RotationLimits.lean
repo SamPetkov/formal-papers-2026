@@ -12,7 +12,8 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
+public import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
+public import Mathlib.Data.Nat.ModEq
 public import Papers.circle_search.RotationRanks
 public import Papers.circle_search.BatchCapacity
 public import Papers.circle_search.RotationCost
@@ -34,8 +35,8 @@ namespace Papers.circle_search
 # Asymptotics of `D_r(N, α)` (Equations (3), (4), and (10))
 
 Pure real-analysis module built on `RotationCost`, `RotationProjectedBounds`, and `RotationGrid`:
-1. Self-contained elementary AM-GM (`mul_pow_le_arith_pow`, `capacity_cast_le_pow`),
-   concavity subadditivity `rpow_add_le_add_rpow`, and algebraic monotonicity of the
+1. The AM–GM bound `capacity_cast_le_pow` for ordered search,
+   subadditivity via `Real.rpow_add_le_add_rpow`, and algebraic monotonicity of the
    base objective on `[2^(-1/r), ∞)`.
 2. Uniform `O(N^(1/r))` bound and eventual optimal first-batch bounds (`eventually_optimal_bounds`),
    plus a unified grid-choice upper bound (`eventually_upper_from_grid_choice`).
@@ -58,13 +59,6 @@ open Filter Topology RotationRanks BatchCapacity RotationCost RotationProjectedB
 
 /-! ## Section 4: Quantitative Irrational Orbit Density & Modular Congruence -/
 
-private lemma fract_add_int (a : ℝ) (z : ℤ) : Int.fract (a + (z : ℝ)) = Int.fract a := by
-  change a + (z : ℝ) - (⌊a + (z : ℝ)⌋ : ℝ) = a - (⌊a⌋ : ℝ)
-  have hfl : ⌊a + (z : ℝ)⌋ = ⌊a⌋ + z := by
-    rw [Int.floor_eq_iff]; push_cast
-    exact ⟨by linarith [Int.floor_le a], by linarith [Int.lt_floor_add_one a]⟩
-  rw [hfl]; push_cast; ring
-
 private lemma orbit_dense_half_from_step {M step T : ℕ} {α δ : ℝ} {z_step : ℤ}
     (_hstep_pos : 1 ≤ step) (hM2 : 2 ≤ M)
     (hδ_ne : δ ≠ 0) (hδ_abs : |δ| < 1 / (M : ℝ)) (hTδ : 2 < (T : ℝ) * |δ|)
@@ -86,7 +80,7 @@ private lemma orbit_dense_half_from_step {M step T : ℕ} {α δ : ℝ} {z_step 
           = (b₀ : ℝ) * α + (t : ℝ) * ((step : ℝ) * α) := by ring
         _ = (b₀ : ℝ) * α + (t : ℝ) * (δ + (z_step : ℝ)) := by rw [hstep_eq]
         _ = u₀ + (t : ℝ) * δ + ((⌊(b₀ : ℝ) * α⌋ : ℝ) + (t : ℝ) * (z_step : ℝ)) := by linarith
-    rw [heq, fract_add_int]
+    rw [heq, Int.fract_add_intCast]
   have hM_half : 1 / (M : ℝ) ≤ 1 / 2 :=
     one_div_le_one_div_of_le (by norm_num) (by exact_mod_cast hM2)
   rcases lt_or_gt_of_ne hδ_ne with hδneg | hδpos
@@ -380,6 +374,25 @@ private lemma eventually_alpha_in_interval {r p q : ℕ} (hr : 1 ≤ r)
 
 /-! ## Section 5: Equation (3) — Fixed Irrational Slope -/
 
+-- In an ordered search, b - 1 questions make b branches. Charging this first
+-- batch against the budget D - 1 leaves D - b questions for the remaining rounds.
+private lemma first_batch_capacity_bound {u r b D : ℕ} (hur : u + 1 = r)
+    (hb : 1 ≤ b) (hbd : b ≤ D) :
+    (b : ℝ) * (BatchCapacity.capacity u (D - b) : ℝ) ≤
+      (((D : ℝ) + (u : ℝ)) / (r : ℝ)) ^ r := by
+  have h := BatchCapacity.mul_capacity_le_capacity_succ (r := u) (Nat.sub_le_sub_right hbd 1)
+  rw [Nat.sub_add_cancel hb, show D - 1 - (b - 1) = D - b by omega, hur] at h
+  have hr : 1 ≤ r := by omega
+  have hr' : (0 : ℝ) < r := Nat.cast_pos.mpr hr
+  have hcap := capacity_cast_le_pow hr (D - 1)
+  have he : 1 + ((D - 1 : ℕ) : ℝ) / (r : ℝ) = ((D : ℝ) + (u : ℝ)) / (r : ℝ) := by
+    rw [eq_div_iff hr'.ne', add_mul, one_mul, div_mul_cancel₀ _ hr'.ne',
+      Nat.cast_sub (le_trans hb hbd), Nat.cast_one]
+    have hur' : (u : ℝ) + 1 = (r : ℝ) := by exact_mod_cast hur
+    linarith
+  rw [he] at hcap
+  exact le_trans (by exact_mod_cast h) hcap
+
 /-- Equation (3): For fixed irrational `0 < α < 1 / 2` and `r ≥ 2`,
 `D_r(N, α) / N^(1 / r) → r * (1 / 2)^(1 / r)`. -/
 theorem tendsto_rotationCost_div_rpow_fixed {r : ℕ} (hr : 2 ≤ r) {α : ℝ}
@@ -406,23 +419,11 @@ theorem tendsto_rotationCost_div_rpow_fixed {r : ℕ} (hr : 2 ≤ r) {α : ℝ}
     have hB_pos : 0 < B := lt_of_lt_of_le (by norm_num) (le_trans (le_max_left _ _) (le_of_lt hBN))
     set D := rotationCost r N α
     set s := D - b
-    have hcap := capacity_cast_le_pow hu s
-    have hN_le : (N : ℝ) / 2 ≤ (b : ℝ) * (1 + (s : ℝ) / (u : ℝ)) ^ u := by
-      have h1 : (N : ℝ) ≤ 2 * (b : ℝ) * (BatchCapacity.capacity u s : ℝ) := by exact_mod_cast hbasic
-      have h2 : 2 * (b : ℝ) * (BatchCapacity.capacity u s : ℝ) ≤
-          2 * (b : ℝ) * (1 + (s : ℝ) / (u : ℝ)) ^ u := by
-        have : (0 : ℝ) ≤ 2 * (b : ℝ) := by positivity
-        nlinarith
+    have hprod_le : (N : ℝ) / 2 ≤ (((D : ℝ) + (u : ℝ)) / (r : ℝ)) ^ r := by
+      refine le_trans ?_ (first_batch_capacity_bound hur hb1 hbd)
+      have h1 : (N : ℝ) ≤ 2 * (b : ℝ) * (BatchCapacity.capacity u s : ℝ) := by
+        exact_mod_cast hbasic
       linarith
-    have ham := mul_pow_le_arith_pow (Nat.cast_nonneg b)
-      (by positivity : 0 ≤ 1 + (s : ℝ) / (u : ℝ)) u
-    have hsum : (b : ℝ) + (u : ℝ) * (1 + (s : ℝ) / (u : ℝ)) = (D : ℝ) + (u : ℝ) := by
-      have hsb : (b : ℝ) + (s : ℝ) = (D : ℝ) := by exact_mod_cast Nat.add_sub_of_le hbd
-      field_simp [ne_of_gt hu_pos]
-      linarith
-    have hurR : (u : ℝ) + 1 = (r : ℝ) := by exact_mod_cast hur
-    rw [hsum, hurR, hur] at ham
-    have hprod_le : (N : ℝ) / 2 ≤ (((D : ℝ) + (u : ℝ)) / (r : ℝ)) ^ r := le_trans hN_le ham
     have hrp := Real.rpow_le_rpow (by positivity) hprod_le (by positivity : (0 : ℝ) ≤ 1 / (r : ℝ))
     rw [pow_rpow_inv (by positivity) (by omega : 1 ≤ r)] at hrp
     have hhalf_eq : ((N : ℝ) / 2) ^ (1 / (r : ℝ)) = t₀ * B := by
@@ -520,9 +521,7 @@ private lemma rational_eventually_lower {r p q : ℕ} (hr : 2 ≤ r)
       (r : ℝ) * ((((q + 1) / 2 : ℕ) : ℝ) / (q : ℝ)) ^ (1 / (r : ℝ)) - ε <
         (rotationCost r N (α N) : ℝ) / (N : ℝ) ^ (1 / (r : ℝ)) := by
   set u : ℕ := r - 1
-  have hu : 1 ≤ u := by omega
   have hur : u + 1 = r := by omega
-  have hu_pos : (0 : ℝ) < (u : ℝ) := Nat.cast_pos.mpr hu
   have hr_pos : (0 : ℝ) < (r : ℝ) := Nat.cast_pos.mpr (by omega)
   have hq_pos : 0 < q := by omega
   have hqR_pos : (0 : ℝ) < (q : ℝ) := Nat.cast_pos.mpr hq_pos
@@ -548,7 +547,7 @@ private lemma rational_eventually_lower {r p q : ℕ} (hr : 2 ≤ r)
     (max 1 (max (2 * C / δA) (2 * (u : ℝ) / ε)))
   have hN2 : ∀ᶠ N : ℕ in atTop, 2 ≤ N := Filter.eventually_atTop.mpr ⟨2, fun _ h => h⟩
   filter_upwards [hopt, hα_ev, hlim_sm, hB_big, hN2] with
-    N ⟨hαirrN, b, _hb1, hbd, hD_le, _, hproj⟩ ⟨hαlo, hαhi, _⟩ hsm hBN hN2
+    N ⟨hαirrN, b, hb1, hbd, hD_le, _, hproj⟩ ⟨hαlo, hαhi, _⟩ hsm hBN hN2
   set B := (N : ℝ) ^ (1 / (r : ℝ))
   have hB_gt1 : 1 < B := lt_of_le_of_lt (le_max_left _ _) hBN
   have hB_pos : 0 < B := by linarith
@@ -603,16 +602,8 @@ private lemma rational_eventually_lower {r p q : ℕ} (hr : 2 ≤ r)
     have hdiv := div_le_div_of_nonneg_right hprojR (le_of_lt hNpos)
     rw [mul_div_cancel_left₀ A (ne_of_gt hNpos), add_div] at hdiv
     linarith
-  have hcap := capacity_cast_le_pow hu s
-  have ham := mul_pow_le_arith_pow (Nat.cast_nonneg b)
-    (by positivity : 0 ≤ 1 + (s : ℝ) / (u : ℝ)) u
-  have hsum : (b : ℝ) + (u : ℝ) * (1 + (s : ℝ) / (u : ℝ)) = (D : ℝ) + (u : ℝ) := by
-    have hsb : (b : ℝ) + (s : ℝ) = (D : ℝ) := by exact_mod_cast Nat.add_sub_of_le hbd
-    field_simp [ne_of_gt hu_pos]; linarith
-  have hurR : (u : ℝ) + 1 = (r : ℝ) := by exact_mod_cast hur
-  rw [hsum, hurR, hur] at ham
   have hbh_le : (b : ℝ) * (h : ℝ) ≤ (((D : ℝ) + (u : ℝ)) / (r : ℝ)) ^ r :=
-    le_trans (mul_le_mul_of_nonneg_left hcap (Nat.cast_nonneg b)) ham
+    first_batch_capacity_bound hur hb1 hbd
   have hpow_ge : A - δA ≤ (((D : ℝ) + (u : ℝ)) / ((r : ℝ) * B)) ^ r := by
     have heq : ((((D : ℝ) + (u : ℝ)) / (r : ℝ)) ^ r) / (N : ℝ) =
         (((D : ℝ) + (u : ℝ)) / ((r : ℝ) * B)) ^ r := by
@@ -714,7 +705,7 @@ private lemma rational_eventually_upper {r p q : ℕ} (hr : 2 ≤ r)
       have hdmR : (q : ℝ) * (Q : ℝ) + ((q / 2 : ℕ) : ℝ) = (b N : ℝ) * (p : ℝ) := by
         exact_mod_cast hdm
       push_cast; field_simp [ne_of_gt hqR_pos]; linarith
-    rw [hsplit, fract_add_int]
+    rw [hsplit, Int.fract_add_intCast]
     have hq2_lo : (1 / 3 : ℝ) ≤ ((q / 2 : ℕ) : ℝ) / (q : ℝ) := by
       rw [div_le_div_iff₀ (by norm_num) hqR_pos]
       have h : (q : ℝ) ≤ 3 * ((q / 2 : ℕ) : ℝ) := by
@@ -1030,7 +1021,7 @@ private lemma detuning_eventually_lower {r p q : ℕ} (hr : 2 ≤ r)
       · exact le_trans (le_max_left _ _) (by linarith)
       · have := le_max_right (1 / (2 * tN)) (A / tN - (c + δ)); linarith
     have h1u : 1 / (u : ℝ) ≤ 1 := div_le_one_of_le₀ (by exact_mod_cast hu) (le_of_lt hu_pos)
-    have hsub := rpow_add_le_add_rpow hg_nonneg (le_of_lt hδ_pos) (by positivity) h1u
+    have hsub := Real.rpow_add_le_add_rpow hg_nonneg (le_of_lt hδ_pos) (by positivity) h1u
     have hrp_le : detuningG q c tN ^ (1 / (u : ℝ)) ≤
         detuningG q (c + δ) tN ^ (1 / (u : ℝ)) + δ ^ (1 / (u : ℝ)) :=
       le_trans (Real.rpow_le_rpow (le_trans (by positivity) (le_max_left _ _))
@@ -1164,7 +1155,7 @@ private lemma detuning_eventually_upper {r p q : ℕ} (hr : 2 ≤ r)
         ((target N : ℝ) / (q : ℝ) + (b N : ℝ) * (α N - (p : ℝ) / (q : ℝ))) + ((Q : ℤ) : ℝ) := by
       have hdmR : (q : ℝ) * (Q : ℝ) + (target N : ℝ) = (b N : ℝ) * (p : ℝ) := by exact_mod_cast hdm
       push_cast; field_simp [ne_of_gt hqR_pos]; linarith
-    rw [hsplit, fract_add_int]
+    rw [hsplit, Int.fract_add_intCast]
     have h1mA : (((q - 1) / 2 : ℕ) : ℝ) / (q : ℝ) = 1 - A := by
       dsimp only [A, m]
       have hsum : (q - 1) / 2 + (q + 1) / 2 = q := by obtain ⟨k, hk⟩ := hodd; omega

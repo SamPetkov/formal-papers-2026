@@ -61,7 +61,7 @@ lemma rotRankAllowed_hasCutTests {N : ℕ} (hN2 : 2 ≤ N) {α : ℝ} (hirr : Ir
     have hv0 : phaseRank N α ⟨0, by omega⟩ = 0 := phaseRank_zero (by omega) α
     have hu0_lt : u0.val < N := u0.isLt
     change (u0.val + (phaseRank N α ⟨0, by omega⟩ + N - u0.val) % N) % N = c.val
-    rw [hv0, Nat.zero_add, add_mod_right_eq]
+    rw [hv0, Nat.zero_add, Nat.add_mod_mod]
     have heq : u0.val + (N - u0.val) = N := by omega
     rw [heq, Nat.mod_self, hc0]
   · -- Non-zero rank `c` is the START of the test with `i + 1 = rankToIdx c`.
@@ -608,7 +608,7 @@ private lemma fract_half_dense_of_small_step {α δ ε η : ℝ} {step : ℕ} {z
         have hM : (M : ℝ) * α = x₀ + (⌊(M : ℝ) * α⌋ : ℝ) := by
           dsimp only [x₀]; unfold Int.fract; ring
         dsimp only [z]; push_cast; rw [add_mul, mul_assoc, hfwd]; nth_rw 1 [hM]; ring
-      rw [hdiff, fract_add_int]
+      rw [hdiff, Int.fract_add_intCast]
     rw [hfract_eq]
     have ht1 : (t : ℝ) * η ≤ target - x₀ := by
       have h1 := mul_le_mul_of_nonneg_right
@@ -622,14 +622,18 @@ private lemma fract_half_dense_of_small_step {α δ ε η : ℝ} {step : ℕ} {z
     by_cases hhalf : x₀ ≤ 1 / 2
     · have htgt : target = 1 / 2 := ite_eq_left hhalf
       rw [htgt] at ht1 ht2
-      rw [fract_eq_self_of_mem (by linarith) (by linarith), abs_lt]; constructor <;> linarith
+      have hfr : Int.fract (x₀ + (t : ℝ) * η) = x₀ + (t : ℝ) * η :=
+        Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
+      rw [hfr, abs_lt]
+      constructor <;> linarith
     · have htgt : target = 3 / 2 := ite_eq_right hhalf
       rw [htgt] at ht1 ht2
       have hfr : Int.fract (x₀ + (t : ℝ) * η) = (x₀ + (t : ℝ) * η) - 1 := by
         have hsub : x₀ + (t : ℝ) * η = ((x₀ + (t : ℝ) * η) - 1) + ((1 : ℤ) : ℝ) := by
           push_cast; ring
         conv_lhs => rw [hsub]
-        rw [fract_add_int, fract_eq_self_of_mem (by linarith) (by linarith)]
+        rw [Int.fract_add_intCast]
+        exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
       rw [hfr, abs_lt]; constructor <;> linarith
   · set target : ℝ := if 1 / 2 ≤ x₀ then 1 / 2 else -1 / 2
     have hgap_nn : 0 ≤ x₀ - target := by dsimp only [target]; split_ifs <;> linarith
@@ -647,7 +651,7 @@ private lemma fract_half_dense_of_small_step {α δ ε η : ℝ} {step : ℕ} {z
         have hM : (M : ℝ) * α = x₀ + (⌊(M : ℝ) * α⌋ : ℝ) := by
           dsimp only [x₀]; unfold Int.fract; ring
         dsimp only [z]; push_cast; rw [add_mul, mul_assoc, hbwd]; nth_rw 1 [hM]; ring
-      rw [hdiff, fract_add_int]
+      rw [hdiff, Int.fract_add_intCast]
     rw [hfract_eq]
     have ht1 : (t : ℝ) * η ≤ x₀ - target := by
       have h1 := mul_le_mul_of_nonneg_right
@@ -661,14 +665,18 @@ private lemma fract_half_dense_of_small_step {α δ ε η : ℝ} {step : ℕ} {z
     by_cases hhalf : 1 / 2 ≤ x₀
     · have htgt : target = 1 / 2 := ite_eq_left hhalf
       rw [htgt] at ht1 ht2
-      rw [fract_eq_self_of_mem (by linarith) (by linarith), abs_lt]; constructor <;> linarith
+      have hfr : Int.fract (x₀ - (t : ℝ) * η) = x₀ - (t : ℝ) * η :=
+        Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
+      rw [hfr, abs_lt]
+      constructor <;> linarith
     · have htgt : target = -1 / 2 := ite_eq_right hhalf
       rw [htgt] at ht1 ht2
       have hfr : Int.fract (x₀ - (t : ℝ) * η) = (x₀ - (t : ℝ) * η) + 1 := by
         have hsub : x₀ - (t : ℝ) * η = ((x₀ - (t : ℝ) * η) + 1) + ((-1 : ℤ) : ℝ) := by
           push_cast; ring
         conv_lhs => rw [hsub]
-        rw [fract_add_int, fract_eq_self_of_mem (by linarith) (by linarith)]
+        rw [Int.fract_add_intCast]
+        exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
       rw [hfr, abs_lt]; constructor <;> linarith
 
 /-- For any irrational `α` and any tolerance `ε > 0`, there exists a uniform window length `L_ε`

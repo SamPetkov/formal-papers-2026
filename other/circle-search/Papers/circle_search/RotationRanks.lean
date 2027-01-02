@@ -320,7 +320,7 @@ theorem testCellCount_eq_sum_floor_sub (N : ℕ) {α : ℝ}
   have h3 :
       (∑ j : Fin N, wordBit α i.val (cutPoint α j.val)) =
       ∑ j ∈ Finset.range N, wordBit α i.val (cutPoint α j) :=
-    sum_fin_eq_sum_range N (fun j => wordBit α i.val (cutPoint α j))
+    Fin.sum_univ_eq_sum_range (fun j => wordBit α i.val (cutPoint α j)) N
   rw [h1, h2, h3]
   refine Finset.sum_congr rfl ?_
   intro j _
@@ -345,7 +345,7 @@ theorem testCellCount_eq_floor_sub (N : ℕ) {α : ℝ}
       push_cast
       ring
     rw [harg]
-  rw [hterm, sum_range_sub_pred g N]
+  rw [hterm, Finset.sum_range_sub' g N]
   simp only [g]
   have h0 : ((i.val : ℝ) + 1 - ((0 : ℕ) : ℝ)) * α = ((i.val : ℝ) + 1) * α := by
     simp
@@ -371,7 +371,7 @@ theorem testCellCount_mem_natFloor_pair (N : ℕ) {α : ℝ}
     testCellCount N α hα i = ⌊(N : ℝ) * α⌋₊ ∨
     testCellCount N α hα i = ⌊(N : ℝ) * α⌋₊ + 1 := by
   have hnonneg : 0 ≤ (N : ℝ) * α := mul_nonneg (Nat.cast_nonneg N) (le_of_lt hα0)
-  have hfl : (⌊(N : ℝ) * α⌋₊ : ℤ) = ⌊(N : ℝ) * α⌋ := natFloor_cast_eq_intFloor hnonneg
+  have hfl : (⌊(N : ℝ) * α⌋₊ : ℤ) = ⌊(N : ℝ) * α⌋ := Int.natCast_floor_eq_floor hnonneg
   rcases testCellCount_mem_intFloor_pair N hα0 hα1 hα i with h1 | h2
   · left
     rw [← hfl] at h1

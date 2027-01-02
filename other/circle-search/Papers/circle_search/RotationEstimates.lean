@@ -12,7 +12,9 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
+public import Mathlib.Analysis.MeanInequalities
+public import Mathlib.Analysis.MeanInequalitiesPow
+public import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 public import Papers.circle_search.RotationRanks
 public import Papers.circle_search.BatchCapacity
 public import Papers.circle_search.RotationCost
@@ -41,119 +43,6 @@ open Filter Topology RotationRanks BatchCapacity RotationCost RotationProjectedB
 
 /-! ## Section 1: Elementary Real Inequalities and Capacity Upper Bound -/
 
-private lemma pow_le_one_of_mem {u : ℝ} (h0 : 0 ≤ u) (h1 : u ≤ 1) (n : ℕ) : u ^ n ≤ 1 := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    nlinarith
-
-private lemma one_lt_pow_of_one_lt {u : ℝ} (h1 : 1 < u) {n : ℕ} (hn : 1 ≤ n) : 1 < u ^ n := by
-  induction n with
-  | zero => omega
-  | succ k ih =>
-    cases k with
-    | zero => simpa using h1
-    | succ m =>
-      rw [pow_succ]
-      have hk := ih (Nat.succ_pos m)
-      nlinarith
-
-private lemma one_add_mul_le_pow_self {z : ℝ} (hz : -1 ≤ z) (n : ℕ) :
-    1 + (n : ℝ) * z ≤ (1 + z) ^ n := by
-  induction n with
-  | zero => simp
-  | succ k ih =>
-    have h1z : 0 ≤ 1 + z := by linarith
-    have hsq : 0 ≤ (k : ℝ) * z ^ 2 := by positivity
-    calc 1 + ((k + 1 : ℕ) : ℝ) * z
-        = 1 + (k : ℝ) * z + z := by push_cast; ring
-      _ ≤ (1 + (k : ℝ) * z) * (1 + z) := by nlinarith
-      _ ≤ (1 + z) ^ k * (1 + z) := mul_le_mul_of_nonneg_right ih h1z
-      _ = (1 + z) ^ (k + 1) := by rw [pow_succ]
-
-/-- Two-term weighted AM-GM for natural exponents:
-`x * y^n ≤ ((x + n * y) / (n + 1))^(n + 1)`. -/
-theorem mul_pow_le_arith_pow {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (n : ℕ) :
-    x * y ^ n ≤ ((x + (n : ℝ) * y) / ((n : ℝ) + 1)) ^ (n + 1) := by
-  set A : ℝ := (x + (n : ℝ) * y) / ((n : ℝ) + 1)
-  have hden : (0 : ℝ) < (n : ℝ) + 1 := by positivity
-  have hA0 : 0 ≤ A := div_nonneg (by positivity) (le_of_lt hden)
-  rcases eq_or_lt_of_le hA0 with hAeq | hApos
-  · have hsum : x + (n : ℝ) * y = 0 := by
-      have : A * ((n : ℝ) + 1) = x + (n : ℝ) * y := div_mul_cancel₀ _ (ne_of_gt hden)
-      rw [← hAeq, zero_mul] at this
-      exact this.symm
-    have hx0 : x = 0 := by
-      have hny : 0 ≤ (n : ℝ) * y := by positivity
-      linarith
-    rw [hx0, zero_mul, ← hAeq, zero_pow (Nat.succ_ne_zero n)]
-  · set t : ℝ := (A - y) / A
-    have hAne : A ≠ 0 := ne_of_gt hApos
-    have hy_eq : y = A * (1 - t) := by
-      dsimp only [t]; field_simp [hAne]; ring
-    have hx_eq : x = A * (1 + (n : ℝ) * t) := by
-      have hsum : x + (n : ℝ) * y = ((n : ℝ) + 1) * A := by
-        dsimp only [A]; field_simp [ne_of_gt hden]
-      dsimp only [t]; field_simp [hAne]; linarith
-    have h1mt : 0 ≤ 1 - t := by nlinarith
-    have h1nt : 0 ≤ 1 + (n : ℝ) * t := by nlinarith
-    have hcore : (1 + (n : ℝ) * t) * (1 - t) ^ n ≤ 1 := by
-      cases n with
-      | zero => simp
-      | succ k =>
-        have ht_ge : -1 ≤ t := by
-          rcases le_or_gt 0 t with ht0 | htneg
-          · linarith
-          · have hk1 : (1 : ℝ) ≤ ((k + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.succ_pos k
-            nlinarith
-        have hbern : 1 + ((k + 1 : ℕ) : ℝ) * t ≤ (1 + t) ^ (k + 1) :=
-          one_add_mul_le_pow_self ht_ge (k + 1)
-        have hpow_nonneg : 0 ≤ (1 - t) ^ (k + 1) := pow_nonneg h1mt _
-        have hprod : (1 + t) * (1 - t) = 1 - t ^ 2 := by ring
-        calc (1 + ((k + 1 : ℕ) : ℝ) * t) * (1 - t) ^ (k + 1)
-            ≤ (1 + t) ^ (k + 1) * (1 - t) ^ (k + 1) :=
-              mul_le_mul_of_nonneg_right hbern hpow_nonneg
-          _ = ((1 + t) * (1 - t)) ^ (k + 1) := (mul_pow _ _ _).symm
-          _ = (1 - t ^ 2) ^ (k + 1) := by rw [hprod]
-          _ ≤ 1 := pow_le_one_of_mem (by nlinarith) (by nlinarith) (k + 1)
-    have hfact : x * y ^ n = A ^ (n + 1) * ((1 + (n : ℝ) * t) * (1 - t) ^ n) := by
-      rw [hx_eq, hy_eq, mul_pow, pow_succ]
-      ring
-    rw [hfact]
-    have hApow : 0 ≤ A ^ (n + 1) := pow_nonneg (le_of_lt hApos) _
-    nlinarith
-
-theorem prod_le_mean_pow : ∀ (u : ℕ), 1 ≤ u → ∀ (f : Fin u → ℝ), (∀ j, 0 ≤ f j) →
-    ∏ j : Fin u, f j ≤ ((∑ j : Fin u, f j) / (u : ℝ)) ^ u := by
-  intro u
-  induction u with
-  | zero => intro hu; omega
-  | succ m ih =>
-    cases m with
-    | zero =>
-      intro _ f _
-      simp
-    | succ k =>
-      intro _ f hf
-      rw [Fin.prod_univ_succ, Fin.sum_univ_succ]
-      set S : ℝ := ∑ j : Fin (k + 1), f j.succ
-      have hS0 : 0 ≤ S := Finset.sum_nonneg (fun j _ => hf j.succ)
-      have hih := ih (Nat.succ_pos k) (fun j => f j.succ) (fun j => hf j.succ)
-      have hmul : f 0 * ∏ j : Fin (k + 1), f j.succ ≤
-          f 0 * (S / ((k + 1 : ℕ) : ℝ)) ^ (k + 1) :=
-        mul_le_mul_of_nonneg_left hih (hf 0)
-      have ham := mul_pow_le_arith_pow (hf 0)
-        (div_nonneg hS0 (Nat.cast_nonneg (k + 1))) (k + 1)
-      have hmean : (f 0 + ((k + 1 : ℕ) : ℝ) * (S / ((k + 1 : ℕ) : ℝ))) /
-          (((k + 1 : ℕ) : ℝ) + 1) = (f 0 + S) / ((k + 2 : ℕ) : ℝ) := by
-        have hkpos : ((k + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.succ_ne_zero k)
-        rw [mul_div_cancel₀ _ hkpos]
-        push_cast
-        ring
-      rw [hmean] at ham
-      exact le_trans hmul ham
-
 /-- Manuscript's capacity upper bound `F_u(s) ≤ (1 + s / u)^u`. -/
 theorem capacity_cast_le_pow {u : ℕ} (hu : 1 ≤ u) (s : ℕ) :
     (BatchCapacity.capacity u s : ℝ) ≤ (1 + (s : ℝ) / (u : ℝ)) ^ u := by
@@ -161,8 +50,16 @@ theorem capacity_cast_le_pow {u : ℕ} (hu : 1 ≤ u) (s : ℕ) :
   have hprodR : (BatchCapacity.capacity u s : ℝ) = ∏ j : Fin u, ((k j : ℝ) + 1) := by
     rw [← hprod]; push_cast; rfl
   rw [hprodR]
-  have ham := prod_le_mean_pow u hu (fun j => (k j : ℝ) + 1) (fun j => by positivity)
   have hu_pos : (0 : ℝ) < (u : ℝ) := Nat.cast_pos.mpr hu
+  have ham := Real.geom_mean_le_arith_mean Finset.univ (fun _ : Fin u => 1)
+    (fun j => (k j : ℝ) + 1) (fun _ _ => zero_le_one) (by simpa using hu_pos)
+    (fun _ _ => by positivity)
+  simp only [Real.rpow_one, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
+    nsmul_eq_mul, mul_one, one_mul] at ham
+  have hp : 0 ≤ ∏ j : Fin u, ((k j : ℝ) + 1) :=
+    Finset.prod_nonneg (fun _ _ => by positivity)
+  have hbound := pow_le_pow_left₀ (Real.rpow_nonneg hp _) ham u
+  rw [Real.rpow_inv_natCast_pow hp (Nat.ne_of_gt hu)] at hbound
   have hsumR : (∑ j : Fin u, (k j : ℝ)) ≤ (s : ℝ) := by exact_mod_cast hsum
   have hmean : (∑ j : Fin u, ((k j : ℝ) + 1)) / (u : ℝ) ≤ 1 + (s : ℝ) / (u : ℝ) := by
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
@@ -172,7 +69,7 @@ theorem capacity_cast_le_pow {u : ℕ} (hu : 1 ≤ u) (s : ℕ) :
     linarith
   have hnonneg : 0 ≤ (∑ j : Fin u, ((k j : ℝ) + 1)) / (u : ℝ) :=
     div_nonneg (Finset.sum_nonneg (fun j _ => by positivity)) (le_of_lt hu_pos)
-  exact le_trans ham (pow_le_pow_left₀ hnonneg hmean u)
+  exact le_trans hbound (pow_le_pow_left₀ hnonneg hmean u)
 
 lemma rpow_inv_pow {x : ℝ} (hx : 0 ≤ x) {n : ℕ} (hn : 1 ≤ n) :
     (x ^ (1 / (n : ℝ))) ^ n = x := by
@@ -201,35 +98,6 @@ lemma capacity_rpow_lower_bound {u : ℕ} (hu : 1 ≤ u) (s : ℕ) {B : ℝ} (hB
   have hsimp : (u : ℝ) * ((1 + (s : ℝ) / (u : ℝ)) / B) = (u : ℝ) / B + (s : ℝ) / B := by
     field_simp [ne_of_gt hu_pos, ne_of_gt hB]
   linarith
-
-lemma rpow_add_le_add_rpow {a b θ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
-    (hθ0 : 0 < θ) (hθ1 : θ ≤ 1) :
-    (a + b) ^ θ ≤ a ^ θ + b ^ θ := by
-  rcases eq_or_lt_of_le ha with rfl | ha_pos
-  · simp [Real.zero_rpow (ne_of_gt hθ0)]
-  rcases eq_or_lt_of_le hb with rfl | hb_pos
-  · simp [Real.zero_rpow (ne_of_gt hθ0)]
-  set S := a + b
-  have hS : 0 < S := by linarith
-  have haS_pos : 0 < a / S := div_pos ha_pos hS
-  have hbS_pos : 0 < b / S := div_pos hb_pos hS
-  have haS_le : a / S ≤ 1 := (div_le_one hS).mpr (by linarith)
-  have hbS_le : b / S ≤ 1 := (div_le_one hS).mpr (by linarith)
-  have h1 : a / S ≤ (a / S) ^ θ := by
-    have := Real.rpow_le_rpow_of_exponent_ge haS_pos haS_le hθ1
-    simpa [Real.rpow_one] using this
-  have h2 : b / S ≤ (b / S) ^ θ := by
-    have := Real.rpow_le_rpow_of_exponent_ge hbS_pos hbS_le hθ1
-    simpa [Real.rpow_one] using this
-  rw [Real.div_rpow (le_of_lt ha_pos) (le_of_lt hS)] at h1
-  rw [Real.div_rpow (le_of_lt hb_pos) (le_of_lt hS)] at h2
-  have hsum : (1 : ℝ) ≤ (a ^ θ + b ^ θ) / S ^ θ := by
-    have h1eq : a / S + b / S = 1 := by dsimp only [S]; field_simp [ne_of_gt hS]
-    rw [add_div]
-    linarith
-  have hSpow : 0 < S ^ θ := Real.rpow_pos_of_pos hS θ
-  have := mul_le_mul_of_nonneg_right hsum (le_of_lt hSpow)
-  rwa [one_mul, div_mul_cancel₀ _ (ne_of_gt hSpow)] at this
 
 private lemma sub_pow_eq_mul_sum (a b : ℝ) : ∀ n : ℕ,
     b ^ n - a ^ n = (b - a) * ∑ k ∈ Finset.range n, b ^ k * a ^ (n - 1 - k) := by
@@ -293,7 +161,7 @@ theorem baseObj_mono_on_Ici {r : ℕ} (hr : 2 ≤ r) {t₁ t₂ : ℝ}
       rw [one_div, h2t, hnr, div_le_one (by positivity)]
       linarith
     by_contra hgt
-    have := one_lt_pow_of_one_lt (lt_of_not_ge hgt) hn1
+    have := one_lt_pow₀ (lt_of_not_ge hgt) (Nat.ne_of_gt hn1)
     linarith
   have hterm : ∀ k ∈ Finset.range n, 2 * a ^ n * b ^ n ≤ b ^ k * a ^ (n - 1 - k) := by
     intro k hk

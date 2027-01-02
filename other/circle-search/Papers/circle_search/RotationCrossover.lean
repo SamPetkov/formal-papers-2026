@@ -134,7 +134,8 @@ private lemma crossover_upper_choose_b {p q M : ℕ} {αN c t B δ₁ ξ : ℝ}
       dsimp only [e]; rw [habs_neg]; linarith
     rcases abs_lt.mp herr with ⟨hl, hr_lt⟩
     have hf_eq : Int.fract ((b : ℝ) * αN) = A - t * c - e := by
-      rw [hdecomp, fract_add_int]; exact fract_eq_self_of_mem (by linarith) (by linarith)
+      rw [hdecomp, Int.fract_add_intCast]
+      exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
     rw [hf_eq]; exact max_le (by linarith) (by linarith)
   · rcases exists_cong_in_window hq hcop M k_q (by omega) with ⟨b, hMb, hbM, hb_cong⟩
     refine ⟨b, hMb, hbM, ?_⟩
@@ -173,7 +174,8 @@ private lemma crossover_upper_choose_b {p q M : ℕ} {αN c t B δ₁ ξ : ℝ}
       dsimp only [e]; rw [habs_pos]; linarith
     rcases abs_lt.mp herr with ⟨hl, hr_lt⟩
     have hf_eq : Int.fract ((b : ℝ) * αN) = 1 - A + t * c + e := by
-      rw [hdecomp, fract_add_int]; exact fract_eq_self_of_mem (by linarith) (by linarith)
+      rw [hdecomp, Int.fract_add_intCast]
+      exact Int.fract_eq_self.mpr ⟨by linarith, by linarith⟩
     rw [hf_eq]; exact max_le (by linarith) (by linarith)
 
 private lemma crossover_upper_cov_step {u N b : ℕ} {αN t B α_lo : ℝ}
@@ -263,7 +265,7 @@ private lemma crossover_upper_grid_finish {r q N b : ℕ} {αN c t ε B α_lo δ
   set A : ℝ := (((q + 1) / 2 : ℕ) : ℝ) / (q : ℝ)
   set g : ℝ := crossoverG q c t
   set γ : ℝ := g ^ (1 / (u : ℝ))
-  have hγ_pos : 0 < γ := rpow_inv_nat_pos hu hg_pos
+  have hγ_pos : 0 < γ := Real.rpow_pos_of_pos hg_pos _
   have hγ_pow : γ ^ u = g := rpow_inv_nat_pow hu (le_of_lt hg_pos)
   set f : ℝ := Int.fract ((b : ℝ) * αN)
   set M_ideal : ℝ := ((N : ℝ) / (b : ℝ)) * max f (1 - f)
@@ -330,7 +332,7 @@ private lemma crossover_upper_grid_finish {r q N b : ℕ} {αN c t ε B α_lo δ
         _ ≤ (γ * B) ^ u * (1 + 2 * δ) ^ u :=
             mul_le_mul_of_nonneg_left h12_le (pow_nonneg (by linarith) u)
         _ = (γ * B * (1 + 2 * δ)) ^ u := (mul_pow _ _ u).symm
-        _ ≤ ((K + 1 : ℕ) : ℝ) ^ u := pow_le_pow_nn hK_nn (le_of_lt hK1_gt) u
+        _ ≤ ((K + 1 : ℕ) : ℝ) ^ u := pow_le_pow_left₀ hK_nn (le_of_lt hK1_gt) u
     exact_mod_cast hR
   have hcost_le : rotCost r N αN ≤ b + u * K :=
     rotCost_grid_upper (N := N) (r := r) (b := b) (K := K) (α := αN)
@@ -386,7 +388,7 @@ theorem rotCost_crossover_upper_eventually {r p q : ℕ}
   have hg_eq2 : g = (A - t * c) / t := by rw [hg_eq]; field_simp [ne_of_gt ht]
   have hg_pos : 0 < g := by rw [hg_eq2]; exact div_pos (by linarith) ht
   set γ : ℝ := g ^ (1 / (u : ℝ))
-  have hγ_pos : 0 < γ := rpow_inv_nat_pos hu hg_pos
+  have hγ_pos : 0 < γ := Real.rpow_pos_of_pos hg_pos _
   set pq : ℝ := (p : ℝ) / (q : ℝ)
   have hpq_pos : 0 < pq := div_pos hppos hqpos
   have hpq_lt_half : pq < 1 / 2 := by
@@ -529,7 +531,7 @@ private lemma crossover_lower_cap_bounds {r q N s : ℕ} {αN B α_lo C_ub C_cap
       exact_mod_cast capF_pow_le hu s
     have hu_pow_ge1 : (1 : ℝ) ≤ (u : ℝ) ^ u := by
       have h1 : (1 : ℝ) ≤ (u : ℝ) := by exact_mod_cast hu
-      simpa using pow_le_pow_nn (by norm_num : (0 : ℝ) ≤ 1) h1 u
+      simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) h1 u
     have hus_le : ((u + s : ℕ) : ℝ) ≤ ((u : ℝ) + C_ub) * B := by
       have hu_le_uB : (u : ℝ) ≤ (u : ℝ) * B := by
         calc (u : ℝ) = (u : ℝ) * 1 := (mul_one _).symm
@@ -540,7 +542,7 @@ private lemma crossover_lower_cap_bounds {r q N s : ℕ} {αN B α_lo C_ub C_cap
       _ ≤ (u : ℝ) ^ u * (capF u s : ℝ) :=
           mul_le_mul_of_nonneg_right hu_pow_ge1 (Nat.cast_nonneg _)
       _ ≤ ((u + s : ℕ) : ℝ) ^ u := hcap_pow
-      _ ≤ (((u : ℝ) + C_ub) * B) ^ u := pow_le_pow_nn (Nat.cast_nonneg _) hus_le u
+      _ ≤ (((u : ℝ) + C_ub) * B) ^ u := pow_le_pow_left₀ (Nat.cast_nonneg _) hus_le u
       _ = C_cap * B ^ u := by rw [hC_cap_def, mul_pow]
   have hNα_ge_lo : (α_lo * B) * B ^ u ≤ (N : ℝ) * αN := by
     have h1 : (N : ℝ) * α_lo ≤ (N : ℝ) * αN :=
@@ -707,8 +709,9 @@ private lemma crossover_lower_obj_finish {r q N b s : ℕ} {αN c t_star ε B C_
     self_le_rpow_inv_of_mem_Icc hu h1θ_nn (by linarith)
   have hroot_lb : (1 - θ) * gN ^ (1 / (u : ℝ)) ≤ h_norm ^ (1 / (u : ℝ)) := by
     have h1 : (gN * (1 - θ)) ^ (1 / (u : ℝ)) ≤ h_norm ^ (1 / (u : ℝ)) :=
-      rpow_inv_nat_mono hu (mul_nonneg (le_of_lt hgN_pos) h1θ_nn) (le_trans hgN_scaled hgN_sub_le)
-    rw [rpow_inv_nat_mul hu (le_of_lt hgN_pos) h1θ_nn] at h1
+      Real.rpow_le_rpow (mul_nonneg hgN_pos.le h1θ_nn) (hgN_scaled.trans hgN_sub_le)
+        (by positivity)
+    rw [Real.mul_rpow (le_of_lt hgN_pos) h1θ_nn] at h1
     have h2 : (1 - θ) * gN ^ (1 / (u : ℝ)) ≤ gN ^ (1 / (u : ℝ)) * (1 - θ) ^ (1 / (u : ℝ)) := by
       have hmul :=
         mul_le_mul_of_nonneg_left h1θ_rpow (Real.rpow_nonneg (le_of_lt hgN_pos) (1 / (u : ℝ)))
@@ -725,10 +728,8 @@ private lemma crossover_lower_obj_finish {r q N b s : ℕ} {αN c t_star ε B C_
         dsimp only [h_norm]; field_simp [ne_of_gt hBu_pos]
       rw [hl]; push_cast at hcap_pow; exact hcap_pow
     have hlin : (u : ℝ) * B * h_norm ^ (1 / (u : ℝ)) ≤ (u : ℝ) + (s : ℝ) :=
-      le_of_pow_le_pow_nn hu
-        (mul_nonneg (mul_nonneg (le_of_lt hupos) (le_of_lt hB_pos))
-          (Real.rpow_nonneg (div_nonneg (Nat.cast_nonneg _) (le_of_lt hBu_pos)) _))
-        (by have := Nat.cast_nonneg (α := ℝ) s; linarith) hpow_le
+      le_of_pow_le_pow_left₀ (Nat.one_le_iff_ne_zero.mp hu)
+        (add_nonneg (Nat.cast_nonneg _) (Nat.cast_nonneg _)) hpow_le
     have hmul : B * ((u : ℝ) * h_norm ^ (1 / (u : ℝ)) - (u : ℝ) / B) ≤ B * ((s : ℝ) / B) := by
       have hl : B * ((u : ℝ) * h_norm ^ (1 / (u : ℝ)) - (u : ℝ) / B) =
           (u : ℝ) * B * h_norm ^ (1 / (u : ℝ)) - (u : ℝ) := by

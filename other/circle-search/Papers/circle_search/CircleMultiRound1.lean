@@ -12,7 +12,9 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.Nat.Choose.Sum
+public import Mathlib.Tactic.FieldSimp
 public import Papers.circle_search.PairedCover
 public import Papers.circle_search.CircleSearch
 
@@ -31,54 +33,7 @@ open CircleSearch
 
 namespace CircleMultiRound
 
-/-! ## Private Modular, Finset, and Flip Helpers (from `CircleSearch.lean`) -/
-
-lemma mod_add_left_eq (a b n : ℕ) : (a % n + b) % n = (a + b) % n := by
-  rw [Nat.add_mod (a % n) b n, Nat.mod_mod, ← Nat.add_mod]
-
-lemma add_mod_right_eq (a b n : ℕ) : (a + b % n) % n = (a + b) % n := by
-  rw [Nat.add_mod a (b % n) n, Nat.mod_mod, ← Nat.add_mod]
-
-lemma mod_add_cancel {N u a b : ℕ} (ha : a < N) (hb : b < N)
-    (h : (u + a) % N = (u + b) % N) : a = b := by
-  have hN : 0 < N := Nat.lt_of_le_of_lt (Nat.zero_le a) ha
-  have step : ∀ {x y : ℕ}, x ≤ y → y < N → (u + x) % N = (u + y) % N → x = y := by
-    intro x y hxy hy hmod
-    set r := (u + x) % N
-    have hr : r < N := Nat.mod_lt _ hN
-    have h1 : (r + (y - x)) % N = r := by
-      calc
-        (r + (y - x)) % N
-            = (u + x + (y - x)) % N := mod_add_left_eq (u + x) (y - x) N
-        _ = (u + y) % N := by congr 1; omega
-        _ = r := hmod.symm
-    by_cases hlt : r + (y - x) < N
-    · rw [Nat.mod_eq_of_lt hlt] at h1
-      omega
-    · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at h1
-      omega
-  rcases le_total a b with hab | hba
-  · exact step hab hb h
-  · exact (step hba ha h.symm).symm
-
-lemma card_le_one_of_eq {α : Type*} {s : Finset α}
-    (h : ∀ a ∈ s, ∀ b ∈ s, a = b) : s.card ≤ 1 := by
-  rcases s.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · simp
-  · have hsub : s ⊆ {a} := by
-      intro b hb
-      rw [Finset.mem_singleton]
-      exact h b hb a ha
-    exact le_trans (Finset.card_le_card hsub) (by simp)
-
-lemma exists_mem_not_in_of_card_lt {α : Type*} {s t : Finset α}
-    (h : s.card < t.card) : ∃ x ∈ t, x ∉ s := by
-  by_contra h'
-  have hsub : t ⊆ s := by
-    intro x hx
-    by_contra hxs
-    exact h' ⟨x, hx, hxs⟩
-  exact Nat.not_le_of_lt h (Finset.card_le_card hsub)
+/-! ## Single transitions in a run -/
 
 lemma flip_at_most_once_diff {M : ℕ} (f : ℕ → Bool)
     (h1 : ∀ k₁ < M, ∀ k₂ < M, f k₁ ≠ f (k₁ + 1) → f k₂ ≠ f (k₂ + 1) → k₁ = k₂)
@@ -322,52 +277,6 @@ lemma capF_mono_u {u₁ u₂ s : ℕ} (h : u₁ ≤ u₂) : capF u₁ s ≤ capF
       subst this
       exact le_refl _
 
-lemma pow_le_pow_nn {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : ∀ n : ℕ, a ^ n ≤ b ^ n
-  | 0 => by simp
-  | n + 1 => by
-      have ih := pow_le_pow_nn ha hab n
-      have hbn : 0 ≤ b ^ n := pow_nonneg (le_trans ha hab) n
-      calc
-        a ^ (n + 1) = a ^ n * a := pow_succ a n
-        _ ≤ b ^ n * a := mul_le_mul_of_nonneg_right ih ha
-        _ ≤ b ^ n * b := mul_le_mul_of_nonneg_left hab hbn
-        _ = b ^ (n + 1) := (pow_succ b n).symm
-
-lemma le_of_pow_le_pow_nn {a b : ℝ} {n : ℕ} (hn : 1 ≤ n) (_ha : 0 ≤ a) (hb : 0 ≤ b)
-    (h : a ^ n ≤ b ^ n) : a ≤ b := by
-  by_contra hlt
-  have hba : b < a := not_le.mp hlt
-  have hpow : ∀ k, 1 ≤ k → b ^ k < a ^ k := by
-    intro k hk
-    induction k with
-    | zero => omega
-    | succ k ih =>
-      cases k with
-      | zero => simpa using hba
-      | succ m =>
-        have hkm : b ^ (m + 1) < a ^ (m + 1) := ih (by omega)
-        have hbpow : 0 ≤ b ^ (m + 1) := pow_nonneg hb _
-        have ha0 : 0 < a := lt_of_le_of_lt hb hba
-        calc
-          b ^ (m + 2) = b ^ (m + 1) * b := pow_succ _ _
-          _ ≤ b ^ (m + 1) * a := mul_le_mul_of_nonneg_left (le_of_lt hba) hbpow
-          _ < a ^ (m + 1) * a := mul_lt_mul_of_pos_right hkm ha0
-          _ = a ^ (m + 2) := (pow_succ _ _).symm
-  have hpow_n := hpow n hn
-  linarith
-
-lemma bernoulli_ineq {z : ℝ} (hz : -1 ≤ z) : ∀ n : ℕ, 1 + (n : ℝ) * z ≤ (1 + z) ^ n
-  | 0 => by simp
-  | n + 1 => by
-      have ih := bernoulli_ineq hz n
-      have h1z : 0 ≤ 1 + z := by linarith
-      have hmul : (1 + (n : ℝ) * z) * (1 + z) ≤ (1 + z) ^ n * (1 + z) :=
-        mul_le_mul_of_nonneg_right ih h1z
-      have hsq : 0 ≤ (n : ℝ) * z ^ 2 := mul_nonneg (Nat.cast_nonneg n) (sq_nonneg z)
-      rw [pow_succ]
-      push_cast
-      nlinarith
-
 lemma am_gm_step_real {u : ℕ} (hu : 1 ≤ u) {S x : ℝ} (hS : 0 ≤ S) (hx : 0 ≤ x) :
     ((u + 1 : ℕ) : ℝ) ^ (u + 1) * S ^ u * x ≤ (u : ℝ) ^ u * (S + x) ^ (u + 1) := by
   by_cases hS0 : S = 0
@@ -393,7 +302,7 @@ lemma am_gm_step_real {u : ℕ} (hu : 1 ≤ u) {S x : ℝ} (hS : 0 ≤ S) (hx : 
         rw [h1z_eq]
         exact div_nonneg (mul_nonneg (le_of_lt hUpos) (by linarith)) (le_of_lt hden)
       linarith
-    have hbern := bernoulli_ineq hz (u + 1)
+    have hbern := one_add_mul_le_pow (by linarith only [hz] : -2 ≤ z) (u + 1)
     have hU1 : ((u + 1 : ℕ) : ℝ) = U + 1 := by dsimp only [U]; push_cast; ring
     have hlin_eq : 1 + ((u + 1 : ℕ) : ℝ) * z = U * x / S := by
       rw [hU1]
@@ -497,9 +406,7 @@ theorem r_round_am_gm_real {r : ℕ} (hr : 2 ≤ r) {b s : ℕ} {X : ℝ}
       push_cast
       ring
     linarith
-  have hle := le_of_pow_le_pow_nn (by omega : 1 ≤ r)
-    (mul_nonneg (le_of_lt hrpos) (Real.rpow_nonneg hX0 _))
-    (Nat.cast_nonneg _) hpow_le
+  have hle := le_of_pow_le_pow_left₀ (by omega : r ≠ 0) (Nat.cast_nonneg _) hpow_le
   have hcast : ((b + s + r - 1 : ℕ) : ℝ) = (b + s : ℝ) + ((r - 1 : ℕ) : ℝ) := by
     have : b + s + r - 1 = b + s + (r - 1) := by omega
     rw [this]
@@ -507,37 +414,13 @@ theorem r_round_am_gm_real {r : ℕ} (hr : 2 ≤ r) {b s : ℕ} {X : ℝ}
     ring
   linarith
 
-lemma choose_mul_succ_eq : ∀ (n k : ℕ),
-    Nat.choose n (k + 1) * (k + 1) = Nat.choose n k * (n - k)
-  | 0, k => by simp
-  | n + 1, 0 => by simp
-  | n + 1, k + 1 => by
-      by_cases hkn : k + 1 ≤ n
-      · have ih1 := choose_mul_succ_eq n k
-        have ih2 := choose_mul_succ_eq n (k + 1)
-        have hsub1 : n - k = (n - (k + 1)) + 1 := by omega
-        have hsub2 : n + 1 - (k + 1) = n - k := by omega
-        rw [Nat.choose_succ_succ n (k + 1), Nat.choose_succ_succ n k, hsub2]
-        calc
-          (Nat.choose n (k + 1) + Nat.choose n (k + 2)) * (k + 2)
-              = Nat.choose n (k + 1) * (k + 1) + Nat.choose n (k + 1) +
-                Nat.choose n (k + 2) * (k + 2) := by ring
-          _ = Nat.choose n k * (n - k) + Nat.choose n (k + 1) +
-                Nat.choose n (k + 1) * (n - (k + 1)) := by rw [ih1, ih2]
-          _ = Nat.choose n k * (n - k) + Nat.choose n (k + 1) * ((n - (k + 1)) + 1) := by ring
-          _ = (Nat.choose n k + Nat.choose n (k + 1)) * (n - k) := by rw [← hsub1]; ring
-      · have h0 : n + 1 < k + 2 := by omega
-        have hsub : n + 1 - (k + 1) = 0 := by omega
-        rw [Nat.choose_eq_zero_of_lt h0, hsub]
-        simp
-
 lemma two_pow_mul_choose_le (n : ℕ) : ∀ {k : ℕ}, 1 ≤ k →
     2 ^ (k - 1) * Nat.choose n k ≤ n ^ k
   | 0, hk => by omega
   | 1, _ => by simp
   | k + 2, _ => by
       have ih := two_pow_mul_choose_le n (k := k + 1) (by omega)
-      have hch := choose_mul_succ_eq n (k + 1)
+      have hch := Nat.choose_succ_right_eq n (k + 1)
       have h2 : 2 * Nat.choose n (k + 2) ≤ Nat.choose n (k + 1) * n := by
         have hle1 : 2 * Nat.choose n (k + 2) ≤ Nat.choose n (k + 2) * (k + 2) := by
           have : 2 ≤ k + 2 := by omega
@@ -622,18 +505,6 @@ theorem pow_succ_lt_three_mul_pow {n : ℕ} (hn : 1 ≤ n) : (n + 1) ^ n < 3 * n
 
 /-! ## Multi-Round Run-Splitting Capacity & Lower Bounds -/
 
-lemma mul_add_div_eq {M t d : ℕ} (hd : d < M) : (M * t + d) / M = t := by
-  have hM : 0 < M := Nat.lt_of_le_of_lt (Nat.zero_le d) hd
-  have h1 : M * ((M * t + d) / M) + (M * t + d) % M = M * t + d := Nat.div_add_mod (M * t + d) M
-  have h2 : (M * t + d) % M < M := Nat.mod_lt _ hM
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hgt
-  · have : (M * t + d) / M + 1 ≤ t := hlt
-    nlinarith
-  · have hmul : M * (t + 1) ≤ M * ((M * t + d) / M) := Nat.mul_le_mul_left M hgt
-    have hexp : M * (t + 1) = M * t + M := by ring
-    omega
-
 /-- If every allowed test flips at most once along a contiguous run of length `L ≤ N`,
     and a `u`-round strategy with total budget `s` distinguishes all distinct vertices in
     the run, then `L ≤ capF u s`. -/
@@ -666,8 +537,8 @@ theorem run_capacity {N : ℕ} {Allowed : (Fin N → Bool) → Prop} (hN : 0 < N
           qs i (shiftV N hN x t) ≠ qs i (shiftV N hN x (t + 1)))
       have hflip1 : ∀ i : Fin k, (flips i).card ≤ 1 := by
         intro i
-        apply card_le_one_of_eq
-        intro t₁ ht₁ t₂ ht₂
+        apply Finset.card_le_one_iff.mpr
+        intro t₁ t₂ ht₁ ht₂
         rw [Finset.mem_filter, Finset.mem_range] at ht₁ ht₂
         exact hflip (qs i) (hvalid i) t₁ ht₁.1 t₂ ht₂.1 ht₁.2 ht₂.2
       let allFlips : Finset ℕ := Finset.univ.biUnion flips
@@ -681,7 +552,7 @@ theorem run_capacity {N : ℕ} {Allowed : (Fin N → Bool) → Prop} (hN : 0 < N
         rw [Finset.card_range]
         have hbi : bins.card ≤ allFlips.card := Finset.card_image_le
         omega
-      rcases exists_mem_not_in_of_card_lt hbins_lt with ⟨b₀, hb₀_range, hb₀_not⟩
+      rcases Finset.exists_mem_notMem_of_card_lt_card hbins_lt with ⟨b₀, hb₀_range, hb₀_not⟩
       rw [Finset.mem_range] at hb₀_range
       have hMb_le : M * b₀ + M ≤ L - 1 := by
         have h1 : b₀ + 1 ≤ k + 1 := by omega
@@ -706,7 +577,8 @@ theorem run_capacity {N : ℕ} {Allowed : (Fin N → Bool) → Prop} (hN : 0 < N
           exact hne
         apply hb₀_not
         rw [Finset.mem_image]
-        exact ⟨M * b₀ + d, ht_mem, mul_add_div_eq hd⟩
+        refine ⟨M * b₀ + d, ht_mem, ?_⟩
+        rw [Nat.mul_add_div hMpos, Nat.div_eq_of_lt hd, Nat.add_zero]
       have hconst : ∀ d ≤ M, ∀ i : Fin k, qs i (shiftV N hN x' d) = qs i x' := by
         intro d hd i
         induction d with
@@ -886,12 +758,12 @@ theorem multi_round_window_cover {N wMin wMax r C : ℕ} {Allowed : (Fin N → B
     calc
       ((shiftV N hN x (k + 1)).val + d) % N
           = ((x.val + (k + 1)) % N + d) % N := rfl
-      _ = (x.val + (k + 1) + d) % N := mod_add_left_eq _ _ _
+      _ = (x.val + (k + 1) + d) % N := Nat.mod_add_mod _ _ _
       _ = ((y + (N - h)) % N + h) % N := by
             simp only [x]
             congr 1
             omega
-      _ = (y + (N - h) + h) % N := mod_add_left_eq _ _ _
+      _ = (y + (N - h) + h) % N := Nat.mod_add_mod _ _ _
       _ = (y + N) % N := by congr 1; omega
       _ = y % N := Nat.add_mod_right y N
       _ = y := Nat.mod_eq_of_lt hy
@@ -903,7 +775,7 @@ theorem multi_round_window_cover {N wMin wMax r C : ℕ} {Allowed : (Fin N → B
   · left
     rw [← hy_eq, hstart]
   · right
-    rw [← hy_eq, hend', mod_add_left_eq]
+    rw [← hy_eq, hend', Nat.mod_add_mod]
 
 /-- General `r`-round lower bound combining `multi_round_window_cover`, `basic_window_bound`,
     and `paired_cover_bound` (via `PairedCover.projection`). -/

@@ -12,7 +12,10 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Data.Nat.ModEq
 public import Papers.circle_search.PairedCover
 
 /-!
@@ -29,58 +32,11 @@ open Finset
 
 namespace CircleSearch
 
-/-! ## Elementary Modular & Finset Helpers -/
-
-lemma mod_add_left_eq (a b n : ℕ) : (a % n + b) % n = (a + b) % n := by
-  rw [Nat.add_mod (a % n) b n, Nat.mod_mod, ← Nat.add_mod]
-
-lemma add_mod_right_eq (a b n : ℕ) : (a + b % n) % n = (a + b) % n := by
-  rw [Nat.add_mod a (b % n) n, Nat.mod_mod, ← Nat.add_mod]
-
-lemma add_mul_mod_eq (x c N : ℕ) : (x + c * N) % N = x % N := by
-  rw [Nat.add_mod, Nat.mul_mod, Nat.mod_self, Nat.mul_zero, Nat.zero_mod, Nat.add_zero,
-      Nat.mod_mod]
+/-! ## Modular arithmetic and the paired cover -/
 
 lemma mod_add_cancel {N u a b : ℕ} (ha : a < N) (hb : b < N)
-    (h : (u + a) % N = (u + b) % N) : a = b := by
-  have hN : 0 < N := Nat.lt_of_le_of_lt (Nat.zero_le a) ha
-  have step : ∀ {x y : ℕ}, x ≤ y → y < N → (u + x) % N = (u + y) % N → x = y := by
-    intro x y hxy hy hmod
-    set r := (u + x) % N
-    have hr : r < N := Nat.mod_lt _ hN
-    have h1 : (r + (y - x)) % N = r := by
-      calc
-        (r + (y - x)) % N
-            = (u + x + (y - x)) % N := mod_add_left_eq (u + x) (y - x) N
-        _ = (u + y) % N := by congr 1; omega
-        _ = r := hmod.symm
-    by_cases hlt : r + (y - x) < N
-    · rw [Nat.mod_eq_of_lt hlt] at h1
-      omega
-    · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at h1
-      omega
-  rcases le_total a b with hab | hba
-  · exact step hab hb h
-  · exact (step hba ha h.symm).symm
-
-lemma card_le_one_of_eq {α : Type*} {s : Finset α}
-    (h : ∀ a ∈ s, ∀ b ∈ s, a = b) : s.card ≤ 1 := by
-  rcases s.eq_empty_or_nonempty with rfl | ⟨a, ha⟩
-  · simp
-  · have hsub : s ⊆ {a} := by
-      intro b hb
-      rw [Finset.mem_singleton]
-      exact h b hb a ha
-    exact le_trans (Finset.card_le_card hsub) (by simp)
-
-lemma exists_mem_not_in_of_card_lt {α : Type*} {s t : Finset α}
-    (h : s.card < t.card) : ∃ x ∈ t, x ∉ s := by
-  by_contra h'
-  have hsub : t ⊆ s := by
-    intro x hx
-    by_contra hxs
-    exact h' ⟨x, hx, hxs⟩
-  exact Nat.not_le_of_lt h (Finset.card_le_card hsub)
+    (h : (u + a) % N = (u + b) % N) : a = b :=
+  (Nat.ModEq.add_left_cancel' (n := N) (a := a) (b := b) u h).eq_of_lt_of_lt ha hb
 
 lemma sigma_snd_eq {α β : Type*} {a₁ a₂ : α} {b₁ b₂ : β}
     (h : (⟨a₁, b₁⟩ : Sigma (fun _ : α => β)) = ⟨a₂, b₂⟩) : b₁ = b₂ := by
@@ -174,7 +130,7 @@ lemma shiftV_add {N : ℕ} (hN : 0 < N) (x : Fin N) (k₁ k₂ : ℕ) :
     shiftV N hN (shiftV N hN x k₁) k₂ = shiftV N hN x (k₁ + k₂) := by
   apply Fin.ext
   change ((x.val + k₁) % N + k₂) % N = (x.val + (k₁ + k₂)) % N
-  rw [mod_add_left_eq, Nat.add_assoc]
+  rw [Nat.mod_add_mod, Nat.add_assoc]
 
 lemma shiftV_distMod {N : ℕ} (hN : 0 < N) (u v : Fin N) :
     shiftV N hN u ((v.val + N - u.val) % N) = v := by
@@ -182,7 +138,7 @@ lemma shiftV_distMod {N : ℕ} (hN : 0 < N) (u v : Fin N) :
   change (u.val + (v.val + N - u.val) % N) % N = v.val
   have hu : u.val < N := u.isLt
   have hv : v.val < N := v.isLt
-  rw [add_mod_right_eq]
+  rw [Nat.add_mod_mod]
   have heq : u.val + (v.val + N - u.val) = v.val + N := by omega
   rw [heq, Nat.add_mod_right, Nat.mod_eq_of_lt hv]
 
@@ -191,11 +147,11 @@ lemma distMod_succ {N : ℕ} (u v : Fin N) :
   have hu : u.val < N := u.isLt
   have hv : v.val < N := v.isLt
   by_cases h : v.val + 1 < N
-  · rw [Nat.mod_eq_of_lt h, mod_add_left_eq]
+  · rw [Nat.mod_eq_of_lt h, Nat.mod_add_mod]
     congr 1
     omega
   · have hvN : v.val + 1 = N := by omega
-    rw [hvN, Nat.mod_self, Nat.zero_add, mod_add_left_eq]
+    rw [hvN, Nat.mod_self, Nat.zero_add, Nat.mod_add_mod]
     have heq : v.val + N - u.val + 1 = (N - u.val) + N := by omega
     rw [heq, Nat.add_mod_right]
 
@@ -228,7 +184,7 @@ lemma inArc_flip_iff {N a : ℕ} (ha0 : 0 < a) (haN : a < N) (u v : Fin N) :
     have hu : u.val < N := u.isLt
     have hv' : v'.val < N := v'.isLt
     have hrec : (u.val + (v'.val + N - u.val) % N) % N = v'.val := by
-      rw [add_mod_right_eq]
+      rw [Nat.add_mod_mod]
       have : u.val + (v'.val + N - u.val) = v'.val + N := by omega
       rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hv']
     constructor
@@ -282,7 +238,7 @@ theorem inArc_flip_at_most_once {N a L : ℕ} (ha0 : 0 < a) (haN : a < N)
     have hδNa : δ < N - a := by omega
     have hδN : δ < N := by omega
     have hshift : (x.val + j + 1) % N = ((x.val + i + 1) % N + δ) % N := by
-      rw [mod_add_left_eq]
+      rw [Nat.mod_add_mod]
       congr 1
       omega
     have hu_mod : (u.val + 0) % N = u.val := by
@@ -296,12 +252,12 @@ theorem inArc_flip_at_most_once {N a L : ℕ} (ha0 : 0 < a) (haN : a < N)
       have := mod_add_cancel haN hδN hshift
       omega
     · rw [hi_ua, hj_u] at hshift
-      rw [mod_add_left_eq, Nat.add_assoc] at hshift
+      rw [Nat.mod_add_mod, Nat.add_assoc] at hshift
       have h0 : (u.val + 0) % N = (u.val + (a + δ)) % N := hu_mod.trans hshift
       have := mod_add_cancel hN (by omega) h0
       omega
     · rw [hi_ua, hj_ua] at hshift
-      rw [mod_add_left_eq] at hshift
+      rw [Nat.mod_add_mod] at hshift
       have h0 : ((u.val + a) + 0) % N = ((u.val + a) + δ) % N := by
         simpa [Nat.add_zero] using hshift
       have := mod_add_cancel hN hδN h0
@@ -370,8 +326,8 @@ theorem no_constant_run {N a b s : ℕ} (ha0 : 0 < a) (haN : a < N)
       inArc N a (P.second pat j) (shiftV N hN x (k + 1)))
   have hflip1 : ∀ j : Fin m, (flips j).card ≤ 1 := by
     intro j
-    apply card_le_one_of_eq
-    intro k₁ hk₁ k₂ hk₂
+    apply Finset.card_le_one_iff.mpr
+    intro k₁ k₂ hk₁ hk₂
     rw [Finset.mem_filter, Finset.mem_range] at hk₁ hk₂
     exact inArc_flip_at_most_once (L := s + 2) ha0 haN (by omega) (by omega)
       (P.second pat j) x (by omega) (by omega) hk₁.2 hk₂.2
@@ -386,7 +342,7 @@ theorem no_constant_run {N a b s : ℕ} (ha0 : 0 < a) (haN : a < N)
         _ = m := by simp
         _ ≤ s := P.secondLen_le pat
     omega
-  rcases exists_mem_not_in_of_card_lt hcard with ⟨k, hk_range, hk_not⟩
+  rcases Finset.exists_mem_notMem_of_card_lt_card hcard with ⟨k, hk_range, hk_not⟩
   rw [Finset.mem_range] at hk_range
   have hsec : ∀ j : Fin m,
       inArc N a (P.second pat j) (shiftV N hN x k) =
@@ -449,12 +405,12 @@ theorem endpoint_window_cover {N a b s : ℕ} (ha0 : 0 < a) (haN : a < N)
     calc
       ((shiftV N hN x (k + 1)).val + d) % N
           = ((x.val + (k + 1)) % N + d) % N := rfl
-      _ = (x.val + (k + 1) + d) % N := mod_add_left_eq _ _ _
+      _ = (x.val + (k + 1) + d) % N := Nat.mod_add_mod _ _ _
       _ = ((y + (N - (s + 1))) % N + (s + 1)) % N := by
             simp only [x]
             congr 1
             omega
-      _ = (y + (N - (s + 1)) + (s + 1)) % N := mod_add_left_eq _ _ _
+      _ = (y + (N - (s + 1)) + (s + 1)) % N := Nat.mod_add_mod _ _ _
       _ = (y + N) % N := by congr 1; omega
       _ = y % N := Nat.add_mod_right y N
       _ = y := Nat.mod_eq_of_lt hy
@@ -463,7 +419,7 @@ theorem endpoint_window_cover {N a b s : ℕ} (ha0 : 0 < a) (haN : a < N)
   · left
     rw [← hy_eq, hstart]
   · right
-    rw [← hy_eq, hend', mod_add_left_eq]
+    rw [← hy_eq, hend', Nat.mod_add_mod]
 
 /-! ## Connection to `PairedCover.lean` -/
 
@@ -506,11 +462,11 @@ lemma lift_site_identities {N q h e r c d : ℕ}
       _ = (q * ((r + c * N) / q) + (r + c * N) % q) + ((e + d) / N) * (q * N) := by rw [hcell]
       _ = (r + c * N) + ((e + d) / N) * (q * N) := by rw [hdiv_r]
   have hmod_qN : (q * e + s) % (q * N) = r + c * N := by
-    rw [hsum, add_mul_mod_eq, Nat.mod_eq_of_lt hrc_lt]
+    rw [hsum, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hrc_lt]
   have hmod_N : (q * e + s) % N = r := by
     have hsum2 : q * e + s = r + (c + ((e + d) / N) * q) * N := by
       rw [hsum]; ring
-    rw [hsum2, add_mul_mod_eq, Nat.mod_eq_of_lt hr]
+    rw [hsum2, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hr]
   exact ⟨hs_lt, hmod_qN, hmod_N⟩
 
 lemma lift_window_unique {N q h e r c₁ c₂ d₁ d₂ : ℕ}
@@ -570,8 +526,8 @@ lemma projHits_cover {N b q h : ℕ} {u w : ℕ → ℕ}
     rcases S.eq_empty_or_nonempty with rfl | ⟨c, hc⟩
     · simp
     · have hle1 : S.card ≤ 1 := by
-        apply card_le_one_of_eq
-        intro c₁ hc₁ c₂ hc₂
+        apply Finset.card_le_one_iff.mpr
+        intro c₁ c₂ hc₁ hc₂
         rcases hS c₁ hc₁ with ⟨hc₁q, d₁, hd₁⟩
         rcases hS c₂ hc₂ with ⟨hc₂q, d₂, hd₂⟩
         exact lift_window_unique hN hq hqh hr hc₁q hc₂q d₁.isLt d₂.isLt hd₁ hd₂
@@ -631,7 +587,7 @@ lemma projHits_support {N b q p h E : ℕ} {u w : ℕ → ℕ}
         have heq : q * (u j + w j) + s.val = (q * u j + (δ + s.val)) + p * N := by
           rw [Nat.mul_add, hqw]
           ring
-        rw [heq, add_mul_mod_eq]
+        rw [heq, Nat.add_mul_mod_self_right]
     calc
       ((Finset.range N).filter (fun r => 0 < projHits N q h u w r j)).card
           ≤ ((Finset.range (q * h + E)).image (fun t => (q * u j + t) % N)).card :=
@@ -660,7 +616,7 @@ lemma projHits_support {N b q p h E : ℕ} {u w : ℕ → ℕ}
         have heq : q * (u j + w j) + (δ + s.val) = (q * u j + s.val) + p * N := by
           rw [Nat.mul_add]
           omega
-        rw [heq, add_mul_mod_eq]
+        rw [heq, Nat.add_mul_mod_self_right]
     calc
       ((Finset.range N).filter (fun r => 0 < projHits N q h u w r j)).card
           ≤ ((Finset.range (q * h + E)).image (fun t => (q * (u j + w j) + t) % N)).card :=

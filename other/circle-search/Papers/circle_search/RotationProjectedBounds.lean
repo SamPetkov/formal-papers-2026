@@ -12,7 +12,6 @@ Hexagon 2612.05288v1 (2026), https://hexagonmath.org/2612.05288v1, CC BY 4.0.
 Adapted from https://github.com/SamPetkov/circle-search/tree/c328901d24a212e05a3e06dbf5cebd93ecfb167e
 -/
 
-public import Mathlib
 public import Papers.circle_search.RotationRanks
 public import Papers.circle_search.BatchCapacity
 public import Papers.circle_search.RotationCost
@@ -267,7 +266,8 @@ lemma card_queryProjResidues_le {N : ℕ} (hN : 0 < N) {α : ℝ}
       (q : ℤ) * (s.val : ℤ) + δ + ((p : ℤ) - (q : ℤ) * (Q : ℤ)) * (N : ℤ) := by
     have hdmZ : (N : ℤ) * (Q : ℤ) + (e.val : ℤ) = (s.val : ℤ) + (d : ℤ) := by exact_mod_cast hdm
     dsimp only [δ]
-    linear_combination (q : ℤ) * hdmZ
+    rw [eq_sub_of_add_eq' hdmZ]
+    ring
   rcases le_or_gt (0 : ℤ) δ with hδ0 | hδneg
   · set e_nat : ℕ := δ.natAbs
     have he_int : (e_nat : ℤ) = δ := by omega

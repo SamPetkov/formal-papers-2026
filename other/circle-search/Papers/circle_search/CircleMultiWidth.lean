@@ -90,7 +90,7 @@ lemma projHits_support_zero_disp {N b Q h : ℕ} {u w : ℕ → ℕ}
       have heq : Q * (u j + w j) + s.val = (Q * u j + s.val) + pj * N := by
         rw [Nat.mul_add, hpj]
         ring
-      rw [heq, add_mul_mod_eq]
+      rw [heq, Nat.add_mul_mod_self_right]
   calc
     ((Finset.range N).filter (fun r => 0 < projHits N Q h u w r j)).card
         ≤ ((Finset.range (Q * h)).image (fun t => (Q * u j + t) % N)).card :=
@@ -207,9 +207,9 @@ theorem multi_width_lb {Q L sMin sMax r C : ℕ} {steps : List ℕ}
       calc
         ((shiftV N hN x (k + 1)).val + d) % N
             = ((x.val + (k + 1)) % N + d) % N := rfl
-        _ = (x.val + (k + 1) + d) % N := mod_add_left_eq _ _ _
+        _ = (x.val + (k + 1) + d) % N := Nat.mod_add_mod _ _ _
         _ = ((y + (N - h)) % N + h) % N := by simp only [x]; congr 1; omega
-        _ = (y + (N - h) + h) % N := mod_add_left_eq _ _ _
+        _ = (y + (N - h) + h) % N := Nat.mod_add_mod _ _ _
         _ = (y + N) % N := by congr 1; omega
         _ = y % N := Nat.add_mod_right y N
         _ = y := Nat.mod_eq_of_lt hy
@@ -219,7 +219,7 @@ theorem multi_width_lb {Q L sMin sMax r C : ℕ} {steps : List ℕ}
     rw [hui, hwi]
     rcases hend with hstart | hend'
     · left; rw [← hy_eq, hstart]
-    · right; rw [← hy_eq, hend', mod_add_left_eq]
+    · right; rw [← hy_eq, hend', Nat.mod_add_mod]
   -- Apply `PairedCover.projection` directly with `Q` and `E = 0`!
   have hmult : ∀ j < b, ∃ pj : ℕ, Q * w j = pj * N := by
     intro j _
@@ -527,7 +527,9 @@ private lemma multi_width_upper_strategy {Q L sMin sMax k r K : ℕ} {steps : Li
       have hi := i.isLt; omega
     let idx : Fin b_up :=
       ⟨c * m + i.val, Nat.lt_of_lt_of_le hidx_lt (Nat.le_add_right (m * k) cCov)⟩
-    have hdiv_eq : (c * m + i.val) / m = c := by rw [Nat.mul_comm c m]; exact mul_add_div_eq i.isLt
+    have hdiv_eq : (c * m + i.val) / m = c := by
+      rw [Nat.mul_comm c m, Nat.mul_add_div hm,
+        Nat.div_eq_of_lt i.isLt, Nat.add_zero]
     have hmod_eq : (c * m + i.val) % m = i.val := by
       have hdiv := Nat.div_add_mod (c * m + i.val) m
       rw [hdiv_eq, Nat.mul_comm m c] at hdiv
@@ -558,7 +560,7 @@ private lemma multi_width_upper_strategy {Q L sMin sMax k r K : ℕ} {steps : Li
         have h1 : (r₀ + 1) * L ≤ Q * L := Nat.mul_le_mul_right L hr₀
         have h2 : (r₀ + 1) * L = r₀ * L + L := by ring
         dsimp only [N]; omega
-      rw [heq, add_mul_mod_eq, ← hend, Nat.mod_eq_of_lt hlt_N]
+      rw [heq, Nat.add_mul_mod_self_right, ← hend, Nat.mod_eq_of_lt hlt_N]
   have hgap₁ := multi_width_gap_of_endpoints hQ hL hkpos u₁ w₁ hall_end
   have hcut : HasCutTests N wMin wMax (MultiArcAllowed Q L steps) := fun c =>
     ⟨inArc N wMin c, ⟨sMin, hsMin_mem, c, rfl⟩, c, wMin, le_refl _, hw, rfl, Or.inl rfl⟩
@@ -651,7 +653,7 @@ private lemma multi_width_asymptotic_ub {Q L sMin sMax r : ℕ} {steps : List �
     have hM_R : (M : ℝ) ≤ (L : ℝ) := by
       have hX_pow_u : (m : ℝ) * (L : ℝ) = X * X ^ u := by rw [← hX_pow, ← hru, pow_succ']
       have hX_u_ge1 : (1 : ℝ) ≤ X ^ u := by
-        simpa using pow_le_pow_nn (by norm_num : (0 : ℝ) ≤ 1) hX_ge_1 u
+        simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) hX_ge_1 u
       have h1 : (M : ℝ) ≤ 2 * X ^ u := by linarith only [hM_le_real, hX_u_ge1]
       have h2 : (m : ℝ) * (2 * X ^ u) ≤ X * X ^ u := by
         rw [show (m : ℝ) * (2 * X ^ u) = (2 * (m : ℝ)) * X ^ u by ring]
@@ -678,7 +680,7 @@ private lemma multi_width_asymptotic_ub {Q L sMin sMax r : ℕ} {steps : List �
     have hR : (M : ℝ) ≤ ((K + 1 : ℕ) : ℝ) ^ u := by
       calc (M : ℝ) ≤ X ^ u + 1 := hM_le_real
         _ ≤ (X + 1) ^ u := pow_add_one_le_add_one_pow hX_nn hu
-        _ ≤ ((K + 1 : ℕ) : ℝ) ^ u := pow_le_pow_nn (by linarith only [hX_nn]) hK1_ge u
+        _ ≤ ((K + 1 : ℕ) : ℝ) ^ u := pow_le_pow_left₀ (by linarith only [hX_nn]) hK1_ge u
     exact_mod_cast hR
   rcases multi_width_upper_strategy hQ hL hsMin_pos hsMin_mem hs_all hsMin_le_sMax h2sMax
       hkpos hr hM1 hM_le_L hMK pairRow pairStep hpair_row hpair_step hrow_hit with
@@ -736,7 +738,7 @@ private lemma multi_width_asymptotic_lb {Q L sMin sMax r : ℕ} {steps : List �
       push_cast
       linarith only [hs_le, hcost_ub, huR, hX_ge_big, hm_nn, hc_nn, hr_nn, hX_le_rX, h2rX]
     have hpow1 : ((u + s : ℕ) : ℝ) ^ u ≤ ((2 * (r : ℝ)) * X) ^ u :=
-      pow_le_pow_nn (Nat.cast_nonneg _) hus_le u
+      pow_le_pow_left₀ (Nat.cast_nonneg _) hus_le u
     have h2r_le : ((2 * (r : ℝ)) * X) ^ u ≤ (L : ℝ) := by
       rw [mul_pow]
       have hX_pow_u : (m : ℝ) * (L : ℝ) = X * X ^ u := by rw [← hX_pow, ← hru, pow_succ']
@@ -746,7 +748,7 @@ private lemma multi_width_asymptotic_lb {Q L sMin sMax r : ℕ} {steps : List �
       exact le_of_mul_le_mul_left hle_m hmpos
     have hu_pow_ge1 : (1 : ℝ) ≤ (u : ℝ) ^ u := by
       have h1 : (1 : ℝ) ≤ (u : ℝ) := by exact_mod_cast hu
-      simpa using pow_le_pow_nn (by norm_num : (0 : ℝ) ≤ 1) h1 u
+      simpa using pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 1) h1 u
     have hcap_R : (capF u s : ℝ) ≤ (L : ℝ) := by
       calc (capF u s : ℝ) = 1 * (capF u s : ℝ) := (one_mul _).symm
         _ ≤ (u : ℝ) ^ u * (capF u s : ℝ) :=
@@ -834,7 +836,7 @@ theorem multi_width_asymptotic {r : ℕ} (hr : 2 ≤ r) (widths : List (ℕ × �
         Real.rpow_one, hAN_eq]
     push_cast; ring
   have hX_ge : (X₀ : ℝ) ≤ X := by
-    apply le_of_pow_le_pow_nn (by omega : 1 ≤ r) (Nat.cast_nonneg X₀) hX_nn
+    apply le_of_pow_le_pow_left₀ (by omega : r ≠ 0) hX_nn
     rw [hX_pow]
     have hL_ge : ((X₀ ^ r : ℕ) : ℝ) ≤ (L : ℝ) := by
       exact_mod_cast (le_trans (Nat.le_add_right (X₀ ^ r) 1) hL0)
